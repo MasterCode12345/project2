@@ -91,7 +91,7 @@ Giải thích: bảng tên riêng `glossary_vi_en.tsv` giữ đúng tên chính 
 
 **6. Ô chống kẹt (4:15–5:00).**
 - Bấm **■ Dừng**, mở **Cài đặt**, rê chuột lên ô **Chống kẹt nhận dạng (thử nghiệm)** để hiện tooltip.
-- Giải thích đánh đổi: trong bench, lần kẹt lâu nhất giảm từ khoảng 36 s xuống khoảng 7,5 s, nhưng trong nhiễu rất nặng có thể mất vài câu, nên mặc định tắt. Pre-roll 600 ms đã giảm nhiều lần kẹt.
+- Giải thích đánh đổi: trong bench, lần kẹt lâu nhất giảm từ khoảng 36 s xuống khoảng 7,5–8,3 s, nhưng trong nhiễu rất nặng có thể mất vài câu, nên mặc định tắt. Pre-roll 600 ms đã giảm nhiều lần kẹt.
 - Đánh dấu ô, bấm **▶ Bắt đầu** (model không phải nạp lại), đọc "Cảm ơn mọi người đã lắng nghe.", rồi bấm **■ Dừng**.
 
 **Kết thúc (sau buổi demo, nếu có thời gian):**

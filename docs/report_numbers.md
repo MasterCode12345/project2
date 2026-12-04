@@ -22,6 +22,23 @@ Tài liệu này gom mọi số đã đo của đồ án (dịch giọng nói Vi
 - **n:** số câu hoặc số đoạn được tính.
 - **Cách viết số:** thập phân dùng dấu phẩy; mili giây viết liền, không có dấu phân cách hàng nghìn. WER và CER tính bằng %. BLEU và chrF tính bằng sacrebleu 2.6.0, tokenizer `13a`.
 
+### Cách dùng số liệu
+
+- **Chỉ so các ô có nhiễu trong cùng một file.**
+  - Cùng cấu hình danh nghĩa, hai file khác nhau vẫn có thể cho WER khác nhau ở các ô có nhiễu.
+  - Ví dụ VIVOS + DEMAND 0 dB là 10,43 / 11,25 / 13,09 qua ba file (mục 8, điểm 2).
+  - Ô sạch thì ổn định hơn.
+- **WER dao động khoảng ±0,1 điểm giữa các lần đo cùng cấu hình** (đều có seed), tức khoảng 1 từ trên 100 câu.
+  - Ví dụ VIVOS sạch 5,62 và 5,73 (mục 8, điểm 3).
+  - Chênh lệch cỡ này không phải khác biệt thật giữa hai cấu hình.
+  - Ô nhiễu nặng có thể lệch hơn: DEMAND 0 dB lệch 0,4 điểm giữa hai lần đo đó.
+  - Đổi seed dữ liệu thì lệch tới khoảng ±0,7 điểm (FLEURS DEMAND 10 dB, mục 2.3).
+  - Bench trước 10/11 không cố định seed của bộ giải mã, nên các ô nhiễu lệch tới 2–3 điểm.
+- **Số nào cũng phải ghi kèm cách đo:** bộ dữ liệu và n, cách cắt đoạn (từng câu một clip, cả bản ghi, hay cắt đoạn như app), máy và cấu hình. Cùng một đại lượng có thể có nhiều con số đúng, tùy cách đo:
+  - WER FLEURS của PhoWhisper-small là 16,7 / 13,0 / 15,9% (mục 2.6);
+  - độ trễ NLLB là 1108 hoặc 552 ms (mục 8, điểm 5);
+  - độ trễ app thật có độ trễ xử lý và độ trễ khi nói liên tục (mục 4.1).
+
 ## 1. Cấu hình
 
 ### 1.1 Máy đo
@@ -376,7 +393,7 @@ Cấu hình của mọi log: `phowhisper-small` (trừ cột medium), Silero, b�
   - Vì vậy nhóm M1 là cấu hình "gần mặc định", không hoàn toàn đồng nhất.
 - **Log không đưa vào nhóm nào:**
   - `latency_cap_20261114_1343.csv` (chạy để thử trần token; log chưa có cột `asr_decode`);
-  - `latency_cap_20261114_1403.csv` (`asr_decode=cap15+16`, tức không phải cấu hình mặc định);
+  - `latency_cap_20261114_1403.csv` (chạy thử trần token; log ghi `asr_decode=cap15+16` vì chạy trước khi sửa lỗi ở commit `6b8fbe4`, xem mục 8, điểm 9);
   - `latency_wait_20261114_1441.csv` (không rõ chế độ chạy; 7 đoạn, 2 phiên);
   - `antistall_20261118_1425.csv` và `demo_zoom.csv` (chỉ có dòng tiêu đề).
 - Riêng `m6_small_20261204_2125.csv` (8 câu) cho e2e P50 / P95 là 2891 / 3302 ms. Đây là con số trong README §6.1 và §6.4. Gộp cả 3 log M6 không gọi thì P95 là 6932 ms, vì câu đầu của hai phiên gặp TTS chậm (mục 4.4).
@@ -426,7 +443,9 @@ Cấu hình của mọi log: `phowhisper-small` (trừ cột medium), Silero, b�
 
 **Vấn đề:** Whisper có lúc giải mã lại tới 6 lần (temperature 0 → 1,0). Mỗi lần bị loại lại chạy tới giới hạn token, nên một đoạn có thể mất 20–36 s.
 - Bench cấu hình gốc (A): đoạn giọng thật lâu nhất mất 35875 ms (FLEURS sạch), đoạn chỉ có nhiễu 21675 ms (`results/stall_*.csv`, `results/antistall_*.csv`, 14/11).
-- Trong một phiên Meet ngày 12/11 có một đoạn kẹt 20031 ms. Số này do người dùng chép lại; log gốc đã mất (mục 8).
+- Trong một phiên Meet ngày 12/11/2026, khoảng 13:50 (M1, `phowhisper-small`, Silero, lọc bật, `vibert-capu`, Argos; 9 đoạn, đều được phát), một đoạn mất **20031 ms** nhận dạng. Các câu sau phải chờ: e2e lâu nhất 21973 ms, P95 19761 ms.
+  - Nguồn: `plan-speaker-indicator.md`, mục "Evidence for the 20 s stall". Số do người dùng chép lại từ log.
+  - **Log gốc không còn:** file bị ghi đè khi dọn log (mục 8, điểm 10).
 
 **Cấu hình và quy tắc đo:**
 - 11 ô (VIVOS × DEMAND sạch / 20 / 10 / 5 / 0 dB, VIVOS × MUSAN sạch / 20 / 10 / 5 / 0 dB, FLEURS sạch). M1, `phowhisper-small`, Silero + lọc, seed 0, decoder có seed, n = 100 câu mỗi ô.
@@ -541,7 +560,7 @@ Cấu hình của mọi log: `phowhisper-small` (trừ cột medium), Silero, b�
 
 1. **README nói máy 8 GB "chưa đo" độ trễ app thật** (§6.1: "Trên máy 8 GB chưa đo"; §8 mục 2; §9 "[ ] Chạy đo thật theo docs/manual_test.md").
    - Thực tế có 21 file log M1 từ 11/11 đến 19/11. 16 file có cấu hình gần mặc định (107 đoạn) được tính ở mục 4.2.
-   - README cần sửa theo bảng ở mục 4.2.
+   - **Đã sửa** trong README và README.en: bảng độ trễ thật theo máy và chế độ chạy, gồm số M1 (16 log, 107 đoạn), số gộp M6 (4 log, 31 đoạn), và tách độ trễ xử lý với độ trễ khi nói liên tục.
 2. **Cùng cấu hình danh nghĩa, ba file cho WER khác nhau** (PhoWhisper-small, webrtc, không lọc, không câu mồi, n = 100):
    - VIVOS + DEMAND 0 dB: 10,43 (`asr_vivos_demand.csv`, 01/11), 11,25 (`guard_vivos_demand.csv`, 09/11), 13,09 (`guard2_vivos_demand.csv`, 10/11).
    - VIVOS + MUSAN 20 dB: 8,59 / 9,41 / 10,43.
@@ -570,13 +589,16 @@ Cấu hình của mọi log: `phowhisper-small` (trừ cột medium), Silero, b�
    - Báo cáo dùng số đã duyệt.
 7. **Độ trễ dịch trong các CSV MT** thay đổi theo tải máy lúc chạy: Argos `text` 308 / 368 / 194 / 187 ms TB ở các lần chạy khác nhau. Chỉ số đo khi máy rảnh (mục 3.4) mới dùng làm độ trễ.
 8. **Bất thường M2M100** (`mt_vi_en_models.csv`): với chữ PhoWhisper, BLEU thấp hơn với chữ `small` (11,85 so với 12,86), trong khi chrF lại cao hơn (44,84 so với 41,61). Chưa giải thích được.
-9. **Log `latency_cap_20261114_1403.csv` ghi `asr_decode=cap15+16`**, trong khi kịch bản thử ghi là cấu hình `cap15+32`. Có thể đã chạy nhầm cờ. Log này không đưa vào mục 4.
+9. **Log `latency_cap_20261114_1403.csv` ghi `asr_decode=cap15+16`**, trong khi bench đã đo trần `cap15+32`.
+   - Đây không phải chạy nhầm cờ. Log được ghi lúc 14:03–14:05 ngày 14/11, trước khi sửa lỗi ở commit `6b8fbe4` (14:07 cùng ngày). Trước bản sửa, phần cố định của trần token trong app mặc định là 16 thay vì 32, nên `--asr-max-tokens-per-s 15` thực tế chạy `cap15+16`.
+   - Chính log này đã giúp phát hiện lỗi đó.
+   - Log không đưa vào mục 4, vì là lượt chạy thử trần token, không phải cấu hình mặc định.
 10. **Log bị mất hoặc trống:**
-    - `cu/demo_meet.csv` đã bị ghi đè bằng `mv` (`plan-speaker-indicator.md`), nên log gốc của đoạn kẹt 20031 ms qua Meet ngày 12/11 đã mất; số này chỉ còn do người dùng chép lại.
+    - Log gốc của phiên Meet có đoạn kẹt 20031 ms (12/11) đã bị ghi đè khi dọn log: một lệnh `mv` lúc dọn log đã chuyển một log khác vào đúng tên `~/gr2_manual/cu/demo_meet.csv` (`plan-speaker-indicator.md`). Số 20031 ms và các số khác của phiên đó chỉ còn trong `plan-speaker-indicator.md`, do người dùng chép lại (mục 5). File `cu/demo_meet.csv` hiện có là log của lượt chạy sau (7 đoạn), được tính trong nhóm M1 qua Meet. Từ đó kịch bản thử đặt tên log theo ngày giờ để không ghi đè.
     - `antistall_20261118_1425.csv` và `demo_zoom.csv` chỉ có dòng tiêu đề.
     - `latency_wait_20261114_1441.csv` không rõ chạy qua CLI, GUI hay Meet.
-11. **README §6.4 nói "câu đầu chậm ở 2/4 lượt chạy".** Đoạn này viết trước khi có `m6_meet_20261204_2202.csv`; tính cả log này thì là 2/5 phiên, và 4/39 lần gọi TTS ≥ 3 s.
-12. **TTS chậm chỉ thấy trên M6.** Log M1 có 0/130 lần gọi ≥ 3 s, M6 có 4/39. Kết luận "TTS chậm nhất trên M6" đúng với mạng lúc đo ngày 04/12, chưa chắc đúng ở mạng khác.
-13. **e2e của M6 không gọi:** README §6.1 ghi 2,89 / 3,30 s. Số này chỉ từ một log 8 câu (`m6_small_20261204_2125`). Gộp cả 3 log không gọi (15 đoạn) thì P50 / P95 là 3,03 / 6,93 s (mục 4.2).
-14. **Chú thích ô chống kẹt trên GUI** ghi "khoảng 36 s xuống khoảng 7,5 s". 7,5 s là ô FLEURS sạch của C4b; lâu nhất của C4b trên 5 ô là 8,3 s (DEMAND 0 dB). Lệch nhỏ.
+11. **README §6.4 nói "câu đầu chậm ở 2/4 lượt chạy".** Đoạn này viết trước khi có `m6_meet_20261204_2202.csv`; tính cả log này thì là 2/5 phiên, và 4/39 lần gọi TTS ≥ 3 s. **Đã sửa** trong README §6.4.
+12. **TTS chậm chỉ thấy trên M6.** Log M1 có 0/130 lần gọi ≥ 3 s, M6 có 4/39. Kết luận "TTS chậm nhất trên M6" đúng với mạng lúc đo ngày 04/12, chưa chắc đúng ở mạng khác. README §6.1, §6.4, §8 và README.en nay ghi rõ TTS chậm phụ thuộc mạng lúc đo.
+13. **e2e của M6 không gọi:** README §6.1 ghi 2,89 / 3,30 s. Số này chỉ từ một log 8 câu (`m6_small_20261204_2125`). Gộp cả 3 log không gọi (15 đoạn) thì P50 / P95 là 3,03 / 6,93 s (mục 4.2). **Đã sửa:** README §6.1 và README.en dùng số gộp 4 log M6 (31 đoạn) và ghi n; bảng small / medium ở §6.4 ghi rõ là so sánh trên cùng 8 câu (n = 8).
+14. **Chú thích ô chống kẹt trên GUI** từng ghi "khoảng 36 s xuống khoảng 7,5 s". 7,5 s là ô FLEURS sạch của C4b; lâu nhất của C4b trên 5 ô là 8,3 s (VIVOS sạch 8280 ms, DEMAND 0 dB 8307 ms). **Đã sửa** thành "khoảng 7,5–8,3 s" trong `gui_strings.py`, test, README, README.en và `docs/demo_checklist.md`. Các plan giữ nguyên vì là ghi chép lịch sử.
 15. **`may_cu_M1.txt` ghi lúc chuyển máy (04/12)**, nên phiên bản macOS trong đó (27.2.1, build 26B131) có thể khác lúc đo tháng 11. Hai máy cùng phiên bản 27.2.1 nhưng khác build (26B131 và 26B7131).

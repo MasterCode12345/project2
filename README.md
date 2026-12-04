@@ -182,7 +182,7 @@ Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau n
   - Có nút **Sao chép tất cả** và **Xóa**, cùng dòng thống kê "Câu gần nhất · Trung vị phiên · Số câu".
 - **Cài đặt** (đóng sẵn): Micro, Đầu ra (micro ảo), Model nhận dạng, Bộ dịch, Lọc nhiễu, ô **Chống kẹt nhận dạng (thử nghiệm)**.
   - Các ô này bị khóa khi đang chạy, và có hiệu lực từ lần Bắt đầu tiếp theo.
-  - Ô chống kẹt mặc định **tắt**; bật tương ứng preset `c4b` (`--asr-anti-stall c4b`, plan `plan-asr-anti-stall.md`). Tooltip ghi đánh đổi: giảm lần kẹt lâu nhất (khoảng 36 s xuống khoảng 7,5 s trong bench) nhưng trong nhiễu rất nặng có thể mất vài câu.
+  - Ô chống kẹt mặc định **tắt**; bật tương ứng preset `c4b` (`--asr-anti-stall c4b`, plan `plan-asr-anti-stall.md`). Tooltip ghi đánh đổi: giảm lần kẹt lâu nhất (khoảng 36 s xuống khoảng 7,5–8,3 s trong bench) nhưng trong nhiễu rất nặng có thể mất vài câu.
   - Mở app với `--asr-anti-stall c4b` hoặc `c4a` thì ô hiện đã chọn; với `c4a`, app giữ `c4a` cho tới khi bạn bấm vào ô.
   - Model đã nạp sẵn (kể cả model dự phòng `small`) nhận cài đặt mới ngay ở lần Bắt đầu sau, không phải nạp lại. Một đoạn của phiên trước còn đang giải mã thì giữ luật cũ tới hết, rồi bị bỏ.
   - VAD, khôi phục dấu câu, bộ lọc ASR và giới hạn token chỉ chỉnh được bằng CLI.
@@ -555,7 +555,28 @@ Máy dùng để đo: MacBook Pro (Apple Silicon M1, 8 GB RAM), chạy bằng CP
 
 Chi tiết từng bench nằm ở mục 4 ("Chống câu ma") và mục 6.2.
 
-**Độ trễ đầu cuối trong app thật với cấu hình này:** trên M6 24 GB, e2e P50 / P95 là **2,89 / 3,30 s** (8 câu, mục 6.4). Trên máy 8 GB chưa đo. Công cụ: `--latency-log`, `eval/latency_report.py`; kịch bản đo ở [docs/manual_test.md](docs/manual_test.md).
+**Độ trễ trong app thật với cấu hình này** (`phowhisper-small`; log `--latency-log`, tổng hợp bằng `eval/latency_report.py`; kịch bản ở [docs/manual_test.md](docs/manual_test.md)). Log nằm ngoài repo vì chứa nguyên văn lời nói. Mọi đoạn đều được phát, không đoạn nào bị bỏ. Đơn vị ms, ô ghi P50 / P95:
+
+| Máy, chế độ | Log · phiên · đoạn | ASR | TTS | Chờ phát | **Độ trễ xử lý** | **Khi nói liên tục** (e2e) |
+|---|---|---|---|---|---|---|
+| M1 8 GB, CLI | 4 · 4 · 31 | 1353 / 2204 | 1035 / 1603 | 9 / 18 | 3167 / 4912 | 3285 / 4925 |
+| M1 8 GB, giao diện, không gọi | 5 · 6 · 21 | 1125 / 2540 | 1134 / 1774 | 9 / 21 | 3006 / 4986 | 3027 / 4997 |
+| M1 8 GB, qua Meet | 7 · 8 · 55 | 1268 / 2265 | 1022 / 1936 | 10 / 1847 | 2948 / 4799 | 3039 / 5748 |
+| **M1 8 GB, gộp** | **16 · 18 · 107** | 1273 / 2321 | 1026 / 1765 | 9 / 1513 | **3036 / 5010** | **3142 / 5391** |
+| M6 24 GB, không gọi | 3 · 3 · 15 | 1039 / 1355 | 1208 / 5021 | 6 / 149 | 3015 / 6919 | 3030 / 6932 |
+| M6 24 GB, qua Meet | 1 · 1 · 16 | 1034 / 1381 | 1183 / 2377 | 324 / 3150 | 2932 / 4420 | 3711 / 6103 |
+| **M6 24 GB, gộp** | **4 · 4 · 31** | 1039 / 1356 | 1203 / 4533 | 7 / 2332 | **2935 / 6427** | **3291 / 6717** |
+
+- **Độ trễ xử lý** = e2e − chờ phát: từ lúc hết tiếng nói đến lúc bản dịch sẵn sàng. Trong đó có 0,6 s chờ im lặng để biết câu đã hết.
+- **Khi nói liên tục** = e2e: từ lúc hết tiếng nói đến lúc tiếng Anh bắt đầu phát.
+  - Các bản dịch phát lần lượt theo thứ tự câu, không chồng lên nhau, nên câu sau phải chờ câu trước phát xong. Phần chờ này chiếm phần lớn cột "chờ phát".
+  - Phần còn lại của cột "chờ phát" là lúc chờ một câu trước chưa dịch xong (tối đa 5 s), cộng tối đa một khối âm thanh đầu ra (thường 5–20 ms).
+  - Khi thử không gọi, người nói nói từng câu rồi chờ, nên gần như không phải chờ phát.
+  - Qua Meet, người nói nói liên tục hơn, nên chờ phát P95 lên 1,8 s (M1) và 3,2 s (M6).
+- **Khâu chậm nhất:** trên M1 là ASR. Trên M6 là TTS: Edge TTS là dịch vụ cloud, M6 không làm nó nhanh hơn, còn ASR thì nhanh hơn khoảng 20%.
+- **TTS chậm phụ thuộc mạng lúc đo.** Trên M6 (4/12), 4/39 lần gọi TTS mất ≥ 3 s, và đó là lý do P95 của M6 cao hơn M1. Cả 4 lần đều tốn thời gian tra DNS tên máy chủ TTS (mục 6.4). Trên M1 (11–19/11), không lần nào trong 130 lần gọi mất ≥ 3 s.
+- **Log M1** đo từ 11/11 đến 19/11, nên trải qua vài phiên bản app: pre-roll 300 ms ở các log trước 16/11, bảng thuật ngữ từ 15/11. Tính 16 log có cấu hình gần mặc định; 5 log còn lại bị loại vì chạy thử trần token, không rõ chế độ chạy, hoặc trống.
+- Bảng chi tiết từng khâu, danh sách file log của từng dòng và lệnh tạo lại: [docs/report_numbers.md](docs/report_numbers.md), mục 4.
 
 ### 6.2 Chi tiết bench dịch
 
@@ -654,17 +675,19 @@ Các số này đo tay trước khi có bench, chỉ để tham khảo lịch s�
 
 Cấu hình app như mục 6.1: PhoWhisper, Silero, bộ lọc, vibert-capu, Argos. CPU của M6 có 12 nhân, chia ba loại: 2 "Super", 4 "Performance" và 6 "Efficiency". Máy cũ M1 có 4 nhân Performance và 4 nhân Efficiency.
 
-**Chọn model: small hay medium (app thật, cùng 8 câu nói thật).** Log `m6_small_20261204_2125.csv` và `m6_medium_20261204_2127.csv` nằm ngoài repo vì chứa nguyên văn lời nói.
+**Chọn model: small hay medium (app thật, không gọi, cùng 8 câu nói thật, n = 8 đoạn mỗi model).** Log `m6_small_20261204_2125.csv` và `m6_medium_20261204_2127.csv` nằm ngoài repo vì chứa nguyên văn lời nói.
 
 | | `phowhisper-small` (mặc định) | `phowhisper-medium` |
 |---|---|---|
 | ASR P50 | **1,03 s** | 3,02 s (gấp khoảng 3 lần) |
 | TTS P50 | 1,17 s | 1,06 s |
-| e2e P50 / P95 | **2,89 / 3,30 s** | 5,08 / 8,81 s |
+| Độ trễ xử lý P50 / P95 | **2,89 / 3,30 s** | 4,82 / 8,12 s |
+| Khi nói liên tục (e2e) P50 / P95 | **2,89 / 3,30 s** | 5,08 / 8,81 s |
 | Chữ nhận dạng | giống hệt medium ở 6/8 câu | 2 câu khác nhau một từ |
 
 - Hai câu khác nhau: "chát chiêu" (small) và "chắc chiêu" (medium), cả hai đều sai so với "chắt chiu"; small viết "cùng với bạn thân", medium bỏ chữ "cùng".
 - P95 của medium bị đẩy lên bởi một lần TTS mất 5,9 s ở giữa phiên. Lần chậm này không liên quan đến model (xem phần TTS bên dưới).
+- Đây là so sánh trên cùng 8 câu, nên chỉ dùng để so hai model. Độ trễ chung của M6 là số gộp 4 log (31 đoạn) ở mục 6.1: độ trễ xử lý P50 / P95 2,94 / 6,43 s, khi nói liên tục 3,29 / 6,72 s.
 - **Quyết định: giữ `phowhisper-small` làm mặc định.** Trên M6, medium chậm gấp 3 lần mà không cải thiện chất lượng rõ rệt trên giọng thật. Vì vậy small là lựa chọn cho dịch trực tiếp, trên cả máy 8 GB lẫn máy mạnh hơn. Bench FLEURS cho medium WER thấp hơn (13,0% so với 16,7%, mục 6.1), nhưng trong dịch trực tiếp không đáng thêm khoảng 2 s mỗi câu.
 
 **Số luồng CPU cho nhận dạng** (`results/asr_threads_m6.csv`, chữ từng đoạn ở `results/asr_threads_m6_segments.tsv`):
@@ -692,7 +715,8 @@ Cấu hình app như mục 6.1: PhoWhisper, Silero, bộ lọc, vibert-capu, Arg
 - Câu đầu **không chậm một cách nhất quán**: 3/5 phiên bình thường (0,85–0,99 s). Phần chậm thêm cố định ở câu đầu là lần import `edge_tts`, khoảng 60 ms.
 - Cả 4 lần chậm (3,8–5,0 s) đều do **phân giải DNS** tên `speech.platform.bing.com`, mất 3,1–4,1 s. Máy chủ tổng hợp giọng luôn trả byte âm thanh đầu tiên trong vòng 0,53 s.
 - Hỏi thẳng từng DNS server: hai DNS IPv6 của nhà mạng có 2/6 lần mất 3,8 s hoặc hết giờ; router 192.168.1.1 thì 0/3 lần.
-- Bản ghi địa chỉ của tên này có TTL 60 s, nên lần tra lại có thể rơi vào giữa phiên. Điều này giải thích lần TTS 5,9 s ở giữa phiên medium. Trong log thật, câu đầu chậm ở 2/4 lượt chạy (5,45 s và 4,84 s).
+- Bản ghi địa chỉ của tên này có TTL 60 s, nên lần tra lại có thể rơi vào giữa phiên. Điều này giải thích lần TTS 5,9 s ở giữa phiên medium. Trong 5 log thật trên M6, 4/39 lần gọi TTS mất ≥ 3 s, trong đó có câu đầu của 2/5 phiên (5,45 s và 4,84 s).
+- **TTS chậm phụ thuộc mạng lúc đo, không phụ thuộc máy:** log M1 (11–19/11) có 0/130 lần gọi ≥ 3 s, lâu nhất 2,7 s.
 - edge-tts mở **kết nối WebSocket mới cho mỗi lần gọi** (mỗi lần một `aiohttp.ClientSession` mới, app còn tạo event loop mới), nên không có kết nối nào để mở sẵn. Vì vậy **không làm "mở sẵn kết nối"**, và cũng chưa thêm cơ chế gọi lại hay hủy giữa chừng.
 - Hướng có thể thử sau, cần đo lại trước khi làm: giữ cache DNS của máy luôn ấm trong suốt phiên, hoặc dùng DNS khác cho mạng.
 
@@ -720,7 +744,7 @@ Cấu hình app như mục 6.1: PhoWhisper, Silero, bộ lọc, vibert-capu, Arg
 - ✅ **Dịch kém vì chữ ASR không có dấu câu:** khôi phục chữ hoa và dấu câu bằng vibert-capu trước khi dịch, +2,8 BLEU với Argos trong điều kiện giống app (`results/mt_vi_en_restore.csv`).
 - ✅ **Tham chiếu dịch tự viết đã duyệt:** 25 câu `mt_custom_vi_en.tsv` và 27 câu `mt_glossary_vi_en.tsv` **đã được tác giả duyệt ngày 2026-11-16** (sửa 6 tham chiếu và 1 câu nguồn). Số đo trên bộ đã duyệt: `results/mt_vi_en_models_reviewed.csv`, `results/mt_glossary_vi_en_reviewed.csv`.
 - ✅ **Bench đo được, chạy lại ra đúng số:** WER/CER, BLEU/chrF, độ trễ từng khâu bench, seed cố định (kể cả seed của bộ giải mã CTranslate2).
-- ✅ **Công cụ đo độ trễ trong app thật:** `--latency-log` và `eval/latency_report.py`.
+- ✅ **Công cụ đo độ trễ trong app thật:** `--latency-log` và `eval/latency_report.py`. Đã đo trên M1 (16 log, 107 đoạn) và M6 (4 log, 31 đoạn), tách độ trễ xử lý và độ trễ khi nói liên tục (mục 6.1).
 
 ## 8. Vấn đề đang gặp (cần góp ý)
 
@@ -744,7 +768,10 @@ Cấu hình app như mục 6.1: PhoWhisper, Silero, bộ lọc, vibert-capu, Arg
    - **Quyết định (17/11/2026; giảng viên để sinh viên tự quyết):** chống kẹt là **ô tùy chọn trên giao diện, mặc định tắt** (preset `c4b`). Pre-roll 600 ms (mặc định từ 16/11) đã làm p95 ASR trong nhiễu giảm từ 5–7,5 s xuống 1,4–2,4 s (`results/preroll_*.csv`), vì câu bị cắt mất đầu dễ làm Whisper rơi vào vòng lặp.
      - Phát hiện phụ: CTranslate2 chỉ sinh `max_length // 2` token, nên các trần trước đây thực tế chỉ dùng khoảng một nửa số token.
    - Đèn báo cảnh báo người nói khi nhận dạng quá 3 s / 6 s.
-2. **Chưa có số độ trễ của app thật với cấu hình mới.** Các số cũ (2,6 s khi không gọi, 4,7–10,5 s qua Meet; mục 6.3) đo với Whisper `small`/`medium` và webrtcvad. Cần chạy [docs/manual_test.md](docs/manual_test.md).
+2. **Khi nói liên tục, độ trễ cao hơn độ trễ xử lý.** Độ trễ app thật đã đo trên M1 (16 log, 107 đoạn) và M6 (4 log, 31 đoạn), mục 6.1.
+   - Độ trễ xử lý P50 (số gộp) là 3,04 s trên M1 và 2,94 s trên M6.
+   - Các bản dịch phát lần lượt, nên khi nói liên tục câu sau phải chờ câu trước phát xong. Qua Meet, độ trễ xử lý P95 là 4,8 s (M1) và 4,4 s (M6), nhưng e2e P95 là 5,7 s và 6,1 s.
+   - Hướng giảm nằm ở mục 9 (phát TTS dần theo từng phần, chỉnh thời gian chờ im lặng).
 3. **Tiếng người nói ở nền vẫn bị dịch:** Silero nghe đúng là có giọng người (quán cà phê, phòng họp), nên 22–26/100 clip DEMAND vẫn ra chữ (`results/guard2_vivos_demand.csv`). Đây là bài toán chỉ nghe người dùng, chưa có hướng giải.
 4. **Cắt đoạn làm mất điểm dịch:** câu bị cắt giữa chừng khó dịch. Argos giảm từ 15,8 BLEU (cả bản ghi) xuống 13,0 (cắt đoạn, webrtc), Silero còn thấp hơn khoảng 0,7 vì cắt đoạn ngắn hơn (`results/mt_vi_en_restore.csv`, `results/mt_vi_en_seg_silero.csv`).
    - **Quyết định (17/11/2026): không gom đoạn trước khi dịch.** Gom đoạn nghĩa là phải chờ thêm câu sau mới dịch, nên làm tăng độ trễ. Ưu tiên độ trễ (giảng viên đã duyệt độ trễ hiện tại), và chất lượng dịch khi dùng thật đã đạt yêu cầu. Để làm hướng mở rộng (mục 9).
@@ -752,7 +779,7 @@ Cấu hình app như mục 6.1: PhoWhisper, Silero, bộ lọc, vibert-capu, Arg
 6. **Nghi có vòng lặp âm thanh khi gọi:** micro thu lại tiếng phát từ loa, làm một câu xuất hiện hai lần. Tạm thời phải đeo tai nghe; chưa kiểm chứng lại.
 7. **Mới có một cặp ngôn ngữ Việt → Anh** trên giao diện.
 8. **TTS và dịch dự phòng dùng dịch vụ không chính thức, cần internet.**
-   - TTS thỉnh thoảng mất 3–5 s thay vì khoảng 1 s, cả ở câu đầu lẫn giữa phiên. Nguyên nhân là phân giải DNS tên máy chủ TTS, không phải phía máy chủ (mục 6.4). Chưa sửa.
+   - TTS thỉnh thoảng mất 3–5 s thay vì khoảng 1 s, cả ở câu đầu lẫn giữa phiên. Nguyên nhân là phân giải DNS tên máy chủ TTS, không phải phía máy chủ (mục 6.4). Hiện tượng này phụ thuộc mạng lúc đo: gặp trên M6 ngày 4/12 (4/39 lần gọi), không gặp trong log M1 tháng 11 (0/130). Chưa sửa.
 
 ## 9. Hướng phát triển
 
@@ -763,7 +790,8 @@ Theo định hướng của giảng viên: **ưu tiên làm cho nhận dạng Vi
 - [x] Lọc câu theo `no_speech_prob` / `avg_logprob` / danh sách đen, thêm **Silero VAD** (mục 4, "Chống câu ma").
 - [x] Đo **WER** trên VIVOS/FLEURS (`eval/asr_bench.py`) và **chất lượng dịch** BLEU/chrF + độ trễ dịch trung bình/P95 (`eval/mt_bench.py`), ghi CSV.
 - [x] Công cụ đo độ trễ từng khâu trong app thật (`--latency-log`, `eval/latency_report.py`).
-- [ ] Chạy đo thật theo `docs/manual_test.md` (CLI, Meet, môi trường ồn) và ghi số vào mục 6.
+- [x] Chạy đo thật theo `docs/manual_test.md` qua CLI, giao diện và Meet, trên M1 và M6, và ghi số vào mục 6.1.
+- [ ] Đo thật trong môi trường ồn (kịch bản trong `docs/manual_test.md`).
 - [x] Mặc định cấu hình Việt → Anh đã chọn qua bench: PhoWhisper-small, Silero + bộ lọc, vibert-capu, Argos.
 - [x] Thử model dịch tốt hơn cho tiếng Việt: NLLB-600M hơn Argos 3–6 BLEU nhưng chậm gấp khoảng 5 lần (mục 6). Có trong app qua `--translator nllb-600m`.
 - [x] Khôi phục chữ hoa và dấu câu trước khi dịch (mặc định `--restore auto`, mục 6): +1,6 đến +2,8 BLEU trong điều kiện giống app.
