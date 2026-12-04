@@ -429,14 +429,17 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
     p.add_argument("--asr-anti-stall", default="off", choices=list(ANTI_STALL_PRESETS),
                    help="experimental, default off: bounded decoding against ASR stalls (c4a: real-token cap, a "
                         "truncated attempt is retried; c4b: also a looping temperature-0 one); see plan-asr-anti-stall.md")
+    from .cli import ASR_THREADS_HELP, asr_threads_arg, build_parser
+
+    p.add_argument("--asr-threads", type=asr_threads_arg, default=d.asr_threads, metavar="N",
+                   help=ASR_THREADS_HELP)
     args, rest = p.parse_known_args(list(argv or []))
-    from .cli import build_parser
 
     cli_opts = {o for a in build_parser()._actions for o in a.option_strings}
     cli_only = [a for a in rest if a.split("=", 1)[0] in cli_opts]
     if cli_only:  # an app option must not silently go to Qt and be ignored
         p.error(f"{' '.join(cli_only)}: only with --cli (the GUI accepts --latency-log, --translator, --ns, "
-                "--asr-anti-stall, --glossary, --no-glossary)")
+                "--asr-anti-stall, --asr-threads, --glossary, --no-glossary)")
     return args, rest
 
 
@@ -444,6 +447,7 @@ def main(argv: list[str] | None = None) -> int:
     args, qt_args = parse_args(argv)
     app = QApplication.instance() or QApplication(sys.argv[:1] + qt_args)
     win = MainWindow(settings=Settings(latency_log=args.latency_log, translator=args.translator, ns_mode=args.ns,
+                                       asr_threads=args.asr_threads,
                                        **ANTI_STALL_PRESETS[args.asr_anti_stall], **glossary_settings(args)))
     win.show()
     return app.exec()

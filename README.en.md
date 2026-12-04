@@ -51,6 +51,9 @@ command and runs Whisper `small` (downloaded on first use, ≈ 485 MB) for the s
 
 Per-segment latency of a real session: `--latency-log PATH` (CLI and GUI), summarised by
 `uv run python eval/latency_report.py PATH`; manual test script: `docs/manual_test.md`.
+The last column, `asr_threads`, is the number of CPU threads the ASR model really uses
+(shown on the report's `config:` line). By default CTranslate2 chooses, which means 4 threads;
+`--asr-threads N` (CLI and GUI) changes it.
 
 **Glossary of proper names** (on by default; `--no-glossary` to turn it off):
 - `src/audio_translator/glossary_vi_en.tsv` holds the names; `--glossary PATH` adds your own file, which also overrides identical terms.
@@ -85,6 +88,49 @@ Only multilingual Whisper models are offered (`.en` / `distil-*` are English-onl
 ```sh
 uv run audio-translator --cli --list-models
 ```
+
+**Model choice: `phowhisper-small` stays the default** (2026-12-04). Measured in the real app on a
+MacBook Pro M6 (24 GB), with the same 8 spoken sentences (logs kept outside the repo):
+
+| | `phowhisper-small` (default) | `phowhisper-medium` |
+|---|---|---|
+| ASR p50 | **1.03 s** | 3.02 s (about 3×) |
+| TTS p50 | 1.17 s | 1.06 s |
+| end-to-end p50 / p95 | **2.89 / 3.30 s** | 5.08 / 8.81 s |
+| Recognised text | same as medium in 6 of 8 sentences | 2 sentences differ by one word |
+
+On the M6, medium is 3 times slower without a clear quality gain on real speech. Small is
+therefore the choice for live translation, both on 8 GB machines and on faster ones. Medium's
+p95 includes one 5.9 s TTS call, which has nothing to do with the model (see below). On the
+FLEURS bench medium has a lower WER (13.0 % vs 16.7 %), but that is not worth about 2 s more per
+sentence in live translation.
+
+**ASR CPU threads** (`results/asr_threads_m6.csv`). The app lets CTranslate2 choose
+(`cpu_threads=0`, `num_workers=1`); counting the process's threads shows this means 4 threads
+(or `OMP_NUM_THREADS` when set). Restoration and MT use the same CTranslate2 default. Measured with
+`eval/asr_bench.py --asr-threads N` on 50 clean VIVOS test clips (`phowhisper-small`, Silero and
+filter as in the app). Each setting ran twice, the second round in reverse order:
+
+| Threads | ASR p50 | mean | p95 | p50 vs default | WER |
+|---|---|---|---|---|---|
+| 0 (default = 4) | 1054 ms | 1190 ms | 1284 ms | – | 5.46 % |
+| 4 | 1057 ms | 1200 ms | 1230 ms | +0.3 % | 5.46 % |
+| 6 | 924 ms | 1073 ms | 1126 ms | −12.3 % | 5.46 % |
+| 8 | 915 ms | 1087 ms | 1157 ms | −13.1 % | 5.46 % |
+
+The recognised text was identical in all 400 segments. The gain is below the 15 % set before
+measuring (about 0.13 s per sentence), so the default stays at 4. `--asr-threads N` is there to
+try other values.
+
+**TTS that is sometimes slow** (`eval/tts_bench.py`, `results/tts_edge_m6.csv`). 30 Edge TTS calls
+were made the way the app makes them, in 5 sessions. Each session was a fresh process, with
+sentences 5 s apart.
+- The first call of a session is not consistently slower: it was slow in 2 of 5 sessions, and
+  2 of 25 later calls were slow too.
+- Every slow call (3.8–5.0 s instead of about 0.9 s) spent 3.1–4.1 s resolving the DNS name of
+  the TTS host. The server always sent its first audio within 0.53 s.
+- edge-tts opens a new WebSocket connection for every call, so there is no connection to open in
+  advance; no warm-up was added.
 
 A model that is not downloaded is fetched from Hugging Face on first use
 (cached in `~/.cache/huggingface/hub`). Recently used models stay loaded in

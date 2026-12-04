@@ -44,6 +44,35 @@ def resolve_model(name: str, root: Path | None = None) -> str:
     return str(path)
 
 
+# ------------------------------------------------------------------ CPU threads
+# CTranslate2 threads of the Whisper model (WhisperModel cpu_threads = CTranslate2 intra_threads; on
+# Apple silicon the int8 matrix products run on Ruy's thread pool of that size). 0 = CTranslate2's
+# own choice: 4, or OMP_NUM_THREADS when that is set (checked on M6 by counting threads). The app
+# always runs with 0 unless --asr-threads says otherwise. num_workers stays 1: one transcribe call
+# at a time. perf/m6 bench (50 VIVOS clips, phowhisper-small, M6): 6 threads -12 %, 8 threads -13 %
+# ASR P50, identical text; below the 15 % asked for a change of default, so the default stays.
+CT2_DEFAULT_THREADS = 4
+
+
+def ct2_default_threads(environ=None) -> int:
+    """Threads CTranslate2 uses when given 0: OMP_NUM_THREADS if it is a positive integer, else 4."""
+    import os
+
+    env = (os.environ if environ is None else environ).get("OMP_NUM_THREADS", "")
+    return int(env) if env.strip().isdigit() and int(env) > 0 else CT2_DEFAULT_THREADS
+
+
+def parse_asr_threads(text: str) -> int:
+    """``--asr-threads`` value: an integer >= 0 (0 = CTranslate2's default)."""
+    try:
+        v = int(str(text).strip())
+    except ValueError:
+        raise ValueError(f"expected an integer >= 0, got {text!r}") from None
+    if v < 0:
+        raise ValueError(f"must be >= 0, got {v}")
+    return v
+
+
 # ------------------------------------------------------------- hallucination filter
 BLACKLIST_PATH = Path(__file__).with_name("hallucinations_vi.txt")
 MIN_BLACKLIST_WORDS = 4  # shorter phrases would also hit real sentences
@@ -531,11 +560,16 @@ class WhisperASR:
         reject_truncated_t0: bool = False,
         reject_loop_t0: bool = False,
         reject_truncated_all: bool = False,
+        cpu_threads: int = 0,
     ) -> None:
         self.model_size = model_size
         self.language = language
         self.device = device
         self.compute_type = compute_type
+        if cpu_threads < 0:
+            raise ValueError(f"cpu_threads must be >= 0, got {cpu_threads}")
+        self.cpu_threads = cpu_threads  # 0 = CTranslate2's default (see ct2_default_threads)
+        self._threads_used: int | None = None  # set by load()
         self.beam_size = beam_size
         self.initial_prompt = initial_prompt or None
         self.segment_filter = segment_filter  # None: keep every segment (previous behaviour)
@@ -563,14 +597,25 @@ class WhisperASR:
     def loaded(self) -> bool:
         return self._model is not None
 
+    @property
+    def threads(self) -> int:
+        """CPU threads the model decodes with: ``cpu_threads``, or what CTranslate2 chooses for 0
+        (fixed when the model is loaded). Read at session start for the latency log."""
+        if self._threads_used is not None:
+            return self._threads_used
+        return self.cpu_threads or ct2_default_threads()
+
     def load(self) -> None:
         with self._lock:
             if self._model is None:
                 from faster_whisper import WhisperModel
 
+                # cpu_threads only when set: with 0 the call is exactly the one before perf/m6.
+                threads = {"cpu_threads": self.cpu_threads} if self.cpu_threads else {}
                 model = WhisperModel(
-                    resolve_model(self.model_size), device=self.device, compute_type=self.compute_type
+                    resolve_model(self.model_size), device=self.device, compute_type=self.compute_type, **threads
                 )
+                self._threads_used = self.cpu_threads or ct2_default_threads()
                 with self._state_lock:
                     self._raw = model.model
                     self._tokenizer = getattr(model, "hf_tokenizer", None)

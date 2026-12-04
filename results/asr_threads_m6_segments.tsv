@@ -1,0 +1,401 @@
+round	setting	decode	snr_db	clip	kind	audio_s	asr_ms	attempts	text	ref	t0_rejected	all_truncated
+1	0	base	clean	0	speech	1.74	939	t0:10/224:274ms	trở nên thụ động.	TRỞ NÊN THỤ ĐỘNG		0
+1	0	base	clean	1	speech	1.89	923	t0:15/224:287ms	phù hợp với mọi cân nặng.	PHÙ HỢP CHO MỌI CÂN NẶNG		0
+1	0	base	clean	2	speech	2.94	962	t0:19/224:325ms	khi chẩm khỏi bệnh thì sẽ chém đầu.	KHI TRẪM KHỎI BỆNH THÌ SẼ CHÉM ĐẦU		0
+1	0	base	clean	3	speech	1.20	861	t0:5/224:226ms	bà nói.	BÀ NÓI		0
+1	0	base	clean	4	speech	4.05	1099	t0:30/224:461ms	hãy tưởng tượng rằng bạn là giám đốc dự án trong một công ty lớn.	HÃY TƯỞNG TƯỢNG RẰNG BẠN LÀ LÀ GIÁM ĐỐC DỰ ÁN TRONG MỘT CÔNG TY LỚN		0
+1	0	base	clean	5	speech	2.55	949	t0:17/224:314ms	đơn giản là tán gẫu với nhau.	ĐƠN GIẢN LÀ TÁN GẪU VỚI NHAU		0
+1	0	base	clean	6	speech	3.36	1066	t0:26/224:427ms	hằng năm chúng ta thải ra hàng tỉ thiết bị điện tử.	HẰNG NĂM CHÚNG TA THẢI RA HÀNG TỈ THIẾT BỊ ĐIỆN TỬ		0
+1	0	base	clean	7	speech	2.25	854	t0:10/224:214ms	đừng để con sâu ăn.	ĐỪNG ĐỂ CON SÂU ĂN		0
+1	0	base	clean	8	speech	3.12	7678	t0:224/224:3795ms t0.2:224/224:2534ms t0.4:22/224:714ms	làm rầm rộp biển mây lau lách phất phờ.	LÀM RỜM RỢP BIỂN MÂY LAU LÁCH PHẤT PHƠ		0
+1	0	base	clean	9	speech	2.82	970	t0:16/224:293ms	khi bị công an họp cổ khẩn cấp.	KHI BỊ CÔNG AN THỘP CỔ KHẨN CẤP		0
+1	0	base	clean	10	speech	2.37	1018	t0:21/224:367ms	nữ diễn viên xinh đẹp phạm băng băng.	NỮ DIỄN VIÊN XINH ĐẸP PHẠM BĂNG BĂNG		0
+1	0	base	clean	11	speech	3.33	1003	t0:21/224:351ms	từ sự dư thừa quá mức của luồng tiền này.	TỪ SỰ DƯ THỪA QUÁ MỨC CỦA LUỒNG TIỀN NÀY		0
+1	0	base	clean	12	speech	4.05	1033	t0:21/224:377ms	đơn vị mình không nghe ai nói gì chưa hẳn đã tốt.	ĐƠN VỊ MÌNH KHÔNG NGHE AI NÓI GÌ CHƯA HẲN ĐÃ TỐT		0
+1	0	base	clean	13	speech	3.45	1024	t0:21/224:366ms	biên chế này nhà thanh gọi là an nam quốc nhạc.	BIÊN CHẾ NÀY NHÀ THANH GỌI LÀ AN NAM QUỐC NHẠC		0
+1	0	base	clean	14	speech	3.54	1086	t0:26/224:420ms	điều này khó hơn khi bạn vào bàn tiệc toàn người xa lạ.	ĐIỀU NÀY KHÓ HƠN KHI BẠN VÀO BÀN TIỆC TOÀN NGƯỜI XA LẠ		0
+1	0	base	clean	15	speech	5.43	1064	t0:25/224:403ms	cùng vợ ăn vội chén cơm thành lo ôm làm bài tập.	CÙNG VỢ ĂN VỘI CHÉN CƠM THÀNH LẠI LO ÔN BÀI LÀM BÀI TẬP		0
+1	0	base	clean	16	speech	4.08	1015	t0:21/224:357ms	rồi mặc dù biết là ngớ ngẩn tôi cứ nói ra.	RỒI MẶC DÙ BIẾT LÀ NGỚ NGẨN TÔI CỨ NÓI RA		0
+1	0	base	clean	17	speech	3.63	1070	t0:25/224:405ms	không nên chỉ dựa vào bài viết của bạn để thuyết minh thêm.	KHÔNG NÊN CHỈ DỰA VÀO BÀI VIẾT CỦA BẠN ĐỂ THUYẾT MINH THÊM		0
+1	0	base	clean	18	speech	4.68	1031	t0:21/224:364ms	từ đó lại sa đà vào nhiều nghịch cảnh đáng tiếc.	TỪ ĐÓ LẠI SA ĐÀ VÀO NHIỀU NGHỊCH CẢNH ĐÁNG TIẾC		0
+1	0	base	clean	19	speech	2.40	924	t0:13/224:257ms	cũng khiến cho họ dè dặt.	CŨNG KHIẾN CHO HỌ DÈ DẶT		0
+1	0	base	clean	20	speech	2.67	1028	t0:20/224:356ms	âm thầm chắt chiu nuôi tôi khôn lớn.	ÂM THẦM CHẮT CHIU NUÔI TÔI KHÔN LỚN		0
+1	0	base	clean	21	speech	2.55	999	t0:17/224:325ms	việc một quyển tiểu huyết như thế.	VIỆC MỘT QUYỂN TIỂU THUYẾT NHƯ THẾ		0
+1	0	base	clean	22	speech	3.90	1088	t0:22/224:405ms	con nhỏ mở cái túi rút đeo trên cổ.	CON NHỎ MỞ CÁI TÚI GÚT ĐEO TRÊN CỔ		0
+1	0	base	clean	23	speech	2.04	1015	t0:15/224:335ms	của những thế lực hùng mạnh.	CỦA NHỮNG THẾ LỰC HÙNG MẠNH		0
+1	0	base	clean	24	speech	2.82	1072	t0:16/224:386ms	mà do lối sống chui nhủi của chúng.	MÀ DO LỐI SỐNG CHUI NHỦI CỦA CHÚNG		0
+1	0	base	clean	25	speech	2.67	1079	t0:14/224:390ms	cho những chuyến dã ngoại của du khách.	CHO NHỮNG CHUYẾN DÃ NGOẠI CỦA DU KHÁCH		0
+1	0	base	clean	26	speech	3.45	1156	t0:26/224:473ms	cây cổ thụ ấy bất chợt bị bệnh tật quật ngã.	CÂY CỔ THỤ ẤY BẤT CHỢT BỊ BỆNH TẬT QUẬT NGÃ		0
+1	0	base	clean	27	speech	2.28	992	t0:16/224:312ms	trứng mực quyến rũ các ngư dân.	TRỨNG MỰC QUYẾN RŨ CÁC NGƯ DÂN		0
+1	0	base	clean	28	speech	3.15	1024	t0:19/224:338ms	sau khi đọc những thông tin trên báo.	SAU KHI ĐỌC NHỮNG THÔNG TIN TRÊN BÁO		0
+1	0	base	clean	29	speech	2.46	1042	t0:21/224:358ms	sẽ làm tình trạng ói ọc của trẻ.	SẼ LÀM GIẢM TÌNH TRẠNG ÓI ỌC CỦA TRẺ		0
+1	0	base	clean	30	speech	2.97	1555	t0:16/224:868ms	đó chứng tỏ rằng chúng ta đã già.	ĐÓ CHỨNG TỎ RẰNG CHÚNG TA ĐÃ GIÀ		0
+1	0	base	clean	31	speech	4.05	1023	t0:19/224:336ms	không ai được ngược đãi các em vì các em học chậm.	KHÔNG AI ĐƯỢC NGƯỢC ĐÃI CÁC EM VÌ CÁC EM HỌC CHẬM		0
+1	0	base	clean	32	speech	3.45	1067	t0:22/224:377ms	hơn là dẫn dắt các em theo chủ ý của giáo viên.	HƠN LÀ DẪN DẮT CÁC EM THEO CHỦ Ý CỦA GIÁO VIÊN		0
+1	0	base	clean	33	speech	4.02	1179	t0:31/224:491ms	cũng đều trong tư thế ngõ phố phố nhỏ vợ tôi ở đó.	CŨNG ĐỀU TRONG TƯ THẾ NGÕ NHỎ PHỐ NHỎ PHỞ TÔI Ở ĐÓ		0
+1	0	base	clean	34	speech	3.90	1119	t0:26/224:425ms	đội nào thành tích càng cao thì quản lý càng khó.	ĐỘI NÀO THÀNH TÍCH CÀNG CAO THÌ QUẢN LÝ CÀNG KHÓ		0
+1	0	base	clean	35	speech	5.58	1251	t0:33/224:554ms	riêng ông nguyễn văn ba bị rổ đè gặp xỏ não chết ngay tại chỗ.	RIÊNG ÔNG NGUYỄN VĂN BA BỊ GỖ ĐÈ DẬP SỌ NÃO CHẾT NGAY TẠI CHỖ		0
+1	0	base	clean	36	speech	3.15	1108	t0:25/224:414ms	và giáo dục con người trở thành việc luyện trí nhớ.	VÀ GIÁO DỤC CON NGƯỜI TRỞ THÀNH VIỆC LUYỆN TRÍ NHỚ		0
+1	0	base	clean	37	speech	3.81	1075	t0:21/224:375ms	mong anh hãy hiểu cho em em thương nhớ và yêu anh nhiều.	MONG ANH HÃY HIỂU CHO EM EM THƯƠNG NHỚ VÀ YÊU ANH NHIỀU		0
+1	0	base	clean	38	speech	4.02	1090	t0:23/224:392ms	chị gặng hỏi anh thề sống thề chết là không có.	CHỊ GẶN HỎI ANH THỀ SỐNG THỀ CHẾT LÀ KHÔNG CÓ		0
+1	0	base	clean	39	speech	2.40	1057	t0:18/224:354ms	vì bạn có thể lấy cò từng phát một.	VÌ BẠN CÓ THỂ LẢY CÒ TỪNG PHÁT MỘT		0
+1	0	base	clean	40	speech	3.66	1132	t0:26/224:427ms	những cơn gió mạnh và mưa đóng băng gây trơn trợt.	NHỮNG CƠN GIÓ MẠNH VÀ MƯA ĐÓNG BĂNG GÂY TRƠN TRỢT		0
+1	0	base	clean	41	speech	2.46	1043	t0:19/224:336ms	cũng chẳng còn xúng xính quần áo mới.	CŨNG CHẲNG CÒN XÚNG XÍNH QUẦN ÁO MỚI		0
+1	0	base	clean	42	speech	1.74	907	t0:7/224:200ms	ông nhặt nó lên.	ÔNG NHẶT NÓ LÊN		0
+1	0	base	clean	43	speech	2.64	956	t0:12/224:250ms	râu ria đã ba ngày không cạo.	RÂU RIA ĐÃ BA NGÀY KHÔNG CẠO		0
+1	0	base	clean	44	speech	2.16	943	t0:10/224:227ms	những nhược điểm của mình.	NHỮNG NHƯỢC ĐIỂM CỦA MÌNH		0
+1	0	base	clean	45	speech	3.27	1106	t0:22/224:404ms	và nếu bạn trót làm lộn xộn màn hình nền.	VÀ NẾU BẠN TRÓT LÀM LỘN XỘN MÀN HÌNH NỀN		0
+1	0	base	clean	46	speech	2.46	1045	t0:18/224:339ms	bạn có thể khiển trách người lái xe.	BẠN CÓ THỂ KHIỂN TRÁCH NGƯỜI LÁI XE		0
+1	0	base	clean	47	speech	2.82	1246	t0:16/224:537ms	nga thi ấy càng nhìn nếp nga.	NGA KHI ẤY CÀNG THÌN NẾT NA		0
+1	0	base	clean	48	speech	3.15	1079	t0:21/224:365ms	mà phải che cháy ở tạm bên hông nhà cha ruột.	MÀ PHẢI CHE CHÁI Ở TẠM BÊN HÔNG NHÀ CHA RUỘT		0
+1	0	base	clean	49	speech	2.31	957	t0:11/224:249ms	trả lại đất cho rừng.	TRẢ LẠI ĐẤT CHO RỪNG		0
+1	4	base	clean	0	speech	1.74	1005	t0:10/224:289ms	trở nên thụ động.	TRỞ NÊN THỤ ĐỘNG		0
+1	4	base	clean	1	speech	1.89	1001	t0:15/224:300ms	phù hợp với mọi cân nặng.	PHÙ HỢP CHO MỌI CÂN NẶNG		0
+1	4	base	clean	2	speech	2.94	1056	t0:19/224:347ms	khi chẩm khỏi bệnh thì sẽ chém đầu.	KHI TRẪM KHỎI BỆNH THÌ SẼ CHÉM ĐẦU		0
+1	4	base	clean	3	speech	1.20	966	t0:5/224:237ms	bà nói.	BÀ NÓI		0
+1	4	base	clean	4	speech	4.05	1184	t0:30/224:478ms	hãy tưởng tượng rằng bạn là giám đốc dự án trong một công ty lớn.	HÃY TƯỞNG TƯỢNG RẰNG BẠN LÀ LÀ GIÁM ĐỐC DỰ ÁN TRONG MỘT CÔNG TY LỚN		0
+1	4	base	clean	5	speech	2.55	1035	t0:17/224:327ms	đơn giản là tán gẫu với nhau.	ĐƠN GIẢN LÀ TÁN GẪU VỚI NHAU		0
+1	4	base	clean	6	speech	3.36	1149	t0:26/224:441ms	hằng năm chúng ta thải ra hàng tỉ thiết bị điện tử.	HẰNG NĂM CHÚNG TA THẢI RA HÀNG TỈ THIẾT BỊ ĐIỆN TỬ		0
+1	4	base	clean	7	speech	2.25	956	t0:10/224:232ms	đừng để con sâu ăn.	ĐỪNG ĐỂ CON SÂU ĂN		0
+1	4	base	clean	8	speech	3.12	8033	t0:224/224:3863ms t0.2:224/224:2715ms t0.4:22/224:742ms	làm rầm rộp biển mây lau lách phất phờ.	LÀM RỜM RỢP BIỂN MÂY LAU LÁCH PHẤT PHƠ		0
+1	4	base	clean	9	speech	2.82	1041	t0:16/224:305ms	khi bị công an họp cổ khẩn cấp.	KHI BỊ CÔNG AN THỘP CỔ KHẨN CẤP		0
+1	4	base	clean	10	speech	2.37	1101	t0:21/224:378ms	nữ diễn viên xinh đẹp phạm băng băng.	NỮ DIỄN VIÊN XINH ĐẸP PHẠM BĂNG BĂNG		0
+1	4	base	clean	11	speech	3.33	1089	t0:21/224:367ms	từ sự dư thừa quá mức của luồng tiền này.	TỪ SỰ DƯ THỪA QUÁ MỨC CỦA LUỒNG TIỀN NÀY		0
+1	4	base	clean	12	speech	4.05	1111	t0:21/224:389ms	đơn vị mình không nghe ai nói gì chưa hẳn đã tốt.	ĐƠN VỊ MÌNH KHÔNG NGHE AI NÓI GÌ CHƯA HẲN ĐÃ TỐT		0
+1	4	base	clean	13	speech	3.45	1105	t0:21/224:383ms	biên chế này nhà thanh gọi là an nam quốc nhạc.	BIÊN CHẾ NÀY NHÀ THANH GỌI LÀ AN NAM QUỐC NHẠC		0
+1	4	base	clean	14	speech	3.54	1145	t0:26/224:423ms	điều này khó hơn khi bạn vào bàn tiệc toàn người xa lạ.	ĐIỀU NÀY KHÓ HƠN KHI BẠN VÀO BÀN TIỆC TOÀN NGƯỜI XA LẠ		0
+1	4	base	clean	15	speech	5.43	1134	t0:25/224:411ms	cùng vợ ăn vội chén cơm thành lo ôm làm bài tập.	CÙNG VỢ ĂN VỘI CHÉN CƠM THÀNH LẠI LO ÔN BÀI LÀM BÀI TẬP		0
+1	4	base	clean	16	speech	4.08	1082	t0:21/224:361ms	rồi mặc dù biết là ngớ ngẩn tôi cứ nói ra.	RỒI MẶC DÙ BIẾT LÀ NGỚ NGẨN TÔI CỨ NÓI RA		0
+1	4	base	clean	17	speech	3.63	1135	t0:25/224:413ms	không nên chỉ dựa vào bài viết của bạn để thuyết minh thêm.	KHÔNG NÊN CHỈ DỰA VÀO BÀI VIẾT CỦA BẠN ĐỂ THUYẾT MINH THÊM		0
+1	4	base	clean	18	speech	4.68	1089	t0:21/224:365ms	từ đó lại sa đà vào nhiều nghịch cảnh đáng tiếc.	TỪ ĐÓ LẠI SA ĐÀ VÀO NHIỀU NGHỊCH CẢNH ĐÁNG TIẾC		0
+1	4	base	clean	19	speech	2.40	1039	t0:13/224:293ms	cũng khiến cho họ dè dặt.	CŨNG KHIẾN CHO HỌ DÈ DẶT		0
+1	4	base	clean	20	speech	2.67	1084	t0:20/224:357ms	âm thầm chắt chiu nuôi tôi khôn lớn.	ÂM THẦM CHẮT CHIU NUÔI TÔI KHÔN LỚN		0
+1	4	base	clean	21	speech	2.55	1011	t0:17/224:310ms	việc một quyển tiểu huyết như thế.	VIỆC MỘT QUYỂN TIỂU THUYẾT NHƯ THẾ		0
+1	4	base	clean	22	speech	3.90	1077	t0:22/224:372ms	con nhỏ mở cái túi rút đeo trên cổ.	CON NHỎ MỞ CÁI TÚI GÚT ĐEO TRÊN CỔ		0
+1	4	base	clean	23	speech	2.04	1036	t0:15/224:336ms	của những thế lực hùng mạnh.	CỦA NHỮNG THẾ LỰC HÙNG MẠNH		0
+1	4	base	clean	24	speech	2.82	1095	t0:16/224:397ms	mà do lối sống chui nhủi của chúng.	MÀ DO LỐI SỐNG CHUI NHỦI CỦA CHÚNG		0
+1	4	base	clean	25	speech	2.67	1091	t0:14/224:394ms	cho những chuyến dã ngoại của du khách.	CHO NHỮNG CHUYẾN DÃ NGOẠI CỦA DU KHÁCH		0
+1	4	base	clean	26	speech	3.45	1180	t0:26/224:487ms	cây cổ thụ ấy bất chợt bị bệnh tật quật ngã.	CÂY CỔ THỤ ẤY BẤT CHỢT BỊ BỆNH TẬT QUẬT NGÃ		0
+1	4	base	clean	27	speech	2.28	1006	t0:16/224:313ms	trứng mực quyến rũ các ngư dân.	TRỨNG MỰC QUYẾN RŨ CÁC NGƯ DÂN		0
+1	4	base	clean	28	speech	3.15	1032	t0:19/224:336ms	sau khi đọc những thông tin trên báo.	SAU KHI ĐỌC NHỮNG THÔNG TIN TRÊN BÁO		0
+1	4	base	clean	29	speech	2.46	1053	t0:21/224:362ms	sẽ làm tình trạng ói ọc của trẻ.	SẼ LÀM GIẢM TÌNH TRẠNG ÓI ỌC CỦA TRẺ		0
+1	4	base	clean	30	speech	2.97	1528	t0:16/224:839ms	đó chứng tỏ rằng chúng ta đã già.	ĐÓ CHỨNG TỎ RẰNG CHÚNG TA ĐÃ GIÀ		0
+1	4	base	clean	31	speech	4.05	1025	t0:19/224:335ms	không ai được ngược đãi các em vì các em học chậm.	KHÔNG AI ĐƯỢC NGƯỢC ĐÃI CÁC EM VÌ CÁC EM HỌC CHẬM		0
+1	4	base	clean	32	speech	3.45	1060	t0:22/224:371ms	hơn là dẫn dắt các em theo chủ ý của giáo viên.	HƠN LÀ DẪN DẮT CÁC EM THEO CHỦ Ý CỦA GIÁO VIÊN		0
+1	4	base	clean	33	speech	4.02	1170	t0:31/224:482ms	cũng đều trong tư thế ngõ phố phố nhỏ vợ tôi ở đó.	CŨNG ĐỀU TRONG TƯ THẾ NGÕ NHỎ PHỐ NHỎ PHỞ TÔI Ở ĐÓ		0
+1	4	base	clean	34	speech	3.90	1104	t0:26/224:419ms	đội nào thành tích càng cao thì quản lý càng khó.	ĐỘI NÀO THÀNH TÍCH CÀNG CAO THÌ QUẢN LÝ CÀNG KHÓ		0
+1	4	base	clean	35	speech	5.58	1237	t0:33/224:549ms	riêng ông nguyễn văn ba bị rổ đè gặp xỏ não chết ngay tại chỗ.	RIÊNG ÔNG NGUYỄN VĂN BA BỊ GỖ ĐÈ DẬP SỌ NÃO CHẾT NGAY TẠI CHỖ		0
+1	4	base	clean	36	speech	3.15	1103	t0:25/224:417ms	và giáo dục con người trở thành việc luyện trí nhớ.	VÀ GIÁO DỤC CON NGƯỜI TRỞ THÀNH VIỆC LUYỆN TRÍ NHỚ		0
+1	4	base	clean	37	speech	3.81	1069	t0:21/224:377ms	mong anh hãy hiểu cho em em thương nhớ và yêu anh nhiều.	MONG ANH HÃY HIỂU CHO EM EM THƯƠNG NHỚ VÀ YÊU ANH NHIỀU		0
+1	4	base	clean	38	speech	4.02	1072	t0:23/224:386ms	chị gặng hỏi anh thề sống thề chết là không có.	CHỊ GẶN HỎI ANH THỀ SỐNG THỀ CHẾT LÀ KHÔNG CÓ		0
+1	4	base	clean	39	speech	2.40	1030	t0:18/224:346ms	vì bạn có thể lấy cò từng phát một.	VÌ BẠN CÓ THỂ LẢY CÒ TỪNG PHÁT MỘT		0
+1	4	base	clean	40	speech	3.66	1111	t0:26/224:427ms	những cơn gió mạnh và mưa đóng băng gây trơn trợt.	NHỮNG CƠN GIÓ MẠNH VÀ MƯA ĐÓNG BĂNG GÂY TRƠN TRỢT		0
+1	4	base	clean	41	speech	2.46	1012	t0:19/224:332ms	cũng chẳng còn xúng xính quần áo mới.	CŨNG CHẲNG CÒN XÚNG XÍNH QUẦN ÁO MỚI		0
+1	4	base	clean	42	speech	1.74	877	t0:7/224:195ms	ông nhặt nó lên.	ÔNG NHẶT NÓ LÊN		0
+1	4	base	clean	43	speech	2.64	936	t0:12/224:247ms	râu ria đã ba ngày không cạo.	RÂU RIA ĐÃ BA NGÀY KHÔNG CẠO		0
+1	4	base	clean	44	speech	2.16	907	t0:10/224:223ms	những nhược điểm của mình.	NHỮNG NHƯỢC ĐIỂM CỦA MÌNH		0
+1	4	base	clean	45	speech	3.27	1076	t0:22/224:396ms	và nếu bạn trót làm lộn xộn màn hình nền.	VÀ NẾU BẠN TRÓT LÀM LỘN XỘN MÀN HÌNH NỀN		0
+1	4	base	clean	46	speech	2.46	1025	t0:18/224:337ms	bạn có thể khiển trách người lái xe.	BẠN CÓ THỂ KHIỂN TRÁCH NGƯỜI LÁI XE		0
+1	4	base	clean	47	speech	2.82	1212	t0:16/224:528ms	nga thi ấy càng nhìn nếp nga.	NGA KHI ẤY CÀNG THÌN NẾT NA		0
+1	4	base	clean	48	speech	3.15	1039	t0:21/224:358ms	mà phải che cháy ở tạm bên hông nhà cha ruột.	MÀ PHẢI CHE CHÁI Ở TẠM BÊN HÔNG NHÀ CHA RUỘT		0
+1	4	base	clean	49	speech	2.31	928	t0:11/224:249ms	trả lại đất cho rừng.	TRẢ LẠI ĐẤT CHO RỪNG		0
+1	6	base	clean	0	speech	1.74	823	t0:10/224:272ms	trở nên thụ động.	TRỞ NÊN THỤ ĐỘNG		0
+1	6	base	clean	1	speech	1.89	841	t0:15/224:298ms	phù hợp với mọi cân nặng.	PHÙ HỢP CHO MỌI CÂN NẶNG		0
+1	6	base	clean	2	speech	2.94	875	t0:19/224:333ms	khi chẩm khỏi bệnh thì sẽ chém đầu.	KHI TRẪM KHỎI BỆNH THÌ SẼ CHÉM ĐẦU		0
+1	6	base	clean	3	speech	1.20	769	t0:5/224:226ms	bà nói.	BÀ NÓI		0
+1	6	base	clean	4	speech	4.05	1024	t0:30/224:480ms	hãy tưởng tượng rằng bạn là giám đốc dự án trong một công ty lớn.	HÃY TƯỞNG TƯỢNG RẰNG BẠN LÀ LÀ GIÁM ĐỐC DỰ ÁN TRONG MỘT CÔNG TY LỚN		0
+1	6	base	clean	5	speech	2.55	869	t0:17/224:324ms	đơn giản là tán gẫu với nhau.	ĐƠN GIẢN LÀ TÁN GẪU VỚI NHAU		0
+1	6	base	clean	6	speech	3.36	990	t0:26/224:445ms	hằng năm chúng ta thải ra hàng tỉ thiết bị điện tử.	HẰNG NĂM CHÚNG TA THẢI RA HÀNG TỈ THIẾT BỊ ĐIỆN TỬ		0
+1	6	base	clean	7	speech	2.25	763	t0:10/224:214ms	đừng để con sâu ăn.	ĐỪNG ĐỂ CON SÂU ĂN		0
+1	6	base	clean	8	speech	3.12	8118	t0:224/224:4064ms t0.2:224/224:2790ms t0.4:22/224:718ms	làm rầm rộp biển mây lau lách phất phờ.	LÀM RỜM RỢP BIỂN MÂY LAU LÁCH PHẤT PHƠ		0
+1	6	base	clean	9	speech	2.82	860	t0:16/224:296ms	khi bị công an họp cổ khẩn cấp.	KHI BỊ CÔNG AN THỘP CỔ KHẨN CẤP		0
+1	6	base	clean	10	speech	2.37	924	t0:21/224:372ms	nữ diễn viên xinh đẹp phạm băng băng.	NỮ DIỄN VIÊN XINH ĐẸP PHẠM BĂNG BĂNG		0
+1	6	base	clean	11	speech	3.33	914	t0:21/224:361ms	từ sự dư thừa quá mức của luồng tiền này.	TỪ SỰ DƯ THỪA QUÁ MỨC CỦA LUỒNG TIỀN NÀY		0
+1	6	base	clean	12	speech	4.05	940	t0:21/224:387ms	đơn vị mình không nghe ai nói gì chưa hẳn đã tốt.	ĐƠN VỊ MÌNH KHÔNG NGHE AI NÓI GÌ CHƯA HẲN ĐÃ TỐT		0
+1	6	base	clean	13	speech	3.45	929	t0:21/224:377ms	biên chế này nhà thanh gọi là an nam quốc nhạc.	BIÊN CHẾ NÀY NHÀ THANH GỌI LÀ AN NAM QUỐC NHẠC		0
+1	6	base	clean	14	speech	3.54	985	t0:26/224:430ms	điều này khó hơn khi bạn vào bàn tiệc toàn người xa lạ.	ĐIỀU NÀY KHÓ HƠN KHI BẠN VÀO BÀN TIỆC TOÀN NGƯỜI XA LẠ		0
+1	6	base	clean	15	speech	5.43	969	t0:25/224:414ms	cùng vợ ăn vội chén cơm thành lo ôm làm bài tập.	CÙNG VỢ ĂN VỘI CHÉN CƠM THÀNH LẠI LO ÔN BÀI LÀM BÀI TẬP		0
+1	6	base	clean	16	speech	4.08	909	t0:21/224:357ms	rồi mặc dù biết là ngớ ngẩn tôi cứ nói ra.	RỒI MẶC DÙ BIẾT LÀ NGỚ NGẨN TÔI CỨ NÓI RA		0
+1	6	base	clean	17	speech	3.63	966	t0:25/224:413ms	không nên chỉ dựa vào bài viết của bạn để thuyết minh thêm.	KHÔNG NÊN CHỈ DỰA VÀO BÀI VIẾT CỦA BẠN ĐỂ THUYẾT MINH THÊM		0
+1	6	base	clean	18	speech	4.68	912	t0:21/224:358ms	từ đó lại sa đà vào nhiều nghịch cảnh đáng tiếc.	TỪ ĐÓ LẠI SA ĐÀ VÀO NHIỀU NGHỊCH CẢNH ĐÁNG TIẾC		0
+1	6	base	clean	19	speech	2.40	807	t0:13/224:255ms	cũng khiến cho họ dè dặt.	CŨNG KHIẾN CHO HỌ DÈ DẶT		0
+1	6	base	clean	20	speech	2.67	899	t0:20/224:350ms	âm thầm chắt chiu nuôi tôi khôn lớn.	ÂM THẦM CHẮT CHIU NUÔI TÔI KHÔN LỚN		0
+1	6	base	clean	21	speech	2.55	858	t0:17/224:306ms	việc một quyển tiểu huyết như thế.	VIỆC MỘT QUYỂN TIỂU THUYẾT NHƯ THẾ		0
+1	6	base	clean	22	speech	3.90	923	t0:22/224:372ms	con nhỏ mở cái túi rút đeo trên cổ.	CON NHỎ MỞ CÁI TÚI GÚT ĐEO TRÊN CỔ		0
+1	6	base	clean	23	speech	2.04	885	t0:15/224:333ms	của những thế lực hùng mạnh.	CỦA NHỮNG THẾ LỰC HÙNG MẠNH		0
+1	6	base	clean	24	speech	2.82	934	t0:16/224:380ms	mà do lối sống chui nhủi của chúng.	MÀ DO LỐI SỐNG CHUI NHỦI CỦA CHÚNG		0
+1	6	base	clean	25	speech	2.67	946	t0:14/224:392ms	cho những chuyến dã ngoại của du khách.	CHO NHỮNG CHUYẾN DÃ NGOẠI CỦA DU KHÁCH		0
+1	6	base	clean	26	speech	3.45	1037	t0:26/224:484ms	cây cổ thụ ấy bất chợt bị bệnh tật quật ngã.	CÂY CỔ THỤ ẤY BẤT CHỢT BỊ BỆNH TẬT QUẬT NGÃ		0
+1	6	base	clean	27	speech	2.28	860	t0:16/224:307ms	trứng mực quyến rũ các ngư dân.	TRỨNG MỰC QUYẾN RŨ CÁC NGƯ DÂN		0
+1	6	base	clean	28	speech	3.15	885	t0:19/224:335ms	sau khi đọc những thông tin trên báo.	SAU KHI ĐỌC NHỮNG THÔNG TIN TRÊN BÁO		0
+1	6	base	clean	29	speech	2.46	914	t0:21/224:362ms	sẽ làm tình trạng ói ọc của trẻ.	SẼ LÀM GIẢM TÌNH TRẠNG ÓI ỌC CỦA TRẺ		0
+1	6	base	clean	30	speech	2.97	1443	t0:16/224:890ms	đó chứng tỏ rằng chúng ta đã già.	ĐÓ CHỨNG TỎ RẰNG CHÚNG TA ĐÃ GIÀ		0
+1	6	base	clean	31	speech	4.05	889	t0:19/224:331ms	không ai được ngược đãi các em vì các em học chậm.	KHÔNG AI ĐƯỢC NGƯỢC ĐÃI CÁC EM VÌ CÁC EM HỌC CHẬM		0
+1	6	base	clean	32	speech	3.45	926	t0:22/224:375ms	hơn là dẫn dắt các em theo chủ ý của giáo viên.	HƠN LÀ DẪN DẮT CÁC EM THEO CHỦ Ý CỦA GIÁO VIÊN		0
+1	6	base	clean	33	speech	4.02	1045	t0:31/224:492ms	cũng đều trong tư thế ngõ phố phố nhỏ vợ tôi ở đó.	CŨNG ĐỀU TRONG TƯ THẾ NGÕ NHỎ PHỐ NHỎ PHỞ TÔI Ở ĐÓ		0
+1	6	base	clean	34	speech	3.90	989	t0:26/224:435ms	đội nào thành tích càng cao thì quản lý càng khó.	ĐỘI NÀO THÀNH TÍCH CÀNG CAO THÌ QUẢN LÝ CÀNG KHÓ		0
+1	6	base	clean	35	speech	5.58	1125	t0:33/224:569ms	riêng ông nguyễn văn ba bị rổ đè gặp xỏ não chết ngay tại chỗ.	RIÊNG ÔNG NGUYỄN VĂN BA BỊ GỖ ĐÈ DẬP SỌ NÃO CHẾT NGAY TẠI CHỖ		0
+1	6	base	clean	36	speech	3.15	971	t0:25/224:413ms	và giáo dục con người trở thành việc luyện trí nhớ.	VÀ GIÁO DỤC CON NGƯỜI TRỞ THÀNH VIỆC LUYỆN TRÍ NHỚ		0
+1	6	base	clean	37	speech	3.81	927	t0:21/224:374ms	mong anh hãy hiểu cho em em thương nhớ và yêu anh nhiều.	MONG ANH HÃY HIỂU CHO EM EM THƯƠNG NHỚ VÀ YÊU ANH NHIỀU		0
+1	6	base	clean	38	speech	4.02	940	t0:23/224:386ms	chị gặng hỏi anh thề sống thề chết là không có.	CHỊ GẶN HỎI ANH THỀ SỐNG THỀ CHẾT LÀ KHÔNG CÓ		0
+1	6	base	clean	39	speech	2.40	903	t0:18/224:349ms	vì bạn có thể lấy cò từng phát một.	VÌ BẠN CÓ THỂ LẢY CÒ TỪNG PHÁT MỘT		0
+1	6	base	clean	40	speech	3.66	988	t0:26/224:432ms	những cơn gió mạnh và mưa đóng băng gây trơn trợt.	NHỮNG CƠN GIÓ MẠNH VÀ MƯA ĐÓNG BĂNG GÂY TRƠN TRỢT		0
+1	6	base	clean	41	speech	2.46	886	t0:19/224:332ms	cũng chẳng còn xúng xính quần áo mới.	CŨNG CHẲNG CÒN XÚNG XÍNH QUẦN ÁO MỚI		0
+1	6	base	clean	42	speech	1.74	739	t0:7/224:188ms	ông nhặt nó lên.	ÔNG NHẶT NÓ LÊN		0
+1	6	base	clean	43	speech	2.64	786	t0:12/224:240ms	râu ria đã ba ngày không cạo.	RÂU RIA ĐÃ BA NGÀY KHÔNG CẠO		0
+1	6	base	clean	44	speech	2.16	763	t0:10/224:215ms	những nhược điểm của mình.	NHỮNG NHƯỢC ĐIỂM CỦA MÌNH		0
+1	6	base	clean	45	speech	3.27	953	t0:22/224:404ms	và nếu bạn trót làm lộn xộn màn hình nền.	VÀ NẾU BẠN TRÓT LÀM LỘN XỘN MÀN HÌNH NỀN		0
+1	6	base	clean	46	speech	2.46	892	t0:18/224:340ms	bạn có thể khiển trách người lái xe.	BẠN CÓ THỂ KHIỂN TRÁCH NGƯỜI LÁI XE		0
+1	6	base	clean	47	speech	2.82	1098	t0:16/224:546ms	nga thi ấy càng nhìn nếp nga.	NGA KHI ẤY CÀNG THÌN NẾT NA		0
+1	6	base	clean	48	speech	3.15	923	t0:21/224:364ms	mà phải che cháy ở tạm bên hông nhà cha ruột.	MÀ PHẢI CHE CHÁI Ở TẠM BÊN HÔNG NHÀ CHA RUỘT		0
+1	6	base	clean	49	speech	2.31	789	t0:11/224:239ms	trả lại đất cho rừng.	TRẢ LẠI ĐẤT CHO RỪNG		0
+1	8	base	clean	0	speech	1.74	810	t0:10/224:297ms	trở nên thụ động.	TRỞ NÊN THỤ ĐỘNG		0
+1	8	base	clean	1	speech	1.89	816	t0:15/224:325ms	phù hợp với mọi cân nặng.	PHÙ HỢP CHO MỌI CÂN NẶNG		0
+1	8	base	clean	2	speech	2.94	849	t0:19/224:359ms	khi chẩm khỏi bệnh thì sẽ chém đầu.	KHI TRẪM KHỎI BỆNH THÌ SẼ CHÉM ĐẦU		0
+1	8	base	clean	3	speech	1.20	736	t0:5/224:241ms	bà nói.	BÀ NÓI		0
+1	8	base	clean	4	speech	4.05	1019	t0:30/224:528ms	hãy tưởng tượng rằng bạn là giám đốc dự án trong một công ty lớn.	HÃY TƯỞNG TƯỢNG RẰNG BẠN LÀ LÀ GIÁM ĐỐC DỰ ÁN TRONG MỘT CÔNG TY LỚN		0
+1	8	base	clean	5	speech	2.55	845	t0:17/224:351ms	đơn giản là tán gẫu với nhau.	ĐƠN GIẢN LÀ TÁN GẪU VỚI NHAU		0
+1	8	base	clean	6	speech	3.36	979	t0:26/224:484ms	hằng năm chúng ta thải ra hàng tỉ thiết bị điện tử.	HẰNG NĂM CHÚNG TA THẢI RA HÀNG TỈ THIẾT BỊ ĐIỆN TỬ		0
+1	8	base	clean	7	speech	2.25	848	t0:10/224:283ms	đừng để con sâu ăn.	ĐỪNG ĐỂ CON SÂU ĂN		0
+1	8	base	clean	8	speech	3.12	9543	t0:224/224:4940ms t0.2:224/224:3241ms t0.4:22/224:861ms	làm rầm rộp biển mây lau lách phất phờ.	LÀM RỜM RỢP BIỂN MÂY LAU LÁCH PHẤT PHƠ		0
+1	8	base	clean	9	speech	2.82	843	t0:16/224:333ms	khi bị công an họp cổ khẩn cấp.	KHI BỊ CÔNG AN THỘP CỔ KHẨN CẤP		0
+1	8	base	clean	10	speech	2.37	914	t0:21/224:415ms	nữ diễn viên xinh đẹp phạm băng băng.	NỮ DIỄN VIÊN XINH ĐẸP PHẠM BĂNG BĂNG		0
+1	8	base	clean	11	speech	3.33	923	t0:21/224:418ms	từ sự dư thừa quá mức của luồng tiền này.	TỪ SỰ DƯ THỪA QUÁ MỨC CỦA LUỒNG TIỀN NÀY		0
+1	8	base	clean	12	speech	4.05	977	t0:21/224:471ms	đơn vị mình không nghe ai nói gì chưa hẳn đã tốt.	ĐƠN VỊ MÌNH KHÔNG NGHE AI NÓI GÌ CHƯA HẲN ĐÃ TỐT		0
+1	8	base	clean	13	speech	3.45	933	t0:21/224:415ms	biên chế này nhà thanh gọi là an nam quốc nhạc.	BIÊN CHẾ NÀY NHÀ THANH GỌI LÀ AN NAM QUỐC NHẠC		0
+1	8	base	clean	14	speech	3.54	974	t0:26/224:472ms	điều này khó hơn khi bạn vào bàn tiệc toàn người xa lạ.	ĐIỀU NÀY KHÓ HƠN KHI BẠN VÀO BÀN TIỆC TOÀN NGƯỜI XA LẠ		0
+1	8	base	clean	15	speech	5.43	956	t0:25/224:453ms	cùng vợ ăn vội chén cơm thành lo ôm làm bài tập.	CÙNG VỢ ĂN VỘI CHÉN CƠM THÀNH LẠI LO ÔN BÀI LÀM BÀI TẬP		0
+1	8	base	clean	16	speech	4.08	898	t0:21/224:398ms	rồi mặc dù biết là ngớ ngẩn tôi cứ nói ra.	RỒI MẶC DÙ BIẾT LÀ NGỚ NGẨN TÔI CỨ NÓI RA		0
+1	8	base	clean	17	speech	3.63	955	t0:25/224:453ms	không nên chỉ dựa vào bài viết của bạn để thuyết minh thêm.	KHÔNG NÊN CHỈ DỰA VÀO BÀI VIẾT CỦA BẠN ĐỂ THUYẾT MINH THÊM		0
+1	8	base	clean	18	speech	4.68	966	t0:21/224:448ms	từ đó lại sa đà vào nhiều nghịch cảnh đáng tiếc.	TỪ ĐÓ LẠI SA ĐÀ VÀO NHIỀU NGHỊCH CẢNH ĐÁNG TIẾC		0
+1	8	base	clean	19	speech	2.40	837	t0:13/224:298ms	cũng khiến cho họ dè dặt.	CŨNG KHIẾN CHO HỌ DÈ DẶT		0
+1	8	base	clean	20	speech	2.67	910	t0:20/224:382ms	âm thầm chắt chiu nuôi tôi khôn lớn.	ÂM THẦM CHẮT CHIU NUÔI TÔI KHÔN LỚN		0
+1	8	base	clean	21	speech	2.55	833	t0:17/224:336ms	việc một quyển tiểu huyết như thế.	VIỆC MỘT QUYỂN TIỂU THUYẾT NHƯ THẾ		0
+1	8	base	clean	22	speech	3.90	905	t0:22/224:411ms	con nhỏ mở cái túi rút đeo trên cổ.	CON NHỎ MỞ CÁI TÚI GÚT ĐEO TRÊN CỔ		0
+1	8	base	clean	23	speech	2.04	886	t0:15/224:388ms	của những thế lực hùng mạnh.	CỦA NHỮNG THẾ LỰC HÙNG MẠNH		0
+1	8	base	clean	24	speech	2.82	939	t0:16/224:436ms	mà do lối sống chui nhủi của chúng.	MÀ DO LỐI SỐNG CHUI NHỦI CỦA CHÚNG		0
+1	8	base	clean	25	speech	2.67	955	t0:14/224:454ms	cho những chuyến dã ngoại của du khách.	CHO NHỮNG CHUYẾN DÃ NGOẠI CỦA DU KHÁCH		0
+1	8	base	clean	26	speech	3.45	1080	t0:26/224:563ms	cây cổ thụ ấy bất chợt bị bệnh tật quật ngã.	CÂY CỔ THỤ ẤY BẤT CHỢT BỊ BỆNH TẬT QUẬT NGÃ		0
+1	8	base	clean	27	speech	2.28	840	t0:16/224:336ms	trứng mực quyến rũ các ngư dân.	TRỨNG MỰC QUYẾN RŨ CÁC NGƯ DÂN		0
+1	8	base	clean	28	speech	3.15	864	t0:19/224:368ms	sau khi đọc những thông tin trên báo.	SAU KHI ĐỌC NHỮNG THÔNG TIN TRÊN BÁO		0
+1	8	base	clean	29	speech	2.46	930	t0:21/224:430ms	sẽ làm tình trạng ói ọc của trẻ.	SẼ LÀM GIẢM TÌNH TRẠNG ÓI ỌC CỦA TRẺ		0
+1	8	base	clean	30	speech	2.97	1538	t0:16/224:1014ms	đó chứng tỏ rằng chúng ta đã già.	ĐÓ CHỨNG TỎ RẰNG CHÚNG TA ĐÃ GIÀ		0
+1	8	base	clean	31	speech	4.05	953	t0:19/224:448ms	không ai được ngược đãi các em vì các em học chậm.	KHÔNG AI ĐƯỢC NGƯỢC ĐÃI CÁC EM VÌ CÁC EM HỌC CHẬM		0
+1	8	base	clean	32	speech	3.45	945	t0:22/224:421ms	hơn là dẫn dắt các em theo chủ ý của giáo viên.	HƠN LÀ DẪN DẮT CÁC EM THEO CHỦ Ý CỦA GIÁO VIÊN		0
+1	8	base	clean	33	speech	4.02	1067	t0:31/224:561ms	cũng đều trong tư thế ngõ phố phố nhỏ vợ tôi ở đó.	CŨNG ĐỀU TRONG TƯ THẾ NGÕ NHỎ PHỐ NHỎ PHỞ TÔI Ở ĐÓ		0
+1	8	base	clean	34	speech	3.90	990	t0:26/224:483ms	đội nào thành tích càng cao thì quản lý càng khó.	ĐỘI NÀO THÀNH TÍCH CÀNG CAO THÌ QUẢN LÝ CÀNG KHÓ		0
+1	8	base	clean	35	speech	5.58	1181	t0:33/224:653ms	riêng ông nguyễn văn ba bị rổ đè gặp xỏ não chết ngay tại chỗ.	RIÊNG ÔNG NGUYỄN VĂN BA BỊ GỖ ĐÈ DẬP SỌ NÃO CHẾT NGAY TẠI CHỖ		0
+1	8	base	clean	36	speech	3.15	984	t0:25/224:470ms	và giáo dục con người trở thành việc luyện trí nhớ.	VÀ GIÁO DỤC CON NGƯỜI TRỞ THÀNH VIỆC LUYỆN TRÍ NHỚ		0
+1	8	base	clean	37	speech	3.81	937	t0:21/224:434ms	mong anh hãy hiểu cho em em thương nhớ và yêu anh nhiều.	MONG ANH HÃY HIỂU CHO EM EM THƯƠNG NHỚ VÀ YÊU ANH NHIỀU		0
+1	8	base	clean	38	speech	4.02	945	t0:23/224:439ms	chị gặng hỏi anh thề sống thề chết là không có.	CHỊ GẶN HỎI ANH THỀ SỐNG THỀ CHẾT LÀ KHÔNG CÓ		0
+1	8	base	clean	39	speech	2.40	907	t0:18/224:403ms	vì bạn có thể lấy cò từng phát một.	VÌ BẠN CÓ THỂ LẢY CÒ TỪNG PHÁT MỘT		0
+1	8	base	clean	40	speech	3.66	968	t0:26/224:465ms	những cơn gió mạnh và mưa đóng băng gây trơn trợt.	NHỮNG CƠN GIÓ MẠNH VÀ MƯA ĐÓNG BĂNG GÂY TRƠN TRỢT		0
+1	8	base	clean	41	speech	2.46	896	t0:19/224:388ms	cũng chẳng còn xúng xính quần áo mới.	CŨNG CHẲNG CÒN XÚNG XÍNH QUẦN ÁO MỚI		0
+1	8	base	clean	42	speech	1.74	705	t0:7/224:203ms	ông nhặt nó lên.	ÔNG NHẶT NÓ LÊN		0
+1	8	base	clean	43	speech	2.64	770	t0:12/224:275ms	râu ria đã ba ngày không cạo.	RÂU RIA ĐÃ BA NGÀY KHÔNG CẠO		0
+1	8	base	clean	44	speech	2.16	729	t0:10/224:232ms	những nhược điểm của mình.	NHỮNG NHƯỢC ĐIỂM CỦA MÌNH		0
+1	8	base	clean	45	speech	3.27	953	t0:22/224:454ms	và nếu bạn trót làm lộn xộn màn hình nền.	VÀ NẾU BẠN TRÓT LÀM LỘN XỘN MÀN HÌNH NỀN		0
+1	8	base	clean	46	speech	2.46	873	t0:18/224:372ms	bạn có thể khiển trách người lái xe.	BẠN CÓ THỂ KHIỂN TRÁCH NGƯỜI LÁI XE		0
+1	8	base	clean	47	speech	2.82	1156	t0:16/224:652ms	nga thi ấy càng nhìn nếp nga.	NGA KHI ẤY CÀNG THÌN NẾT NA		0
+1	8	base	clean	48	speech	3.15	932	t0:21/224:423ms	mà phải che cháy ở tạm bên hông nhà cha ruột.	MÀ PHẢI CHE CHÁI Ở TẠM BÊN HÔNG NHÀ CHA RUỘT		0
+1	8	base	clean	49	speech	2.31	790	t0:11/224:268ms	trả lại đất cho rừng.	TRẢ LẠI ĐẤT CHO RỪNG		0
+2	8	base	clean	0	speech	1.74	839	t0:10/224:311ms	trở nên thụ động.	TRỞ NÊN THỤ ĐỘNG		0
+2	8	base	clean	1	speech	1.89	828	t0:15/224:329ms	phù hợp với mọi cân nặng.	PHÙ HỢP CHO MỌI CÂN NẶNG		0
+2	8	base	clean	2	speech	2.94	866	t0:19/224:366ms	khi chẩm khỏi bệnh thì sẽ chém đầu.	KHI TRẪM KHỎI BỆNH THÌ SẼ CHÉM ĐẦU		0
+2	8	base	clean	3	speech	1.20	750	t0:5/224:248ms	bà nói.	BÀ NÓI		0
+2	8	base	clean	4	speech	4.05	1039	t0:30/224:532ms	hãy tưởng tượng rằng bạn là giám đốc dự án trong một công ty lớn.	HÃY TƯỞNG TƯỢNG RẰNG BẠN LÀ LÀ GIÁM ĐỐC DỰ ÁN TRONG MỘT CÔNG TY LỚN		0
+2	8	base	clean	5	speech	2.55	851	t0:17/224:351ms	đơn giản là tán gẫu với nhau.	ĐƠN GIẢN LÀ TÁN GẪU VỚI NHAU		0
+2	8	base	clean	6	speech	3.36	987	t0:26/224:489ms	hằng năm chúng ta thải ra hàng tỉ thiết bị điện tử.	HẰNG NĂM CHÚNG TA THẢI RA HÀNG TỈ THIẾT BỊ ĐIỆN TỬ		0
+2	8	base	clean	7	speech	2.25	751	t0:10/224:251ms	đừng để con sâu ăn.	ĐỪNG ĐỂ CON SÂU ĂN		0
+2	8	base	clean	8	speech	3.12	9103	t0:224/224:4697ms t0.2:224/224:3083ms t0.4:22/224:828ms	làm rầm rộp biển mây lau lách phất phờ.	LÀM RỜM RỢP BIỂN MÂY LAU LÁCH PHẤT PHƠ		0
+2	8	base	clean	9	speech	2.82	838	t0:16/224:328ms	khi bị công an họp cổ khẩn cấp.	KHI BỊ CÔNG AN THỘP CỔ KHẨN CẤP		0
+2	8	base	clean	10	speech	2.37	918	t0:21/224:422ms	nữ diễn viên xinh đẹp phạm băng băng.	NỮ DIỄN VIÊN XINH ĐẸP PHẠM BĂNG BĂNG		0
+2	8	base	clean	11	speech	3.33	908	t0:21/224:408ms	từ sự dư thừa quá mức của luồng tiền này.	TỪ SỰ DƯ THỪA QUÁ MỨC CỦA LUỒNG TIỀN NÀY		0
+2	8	base	clean	12	speech	4.05	948	t0:21/224:432ms	đơn vị mình không nghe ai nói gì chưa hẳn đã tốt.	ĐƠN VỊ MÌNH KHÔNG NGHE AI NÓI GÌ CHƯA HẲN ĐÃ TỐT		0
+2	8	base	clean	13	speech	3.45	916	t0:21/224:414ms	biên chế này nhà thanh gọi là an nam quốc nhạc.	BIÊN CHẾ NÀY NHÀ THANH GỌI LÀ AN NAM QUỐC NHẠC		0
+2	8	base	clean	14	speech	3.54	975	t0:26/224:474ms	điều này khó hơn khi bạn vào bàn tiệc toàn người xa lạ.	ĐIỀU NÀY KHÓ HƠN KHI BẠN VÀO BÀN TIỆC TOÀN NGƯỜI XA LẠ		0
+2	8	base	clean	15	speech	5.43	953	t0:25/224:453ms	cùng vợ ăn vội chén cơm thành lo ôm làm bài tập.	CÙNG VỢ ĂN VỘI CHÉN CƠM THÀNH LẠI LO ÔN BÀI LÀM BÀI TẬP		0
+2	8	base	clean	16	speech	4.08	911	t0:21/224:409ms	rồi mặc dù biết là ngớ ngẩn tôi cứ nói ra.	RỒI MẶC DÙ BIẾT LÀ NGỚ NGẨN TÔI CỨ NÓI RA		0
+2	8	base	clean	17	speech	3.63	962	t0:25/224:463ms	không nên chỉ dựa vào bài viết của bạn để thuyết minh thêm.	KHÔNG NÊN CHỈ DỰA VÀO BÀI VIẾT CỦA BẠN ĐỂ THUYẾT MINH THÊM		0
+2	8	base	clean	18	speech	4.68	894	t0:21/224:394ms	từ đó lại sa đà vào nhiều nghịch cảnh đáng tiếc.	TỪ ĐÓ LẠI SA ĐÀ VÀO NHIỀU NGHỊCH CẢNH ĐÁNG TIẾC		0
+2	8	base	clean	19	speech	2.40	768	t0:13/224:272ms	cũng khiến cho họ dè dặt.	CŨNG KHIẾN CHO HỌ DÈ DẶT		0
+2	8	base	clean	20	speech	2.67	877	t0:20/224:383ms	âm thầm chắt chiu nuôi tôi khôn lớn.	ÂM THẦM CHẮT CHIU NUÔI TÔI KHÔN LỚN		0
+2	8	base	clean	21	speech	2.55	827	t0:17/224:327ms	việc một quyển tiểu huyết như thế.	VIỆC MỘT QUYỂN TIỂU THUYẾT NHƯ THẾ		0
+2	8	base	clean	22	speech	3.90	908	t0:22/224:412ms	con nhỏ mở cái túi rút đeo trên cổ.	CON NHỎ MỞ CÁI TÚI GÚT ĐEO TRÊN CỔ		0
+2	8	base	clean	23	speech	2.04	868	t0:15/224:369ms	của những thế lực hùng mạnh.	CỦA NHỮNG THẾ LỰC HÙNG MẠNH		0
+2	8	base	clean	24	speech	2.82	921	t0:16/224:422ms	mà do lối sống chui nhủi của chúng.	MÀ DO LỐI SỐNG CHUI NHỦI CỦA CHÚNG		0
+2	8	base	clean	25	speech	2.67	948	t0:14/224:446ms	cho những chuyến dã ngoại của du khách.	CHO NHỮNG CHUYẾN DÃ NGOẠI CỦA DU KHÁCH		0
+2	8	base	clean	26	speech	3.45	1055	t0:26/224:538ms	cây cổ thụ ấy bất chợt bị bệnh tật quật ngã.	CÂY CỔ THỤ ẤY BẤT CHỢT BỊ BỆNH TẬT QUẬT NGÃ		0
+2	8	base	clean	27	speech	2.28	841	t0:16/224:334ms	trứng mực quyến rũ các ngư dân.	TRỨNG MỰC QUYẾN RŨ CÁC NGƯ DÂN		0
+2	8	base	clean	28	speech	3.15	871	t0:19/224:378ms	sau khi đọc những thông tin trên báo.	SAU KHI ĐỌC NHỮNG THÔNG TIN TRÊN BÁO		0
+2	8	base	clean	29	speech	2.46	890	t0:21/224:391ms	sẽ làm tình trạng ói ọc của trẻ.	SẼ LÀM GIẢM TÌNH TRẠNG ÓI ỌC CỦA TRẺ		0
+2	8	base	clean	30	speech	2.97	1489	t0:16/224:991ms	đó chứng tỏ rằng chúng ta đã già.	ĐÓ CHỨNG TỎ RẰNG CHÚNG TA ĐÃ GIÀ		0
+2	8	base	clean	31	speech	4.05	871	t0:19/224:368ms	không ai được ngược đãi các em vì các em học chậm.	KHÔNG AI ĐƯỢC NGƯỢC ĐÃI CÁC EM VÌ CÁC EM HỌC CHẬM		0
+2	8	base	clean	32	speech	3.45	920	t0:22/224:421ms	hơn là dẫn dắt các em theo chủ ý của giáo viên.	HƠN LÀ DẪN DẮT CÁC EM THEO CHỦ Ý CỦA GIÁO VIÊN		0
+2	8	base	clean	33	speech	4.02	1051	t0:31/224:553ms	cũng đều trong tư thế ngõ phố phố nhỏ vợ tôi ở đó.	CŨNG ĐỀU TRONG TƯ THẾ NGÕ NHỎ PHỐ NHỎ PHỞ TÔI Ở ĐÓ		0
+2	8	base	clean	34	speech	3.90	1001	t0:26/224:498ms	đội nào thành tích càng cao thì quản lý càng khó.	ĐỘI NÀO THÀNH TÍCH CÀNG CAO THÌ QUẢN LÝ CÀNG KHÓ		0
+2	8	base	clean	35	speech	5.58	1123	t0:33/224:623ms	riêng ông nguyễn văn ba bị rổ đè gặp xỏ não chết ngay tại chỗ.	RIÊNG ÔNG NGUYỄN VĂN BA BỊ GỖ ĐÈ DẬP SỌ NÃO CHẾT NGAY TẠI CHỖ		0
+2	8	base	clean	36	speech	3.15	950	t0:25/224:453ms	và giáo dục con người trở thành việc luyện trí nhớ.	VÀ GIÁO DỤC CON NGƯỜI TRỞ THÀNH VIỆC LUYỆN TRÍ NHỚ		0
+2	8	base	clean	37	speech	3.81	916	t0:21/224:411ms	mong anh hãy hiểu cho em em thương nhớ và yêu anh nhiều.	MONG ANH HÃY HIỂU CHO EM EM THƯƠNG NHỚ VÀ YÊU ANH NHIỀU		0
+2	8	base	clean	38	speech	4.02	922	t0:23/224:427ms	chị gặng hỏi anh thề sống thề chết là không có.	CHỊ GẶN HỎI ANH THỀ SỐNG THỀ CHẾT LÀ KHÔNG CÓ		0
+2	8	base	clean	39	speech	2.40	878	t0:18/224:376ms	vì bạn có thể lấy cò từng phát một.	VÌ BẠN CÓ THỂ LẢY CÒ TỪNG PHÁT MỘT		0
+2	8	base	clean	40	speech	3.66	978	t0:26/224:480ms	những cơn gió mạnh và mưa đóng băng gây trơn trợt.	NHỮNG CƠN GIÓ MẠNH VÀ MƯA ĐÓNG BĂNG GÂY TRƠN TRỢT		0
+2	8	base	clean	41	speech	2.46	860	t0:19/224:364ms	cũng chẳng còn xúng xính quần áo mới.	CŨNG CHẲNG CÒN XÚNG XÍNH QUẦN ÁO MỚI		0
+2	8	base	clean	42	speech	1.74	698	t0:7/224:198ms	ông nhặt nó lên.	ÔNG NHẶT NÓ LÊN		0
+2	8	base	clean	43	speech	2.64	751	t0:12/224:261ms	râu ria đã ba ngày không cạo.	RÂU RIA ĐÃ BA NGÀY KHÔNG CẠO		0
+2	8	base	clean	44	speech	2.16	722	t0:10/224:231ms	những nhược điểm của mình.	NHỮNG NHƯỢC ĐIỂM CỦA MÌNH		0
+2	8	base	clean	45	speech	3.27	941	t0:22/224:447ms	và nếu bạn trót làm lộn xộn màn hình nền.	VÀ NẾU BẠN TRÓT LÀM LỘN XỘN MÀN HÌNH NỀN		0
+2	8	base	clean	46	speech	2.46	863	t0:18/224:365ms	bạn có thể khiển trách người lái xe.	BẠN CÓ THỂ KHIỂN TRÁCH NGƯỜI LÁI XE		0
+2	8	base	clean	47	speech	2.82	1103	t0:16/224:605ms	nga thi ấy càng nhìn nếp nga.	NGA KHI ẤY CÀNG THÌN NẾT NA		0
+2	8	base	clean	48	speech	3.15	899	t0:21/224:395ms	mà phải che cháy ở tạm bên hông nhà cha ruột.	MÀ PHẢI CHE CHÁI Ở TẠM BÊN HÔNG NHÀ CHA RUỘT		0
+2	8	base	clean	49	speech	2.31	762	t0:11/224:265ms	trả lại đất cho rừng.	TRẢ LẠI ĐẤT CHO RỪNG		0
+2	6	base	clean	0	speech	1.74	855	t0:10/224:281ms	trở nên thụ động.	TRỞ NÊN THỤ ĐỘNG		0
+2	6	base	clean	1	speech	1.89	865	t0:15/224:301ms	phù hợp với mọi cân nặng.	PHÙ HỢP CHO MỌI CÂN NẶNG		0
+2	6	base	clean	2	speech	2.94	891	t0:19/224:336ms	khi chẩm khỏi bệnh thì sẽ chém đầu.	KHI TRẪM KHỎI BỆNH THÌ SẼ CHÉM ĐẦU		0
+2	6	base	clean	3	speech	1.20	789	t0:5/224:233ms	bà nói.	BÀ NÓI		0
+2	6	base	clean	4	speech	4.05	1040	t0:30/224:490ms	hãy tưởng tượng rằng bạn là giám đốc dự án trong một công ty lớn.	HÃY TƯỞNG TƯỢNG RẰNG BẠN LÀ LÀ GIÁM ĐỐC DỰ ÁN TRONG MỘT CÔNG TY LỚN		0
+2	6	base	clean	5	speech	2.55	883	t0:17/224:325ms	đơn giản là tán gẫu với nhau.	ĐƠN GIẢN LÀ TÁN GẪU VỚI NHAU		0
+2	6	base	clean	6	speech	3.36	1007	t0:26/224:452ms	hằng năm chúng ta thải ra hàng tỉ thiết bị điện tử.	HẰNG NĂM CHÚNG TA THẢI RA HÀNG TỈ THIẾT BỊ ĐIỆN TỬ		0
+2	6	base	clean	7	speech	2.25	772	t0:10/224:216ms	đừng để con sâu ăn.	ĐỪNG ĐỂ CON SÂU ĂN		0
+2	6	base	clean	8	speech	3.12	8175	t0:224/224:4087ms t0.2:224/224:2818ms t0.4:22/224:721ms	làm rầm rộp biển mây lau lách phất phờ.	LÀM RỜM RỢP BIỂN MÂY LAU LÁCH PHẤT PHƠ		0
+2	6	base	clean	9	speech	2.82	866	t0:16/224:298ms	khi bị công an họp cổ khẩn cấp.	KHI BỊ CÔNG AN THỘP CỔ KHẨN CẤP		0
+2	6	base	clean	10	speech	2.37	932	t0:21/224:375ms	nữ diễn viên xinh đẹp phạm băng băng.	NỮ DIỄN VIÊN XINH ĐẸP PHẠM BĂNG BĂNG		0
+2	6	base	clean	11	speech	3.33	922	t0:21/224:365ms	từ sự dư thừa quá mức của luồng tiền này.	TỪ SỰ DƯ THỪA QUÁ MỨC CỦA LUỒNG TIỀN NÀY		0
+2	6	base	clean	12	speech	4.05	949	t0:21/224:393ms	đơn vị mình không nghe ai nói gì chưa hẳn đã tốt.	ĐƠN VỊ MÌNH KHÔNG NGHE AI NÓI GÌ CHƯA HẲN ĐÃ TỐT		0
+2	6	base	clean	13	speech	3.45	943	t0:21/224:384ms	biên chế này nhà thanh gọi là an nam quốc nhạc.	BIÊN CHẾ NÀY NHÀ THANH GỌI LÀ AN NAM QUỐC NHẠC		0
+2	6	base	clean	14	speech	3.54	990	t0:26/224:434ms	điều này khó hơn khi bạn vào bàn tiệc toàn người xa lạ.	ĐIỀU NÀY KHÓ HƠN KHI BẠN VÀO BÀN TIỆC TOÀN NGƯỜI XA LẠ		0
+2	6	base	clean	15	speech	5.43	978	t0:25/224:423ms	cùng vợ ăn vội chén cơm thành lo ôm làm bài tập.	CÙNG VỢ ĂN VỘI CHÉN CƠM THÀNH LẠI LO ÔN BÀI LÀM BÀI TẬP		0
+2	6	base	clean	16	speech	4.08	934	t0:21/224:363ms	rồi mặc dù biết là ngớ ngẩn tôi cứ nói ra.	RỒI MẶC DÙ BIẾT LÀ NGỚ NGẨN TÔI CỨ NÓI RA		0
+2	6	base	clean	17	speech	3.63	977	t0:25/224:419ms	không nên chỉ dựa vào bài viết của bạn để thuyết minh thêm.	KHÔNG NÊN CHỈ DỰA VÀO BÀI VIẾT CỦA BẠN ĐỂ THUYẾT MINH THÊM		0
+2	6	base	clean	18	speech	4.68	922	t0:21/224:365ms	từ đó lại sa đà vào nhiều nghịch cảnh đáng tiếc.	TỪ ĐÓ LẠI SA ĐÀ VÀO NHIỀU NGHỊCH CẢNH ĐÁNG TIẾC		0
+2	6	base	clean	19	speech	2.40	810	t0:13/224:256ms	cũng khiến cho họ dè dặt.	CŨNG KHIẾN CHO HỌ DÈ DẶT		0
+2	6	base	clean	20	speech	2.67	900	t0:20/224:350ms	âm thầm chắt chiu nuôi tôi khôn lớn.	ÂM THẦM CHẮT CHIU NUÔI TÔI KHÔN LỚN		0
+2	6	base	clean	21	speech	2.55	861	t0:17/224:308ms	việc một quyển tiểu huyết như thế.	VIỆC MỘT QUYỂN TIỂU THUYẾT NHƯ THẾ		0
+2	6	base	clean	22	speech	3.90	948	t0:22/224:393ms	con nhỏ mở cái túi rút đeo trên cổ.	CON NHỎ MỞ CÁI TÚI GÚT ĐEO TRÊN CỔ		0
+2	6	base	clean	23	speech	2.04	902	t0:15/224:343ms	của những thế lực hùng mạnh.	CỦA NHỮNG THẾ LỰC HÙNG MẠNH		0
+2	6	base	clean	24	speech	2.82	937	t0:16/224:381ms	mà do lối sống chui nhủi của chúng.	MÀ DO LỐI SỐNG CHUI NHỦI CỦA CHÚNG		0
+2	6	base	clean	25	speech	2.67	951	t0:14/224:398ms	cho những chuyến dã ngoại của du khách.	CHO NHỮNG CHUYẾN DÃ NGOẠI CỦA DU KHÁCH		0
+2	6	base	clean	26	speech	3.45	1043	t0:26/224:489ms	cây cổ thụ ấy bất chợt bị bệnh tật quật ngã.	CÂY CỔ THỤ ẤY BẤT CHỢT BỊ BỆNH TẬT QUẬT NGÃ		0
+2	6	base	clean	27	speech	2.28	869	t0:16/224:312ms	trứng mực quyến rũ các ngư dân.	TRỨNG MỰC QUYẾN RŨ CÁC NGƯ DÂN		0
+2	6	base	clean	28	speech	3.15	891	t0:19/224:338ms	sau khi đọc những thông tin trên báo.	SAU KHI ĐỌC NHỮNG THÔNG TIN TRÊN BÁO		0
+2	6	base	clean	29	speech	2.46	934	t0:21/224:380ms	sẽ làm tình trạng ói ọc của trẻ.	SẼ LÀM GIẢM TÌNH TRẠNG ÓI ỌC CỦA TRẺ		0
+2	6	base	clean	30	speech	2.97	1452	t0:16/224:898ms	đó chứng tỏ rằng chúng ta đã già.	ĐÓ CHỨNG TỎ RẰNG CHÚNG TA ĐÃ GIÀ		0
+2	6	base	clean	31	speech	4.05	894	t0:19/224:335ms	không ai được ngược đãi các em vì các em học chậm.	KHÔNG AI ĐƯỢC NGƯỢC ĐÃI CÁC EM VÌ CÁC EM HỌC CHẬM		0
+2	6	base	clean	32	speech	3.45	935	t0:22/224:380ms	hơn là dẫn dắt các em theo chủ ý của giáo viên.	HƠN LÀ DẪN DẮT CÁC EM THEO CHỦ Ý CỦA GIÁO VIÊN		0
+2	6	base	clean	33	speech	4.02	1059	t0:31/224:505ms	cũng đều trong tư thế ngõ phố phố nhỏ vợ tôi ở đó.	CŨNG ĐỀU TRONG TƯ THẾ NGÕ NHỎ PHỐ NHỎ PHỞ TÔI Ở ĐÓ		0
+2	6	base	clean	34	speech	3.90	993	t0:26/224:431ms	đội nào thành tích càng cao thì quản lý càng khó.	ĐỘI NÀO THÀNH TÍCH CÀNG CAO THÌ QUẢN LÝ CÀNG KHÓ		0
+2	6	base	clean	35	speech	5.58	1139	t0:33/224:585ms	riêng ông nguyễn văn ba bị rổ đè gặp xỏ não chết ngay tại chỗ.	RIÊNG ÔNG NGUYỄN VĂN BA BỊ GỖ ĐÈ DẬP SỌ NÃO CHẾT NGAY TẠI CHỖ		0
+2	6	base	clean	36	speech	3.15	991	t0:25/224:418ms	và giáo dục con người trở thành việc luyện trí nhớ.	VÀ GIÁO DỤC CON NGƯỜI TRỞ THÀNH VIỆC LUYỆN TRÍ NHỚ		0
+2	6	base	clean	37	speech	3.81	938	t0:21/224:380ms	mong anh hãy hiểu cho em em thương nhớ và yêu anh nhiều.	MONG ANH HÃY HIỂU CHO EM EM THƯƠNG NHỚ VÀ YÊU ANH NHIỀU		0
+2	6	base	clean	38	speech	4.02	951	t0:23/224:393ms	chị gặng hỏi anh thề sống thề chết là không có.	CHỊ GẶN HỎI ANH THỀ SỐNG THỀ CHẾT LÀ KHÔNG CÓ		0
+2	6	base	clean	39	speech	2.40	906	t0:18/224:351ms	vì bạn có thể lấy cò từng phát một.	VÌ BẠN CÓ THỂ LẢY CÒ TỪNG PHÁT MỘT		0
+2	6	base	clean	40	speech	3.66	998	t0:26/224:440ms	những cơn gió mạnh và mưa đóng băng gây trơn trợt.	NHỮNG CƠN GIÓ MẠNH VÀ MƯA ĐÓNG BĂNG GÂY TRƠN TRỢT		0
+2	6	base	clean	41	speech	2.46	920	t0:19/224:347ms	cũng chẳng còn xúng xính quần áo mới.	CŨNG CHẲNG CÒN XÚNG XÍNH QUẦN ÁO MỚI		0
+2	6	base	clean	42	speech	1.74	759	t0:7/224:192ms	ông nhặt nó lên.	ÔNG NHẶT NÓ LÊN		0
+2	6	base	clean	43	speech	2.64	808	t0:12/224:255ms	râu ria đã ba ngày không cạo.	RÂU RIA ĐÃ BA NGÀY KHÔNG CẠO		0
+2	6	base	clean	44	speech	2.16	779	t0:10/224:220ms	những nhược điểm của mình.	NHỮNG NHƯỢC ĐIỂM CỦA MÌNH		0
+2	6	base	clean	45	speech	3.27	964	t0:22/224:408ms	và nếu bạn trót làm lộn xộn màn hình nền.	VÀ NẾU BẠN TRÓT LÀM LỘN XỘN MÀN HÌNH NỀN		0
+2	6	base	clean	46	speech	2.46	903	t0:18/224:348ms	bạn có thể khiển trách người lái xe.	BẠN CÓ THỂ KHIỂN TRÁCH NGƯỜI LÁI XE		0
+2	6	base	clean	47	speech	2.82	1122	t0:16/224:567ms	nga thi ấy càng nhìn nếp nga.	NGA KHI ẤY CÀNG THÌN NẾT NA		0
+2	6	base	clean	48	speech	3.15	935	t0:21/224:372ms	mà phải che cháy ở tạm bên hông nhà cha ruột.	MÀ PHẢI CHE CHÁI Ở TẠM BÊN HÔNG NHÀ CHA RUỘT		0
+2	6	base	clean	49	speech	2.31	805	t0:11/224:250ms	trả lại đất cho rừng.	TRẢ LẠI ĐẤT CHO RỪNG		0
+2	4	base	clean	0	speech	1.74	1011	t0:10/224:286ms	trở nên thụ động.	TRỞ NÊN THỤ ĐỘNG		0
+2	4	base	clean	1	speech	1.89	1192	t0:15/224:357ms	phù hợp với mọi cân nặng.	PHÙ HỢP CHO MỌI CÂN NẶNG		0
+2	4	base	clean	2	speech	2.94	1038	t0:19/224:333ms	khi chẩm khỏi bệnh thì sẽ chém đầu.	KHI TRẪM KHỎI BỆNH THÌ SẼ CHÉM ĐẦU		0
+2	4	base	clean	3	speech	1.20	938	t0:5/224:240ms	bà nói.	BÀ NÓI		0
+2	4	base	clean	4	speech	4.05	1163	t0:30/224:467ms	hãy tưởng tượng rằng bạn là giám đốc dự án trong một công ty lớn.	HÃY TƯỞNG TƯỢNG RẰNG BẠN LÀ LÀ GIÁM ĐỐC DỰ ÁN TRONG MỘT CÔNG TY LỚN		0
+2	4	base	clean	5	speech	2.55	1016	t0:17/224:323ms	đơn giản là tán gẫu với nhau.	ĐƠN GIẢN LÀ TÁN GẪU VỚI NHAU		0
+2	4	base	clean	6	speech	3.36	1127	t0:26/224:435ms	hằng năm chúng ta thải ra hàng tỉ thiết bị điện tử.	HẰNG NĂM CHÚNG TA THẢI RA HÀNG TỈ THIẾT BỊ ĐIỆN TỬ		0
+2	4	base	clean	7	speech	2.25	919	t0:10/224:224ms	đừng để con sâu ăn.	ĐỪNG ĐỂ CON SÂU ĂN		0
+2	4	base	clean	8	speech	3.12	7449	t0:224/224:3633ms t0.2:224/224:2421ms t0.4:22/224:700ms	làm rầm rộp biển mây lau lách phất phờ.	LÀM RỜM RỢP BIỂN MÂY LAU LÁCH PHẤT PHƠ		0
+2	4	base	clean	9	speech	2.82	1004	t0:16/224:301ms	khi bị công an họp cổ khẩn cấp.	KHI BỊ CÔNG AN THỘP CỔ KHẨN CẤP		0
+2	4	base	clean	10	speech	2.37	1059	t0:21/224:367ms	nữ diễn viên xinh đẹp phạm băng băng.	NỮ DIỄN VIÊN XINH ĐẸP PHẠM BĂNG BĂNG		0
+2	4	base	clean	11	speech	3.33	1058	t0:21/224:358ms	từ sự dư thừa quá mức của luồng tiền này.	TỪ SỰ DƯ THỪA QUÁ MỨC CỦA LUỒNG TIỀN NÀY		0
+2	4	base	clean	12	speech	4.05	1095	t0:21/224:404ms	đơn vị mình không nghe ai nói gì chưa hẳn đã tốt.	ĐƠN VỊ MÌNH KHÔNG NGHE AI NÓI GÌ CHƯA HẲN ĐÃ TỐT		0
+2	4	base	clean	13	speech	3.45	1078	t0:21/224:369ms	biên chế này nhà thanh gọi là an nam quốc nhạc.	BIÊN CHẾ NÀY NHÀ THANH GỌI LÀ AN NAM QUỐC NHẠC		0
+2	4	base	clean	14	speech	3.54	1110	t0:26/224:421ms	điều này khó hơn khi bạn vào bàn tiệc toàn người xa lạ.	ĐIỀU NÀY KHÓ HƠN KHI BẠN VÀO BÀN TIỆC TOÀN NGƯỜI XA LẠ		0
+2	4	base	clean	15	speech	5.43	1089	t0:25/224:403ms	cùng vợ ăn vội chén cơm thành lo ôm làm bài tập.	CÙNG VỢ ĂN VỘI CHÉN CƠM THÀNH LẠI LO ÔN BÀI LÀM BÀI TẬP		0
+2	4	base	clean	16	speech	4.08	1041	t0:21/224:359ms	rồi mặc dù biết là ngớ ngẩn tôi cứ nói ra.	RỒI MẶC DÙ BIẾT LÀ NGỚ NGẨN TÔI CỨ NÓI RA		0
+2	4	base	clean	17	speech	3.63	1087	t0:25/224:406ms	không nên chỉ dựa vào bài viết của bạn để thuyết minh thêm.	KHÔNG NÊN CHỈ DỰA VÀO BÀI VIẾT CỦA BẠN ĐỂ THUYẾT MINH THÊM		0
+2	4	base	clean	18	speech	4.68	1047	t0:21/224:362ms	từ đó lại sa đà vào nhiều nghịch cảnh đáng tiếc.	TỪ ĐÓ LẠI SA ĐÀ VÀO NHIỀU NGHỊCH CẢNH ĐÁNG TIẾC		0
+2	4	base	clean	19	speech	2.40	944	t0:13/224:261ms	cũng khiến cho họ dè dặt.	CŨNG KHIẾN CHO HỌ DÈ DẶT		0
+2	4	base	clean	20	speech	2.67	1047	t0:20/224:357ms	âm thầm chắt chiu nuôi tôi khôn lớn.	ÂM THẦM CHẮT CHIU NUÔI TÔI KHÔN LỚN		0
+2	4	base	clean	21	speech	2.55	990	t0:17/224:309ms	việc một quyển tiểu huyết như thế.	VIỆC MỘT QUYỂN TIỂU THUYẾT NHƯ THẾ		0
+2	4	base	clean	22	speech	3.90	1052	t0:22/224:371ms	con nhỏ mở cái túi rút đeo trên cổ.	CON NHỎ MỞ CÁI TÚI GÚT ĐEO TRÊN CỔ		0
+2	4	base	clean	23	speech	2.04	1021	t0:15/224:339ms	của những thế lực hùng mạnh.	CỦA NHỮNG THẾ LỰC HÙNG MẠNH		0
+2	4	base	clean	24	speech	2.82	1052	t0:16/224:374ms	mà do lối sống chui nhủi của chúng.	MÀ DO LỐI SỐNG CHUI NHỦI CỦA CHÚNG		0
+2	4	base	clean	25	speech	2.67	1060	t0:14/224:382ms	cho những chuyến dã ngoại của du khách.	CHO NHỮNG CHUYẾN DÃ NGOẠI CỦA DU KHÁCH		0
+2	4	base	clean	26	speech	3.45	1153	t0:26/224:474ms	cây cổ thụ ấy bất chợt bị bệnh tật quật ngã.	CÂY CỔ THỤ ẤY BẤT CHỢT BỊ BỆNH TẬT QUẬT NGÃ		0
+2	4	base	clean	27	speech	2.28	983	t0:16/224:305ms	trứng mực quyến rũ các ngư dân.	TRỨNG MỰC QUYẾN RŨ CÁC NGƯ DÂN		0
+2	4	base	clean	28	speech	3.15	1012	t0:19/224:334ms	sau khi đọc những thông tin trên báo.	SAU KHI ĐỌC NHỮNG THÔNG TIN TRÊN BÁO		0
+2	4	base	clean	29	speech	2.46	1032	t0:21/224:357ms	sẽ làm tình trạng ói ọc của trẻ.	SẼ LÀM GIẢM TÌNH TRẠNG ÓI ỌC CỦA TRẺ		0
+2	4	base	clean	30	speech	2.97	1533	t0:16/224:853ms	đó chứng tỏ rằng chúng ta đã già.	ĐÓ CHỨNG TỎ RẰNG CHÚNG TA ĐÃ GIÀ		0
+2	4	base	clean	31	speech	4.05	1006	t0:19/224:328ms	không ai được ngược đãi các em vì các em học chậm.	KHÔNG AI ĐƯỢC NGƯỢC ĐÃI CÁC EM VÌ CÁC EM HỌC CHẬM		0
+2	4	base	clean	32	speech	3.45	1047	t0:22/224:374ms	hơn là dẫn dắt các em theo chủ ý của giáo viên.	HƠN LÀ DẪN DẮT CÁC EM THEO CHỦ Ý CỦA GIÁO VIÊN		0
+2	4	base	clean	33	speech	4.02	1161	t0:31/224:483ms	cũng đều trong tư thế ngõ phố phố nhỏ vợ tôi ở đó.	CŨNG ĐỀU TRONG TƯ THẾ NGÕ NHỎ PHỐ NHỎ PHỞ TÔI Ở ĐÓ		0
+2	4	base	clean	34	speech	3.90	1099	t0:26/224:419ms	đội nào thành tích càng cao thì quản lý càng khó.	ĐỘI NÀO THÀNH TÍCH CÀNG CAO THÌ QUẢN LÝ CÀNG KHÓ		0
+2	4	base	clean	35	speech	5.58	1230	t0:33/224:554ms	riêng ông nguyễn văn ba bị rổ đè gặp xỏ não chết ngay tại chỗ.	RIÊNG ÔNG NGUYỄN VĂN BA BỊ GỖ ĐÈ DẬP SỌ NÃO CHẾT NGAY TẠI CHỖ		0
+2	4	base	clean	36	speech	3.15	1083	t0:25/224:407ms	và giáo dục con người trở thành việc luyện trí nhớ.	VÀ GIÁO DỤC CON NGƯỜI TRỞ THÀNH VIỆC LUYỆN TRÍ NHỚ		0
+2	4	base	clean	37	speech	3.81	1051	t0:21/224:374ms	mong anh hãy hiểu cho em em thương nhớ và yêu anh nhiều.	MONG ANH HÃY HIỂU CHO EM EM THƯƠNG NHỚ VÀ YÊU ANH NHIỀU		0
+2	4	base	clean	38	speech	4.02	1073	t0:23/224:386ms	chị gặng hỏi anh thề sống thề chết là không có.	CHỊ GẶN HỎI ANH THỀ SỐNG THỀ CHẾT LÀ KHÔNG CÓ		0
+2	4	base	clean	39	speech	2.40	1017	t0:18/224:341ms	vì bạn có thể lấy cò từng phát một.	VÌ BẠN CÓ THỂ LẢY CÒ TỪNG PHÁT MỘT		0
+2	4	base	clean	40	speech	3.66	1096	t0:26/224:417ms	những cơn gió mạnh và mưa đóng băng gây trơn trợt.	NHỮNG CƠN GIÓ MẠNH VÀ MƯA ĐÓNG BĂNG GÂY TRƠN TRỢT		0
+2	4	base	clean	41	speech	2.46	1005	t0:19/224:331ms	cũng chẳng còn xúng xính quần áo mới.	CŨNG CHẲNG CÒN XÚNG XÍNH QUẦN ÁO MỚI		0
+2	4	base	clean	42	speech	1.74	873	t0:7/224:198ms	ông nhặt nó lên.	ÔNG NHẶT NÓ LÊN		0
+2	4	base	clean	43	speech	2.64	918	t0:12/224:245ms	râu ria đã ba ngày không cạo.	RÂU RIA ĐÃ BA NGÀY KHÔNG CẠO		0
+2	4	base	clean	44	speech	2.16	913	t0:10/224:238ms	những nhược điểm của mình.	NHỮNG NHƯỢC ĐIỂM CỦA MÌNH		0
+2	4	base	clean	45	speech	3.27	1180	t0:22/224:405ms	và nếu bạn trót làm lộn xộn màn hình nền.	VÀ NẾU BẠN TRÓT LÀM LỘN XỘN MÀN HÌNH NỀN		0
+2	4	base	clean	46	speech	2.46	1003	t0:18/224:327ms	bạn có thể khiển trách người lái xe.	BẠN CÓ THỂ KHIỂN TRÁCH NGƯỜI LÁI XE		0
+2	4	base	clean	47	speech	2.82	1199	t0:16/224:524ms	nga thi ấy càng nhìn nếp nga.	NGA KHI ẤY CÀNG THÌN NẾT NA		0
+2	4	base	clean	48	speech	3.15	1041	t0:21/224:363ms	mà phải che cháy ở tạm bên hông nhà cha ruột.	MÀ PHẢI CHE CHÁI Ở TẠM BÊN HÔNG NHÀ CHA RUỘT		0
+2	4	base	clean	49	speech	2.31	921	t0:11/224:244ms	trả lại đất cho rừng.	TRẢ LẠI ĐẤT CHO RỪNG		0
+2	0	base	clean	0	speech	1.74	988	t0:10/224:285ms	trở nên thụ động.	TRỞ NÊN THỤ ĐỘNG		0
+2	0	base	clean	1	speech	1.89	999	t0:15/224:317ms	phù hợp với mọi cân nặng.	PHÙ HỢP CHO MỌI CÂN NẶNG		0
+2	0	base	clean	2	speech	2.94	1013	t0:19/224:331ms	khi chẩm khỏi bệnh thì sẽ chém đầu.	KHI TRẪM KHỎI BỆNH THÌ SẼ CHÉM ĐẦU		0
+2	0	base	clean	3	speech	1.20	910	t0:5/224:234ms	bà nói.	BÀ NÓI		0
+2	0	base	clean	4	speech	4.05	1158	t0:30/224:471ms	hãy tưởng tượng rằng bạn là giám đốc dự án trong một công ty lớn.	HÃY TƯỞNG TƯỢNG RẰNG BẠN LÀ LÀ GIÁM ĐỐC DỰ ÁN TRONG MỘT CÔNG TY LỚN		0
+2	0	base	clean	5	speech	2.55	1001	t0:17/224:325ms	đơn giản là tán gẫu với nhau.	ĐƠN GIẢN LÀ TÁN GẪU VỚI NHAU		0
+2	0	base	clean	6	speech	3.36	1102	t0:26/224:427ms	hằng năm chúng ta thải ra hàng tỉ thiết bị điện tử.	HẰNG NĂM CHÚNG TA THẢI RA HÀNG TỈ THIẾT BỊ ĐIỆN TỬ		0
+2	0	base	clean	7	speech	2.25	895	t0:10/224:220ms	đừng để con sâu ăn.	ĐỪNG ĐỂ CON SÂU ĂN		0
+2	0	base	clean	8	speech	3.12	7418	t0:224/224:3600ms t0.2:224/224:2442ms t0.4:22/224:704ms	làm rầm rộp biển mây lau lách phất phờ.	LÀM RỜM RỢP BIỂN MÂY LAU LÁCH PHẤT PHƠ		0
+2	0	base	clean	9	speech	2.82	986	t0:16/224:299ms	khi bị công an họp cổ khẩn cấp.	KHI BỊ CÔNG AN THỘP CỔ KHẨN CẤP		0
+2	0	base	clean	10	speech	2.37	1054	t0:21/224:368ms	nữ diễn viên xinh đẹp phạm băng băng.	NỮ DIỄN VIÊN XINH ĐẸP PHẠM BĂNG BĂNG		0
+2	0	base	clean	11	speech	3.33	1036	t0:21/224:354ms	từ sự dư thừa quá mức của luồng tiền này.	TỪ SỰ DƯ THỪA QUÁ MỨC CỦA LUỒNG TIỀN NÀY		0
+2	0	base	clean	12	speech	4.05	1076	t0:21/224:393ms	đơn vị mình không nghe ai nói gì chưa hẳn đã tốt.	ĐƠN VỊ MÌNH KHÔNG NGHE AI NÓI GÌ CHƯA HẲN ĐÃ TỐT		0
+2	0	base	clean	13	speech	3.45	1056	t0:21/224:378ms	biên chế này nhà thanh gọi là an nam quốc nhạc.	BIÊN CHẾ NÀY NHÀ THANH GỌI LÀ AN NAM QUỐC NHẠC		0
+2	0	base	clean	14	speech	3.54	1103	t0:26/224:421ms	điều này khó hơn khi bạn vào bàn tiệc toàn người xa lạ.	ĐIỀU NÀY KHÓ HƠN KHI BẠN VÀO BÀN TIỆC TOÀN NGƯỜI XA LẠ		0
+2	0	base	clean	15	speech	5.43	1089	t0:25/224:409ms	cùng vợ ăn vội chén cơm thành lo ôm làm bài tập.	CÙNG VỢ ĂN VỘI CHÉN CƠM THÀNH LẠI LO ÔN BÀI LÀM BÀI TẬP		0
+2	0	base	clean	16	speech	4.08	1044	t0:21/224:360ms	rồi mặc dù biết là ngớ ngẩn tôi cứ nói ra.	RỒI MẶC DÙ BIẾT LÀ NGỚ NGẨN TÔI CỨ NÓI RA		0
+2	0	base	clean	17	speech	3.63	1092	t0:25/224:408ms	không nên chỉ dựa vào bài viết của bạn để thuyết minh thêm.	KHÔNG NÊN CHỈ DỰA VÀO BÀI VIẾT CỦA BẠN ĐỂ THUYẾT MINH THÊM		0
+2	0	base	clean	18	speech	4.68	1041	t0:21/224:359ms	từ đó lại sa đà vào nhiều nghịch cảnh đáng tiếc.	TỪ ĐÓ LẠI SA ĐÀ VÀO NHIỀU NGHỊCH CẢNH ĐÁNG TIẾC		0
+2	0	base	clean	19	speech	2.40	940	t0:13/224:260ms	cũng khiến cho họ dè dặt.	CŨNG KHIẾN CHO HỌ DÈ DẶT		0
+2	0	base	clean	20	speech	2.67	1283	t0:20/224:504ms	âm thầm chắt chiu nuôi tôi khôn lớn.	ÂM THẦM CHẮT CHIU NUÔI TÔI KHÔN LỚN		0
+2	0	base	clean	21	speech	2.55	996	t0:17/224:312ms	việc một quyển tiểu huyết như thế.	VIỆC MỘT QUYỂN TIỂU THUYẾT NHƯ THẾ		0
+2	0	base	clean	22	speech	3.90	1055	t0:22/224:374ms	con nhỏ mở cái túi rút đeo trên cổ.	CON NHỎ MỞ CÁI TÚI GÚT ĐEO TRÊN CỔ		0
+2	0	base	clean	23	speech	2.04	1015	t0:15/224:335ms	của những thế lực hùng mạnh.	CỦA NHỮNG THẾ LỰC HÙNG MẠNH		0
+2	0	base	clean	24	speech	2.82	1056	t0:16/224:376ms	mà do lối sống chui nhủi của chúng.	MÀ DO LỐI SỐNG CHUI NHỦI CỦA CHÚNG		0
+2	0	base	clean	25	speech	2.67	1071	t0:14/224:389ms	cho những chuyến dã ngoại của du khách.	CHO NHỮNG CHUYẾN DÃ NGOẠI CỦA DU KHÁCH		0
+2	0	base	clean	26	speech	3.45	1151	t0:26/224:471ms	cây cổ thụ ấy bất chợt bị bệnh tật quật ngã.	CÂY CỔ THỤ ẤY BẤT CHỢT BỊ BỆNH TẬT QUẬT NGÃ		0
+2	0	base	clean	27	speech	2.28	988	t0:16/224:308ms	trứng mực quyến rũ các ngư dân.	TRỨNG MỰC QUYẾN RŨ CÁC NGƯ DÂN		0
+2	0	base	clean	28	speech	3.15	1023	t0:19/224:334ms	sau khi đọc những thông tin trên báo.	SAU KHI ĐỌC NHỮNG THÔNG TIN TRÊN BÁO		0
+2	0	base	clean	29	speech	2.46	1049	t0:21/224:363ms	sẽ làm tình trạng ói ọc của trẻ.	SẼ LÀM GIẢM TÌNH TRẠNG ÓI ỌC CỦA TRẺ		0
+2	0	base	clean	30	speech	2.97	1538	t0:16/224:851ms	đó chứng tỏ rằng chúng ta đã già.	ĐÓ CHỨNG TỎ RẰNG CHÚNG TA ĐÃ GIÀ		0
+2	0	base	clean	31	speech	4.05	1017	t0:19/224:331ms	không ai được ngược đãi các em vì các em học chậm.	KHÔNG AI ĐƯỢC NGƯỢC ĐÃI CÁC EM VÌ CÁC EM HỌC CHẬM		0
+2	0	base	clean	32	speech	3.45	1058	t0:22/224:374ms	hơn là dẫn dắt các em theo chủ ý của giáo viên.	HƠN LÀ DẪN DẮT CÁC EM THEO CHỦ Ý CỦA GIÁO VIÊN		0
+2	0	base	clean	33	speech	4.02	1168	t0:31/224:484ms	cũng đều trong tư thế ngõ phố phố nhỏ vợ tôi ở đó.	CŨNG ĐỀU TRONG TƯ THẾ NGÕ NHỎ PHỐ NHỎ PHỞ TÔI Ở ĐÓ		0
+2	0	base	clean	34	speech	3.90	1109	t0:26/224:423ms	đội nào thành tích càng cao thì quản lý càng khó.	ĐỘI NÀO THÀNH TÍCH CÀNG CAO THÌ QUẢN LÝ CÀNG KHÓ		0
+2	0	base	clean	35	speech	5.58	1241	t0:33/224:554ms	riêng ông nguyễn văn ba bị rổ đè gặp xỏ não chết ngay tại chỗ.	RIÊNG ÔNG NGUYỄN VĂN BA BỊ GỖ ĐÈ DẬP SỌ NÃO CHẾT NGAY TẠI CHỖ		0
+2	0	base	clean	36	speech	3.15	1095	t0:25/224:410ms	và giáo dục con người trở thành việc luyện trí nhớ.	VÀ GIÁO DỤC CON NGƯỜI TRỞ THÀNH VIỆC LUYỆN TRÍ NHỚ		0
+2	0	base	clean	37	speech	3.81	1053	t0:21/224:373ms	mong anh hãy hiểu cho em em thương nhớ và yêu anh nhiều.	MONG ANH HÃY HIỂU CHO EM EM THƯƠNG NHỚ VÀ YÊU ANH NHIỀU		0
+2	0	base	clean	38	speech	4.02	1111	t0:23/224:420ms	chị gặng hỏi anh thề sống thề chết là không có.	CHỊ GẶN HỎI ANH THỀ SỐNG THỀ CHẾT LÀ KHÔNG CÓ		0
+2	0	base	clean	39	speech	2.40	1038	t0:18/224:353ms	vì bạn có thể lấy cò từng phát một.	VÌ BẠN CÓ THỂ LẢY CÒ TỪNG PHÁT MỘT		0
+2	0	base	clean	40	speech	3.66	1125	t0:26/224:428ms	những cơn gió mạnh và mưa đóng băng gây trơn trợt.	NHỮNG CƠN GIÓ MẠNH VÀ MƯA ĐÓNG BĂNG GÂY TRƠN TRỢT		0
+2	0	base	clean	41	speech	2.46	1123	t0:19/224:421ms	cũng chẳng còn xúng xính quần áo mới.	CŨNG CHẲNG CÒN XÚNG XÍNH QUẦN ÁO MỚI		0
+2	0	base	clean	42	speech	1.74	961	t0:7/224:226ms	ông nhặt nó lên.	ÔNG NHẶT NÓ LÊN		0
+2	0	base	clean	43	speech	2.64	957	t0:12/224:258ms	râu ria đã ba ngày không cạo.	RÂU RIA ĐÃ BA NGÀY KHÔNG CẠO		0
+2	0	base	clean	44	speech	2.16	987	t0:10/224:271ms	những nhược điểm của mình.	NHỮNG NHƯỢC ĐIỂM CỦA MÌNH		0
+2	0	base	clean	45	speech	3.27	1256	t0:22/224:507ms	và nếu bạn trót làm lộn xộn màn hình nền.	VÀ NẾU BẠN TRÓT LÀM LỘN XỘN MÀN HÌNH NỀN		0
+2	0	base	clean	46	speech	2.46	1112	t0:18/224:377ms	bạn có thể khiển trách người lái xe.	BẠN CÓ THỂ KHIỂN TRÁCH NGƯỜI LÁI XE		0
+2	0	base	clean	47	speech	2.82	1310	t0:16/224:567ms	nga thi ấy càng nhìn nếp nga.	NGA KHI ẤY CÀNG THÌN NẾT NA		0
+2	0	base	clean	48	speech	3.15	1103	t0:21/224:372ms	mà phải che cháy ở tạm bên hông nhà cha ruột.	MÀ PHẢI CHE CHÁI Ở TẠM BÊN HÔNG NHÀ CHA RUỘT		0
+2	0	base	clean	49	speech	2.31	941	t0:11/224:249ms	trả lại đất cho rừng.	TRẢ LẠI ĐẤT CHO RỪNG		0

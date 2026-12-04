@@ -1,0 +1,9 @@
+round,setting,corpus,noise,model,prompt,vad,filter,decode,snr_db,n_utts,wer,cer,asr_ms_mean,asr_ms_p95,asr_rtf,load_s,vad_extra_segs,vad_false_triggers,ghost_texts,asr_ms_max,noise_segs,noise_asr_ms_mean,noise_asr_ms_p95,noise_asr_ms_max,fallback_segs,noise_fallback_segs,noise_redecodes,cap_hits,max_tok_per_s,asr_ms_p50,noise_asr_ms_p50,redecodes,budget_skips,noise_budget_skips,t0_rejected,noise_t0_rejected,trunc_rejected,all_truncated,noise_all_truncated,asr_threads
+1,0 (CTranslate2 default),vivos,-,phowhisper-small,off,silero,on,base,clean,50,0.0546,0.0253,1180,1249,0.381,0.4,0,0,0,7678,0,0,0,0,1,0,0,1,8.86,1042,0,2,0,0,0,0,0,0,0,4
+1,4,vivos,-,phowhisper-small,off,silero,on,base,clean,50,0.0546,0.0253,1213,1226,0.392,0.3,0,0,0,8033,0,0,0,0,1,0,0,1,8.86,1074,0,2,0,0,0,0,0,0,0,4
+1,6,vivos,-,phowhisper-small,off,silero,on,base,clean,50,0.0546,0.0253,1066,1113,0.344,0.3,0,0,0,8118,0,0,0,0,1,0,0,1,8.86,919,0,2,0,0,0,0,0,0,0,6
+1,8,vivos,-,phowhisper-small,off,silero,on,base,clean,50,0.0546,0.0253,1100,1170,0.355,0.3,0,0,0,9543,0,0,0,0,1,0,0,1,8.86,931,0,2,0,0,0,0,0,0,0,8
+2,8,vivos,-,phowhisper-small,off,silero,on,base,clean,50,0.0546,0.0253,1074,1114,0.347,0.3,0,0,0,9103,0,0,0,0,1,0,0,1,8.86,908,0,2,0,0,0,0,0,0,0,8
+2,6,vivos,-,phowhisper-small,off,silero,on,base,clean,50,0.0546,0.0253,1080,1132,0.349,0.3,0,0,0,8175,0,0,0,0,1,0,0,1,8.86,934,0,2,0,0,0,0,0,0,0,6
+2,4,vivos,-,phowhisper-small,off,silero,on,base,clean,50,0.0546,0.0253,1186,1216,0.383,0.3,0,0,0,7449,0,0,0,0,1,0,0,1,8.86,1049,0,2,0,0,0,0,0,0,0,4
+2,0 (CTranslate2 default),vivos,-,phowhisper-small,off,silero,on,base,clean,50,0.0546,0.0253,1200,1298,0.387,0.4,0,0,0,7418,0,0,0,0,1,0,0,1,8.86,1056,0,2,0,0,0,0,0,0,0,4
