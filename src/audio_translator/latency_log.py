@@ -21,6 +21,9 @@ DROPPED = "dropped"
 STAMPS = ["speech_start", "speech_end", "segmented", "asr_start", "asr_end", "mt_start", "restored",
           "mt_end", "tts_start", "tts_end", "first_audio_out"]
 SESSION_FIELDS = ["asr_model", "asr_decode", "asr_anti_stall", "vad", "asr_filter", "restore", "translator"]
+# Session fields added later go after every other column, so rows appended to an older log keep its
+# columns in place. asr_threads: CPU threads of the Whisper model (WhisperASR.threads).
+LATE_SESSION_FIELDS = ["asr_threads"]
 # (column, end stamp, start stamps: the first present one is used)
 DURATIONS = [
     ("segment_ms", "segmented", ("speech_end",)),
@@ -42,7 +45,7 @@ COLUMNS = (["wall_time", "session_id", "segment_id", "status", "reason", "detail
             "health_reasons", "glossary",
             *SESSION_FIELDS,
             "forced_cut", "audio_s", "n_words_vi", "n_words_en", *STAMPS, *(d[0] for d in DURATIONS),
-            "text_vi", "text_en"])
+            "text_vi", "text_en", *LATE_SESSION_FIELDS])
 
 
 def durations(ts: dict[str, float]) -> dict[str, float]:
@@ -77,7 +80,7 @@ class LatencyLog:
         row = {"wall_time": datetime.now().isoformat(timespec="milliseconds"), "session_id": session_id,
                "segment_id": segment_id, "status": status, "reason": reason, "detail": detail,
                "health_max": health_max, "health_reason": health_reason, "health_reasons": health_reasons, "glossary": glossary,
-               **{k: session.get(k, "") for k in SESSION_FIELDS},
+               **{k: session.get(k, "") for k in (*SESSION_FIELDS, *LATE_SESSION_FIELDS)},
                "forced_cut": "" if forced_cut is None else int(bool(forced_cut)),
                "audio_s": "" if audio_s is None else f"{audio_s:.3f}",
                "n_words_vi": len(text_vi.split()) if text_vi else 0,

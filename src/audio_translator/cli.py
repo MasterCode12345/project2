@@ -33,6 +33,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--asr-filter", action=argparse.BooleanOptionalAction, default=Settings().asr_filter,
                    help="drop Whisper segments with low confidence or a known Vietnamese hallucination, "
                         "and write decoding loops once (default: on)")
+    p.add_argument("--asr-threads", type=asr_threads_arg, default=Settings().asr_threads, metavar="N",
+                   help=ASR_THREADS_HELP)
     p.add_argument("--asr-anti-stall", default="off", choices=list(ANTI_STALL_PRESETS),
                    help="experimental, default off: bounded decoding against ASR stalls (c4a: real-token cap, a "
                         "truncated attempt is retried; c4b: also a looping temperature-0 one); see plan-asr-anti-stall.md")
@@ -66,6 +68,20 @@ def build_parser() -> argparse.ArgumentParser:
                    help=f"skip suppression above this input SNR in dB, or 'none' to always "
                         f"suppress (default: {d.ns_gate_snr_db})")
     return p
+
+
+ASR_THREADS_HELP = ("CPU threads of the Whisper model (default 0 = CTranslate2's own choice, 4); "
+                    "the count used is in the latency log")
+
+
+def asr_threads_arg(text: str) -> int:
+    """``--asr-threads`` (CLI and GUI)."""
+    from .asr import parse_asr_threads
+
+    try:
+        return parse_asr_threads(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
 
 
 def _pre_roll_ms(text: str) -> int:
@@ -162,7 +178,7 @@ def main(argv: list[str] | None = None, orchestrator_factory=None) -> int:
     from .orchestrator import Orchestrator
 
     settings = Settings(input_device=args.input, output_device=args.output, model_size=args.model,
-                        asr_initial_prompt=args.asr_prompt, asr_filter=args.asr_filter,
+                        asr_initial_prompt=args.asr_prompt, asr_filter=args.asr_filter, asr_threads=args.asr_threads,
                         **ANTI_STALL_PRESETS[args.asr_anti_stall],
                         **glossary_settings(args),
                         vad_backend=args.vad, silero_threshold=args.silero_threshold, pre_roll_ms=args.pre_roll_ms,

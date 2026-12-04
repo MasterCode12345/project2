@@ -69,6 +69,11 @@ class Settings:
     asr_fallback_model: str | None = "small"
     asr_device: str = "cpu"
     compute_type: str = "int8"
+    # CTranslate2 CPU threads of the Whisper model (--asr-threads): 0 = CTranslate2's own default (4,
+    # or OMP_NUM_THREADS), as always; N = N. Kept at 0 after the perf/m6 bench (M6: 6-8 threads only
+    # 12-13 % faster). The restoration and MT models keep CTranslate2's default too. The count
+    # really used goes to the latency log (asr_threads).
+    asr_threads: int = 0
     beam_size: int = 5
     # Whisper initial_prompt (decoder priming text), e.g. a Vietnamese sentence
     # with full diacritics. None = no prompt; measure with eval/asr_bench.py.

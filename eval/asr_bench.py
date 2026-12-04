@@ -63,7 +63,8 @@ COLUMNS = ["corpus", "noise", "model", "prompt", "vad", "filter", "decode", "snr
            "ghost_texts", "asr_ms_max", "noise_segs", "noise_asr_ms_mean", "noise_asr_ms_p95", "noise_asr_ms_max",
            "fallback_segs", "noise_fallback_segs", "noise_redecodes", "cap_hits", "max_tok_per_s",
            "asr_ms_p50", "noise_asr_ms_p50", "redecodes", "budget_skips", "noise_budget_skips",
-           "t0_rejected", "noise_t0_rejected", "trunc_rejected", "all_truncated", "noise_all_truncated"]
+           "t0_rejected", "noise_t0_rejected", "trunc_rejected", "all_truncated", "noise_all_truncated",
+           "asr_threads"]
 # Decoding columns (bounded decoding, plan-speaker-indicator.md), from DecodeProbe (one entry per
 # CTranslate2 generate call = one decoding attempt): ``decode`` = the variant label;
 # ``asr_ms_max`` over scored speech segments; ``noise_*`` = ASR time over every segment of the
@@ -327,7 +328,7 @@ def bench_model(utts, noises, asr, make_vad: Callable, *, corpus: str, noise_nam
               "n_utts": len(utts), "wer": f"{wer:.4f}", "cer": f"{cer:.4f}", "asr_ms_mean": f"{mean_ms:.0f}",
               "asr_ms_p95": f"{p95_ms:.0f}", "asr_rtf": f"{rtf:.3f}", "load_s": f"{load_s:.1f}",
               "vad_extra_segs": extra, "vad_false_triggers": false_triggers, "ghost_texts": ghosts,
-              **decode_stats(scored, noise_calls)})
+              "asr_threads": getattr(asr, "threads", ""), **decode_stats(scored, noise_calls)})
 
 
 def run(utts, noises, models: list[str], make_asr: Callable[[str], object], make_vad: Callable, *,
@@ -380,6 +381,15 @@ def _snrs(text: str) -> list[float | None]:
     return out
 
 
+def _asr_threads(text: str) -> int:
+    from audio_translator.asr import parse_asr_threads
+
+    try:
+        return parse_asr_threads(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
+
+
 def decode_label(per_s: float | None, base: int, temps: tuple[float, ...] | None, fallback_per_s=None,
                  first_min=None, budget_s=None, tail=False, reject="") -> str:
     from audio_translator.asr import decode_label as label
@@ -429,6 +439,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reject-loop-t0", action="store_true",
                    help="anti-stall (C3b): retry when the temperature-0 text has a dot run or a repeated 4-word group")
     p.add_argument("--decode-label", default=None, help="value of the decode column (default: derived)")
+    p.add_argument("--asr-threads", type=_asr_threads, default=0, metavar="N",
+                   help="CTranslate2 CPU threads of the model (0 = CTranslate2's default, as the app); "
+                        "the real count goes to the asr_threads column")
     p.add_argument("--segments-out", type=Path, default=None,
                    help="also write one TSV row per ASR segment: time, decoding attempts, text, reference")
     p.add_argument("--out", type=Path, default=Path("asr_bench.csv"), help="CSV output path")
@@ -496,7 +509,8 @@ def main(argv: list[str] | None = None) -> int:
         from audio_translator.asr import WhisperASR
 
         def make_asr(name):
-            return WhisperASR(name, language="vi", beam_size=args.beam_size, max_tokens_per_s=args.max_tokens_per_s,
+            return WhisperASR(name, language="vi", beam_size=args.beam_size, cpu_threads=args.asr_threads,
+                              max_tokens_per_s=args.max_tokens_per_s,
                               max_tokens_base=args.max_tokens_base, temperatures=temps,
                               fallback_max_tokens_per_s=args.fallback_max_tokens_per_s,
                               first_min_tokens=args.first_min_tokens, decode_budget_s=args.decode_budget_s,

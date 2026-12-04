@@ -221,6 +221,7 @@ class Orchestrator:
         s = self.settings
         return WhisperASR(name, language=s.source_lang, device=s.asr_device,
                           compute_type=s.compute_type, beam_size=s.beam_size,
+                          cpu_threads=s.asr_threads,
                           initial_prompt=s.asr_initial_prompt, segment_filter=filter_from_settings(s),
                           **decoding_from_settings(s))
 
@@ -655,6 +656,7 @@ class Orchestrator:
             "asr_decode": getattr(asr, "decode", ""),  # bounded decoding in use (base = off)
             # off / c4a / c4b / custom from the model's real state (a preset only with its limiter attached)
             "asr_anti_stall": getattr(asr, "anti_stall", ""),
+            "asr_threads": getattr(asr, "threads", ""),  # CPU threads the loaded model decodes with
             "vad": s.vad_backend if self._vad_factory is None else "injected",
             "asr_filter": "on" if filt is not None else ("off" if hasattr(asr, "segment_filter") else ""),
             "restore": restore,
