@@ -1,0 +1,582 @@
+# Số liệu cho báo cáo cuối kỳ
+
+Tài liệu này gom mọi số đã đo của đồ án (dịch giọng nói Việt → Anh trực tiếp trong cuộc gọi) vào một chỗ, để viết báo cáo cuối kỳ.
+- Chỉ tổng hợp số đã có, không chạy lại bench nào. Tổng hợp ngày 04/12/2026, nhánh `docs/report-numbers`, tách từ main `6335ee0`.
+- Chỗ nào hai file cho số khác nhau thì ghi ở mục 8.
+
+## 0. Cách đọc
+
+- **Nguồn** của mỗi số là một trong ba loại:
+  - file trong `results/` (có trong repo);
+  - plan trong `_bmad-output/initiative-audio-translator/` (dưới đây chỉ ghi tên file `plan-….md`);
+  - log của app thật trong `~/gr2_manual/`. Các log này **nằm ngoài repo** vì chứa nguyên văn lời nói; repo chỉ chứa số tổng hợp.
+- **Ngày đo:**
+  - bench: ngày commit file kết quả (`git log`); bench chạy cùng ngày hoặc ngay trước đó;
+  - log app thật: ngày giờ trong tên file, hoặc ngày sửa file nếu tên không có giờ.
+- **Máy:** M1 = MacBook Pro M1 8 GB, M6 = MacBook Pro M6 24 GB (mục 1.1). Mọi số trước 04/12/2026 đo trên M1. Mọi số ngày 04/12/2026 đo trên M6.
+- **Seed:**
+  - *Seed dữ liệu 0:* câu, file nhiễu và đoạn nhiễu được chọn bằng bộ sinh số ngẫu nhiên với seed 0.
+  - *Decoder có seed:* lượt giải mã lại ở temperature > 0 của Whisper là lấy mẫu ngẫu nhiên. Từ 10/11/2026 bench gọi `seed_decoder(seed + k)` để cố định nó.
+  - Các bench trước 10/11 (denoise 31/10, asr 01/11, guard 09/11) **không** cố định decoder, nên các ô có nhiễu có thể ra số khác khi chạy lại (mục 8).
+  - `mt_bench` không có phần ngẫu nhiên: dịch bằng beam search, FLEURS dùng đủ 347 câu. Khi có `--limit` thì câu được chọn bằng `--seed 0`.
+- **n:** số câu hoặc số đoạn được tính.
+- **Cách viết số:** thập phân dùng dấu phẩy; mili giây viết liền, không có dấu phân cách hàng nghìn. WER và CER tính bằng %. BLEU và chrF tính bằng sacrebleu 2.6.0, tokenizer `13a`.
+
+## 1. Cấu hình
+
+### 1.1 Máy đo
+
+| | M1 (máy cũ) | M6 (máy mới) |
+|---|---|---|
+| Máy | MacBook Pro, Apple M1 | MacBook Pro, Apple M6 (`Mac18,1`) |
+| Nhân CPU | 8: 4 Performance + 4 Efficiency | 12: 2 Super + 4 Performance + 6 Efficiency |
+| RAM | 8 GB (8589934592 B) | 24 GB (25769803776 B) |
+| macOS | 27.2.1, build 26B131 | 27.2.1, build 26B7131 |
+| uv / Python | 0.12.23 / 3.12.15 | 0.12.23 / 3.12.15 |
+| Chạy model | CPU, int8 | CPU, int8 |
+| Thời gian đo | 31/10 – 19/11/2026 | 04/12/2026 |
+| Nguồn | `~/gr2_manual/may_cu_M1.txt` (ghi 04/12 22:01, lúc chuyển máy; repo khi đó ở `a3a0687`) | `sw_vers`, `sysctl hw.model hw.memsize hw.ncpu hw.perflevel*` (04/12) |
+
+### 1.2 Phần mềm
+
+`uv.lock` không đổi từ 31/10/2026 (`git log -- uv.lock`), nên mọi lần đo trên cả hai máy dùng cùng phiên bản thư viện:
+
+| Thư viện | Phiên bản | Dùng cho |
+|---|---|---|
+| faster-whisper | 1.2.1 | ASR (Whisper / PhoWhisper) |
+| ctranslate2 | 4.8.2 | chạy Whisper, Argos, NLLB, M2M100, vibert-capu |
+| onnxruntime | 1.30.0 | Silero VAD |
+| edge-tts | 7.3.1 | TTS (dịch vụ Microsoft Edge, cần internet) |
+| aiohttp | 3.14.4 | kết nối của edge-tts |
+| deep-translator | 1.11.4 | Google (dự phòng) |
+| sentencepiece | 0.2.2 | tokenizer của model dịch |
+| sounddevice / miniaudio / soxr | 0.5.6 / 1.71 / 1.1.0 | thu, phát, giải mã MP3, đổi tần số mẫu |
+| webrtcvad-wheels | 2.0.14.post1 | VAD cũ (`--vad webrtc`) |
+| PySide6 | 6.11.2 | giao diện |
+| numpy | 2.5.3 | |
+| jiwer / sacrebleu | 4.0.0 / 2.6.0 | WER/CER, BLEU/chrF (nhóm `eval`) |
+
+Model: PhoWhisper-small và PhoWhisper-medium (VinAI), Whisper `small`, `large-v3-turbo`, NLLB-200-600M, M2M100-418M và vibert-capu đều được convert sang CTranslate2. Argos dùng gói `vi→en` 1.9. Âm thanh ra loa ảo BlackHole.
+
+### 1.3 Mặc định hiện tại của app
+
+Nguồn: `src/audio_translator/config.py`, main `6335ee0`.
+
+| Khâu | Mặc định |
+|---|---|
+| ASR | `phowhisper-small` (nếu chưa convert thì dùng `small`), int8, beam 5, không câu mồi, `asr_threads=0`, tức 4 luồng (mục 2.6) |
+| VAD / cắt đoạn | Silero, ngưỡng 0,5; bắt đầu câu khi ≥ 5/10 khung 30 ms có tiếng; pre-roll **600 ms**; chốt câu sau 600 ms im lặng; cắt câu dài quá 15 s |
+| Lọc câu ma | bật: `no_speech_prob` 0,6, `avg_logprob` −1,0, `compression_ratio` 2,4, danh sách đen, gộp chữ lặp; bỏ token rác ("unk", "ofc") |
+| Chống kẹt | **tắt** (ô "Chống kẹt nhận dạng (thử nghiệm)" trên giao diện; bật thì dùng preset `c4b`) |
+| Khôi phục chữ hoa / dấu câu | `auto`, tức `vibert-capu` cho nguồn tiếng Việt |
+| Dịch | `offline` = Argos vi→en; dự phòng Google; NLLB / M2M100 chỉ khi chọn |
+| Bảng thuật ngữ | bật, dạng giữ chỗ `zqx` |
+| Lọc nhiễu | tắt |
+| TTS | Edge TTS `en-US-AriaNeural` |
+| Đèn báo người nói | câu dài 8 / 12 s; ASR 3 / 6 s; chờ phát 4 / 8 s (vàng / đỏ) |
+
+### 1.4 Dữ liệu đánh giá
+
+| Bộ | Dùng ở | n |
+|---|---|---|
+| VIVOS test | `asr_bench`: xoay vòng theo người nói; `preroll_bench`: luồng liên tục | 100 câu; 200 câu (pre-roll); 50 câu (số luồng M6) |
+| FLEURS `vi_vn` test | `asr_bench`, `preroll_bench`; `mt_bench` dùng cặp với FLEURS `en_us` theo id FLoRes | 100 câu (ASR, pre-roll); 347 câu (MT); 100 câu (thuật ngữ) |
+| DEMAND kênh 01 | nhiễu, 17 cảnh | SNR sạch / 20 / 10 / 5 / 0 dB |
+| MUSAN noise | nhiễu, 20 file chọn bằng seed 0 | SNR 20 / 10 / 5 / 0 dB |
+| `eval/data/mt_custom_vi_en.tsv` | câu tự viết: tên riêng, số, ngày, đơn vị; bản dịch tham chiếu do người dùng duyệt 16/11 | 25 câu |
+| `eval/data/mt_glossary_vi_en.tsv` | câu có thuật ngữ | 27 câu (20 câu có thuật ngữ, 25 thuật ngữ) |
+
+## 2. Nhận dạng giọng nói (ASR)
+
+### 2.1 WER / CER theo model và bộ dữ liệu
+
+**Nguồn và cấu hình:**
+- File `results/asr_vivos_demand.csv`, `results/asr_vivos_musan.csv`, `results/asr_fleurs_demand.csv`, đo 01/11/2026 trên M1 bằng `eval/asr_bench.py`.
+- Cắt đoạn bằng webrtcvad (mặc định lúc đó), không lọc câu ma, không câu mồi, beam 5, int8.
+- n = 100 câu mỗi ô. Seed dữ liệu 0, decoder **không** seed.
+- Ô "sạch" của VIVOS dùng chung cho DEMAND và MUSAN.
+
+WER / CER (%):
+
+| Bộ + nhiễu | SNR | Whisper `small` | `phowhisper-small` | `phowhisper-medium` | `large-v3-turbo` |
+|---|---|---|---|---|---|
+| VIVOS | sạch | 22,19 / 10,75 | **6,85 / 4,26** | 4,91 / 2,35 | 10,22 / 5,03 |
+| VIVOS + DEMAND | 20 dB | 21,06 / 8,86 | 6,03 / 2,90 | 8,59 / 4,02 | 9,00 / 3,50 |
+| | 10 dB | 24,03 / 10,61 | 6,24 / 3,11 | 5,42 / 2,54 | 10,12 / 3,98 |
+| | 5 dB | 24,34 / 11,71 | 8,69 / 5,29 | 5,83 / 3,09 | 12,37 / 5,80 |
+| | 0 dB | 30,78 / 16,36 | 10,43 / 5,82 | 8,08 / 3,86 | 16,87 / 9,22 |
+| VIVOS + MUSAN | 20 dB | 23,42 / 10,66 | 8,59 / 4,98 | 5,32 / 2,30 | 9,00 / 3,47 |
+| | 10 dB | 22,19 / 9,68 | 6,95 / 2,95 | 7,57 / 4,24 | 11,04 / 5,25 |
+| | 5 dB | 26,58 / 12,79 | 13,70 / 7,31 | 13,50 / 7,21 | 13,29 / 7,19 |
+| | 0 dB | 37,01 / 21,92 | 13,19 / 7,62 | 14,83 / 7,31 | 21,06 / 13,63 |
+| FLEURS | sạch | 27,33 / 14,54 | **16,73 / 10,91** | 12,96 / 8,47 | 14,83 / 9,13 |
+| FLEURS + DEMAND | 20 dB | 26,21 / 13,59 | 17,45 / 11,66 | 13,29 / 8,97 | 15,42 / 9,85 |
+| | 10 dB | 29,40 / 15,98 | 17,32 / 11,43 | 12,34 / 8,00 | 17,85 / 11,35 |
+| | 5 dB | 35,40 / 20,70 | 21,88 / 15,00 | 15,91 / 10,94 | 25,20 / 17,55 |
+| | 0 dB | 46,39 / 31,17 | 25,52 / 17,09 | 23,75 / 16,90 | 30,61 / 21,57 |
+
+Thời gian ASR trung bình mỗi câu (ms) ở các ô sạch, cùng các file trên, M1:
+
+| | `small` | `phowhisper-small` | `phowhisper-medium` | `large-v3-turbo` |
+|---|---|---|---|---|
+| VIVOS sạch | 1124 | 1401 | 4429 (RTF 1,31) | 5481 (RTF 1,62) |
+| FLEURS sạch | 2361 | 3419 | 6386 (RTF 1,28) | 3912 |
+
+- PhoWhisper-small giảm WER so với Whisper `small` từ 22,2% xuống 6,9% (VIVOS sạch) và từ 27,3% xuống 16,7% (FLEURS sạch).
+- PhoWhisper-medium tốt hơn PhoWhisper-small (FLEURS sạch 13,0% so với 16,7%), nhưng chậm hơn 3,2 lần trên VIVOS và 1,9 lần trên FLEURS.
+- Các file này còn có hàng bật câu mồi (`prompt=on`), không dùng trong báo cáo vì app không bật câu mồi.
+
+### 2.2 Chống câu "ma" và token rác
+
+**Câu ma** là chữ Whisper sinh ra từ đoạn chỉ có nhiễu.
+- Nguồn của bảng dưới: `results/guard2_vivos_*.csv` (10/11, M1, `phowhisper-small`, decoder có seed 0; bộ lọc gồm cả bước gộp chữ lặp). Lần đo trước, `results/guard_vivos_*.csv` (09/11, decoder không seed, chưa gộp chữ lặp), cho số câu ma gần như giống hệt.
+- Mỗi ô có 100 câu VIVOS và 100 clip chỉ có nhiễu. `ghost_texts` là số clip nhiễu ra chữ.
+
+| Ô | webrtc, không lọc | webrtc + lọc | Silero, không lọc | **Silero + lọc (mặc định)** |
+|---|---|---|---|---|
+| DEMAND 20 / 10 / 5 / 0 dB | 96 / 105 / 109 / 101 | 96 / 103 / 108 / 101 | 24 / 24 / 26 / 27 | **22 / 24 / 26 / 26** |
+| MUSAN 20 / 10 / 5 / 0 dB | 141 / 117 / 115 / 115 | 141 / 117 / 115 / 115 | 0 / 3 / 4 / 10 | **0 / 3 / 4 / 10** |
+
+- Silero là phần làm giảm câu ma. Với PhoWhisper, bộ lọc hầu như không giúp được thêm, vì `no_speech_prob` của nó luôn bằng 0.
+- Với Whisper `small`, Silero + lọc còn 4 / 4 / 5 / 4 (DEMAND) và 0 / 0 / 0 / 1 (MUSAN) câu ma (`results/guard_*.csv`).
+- 22–26 câu ma còn lại ở DEMAND là tiếng người nói ở nền (quán cà phê, phòng họp). Silero nghe đúng là giọng người.
+
+WER (%) câu thật, PhoWhisper-small, `results/guard2_vivos_*.csv` (10/11, M1, seed 0, n = 100):
+
+| Ô | webrtc, không lọc | Silero + lọc |
+|---|---|---|
+| VIVOS sạch | 6,85 | **5,62** |
+| DEMAND 20 / 10 / 5 / 0 dB | 6,03 / 6,24 / 7,36 / 13,09 | 6,75 / 7,16 / 8,59 / 12,07 |
+| MUSAN 20 / 10 / 5 / 0 dB | 10,43 / 6,85 / 13,70 / 14,83 | 5,93 / 6,75 / 7,87 / 14,83 |
+
+**Danh sách đen** có 9 cụm, mỗi cụm ≥ 4 từ (`plan-hallucination-guard.md`, 09/11).
+- Thu từ 200 file MUSAN (nhiễu và nhạc) không trùng với 20 file nhiễu dùng để đo: 913 câu ma khác nhau (`results/hallucination_candidates.tsv`), chọn ra 9 cụm.
+- Không khớp câu nào trong 13277 câu thật của VIVOS và FLEURS.
+- Vì cùng nguồn MUSAN, số câu ma trên MUSAN có thể lạc quan hơn so với nhiễu thật.
+
+**Token rác** ("unk", "ofc", file `src/audio_translator/junk_tokens_vi.txt`):
+
+| Token | Gặp ở đâu | WER trước → sau khi bỏ | Nguồn |
+|---|---|---|---|
+| "unk" | 3/1389 dòng `results/mt_asr_cache_vi.tsv`; bench kẹt: DEMAND 2/632 đoạn, MUSAN 1/534 đoạn (đều ở 0–5 dB); 3 đoạn trong log thật; 0 lần trong câu tham chiếu VIVOS / FLEURS | DEMAND 0 dB 11,76 → 11,66; các ô khác không đổi | `plan-speaker-indicator.md` (14/11) |
+| "ofc" | 1/244 đoạn FLEURS sạch; 1 đoạn trong log thật; 0 lần trong tham chiếu | FLEURS sạch 15,65 → 15,62; các ô khác không đổi | `plan-polish.md` (14/11) |
+
+### 2.3 Pre-roll 300 ms và 600 ms
+
+**Nguồn và cấu hình:**
+- File `results/preroll_vivos_demand.csv`, `results/preroll_vivos_musan.csv`, `results/preroll_fleurs_demand.csv`, đo 16/11/2026 trên M1 bằng `eval/preroll_bench.py`.
+- Một luồng liên tục ghép VIVOS (200 câu) hoặc FLEURS (100 câu), chạy qua đúng Segmenter + Silero + bộ lọc + PhoWhisper-small như app.
+- Seed 0, decoder có seed. "Tốt nhất có thể" là khi nhận dạng nguyên câu, không qua cắt đoạn.
+
+| Ô | Mất chữ đầu câu (%): tốt nhất / 300 / **600** | WER: 300 → **600** | ASR P95: 300 → **600** |
+|---|---|---|---|
+| VIVOS sạch | 8,0 / 9,5 / **7,0** | 7,56 → **7,11** | 1,6 → 1,3 s |
+| VIVOS DEMAND 10 / 5 dB | 8,5–9,0 / 14,0–14,5 / **6,5–8,0** | 9,27 → **7,75**; 10,60 → **9,37** | 5,2 → 1,5 s; 6,7 → 1,4 s |
+| VIVOS MUSAN 10 / 5 dB | 7,5–8,0 / 15,5–19,0 / **7,0–8,5** | 8,64 → **7,70**; 9,96 → **8,93** | 1,6–1,9 → 1,3–1,4 s |
+| FLEURS sạch | 20 / 27 / **13** | 16,17 → **15,39** | 2,4 → 2,5 s |
+| FLEURS DEMAND 10 / 5 dB | 17 / 30–31 / **18–21** | 19,55 → **18,77**; 20,96 → **20,47** | 6,6 → 2,2 s; 7,5 → 2,4 s |
+
+- Ở seed 0, WER tốt hơn ở mọi ô, và ASR P50 giảm 2–6%.
+- Chạy lại ô FLEURS DEMAND 10 dB với seed khác (`results/preroll_fleurs_demand10_seed1.csv`, `…_seed2.csv`):
+  - seed 1: WER 16,70 → 16,34;
+  - seed 2: WER 17,68 → 18,41 (+0,73);
+  - câu ma: 3 → 1 (seed 1), 0 → 0 (seed 2).
+  - Vậy WER ở ô này dao động khoảng ±0,7 điểm giữa các seed.
+- Đã thử thêm 450 và 900 ms; không mức nào tốt hơn 600 (`plan-first-word-preroll.md`).
+- Mặc định 600 ms từ 16/11/2026.
+
+### 2.4 Số luồng CPU cho ASR (M6)
+
+**Nguồn và cấu hình:**
+- File `results/asr_threads_m6.csv`, chữ từng đoạn ở `results/asr_threads_m6_segments.tsv`. Đo 04/12/2026 trên M6 bằng `eval/asr_bench.py --asr-threads N`.
+- 50 câu VIVOS test sạch, `phowhisper-small`, Silero + bộ lọc như app, seed 0.
+- Mỗi cấu hình chạy 2 vòng, vòng sau theo thứ tự ngược lại. Số dưới đây gộp 2 vòng (100 đoạn mỗi cấu hình).
+
+| Số luồng | ASR P50 (ms) | TB | P95 | P50 so với mặc định | WER (%) |
+|---|---|---|---|---|---|
+| 0 (mặc định = 4) | 1054 | 1190 | 1284 | – | 5,46 |
+| 4 | 1057 | 1200 | 1230 | +0,3% | 5,46 |
+| 6 | 924 | 1073 | 1126 | −12,3% | 5,46 |
+| 8 | 915 | 1087 | 1157 | −13,1% | 5,46 |
+
+- Chữ nhận dạng giống hệt nhau ở cả 8 lượt chạy (400 đoạn).
+- Giá trị `cpu_threads=0` nghĩa là 4 luồng, hoặc theo biến `OMP_NUM_THREADS` nếu có đặt; điều này kiểm tra bằng cách đếm luồng của tiến trình. `num_workers=1`.
+- Khôi phục dấu câu và dịch cũng dùng mặc định 4 luồng.
+- 6–8 luồng nhanh hơn 12–13%, chưa tới ngưỡng 15% đặt ra trước khi đo, nên **giữ 4 luồng**.
+
+### 2.5 PhoWhisper-small và PhoWhisper-medium trên giọng thật (M6)
+
+**Nguồn và cấu hình:**
+- Log `~/gr2_manual/m6_small_20261204_2125.csv` và `~/gr2_manual/m6_medium_20261204_2127.csv`, đo 04/12/2026 trên M6.
+- App thật, không gọi, cấu hình mặc định, chỉ đổi model. Cùng 8 câu do một người đọc, 8 đoạn mỗi log.
+
+| | `phowhisper-small` | `phowhisper-medium` |
+|---|---|---|
+| ASR P50 / P95 | **1031 / 1062 ms** | 3023 / 3100 ms |
+| TTS P50 | 1173 ms | 1060 ms |
+| e2e P50 / P95 | **2891 / 3302 ms** | 5077 / 8811 ms |
+| Chữ nhận dạng | giống medium ở 6/8 câu | 2 câu khác small, mỗi câu một từ |
+
+- Medium chậm gấp khoảng 3 lần mà chữ gần như giống small.
+- P95 của medium bị đẩy lên bởi một lần TTS mất 5877 ms ở giữa phiên. Lần chậm này do DNS, không do model (mục 4.4).
+
+### 2.6 Ba con số WER của PhoWhisper-small trên FLEURS
+
+Ba số này đo theo ba cách khác nhau, không mâu thuẫn. Khi đưa vào báo cáo, cần ghi rõ cách đo đi kèm:
+
+| WER | Cách đo | Nguồn |
+|---|---|---|
+| 16,73% | 100 câu, từng câu một clip, webrtc, không lọc (01/11) | `results/asr_fleurs_demand.csv` |
+| 13,03% | nhận dạng cả bản ghi, 347 câu (01/11) | `results/mt_vi_en_models.csv`, cột `src_wer` |
+| 15,87% | như app: cắt đoạn bằng webrtc + Segmenter rồi nhận dạng từng đoạn, 347 câu → 761 đoạn (09/11) | `results/mt_vi_en_restore.csv` (`asr_seg`) |
+| ≈ 15,9% | như trên với Silero + lọc: 843 đoạn (10/11) | `results/mt_vi_en_seg_silero.csv` |
+
+## 3. Dịch máy (MT)
+
+### 3.1 BLEU / chrF theo bộ dịch
+
+**Nguồn và cấu hình:**
+- File `results/mt_vi_en_models_reviewed.csv`, số đã duyệt ngày 16/11/2026 (commit `6c664e4`). Điểm chấm lại trên bản dịch đã chạy ngày 01/11 trên M1.
+- NLLB và M2M100 dịch với beam 4.
+- Google bị chặn (HTTP 429) suốt lượt đo, nên không có số.
+
+| Bộ, đầu vào | n | Argos | NLLB-200-600M | M2M100-418M |
+|---|---|---|---|---|
+| FLEURS, câu chuẩn (`text`) | 347 | 27,83 / 55,37 | **34,60 / 60,10** | 27,29 / 54,91 |
+| FLEURS, viết thường bỏ dấu (`text_norm`) | 347 | 18,14 / 49,70 | **25,02 / 54,24** | 19,15 / 50,61 |
+| Câu tự viết, `text` | 25 | 42,49 / 59,27 | **51,19 / 68,55** | 44,59 / 63,67 |
+| Câu tự viết, `text_norm` | 25 | 31,46 / 54,09 | **35,57 / 57,50** | 31,05 / 55,44 |
+
+Với chữ ASR làm đầu vào (FLEURS 347, nhận dạng cả bản ghi), file `results/mt_vi_en_models.csv` (01/11, chưa duyệt; FLEURS không có phần cần duyệt):
+
+| Đầu vào | Argos | NLLB | M2M100 |
+|---|---|---|---|
+| Chữ `small` (WER 21,02%) | 12,69 / 41,67 | **16,86 / 44,23** | 12,86 / 41,61 |
+| Chữ `phowhisper-small` (WER 13,03%) | 15,75 / 45,44 | **21,33 / 49,37** | 11,85 / 44,84 |
+
+### 3.2 Tác dụng của khôi phục chữ hoa và dấu câu
+
+**Thông tin bị mất ở đâu (oracle):**
+- File `results/mt_vi_en_oracle.csv`, đo 09/11 trên M1 bằng `eval/mt_oracle_ablation.py`. FLEURS 347 câu, BLEU.
+- Câu chuẩn được bớt dần thông tin cho tới khi giống chữ ASR.
+
+| Câu đưa vào dịch | Argos | NLLB |
+|---|---|---|
+| Viết thường, không dấu câu (`norm`) | 18,14 | 25,02 |
+| + chữ hoa đầu câu, dấu chấm cuối (`sent`) | 18,91 | 25,50 |
+| + chữ hoa thật, ví dụ tên riêng (`case+sent`) | 21,43 | 28,85 |
+| + dấu câu thật (`punct+sent`) | 24,12 | 31,00 |
+| Câu chuẩn (`full`) | 27,83 | 34,60 |
+
+**Khôi phục bằng `vibert-capu`:**
+- File `results/mt_vi_en_restore.csv`, đo 09/11 trên M1 khi máy rảnh. PhoWhisper-small, FLEURS 347 câu, BLEU / chrF.
+
+| Đầu vào | Bộ dịch | `off` | `sent` | `vibert-capu` |
+|---|---|---|---|---|
+| `text_norm` | Argos | 18,1 / 49,7 | 18,9 / 50,1 | **24,9 / 53,8** |
+| | NLLB | 25,0 / 54,2 | 25,5 / 55,5 | **30,4 / 58,3** |
+| Chữ ASR cả bản ghi (`asr`) | Argos | 15,8 / 45,4 | 16,3 / 45,9 | **18,8 / 47,8** |
+| | NLLB | 21,3 / 49,4 | 21,4 / 49,5 | **23,1 / 51,1** |
+| Như app, cắt đoạn webrtc (`asr_seg`, 761 đoạn) | Argos | 13,0 / 43,7 | 13,5 / 44,3 | **15,8 / 46,1** |
+| | NLLB | 16,6 / 46,5 | 16,7 / 46,6 | **18,2 / 48,0** |
+
+- Với cấu hình mặc định hiện tại (Silero + lọc), file `results/mt_vi_en_seg_silero.csv` (10/11, M1, 843 đoạn, trung bình 13,3 từ mỗi đoạn): Argos đạt **12,35 / 43,37 → 15,15 / 45,47** BLEU / chrF (`off` → `vibert-capu`).
+- **Mất điểm do cắt đoạn:** Argos có khôi phục đạt 18,8 khi nhận dạng cả bản ghi, 15,8 khi cắt đoạn webrtc, 15,15 khi cắt đoạn Silero.
+- Thời gian khôi phục: 22 / 44 ms (TB / P95, webrtc), 23 / 47 ms (Silero).
+
+### 3.3 Bảng thuật ngữ trước và sau
+
+**Nguồn và cấu hình:**
+- File `results/mt_glossary_vi_en_reviewed.csv`, đo 16/11 trên M1 bằng `eval/glossary_bench.py`. Dạng giữ chỗ `zqx` (mặc định của app).
+- Bộ thuật ngữ: 27 câu, trong đó 20 câu có thuật ngữ, tổng 25 thuật ngữ.
+
+| Bộ dịch | Thuật ngữ dịch đúng: trước → sau | BLEU / chrF bộ thuật ngữ: trước → sau | Câu tự viết (25) BLEU: trước → sau | Số lần fallback |
+|---|---|---|---|---|
+| Argos | 0% → **100%** | 19,98 / 45,24 → **58,08 / 76,24** | 42,49 → 44,38 | 0 |
+| NLLB | 12% → **100%** | 28,34 / 54,40 → **58,91 / 75,54** | 51,19 → 53,55 | 0 |
+| M2M100 | 8% → **100%** | 27,31 / 53,81 → **56,37 / 74,63** | 44,59 → 47,19 | 0 |
+
+- FLEURS 100 câu không có câu nào chứa thuật ngữ, nên điểm không đổi: Argos 27,70, NLLB 33,48, M2M100 27,06 (`results/mt_glossary_vi_en.csv`, 15/11). Không có lần nào dấu giữ chỗ lọt ra bản dịch (0 leak).
+- So sánh các dạng giữ chỗ khác (`x`, `bracket`, `under`, `inline`) có trong cùng file. Với Argos, `under` thất bại ở 20/20 câu, còn `inline` chỉ đúng 32% thuật ngữ.
+- Trong log thật: 10 đoạn có thuật ngữ được thay, 0 lần fallback (`glossary_20261115_2219/2222`, `preroll600_20261116_1400/1404`, `m6_small_20261204_2125`, `m6_medium_20261204_2127`, `m6_meet_20261204_2202`).
+
+### 3.4 Độ trễ dịch đo bằng bench
+
+| Đo | Argos | NLLB | M2M100 | Nguồn |
+|---|---|---|---|---|
+| Máy rảnh, 50 câu FLEURS nguyên câu, chữ PhoWhisper, beam 4, TB / P95 | **226 / 412 ms** | 1108 / 1560 ms (beam 1: 779 / 1145 ms, BLEU −0,8) | 863 / 1285 ms | `plan-mt-multilingual-models.md`, README §6.2 (01/11, M1; **không có file trong `results/`**) |
+| Như app, mỗi đoạn, webrtc (761 đoạn) | 110 / 239 ms (97 / 214 ms khi có `vibert-capu`) | 586 / 1233 ms (552 / 1160 ms khi có `vibert-capu`) | – | `results/mt_vi_en_restore.csv` (09/11, M1) |
+| Như app, Silero (843 đoạn), có `vibert-capu` | 95 / 215 ms | – | – | `results/mt_vi_en_seg_silero.csv` (10/11, M1) |
+
+- Mục tiêu ≤ 500 ms mỗi đoạn: Argos đạt, NLLB không đạt.
+- Trong app thật, MT P50 là 86–95 ms trên M1 và 44–52 ms trên M6 (mục 4.2).
+
+### 3.5 Lỗi dịch điển hình còn lại của Argos
+
+Từ câu tự viết (bộ công khai trong repo), file `results/mt_vi_en_models_reviewed_samples.tsv` (đầu vào `text`):
+
+| Loại lỗi | Ví dụ (id câu) |
+|---|---|
+| Sai thì | c01 "I was" (đúng: "am"); c07 "began … ended"; c08 "was". Bench khôi phục cho thấy chữ hoa đầu câu và dấu chấm cuối càng đẩy Argos sang thì quá khứ: bộ tự viết `text_norm` 31,5 → 28,2 BLEU với `sent` (README §6.2). |
+| Tên riêng bị dịch theo nghĩa | c05 "Hoàn Kiếm" → "Lake Complete Sword"; c04, c15 "Hải Phòng" → "the Customs"; c24 "Hoàng Anh Gia Lai" → "Royal Lai", "Hà Nội FC" → "Heoi FC"; c25 "Bạch Mai" → "White Mai"; c01 "Bách khoa" → "Encyclopedia" |
+| Số và đơn vị | c12 "12 triệu 500 nghìn đồng" → "$120,000"; c18 "ký" → "pounds"; c09 "6 giờ kém 15" → "6" |
+| Mất tên người | c02: tên riêng thành "He" |
+
+Từ log app thật. Chỉ ghi từ bị dịch sai, không chép câu:
+- **"mẹ" → "me":** dịch sai trong `m6_small_20261204_2125` (đoạn 4); medium dịch thành "you" (`m6_medium_20261204_2127`). Cùng từ này được dịch đúng thành "mother" trong `demo_meet_20261118_1431` (đoạn 4), nên lỗi phụ thuộc ngữ cảnh.
+- **"Tràng Tiền" → "money":** 6 trên 7 lần xuất hiện (`latency_cli` đoạn 3, `latency_light_20261114_1352` đoạn 4, `m6_cli_20261204_2112` đoạn 4, `m6_medium_20261204_2127` đoạn 7, `m6_small_20261204_2125` đoạn 7, `preroll600_20261116_1400` đoạn 3).
+- **"(công viên) Thống Nhất" → "United Park":** `preroll600_20261116_1404` đoạn 2.
+- Bảng thuật ngữ sửa được loại lỗi tên riêng này cho các tên đã có trong bảng (mục 3.3).
+
+## 4. Độ trễ trong app thật
+
+### 4.1 Định nghĩa
+
+Mỗi đoạn được phát ra là một dòng trong latency log (`--latency-log`). Tổng hợp bằng `eval/latency_report.py`, chỉ tính các đoạn đã phát.
+
+- `segment_ms`: từ hết tiếng nói đến lúc cắt đoạn. Gồm 600 ms chờ im lặng để biết câu đã hết.
+- `asr_ms`, `restore_ms`, `mt_ms`, `tts_ms`: thời gian của từng khâu. `*_wait_ms` là thời gian chờ trong hàng đợi.
+- `e2e_ms` = lúc mẫu âm thanh dịch đầu tiên ra loa ảo − lúc hết tiếng nói. Mốc ra loa được ghi trong callback đầu ra.
+- **`playout_wait_ms`**: từ lúc TTS xong (âm thanh dịch đã sẵn sàng) đến lúc mẫu đầu tiên được phát. Gồm ba phần:
+  1. chờ bản dịch trước **còn đang phát**: các clip phát lần lượt, không chồng lên nhau. Đây là phần chính khi nói liên tục;
+  2. chờ một đoạn trước nó chưa xong: phát theo thứ tự `segment_id`, chờ tối đa 5 s rồi bỏ qua;
+  3. tối đa một khối âm thanh đầu ra, bình thường 5–20 ms.
+- **Độ trễ xử lý** = `processing_ms` = `e2e_ms` − `playout_wait_ms`: từ hết tiếng nói đến khi bản dịch sẵn sàng. Đây là độ trễ của chính pipeline, không phụ thuộc người nói nhanh hay chậm. Cột này được tính trong `eval/latency_report.py` (thêm ở nhánh này).
+- **Độ trễ khi nói liên tục** = `e2e_ms`: cộng thêm thời gian chờ bản dịch trước phát xong. Đây là độ trễ người nghe thật sự gặp.
+
+### 4.2 Theo máy và chế độ chạy
+
+Cấu hình của mọi log: `phowhisper-small` (trừ cột medium), Silero, bộ lọc bật, `vibert-capu`, Argos, chống kẹt tắt (hoặc chưa có cột này). Mọi log có 0 đoạn bị bỏ. Ô ghi **P50 / P95 (n)**, đơn vị ms.
+
+| Khâu | M1 CLI | M1 GUI, không gọi | M1 qua Meet | M6 không gọi | M6 qua Meet | M6 medium, không gọi |
+|---|---|---|---|---|---|---|
+| Đoạn đã phát (số phiên) | 31 (4) | 21 (6) | 55 (8) | 15 (3) | 16 (1) | 8 (1) |
+| `segment_ms` | 601 / 606 | 601 / 602 | 601 / 607 | 601 / 614 | 601 / 604 | 601 / 601 |
+| `asr_ms` | **1353 / 2204** | 1125 / **2540** | **1268 / 2265** | 1039 / 1355 | 1034 / 1381 | **3023 / 3100** |
+| `restore_ms` | 31 / 55 | 35 / 62 | 30 / 62 | 17 / 37 | 16 / 23 | 17 / 30 |
+| `mt_ms` | 95 / 254 | 86 / 268 | 86 / 233 | 52 / 99 | 44 / 64 | 54 / 64 |
+| `tts_ms` | 1035 / 1603 | **1134** / 1774 | 1022 / 1936 | **1208 / 5021** | **1183 / 2377** | 1060 / 4410 |
+| `playout_wait_ms` | 9 / 18 | 9 / 21 | 10 / 1847 | 6 / 149 | 324 / 3150 | 8 / 1940 |
+| **`processing_ms`** (độ trễ xử lý) | 3167 / 4912 | 3006 / 4986 | 2948 / 4799 | 3015 / 6919 | 2932 / 4420 | 4819 / 8116 |
+| **`e2e_ms`** (khi nói liên tục) | 3285 / 4925 | 3027 / 4997 | 3039 / 5748 | 3030 / 6932 | 3711 / 6103 | 5077 / 8811 |
+| e2e TB / max | 3493 / 8328 | 3405 / 5032 | 3553 / 7936 | 3480 / 6987 | 3946 / 6527 | 5844 / 9542 |
+
+- Thời gian chờ trong hàng đợi ASR, MT và TTS gần như bằng 0 ở mọi nhóm (P50 = 0). Riêng medium có `tts_wait_ms` P95 54 ms.
+- **Log của từng nhóm** (đều trong `~/gr2_manual/`):
+  - M1 CLI: `latency_cli.csv` (11/11), `cu/demo_cli.csv` (12/11), `preroll600_20261116_1400.csv`, `preroll600_20261116_1404.csv`.
+  - M1 GUI, không gọi: `latency_light_20261114_1352.csv`, `latency_light_20261114_1358.csv`, `glossary_20261115_2219.csv`, `glossary_20261115_2222.csv`, `antistall_20261119_1222.csv`.
+  - M1 qua Meet: `latency_meet.csv` (11/11, 2 phiên), `cu/demo_meet.csv` (12/11), `latency_meet_20261114_1426.csv`, `latency_compact_20261114_1518.csv`, `latency_compact_20261114_1525.csv`, `latency_compact_20261114_1531.csv`, `demo_meet_20261118_1431.csv`.
+  - M6 không gọi: `m6_cli_20261204_2112.csv` (CLI, 5 đoạn), `m6_small_20261204_2124.csv` (2 đoạn), `m6_small_20261204_2125.csv` (8 đoạn). Log không ghi app chạy qua CLI hay GUI.
+  - M6 qua Meet: `m6_meet_20261204_2202.csv`. Đây là log duy nhất có cột `asr_threads`, giá trị 4.
+  - M6 medium: `m6_medium_20261204_2127.csv`.
+- **Log M1 trải qua nhiều phiên bản app:**
+  - pre-roll 300 ms đến hết 15/11, 600 ms từ các log `preroll600_*` ngày 16/11;
+  - bỏ token "unk" từ khoảng 14/11;
+  - bảng thuật ngữ từ 15/11.
+  - Vì vậy nhóm M1 là cấu hình "gần mặc định", không hoàn toàn đồng nhất.
+- **Log không đưa vào nhóm nào:**
+  - `latency_cap_20261114_1343.csv` (chạy để thử trần token; log chưa có cột `asr_decode`);
+  - `latency_cap_20261114_1403.csv` (`asr_decode=cap15+16`, tức không phải cấu hình mặc định);
+  - `latency_wait_20261114_1441.csv` (không rõ chế độ chạy; 7 đoạn, 2 phiên);
+  - `antistall_20261118_1425.csv` và `demo_zoom.csv` (chỉ có dòng tiêu đề).
+- Riêng `m6_small_20261204_2125.csv` (8 câu) cho e2e P50 / P95 là 2891 / 3302 ms. Đây là con số trong README §6.1 và §6.4. Gộp cả 3 log M6 không gọi thì P95 là 6932 ms, vì câu đầu của hai phiên gặp TTS chậm (mục 4.4).
+
+### 4.3 Độ trễ xử lý và độ trễ khi nói liên tục
+
+- Khi không gọi, người thử nói từng câu rồi chờ, nên `playout_wait_ms` nhỏ (P95 18–149 ms), và e2e ≈ độ trễ xử lý.
+- Qua Meet, người nói nói liên tục hơn. `playout_wait_ms` P95 lên 1847 ms (M1) và 3150 ms (M6), P50 trên M6 là 324 ms.
+  - M1 qua Meet: độ trễ xử lý P95 là 4799 ms, độ trễ khi nói liên tục P95 là 5748 ms.
+  - M6 qua Meet: độ trễ xử lý P50 / P95 là 2932 / 4420 ms, độ trễ khi nói liên tục là 3711 / 6103 ms.
+  - Phần chênh là thời gian chờ bản dịch trước phát xong. Câu tiếng Anh tổng hợp dài hơn khoảng nghỉ giữa hai câu nói.
+- Độ trễ xử lý P50 khoảng 2,9–3,2 s trên cả hai máy, trong đó có 0,6 s chờ im lặng (`segment_ms`).
+
+### 4.4 Khâu chậm nhất
+
+- **Trên M6, khâu chậm nhất là TTS (dịch vụ cloud), không phải ASR:**
+  - không gọi: TTS P50 / P95 1208 / 5021 ms, ASR 1039 / 1355 ms;
+  - qua Meet: TTS 1183 / 2377 ms, ASR 1034 / 1381 ms.
+  - TTS cũng là khâu dao động nhiều nhất: max 5453 ms (`m6_cli_20261204_2112`), 4836 ms (`m6_small_20261204_2124`), 4231 ms (Meet), 5877 ms (medium).
+- **Trên M1, ASR chậm nhất:**
+  - ASR P50 / P95 là 1268 / 2265 ms (Meet) và 1353 / 2204 ms (CLI);
+  - TTS là 1022 / 1936 ms và 1035 / 1603 ms.
+- Từ M1 sang M6: ASR P50 nhanh hơn khoảng 20%, khôi phục và dịch nhanh gần gấp đôi, còn TTS không nhanh hơn, vì phụ thuộc mạng và máy chủ.
+- **TTS chậm theo lần gọi trong log thật** (gọi là chậm khi ≥ 3 s):
+  - M6: 4/39 lần gọi, trong đó có câu đầu của 2/5 phiên (5453 và 4836 ms).
+  - M1: **0/130** lần gọi, trên 22 phiên từ 11/11 đến 19/11; lần chậm nhất là 2724 ms.
+  - Vậy TTS chậm là hiện tượng của mạng lúc đo ngày 04/12 (xem bench dưới đây), không phải của máy M6.
+
+**Bench Edge TTS:**
+- File `results/tts_edge_m6.csv`, đo 04/12/2026 trên M6 bằng `eval/tts_bench.py`.
+- 5 phiên × 6 lần gọi. Mỗi phiên chạy trong một tiến trình mới, như khi mở app. Các lần gọi cách nhau 5 s, các phiên cách nhau 75 s. Giọng `en-US-AriaNeural`, câu tiếng Anh ngắn.
+
+| | n | P50 | TB | P95 | Max | Số lần ≥ 3 s |
+|---|---|---|---|---|---|---|
+| Lần gọi đầu mỗi phiên | 5 | 985 ms | 2510 ms | 4949 ms | 5003 ms | 2/5 |
+| Các lần gọi sau | 25 | 859 ms | 1168 ms | 3330 ms | 4579 ms | 2/25 |
+
+- Cả 4 lần chậm (3830–5003 ms) đều mất 3095–4096 ms để **phân giải DNS** tên máy chủ TTS. Máy chủ luôn trả byte âm thanh đầu tiên trong vòng 527 ms sau khi kết nối xong (`first_audio_ms`).
+- Lần gọi đầu không chậm một cách nhất quán: 3/5 phiên bình thường. Phần chậm thêm cố định ở lần đầu chỉ là import `edge_tts`, khoảng 60 ms.
+- Hỏi thẳng từng DNS server (đo tay ngày 04/12, không có file; ghi ở README §6.4):
+  - DNS IPv6 của nhà mạng chậm hoặc hết giờ ở 2/6 lần;
+  - router 0/3 lần.
+  - Bản ghi địa chỉ có TTL 60 s, nên lần tra lại có thể rơi vào giữa phiên.
+- edge-tts mở kết nối WebSocket mới cho mỗi lần gọi, nên "mở sẵn kết nối" không có tác dụng và đã không làm.
+
+## 5. Chống kẹt nhận dạng
+
+**Vấn đề:** Whisper có lúc giải mã lại tới 6 lần (temperature 0 → 1,0). Mỗi lần bị loại lại chạy tới giới hạn token, nên một đoạn có thể mất 20–36 s.
+- Bench cấu hình gốc (A): đoạn giọng thật lâu nhất mất 35875 ms (FLEURS sạch), đoạn chỉ có nhiễu 21675 ms (`results/stall_*.csv`, `results/antistall_*.csv`, 14/11).
+- Trong một phiên Meet ngày 12/11 có một đoạn kẹt 20031 ms. Số này do người dùng chép lại; log gốc đã mất (mục 8).
+
+**Cấu hình và quy tắc đo:**
+- 11 ô (VIVOS × DEMAND sạch / 20 / 10 / 5 / 0 dB, VIVOS × MUSAN sạch / 20 / 10 / 5 / 0 dB, FLEURS sạch). M1, `phowhisper-small`, Silero + lọc, seed 0, decoder có seed, n = 100 câu mỗi ô.
+- C3 và C4 chỉ đo 5 ô quyết định: VIVOS sạch, DEMAND 5 / 0 dB, MUSAN 5 dB, FLEURS sạch.
+- (A) là mặc định khi đó: WER VIVOS sạch 5,73%, FLEURS sạch 15,49%.
+- **Quy tắc bật mặc định:** mọi ô ΔWER ≤ +0,1; trung bình ≤ 0; VIVOS sạch và FLEURS sạch ≤ 0 (`plan-asr-anti-stall.md`).
+
+| Cấu hình | Cách làm | ΔWER trung bình | Ô tệ nhất | ASR lâu nhất, giọng thật | Nguồn |
+|---|---|---|---|---|---|
+| (A) gốc | không giới hạn | – | – | 35875 ms | `results/antistall_*.csv` |
+| (B) | trần 15 token/s + 32 cho mọi lượt + bỏ đuôi rác | +0,517 (11 ô) | DEMAND 0 dB +1,94; VIVOS sạch +1,12 | 2874 ms | `results/antistall_*.csv` (14/11) |
+| (C) | trần chỉ cho các lượt giải mã lại | +0,261 (11 ô) | VIVOS sạch +1,12 | 8503 ms | như trên |
+| (C+) | (C) + trần rộng cho lượt T=0 (≥ 100 token) | +0,168 (11 ô) | DEMAND 5 dB +1,64; 0 dB +1,43 | 2876 ms | như trên |
+| (C2) | (C+) + ngân sách 4 s mỗi đoạn | +0,168 (11 ô) | như (C+); ngân sách không bao giờ kích hoạt | 2869 ms | như trên |
+| (C3a) | (C+) + giải mã lại khi lượt T=0 bị cắt | +0,514 (5 ô) | VIVOS sạch +1,12 | 4769 ms | `results/antistall_step1_c3_c4.csv` (15/11) |
+| (C3b) | (C3a) + giải mã lại khi lượt T=0 bị lặp | +0,316 (5 ô) | VIVOS sạch +1,12; DEMAND 0 dB +0,81 | 4732 ms | như trên |
+| (C4a) | trần 20 token thực/s + 32 cho mọi lượt, không chấp nhận lượt bị cắt, ngân sách 4 s | +0,81 (5 ô) | DEMAND 0 dB +2,96 (mất trọn vài câu) | 9586 ms | như trên |
+| (C4b) | (C4a) + quy tắc chống lặp ở T=0 | +0,48 (5 ô) | DEMAND 0 dB +2,25 | 8307 ms | như trên |
+
+- **Kết luận: không cấu hình nào đạt quy tắc.** Mặc định giữ (A), tức chống kẹt tắt.
+  - Trung bình của B, C, C+, C2 tính trên 11 ô; của C3, C4 tính trên 5 ô, nên không so trực tiếp được với nhau.
+- **Phát hiện phụ:** CTranslate2 chỉ sinh `max_length // 2` token, nên các trần token trước C4 thực tế chỉ dùng khoảng một nửa số token định đặt.
+- **Pre-roll 600 ms** (từ 16/11) đã giảm ASR P95 trong nhiễu từ 5–7,5 s xuống 1,4–2,4 s (mục 2.3), vì câu bị cắt mất đầu dễ làm Whisper rơi vào vòng lặp.
+- **Ô trên giao diện** "Chống kẹt nhận dạng (thử nghiệm)" (`plan-gui-anti-stall.md`, quyết định 17/11/2026):
+  - mặc định tắt; khi tích thì dùng preset `c4b`;
+  - có hiệu lực từ lần Bắt đầu sau;
+  - CLI có `--asr-anti-stall {off,c4a,c4b}`;
+  - latency log ghi cột `asr_anti_stall`.
+  - Mọi log thật từ 18/11 ghi `off`.
+
+## 6. Các quyết định, hạn chế và hướng mở rộng
+
+### 6.1 Quyết định
+
+| Quyết định | Ngày | Lý do (số) | Nguồn |
+|---|---|---|---|
+| **Không gom đoạn trước khi dịch** | 17/11/2026 | Gom đoạn phải chờ câu sau nên tăng độ trễ. Giảng viên đã duyệt độ trễ hiện tại, và chất lượng dịch khi dùng thật đạt yêu cầu. Cái giá đã biết: cắt đoạn làm Argos mất khoảng 3 BLEU (18,8 cả bản ghi → 15,8 webrtc / 15,15 Silero, mục 3.2). Ghi là hướng mở rộng. | `plan-gui-anti-stall.md`, README §8 mục 4 |
+| **Chống kẹt tắt mặc định**, là ô thử nghiệm trên giao diện (`c4b`) | 17/11/2026 | 8 cấu hình, không cấu hình nào đạt quy tắc WER (mục 5); pre-roll 600 ms đã giảm P95 trong nhiễu | `plan-asr-anti-stall.md`, `plan-gui-anti-stall.md` |
+| **Giữ `phowhisper-small`** | 04/12/2026 | Trên M6, medium chậm gấp 3 lần (ASR P50 3,02 s so với 1,03 s) mà chữ giống small ở 6/8 câu (mục 2.5). Trên bench, medium tốt hơn 3,8 điểm WER FLEURS nhưng tốn thêm khoảng 2 s mỗi câu. | README §4, §6.4 |
+| **Giữ 4 luồng CPU** | 04/12/2026 | 6–8 luồng chỉ nhanh hơn 12–13% (< 15%), khoảng 0,13 s mỗi câu (≈ 4% e2e). Không thêm chế độ tự chọn số luồng; có cờ `--asr-threads` để thử. | `results/asr_threads_m6.csv`, README §6.4 |
+| Silero + bộ lọc câu ma | 10/11/2026 | Câu ma 96–141 → 0–26 mỗi 100 clip nhiễu; WER VIVOS sạch 6,85 → 5,62 | `plan-guard-defaults.md`, `results/guard2_*.csv` |
+| Argos + `vibert-capu` (`--restore auto`), NLLB chỉ khi chọn | 09/11/2026 | Argos + khôi phục đạt ≤ 500 ms mỗi đoạn; NLLB tốt hơn nhưng không đạt (552 / 1160 ms) và giấy phép CC-BY-NC | `plan-mt-multilingual-models.md` |
+| Pre-roll 600 ms | 16/11/2026 | Mục 2.3 | `plan-first-word-preroll.md` |
+| Không "mở sẵn kết nối" TTS | 04/12/2026 | Lần gọi đầu không chậm nhất quán (3/5 phiên bình thường); edge-tts mở kết nối mới mỗi lần gọi | `results/tts_edge_m6.csv` |
+
+### 6.2 Hạn chế đã biết
+
+- **Tiếng người nói ở nền vẫn bị dịch:** 22–26/100 clip DEMAND chỉ có nhiễu vẫn ra chữ (mục 2.2). Chưa có cách chỉ nghe người dùng.
+- **Cắt đoạn làm mất điểm dịch:** khoảng 3 BLEU (mục 3.2). Đã chọn không gom đoạn.
+- **ASR còn sai** dấu thanh và tên riêng: WER FLEURS 16,7%.
+- **Argos sai** thì, tên riêng, số và đơn vị (mục 3.5). Bảng thuật ngữ chỉ sửa được tên đã có trong bảng.
+- **Chống kẹt chưa có cách đạt WER:** khi bật, có thể mất câu trong nhiễu rất nặng.
+- **TTS và dịch dự phòng là dịch vụ không chính thức, cần internet.** TTS thỉnh thoảng chậm 3–5 s vì DNS (mục 4.4). Google từng chặn (HTTP 429).
+- **Nghi có vòng lặp âm thanh khi dùng loa ngoài:** micro thu lại tiếng phát ra. Cần đeo tai nghe; chưa kiểm chứng lại.
+- **Một cặp ngôn ngữ** (Việt → Anh).
+- **Giới hạn của phép đo:**
+  - log thật ít: 107 đoạn trên M1, 39 đoạn trên M6, một người nói, câu tự đọc;
+  - phần lớn bench chỉ một seed;
+  - mỗi ô chỉ một bộ nhiễu;
+  - bench chạy với giọng đọc (VIVOS, FLEURS), không phải hội thoại;
+  - NLLB giấy phép CC-BY-NC.
+
+### 6.3 Hướng mở rộng
+
+- Gom đoạn ngắn hoặc dịch khi đã đủ câu, để lấy lại khoảng 3 BLEU, đổi lại độ trễ cao hơn.
+- Chỉ nghe người dùng: bỏ tiếng người nói ở nền.
+- Giảm độ trễ: phát TTS dần theo từng phần; giữ DNS luôn "ấm" hoặc đổi DNS; TTS offline (Piper); chỉnh thời gian chờ im lặng hoặc beam.
+- Chọn chạy tại máy hay trên cloud/GPU cho từng khâu (Edge–Cloud); hỗ trợ Windows (VB-CABLE).
+- **Đa ngôn ngữ** (`plan-multilingual-readiness.md`, 19/11/2026, mới là plan, chờ giảng viên chọn cặp):
+  - 21 chỗ trong code đang gắn với Việt → Anh, mỗi chỗ ghi mức độ gắn và cách tổng quát hóa.
+  - Kiến trúc đề xuất: mỗi cặp ngôn ngữ là một mục cấu hình (pair profile). Định tuyến qua tiếng Anh cho Argos; chọn cặp trên CLI và GUI.
+  - Phần nền làm một lần cho mọi cặp, ước tính 3–5 ngày.
+  - Sáu cặp ứng viên:
+
+    | Cặp | Ước tính · rủi ro | Ghi chú |
+    |---|---|---|
+    | en → vi | 2–3 ngày · thấp | Argos `en→vi` trực tiếp |
+    | vi → fr | ≈ 2 ngày · thấp–trung bình | Argos qua tiếng Anh |
+    | vi → zh | 3–4 ngày · trung bình | cần sửa bảng thuật ngữ cho chữ Hán |
+    | vi → ja | 3–4 ngày · trung bình–cao | gói Argos 1.1, chất lượng chưa biết |
+    | vi → ko | 3–4 ngày · trung bình–cao | gói Argos 1.1, chất lượng chưa biết |
+    | zh → vi | 1–2 tuần · cao | ASR mới, CER, chống lặp theo ký tự |
+
+  - RAM: pipeline hiện tại khoảng 1,2 GB; mọi cặp dưới khoảng 2,1 GB (đo peak RSS trên M1).
+  - Chín câu hỏi cho giảng viên ở mục 4 của plan.
+
+## 7. Danh sách hình và bảng cho báo cáo
+
+- Mọi lệnh chạy từ thư mục repo.
+- Bench cần dữ liệu ở `~/data/` (VIVOS, FLEURS, DEMAND, MUSAN) và chạy lại sẽ mất nhiều giờ. Số trong tài liệu này lấy từ file đã có.
+- Repo chưa có script vẽ hình. Mỗi hình dưới đây ghi các cột CSV cần vẽ.
+
+| # | Hình / bảng | Dữ liệu | Lệnh tạo lại |
+|---|---|---|---|
+| B1 | Cấu hình máy và phần mềm (mục 1.1, 1.2) | `may_cu_M1.txt`, `uv.lock` | `sw_vers; sysctl hw.model hw.memsize hw.ncpu hw.perflevel0.physicalcpu hw.perflevel1.physicalcpu`; `uv tree --depth 1` |
+| B2, H1 | WER / CER theo model × nhiễu (mục 2.1); hình: WER theo SNR, mỗi model một đường, cột `model`, `snr_db`, `wer`, lọc `prompt=off` | `results/asr_vivos_demand.csv`, `asr_vivos_musan.csv`, `asr_fleurs_demand.csv` | `uv run --group eval python eval/asr_bench.py --corpus vivos --vivos-dir ~/data/vivos --noise-dir ~/data/demand_ch01 --out results/asr_vivos_demand.csv` (tương tự `--noise-dir ~/data/musan/noise` và `--corpus fleurs --fleurs-dir ~/data/fleurs_vi`) |
+| B3, H2 | Câu ma theo VAD × bộ lọc (mục 2.2); hình: cột `ghost_texts` theo `snr_db`, 4 nhóm `vad`/`filter` | `results/guard2_vivos_demand.csv`, `guard2_vivos_musan.csv` | `asr_bench.py` như B2, thêm `--models phowhisper-small --vads webrtc,silero --filters off,on --out results/guard2_vivos_demand.csv` |
+| B4 | Pre-roll 300 / 600 (mục 2.3) | `results/preroll_*.csv` | `caffeinate -i uv run --group eval python eval/preroll_bench.py --corpus vivos --vivos-dir ~/data/vivos --noise-dir ~/data/demand_ch01 --snrs clean,10,5 --out results/preroll_vivos_demand.csv --samples results/preroll_vivos_demand_samples.tsv` (tương tự MUSAN, FLEURS) |
+| B5 | Số luồng ASR trên M6 (mục 2.4) | `results/asr_threads_m6.csv` | `uv run --group eval python eval/asr_bench.py --corpus vivos --vivos-dir ~/data/vivos --limit 50 --models phowhisper-small --vads silero --filters on --asr-threads N` với N = 0, 4, 6, 8, hai vòng |
+| B6 | small và medium trên giọng thật, M6 (mục 2.5) | log ngoài repo | `uv run python eval/latency_report.py ~/gr2_manual/m6_small_20261204_2125.csv --markdown`, rồi như vậy với `m6_medium_20261204_2127.csv` |
+| B7, H3 | BLEU / chrF theo bộ dịch (mục 3.1); hình: cột nhóm theo đầu vào | `results/mt_vi_en_models_reviewed.csv`, `results/mt_vi_en_models.csv` | `uv run --group eval python eval/mt_bench.py --src vi --tgt en --fleurs-src-dir ~/data/fleurs_vi --fleurs-tgt-tsv ~/data/fleurs_en/test.tsv --custom-tsv eval/data/mt_custom_vi_en.tsv --asr-cache results/mt_asr_cache_vi.tsv --backends argos,nllb-600m,m2m100-418m --out results/mt_vi_en_models.csv` |
+| B8, H4 | Oracle: BLEU theo mức thông tin (mục 3.2); hình: bậc thang `norm` → `full` | `results/mt_vi_en_oracle.csv` | `uv run --group eval python eval/mt_oracle_ablation.py --fleurs-src-dir ~/data/fleurs_vi --fleurs-tgt-tsv ~/data/fleurs_en/test.tsv --backends argos,nllb-600m --out results/mt_vi_en_oracle.csv` |
+| B9 | Khôi phục `off` / `sent` / `vibert-capu` (mục 3.2) | `results/mt_vi_en_restore.csv`, `results/mt_vi_en_seg_silero.csv` | `mt_bench.py` như B7, thêm `--conditions text,text_norm,asr,asr_seg --restore off,sent,vibert-capu` |
+| B10 | Bảng thuật ngữ trước / sau (mục 3.3) | `results/mt_glossary_vi_en_reviewed.csv` | `uv run --group eval python eval/glossary_bench.py --fleurs-src-dir ~/data/fleurs_vi --fleurs-tgt-tsv ~/data/fleurs_en/test.tsv --limit 100 --out results/mt_glossary_vi_en.csv --samples results/mt_glossary_vi_en_samples.tsv` |
+| B11 | Lỗi điển hình của Argos (mục 3.5) | `results/mt_vi_en_models_reviewed_samples.tsv` | (đọc file mẫu) |
+| B12, H5 | Độ trễ theo khâu, theo máy và chế độ (mục 4.2); hình: cột chồng P50 các khâu, mỗi nhóm một cột, thêm vạch e2e P95 | log ngoài repo | mỗi nhóm một lệnh, ví dụ M1 qua Meet: `uv run python eval/latency_report.py ~/gr2_manual/latency_meet.csv ~/gr2_manual/cu/demo_meet.csv ~/gr2_manual/latency_meet_20261114_1426.csv ~/gr2_manual/latency_compact_20261114_15{18,25,31}.csv ~/gr2_manual/demo_meet_20261118_1431.csv --markdown`; danh sách file mỗi nhóm ở mục 4.2 |
+| B13 | Bench Edge TTS (mục 4.4) | `results/tts_edge_m6.csv` | tóm tắt: `uv run python eval/tts_bench.py --summary results/tts_edge_m6.csv`; đo lại: `uv run python eval/tts_bench.py --sessions 5 --calls 6 --gap-s 5 --session-gap-s 75 --out results/tts_edge_m6.csv` |
+| B14 | 8 cấu hình chống kẹt (mục 5) | `results/antistall_*.csv`, `results/antistall_step1_c3_c4.csv` | `asr_bench.py` với `--asr-anti-stall`, các cờ trần token / ngân sách ghi trong `plan-asr-anti-stall.md` |
+| H6 | Sơ đồ pipeline và kiến trúc 8 module | README §1, §2 | – |
+
+## 8. Mâu thuẫn và điểm cần lưu ý giữa các file
+
+1. **README nói máy 8 GB "chưa đo" độ trễ app thật** (§6.1: "Trên máy 8 GB chưa đo"; §8 mục 2; §9 "[ ] Chạy đo thật theo docs/manual_test.md").
+   - Thực tế có 21 file log M1 từ 11/11 đến 19/11. 16 file có cấu hình gần mặc định (107 đoạn) được tính ở mục 4.2.
+   - README cần sửa theo bảng ở mục 4.2.
+2. **Cùng cấu hình danh nghĩa, ba file cho WER khác nhau** (PhoWhisper-small, webrtc, không lọc, không câu mồi, n = 100):
+   - VIVOS + DEMAND 0 dB: 10,43 (`asr_vivos_demand.csv`, 01/11), 11,25 (`guard_vivos_demand.csv`, 09/11), 13,09 (`guard2_vivos_demand.csv`, 10/11).
+   - VIVOS + MUSAN 20 dB: 8,59 / 9,41 / 10,43.
+   - Ô sạch thì trùng nhau (6,85).
+   - Nguyên nhân chính: decoder không seed ở hai file đầu, nên lượt giải mã lại trong nhiễu cho chữ khác nhau.
+   - Tương tự với Whisper `small`, không lọc, giữa `denoise_*_small.csv` (31/10) và `asr_vivos_*.csv` (01/11): VIVOS sạch 21,88 so với 22,19; DEMAND 0 dB 31,80 so với 30,78; MUSAN 10 / 5 dB 23,21 / 24,44 so với 22,19 / 26,58.
+   - Cũng vì vậy, `guard_vivos_*.csv` (09/11) cho thấy PhoWhisper với Silero + lọc tệ hơn webrtc +2,2 điểm (DEMAND 5 dB) và +4,1 điểm (MUSAN 0 dB). Đo lại bằng `guard2_vivos_*.csv` (10/11, có seed và thêm bước gộp chữ lặp) thì chỉ còn +1,2 và 0. README §4 ghi cả hai lần đo, có chú thích.
+   - → Trong báo cáo, số các ô có nhiễu chỉ nên so trong cùng một file.
+3. **Hai lần đo mặc định "Silero + lọc" lệch nhau** dù đều có seed:
+   - VIVOS sạch 5,62 (`guard2`, 10/11) so với 5,73 (hàng (A) của `antistall_*`, 14/11);
+   - DEMAND 20 / 5 dB 6,75 / 8,59 so với 6,85 / 8,69;
+   - DEMAND 0 dB 12,07 so với 11,66 (11,76 trước khi bỏ "unk").
+   - Các ô MUSAN trùng nhau.
+   - Lệch khoảng 1 từ mỗi ô, chưa giải thích được. Code thay đổi giữa hai ngày (đèn báo, token rác) có thể là nguyên nhân, nhưng chưa kiểm chứng.
+   - Số WER 5,46% trên M6 (mục 2.4) đo trên 50 câu, không so được với hai số này.
+4. **Ba con số WER FLEURS của PhoWhisper-small** (16,7 / 13,0 / 15,9%) là ba cách đo khác nhau (mục 2.6).
+   - README §8 mục 5 dùng 16,7%; `plan-multilingual-readiness.md` cũng dùng 16,7%.
+   - Khi đặt cạnh BLEU, phải dùng 13,0% (cả bản ghi) hoặc 15,9% (cắt đoạn).
+5. **Hai con số độ trễ NLLB:**
+   - 1108 / 1560 ms: máy rảnh, 50 câu FLEURS nguyên câu, beam 4. README §6.2. Số này **không có file trong `results/`**, chỉ ghi trong `plan-mt-multilingual-models.md`; số của Argos (226 / 412) và M2M100 (863 / 1285) cũng vậy.
+   - 552 / 1160 ms: mỗi đoạn như app, có `vibert-capu`. `results/mt_vi_en_restore.csv`; `plan-multilingual-readiness.md` dùng số này.
+   - Cả hai đều đúng, nhưng phải ghi rõ cách đo.
+6. **Câu tự viết trước và sau khi duyệt tham chiếu (16/11):**
+   - `results/mt_vi_en_models.csv`: NLLB 52,00 / 68,89, M2M100 44,85 / 63,83, Argos 42,49 / 59,25.
+   - `results/mt_vi_en_models_reviewed.csv`: 51,19 / 68,55, 44,59 / 63,67, 42,49 / 59,27.
+   - Báo cáo dùng số đã duyệt.
+7. **Độ trễ dịch trong các CSV MT** thay đổi theo tải máy lúc chạy: Argos `text` 308 / 368 / 194 / 187 ms TB ở các lần chạy khác nhau. Chỉ số đo khi máy rảnh (mục 3.4) mới dùng làm độ trễ.
+8. **Bất thường M2M100** (`mt_vi_en_models.csv`): với chữ PhoWhisper, BLEU thấp hơn với chữ `small` (11,85 so với 12,86), trong khi chrF lại cao hơn (44,84 so với 41,61). Chưa giải thích được.
+9. **Log `latency_cap_20261114_1403.csv` ghi `asr_decode=cap15+16`**, trong khi kịch bản thử ghi là cấu hình `cap15+32`. Có thể đã chạy nhầm cờ. Log này không đưa vào mục 4.
+10. **Log bị mất hoặc trống:**
+    - `cu/demo_meet.csv` đã bị ghi đè bằng `mv` (`plan-speaker-indicator.md`), nên log gốc của đoạn kẹt 20031 ms qua Meet ngày 12/11 đã mất; số này chỉ còn do người dùng chép lại.
+    - `antistall_20261118_1425.csv` và `demo_zoom.csv` chỉ có dòng tiêu đề.
+    - `latency_wait_20261114_1441.csv` không rõ chạy qua CLI, GUI hay Meet.
+11. **README §6.4 nói "câu đầu chậm ở 2/4 lượt chạy".** Đoạn này viết trước khi có `m6_meet_20261204_2202.csv`; tính cả log này thì là 2/5 phiên, và 4/39 lần gọi TTS ≥ 3 s.
+12. **TTS chậm chỉ thấy trên M6.** Log M1 có 0/130 lần gọi ≥ 3 s, M6 có 4/39. Kết luận "TTS chậm nhất trên M6" đúng với mạng lúc đo ngày 04/12, chưa chắc đúng ở mạng khác.
+13. **e2e của M6 không gọi:** README §6.1 ghi 2,89 / 3,30 s. Số này chỉ từ một log 8 câu (`m6_small_20261204_2125`). Gộp cả 3 log không gọi (15 đoạn) thì P50 / P95 là 3,03 / 6,93 s (mục 4.2).
+14. **Chú thích ô chống kẹt trên GUI** ghi "khoảng 36 s xuống khoảng 7,5 s". 7,5 s là ô FLEURS sạch của C4b; lâu nhất của C4b trên 5 ô là 8,3 s (DEMAND 0 dB). Lệch nhỏ.
+15. **`may_cu_M1.txt` ghi lúc chuyển máy (04/12)**, nên phiên bản macOS trong đó (27.2.1, build 26B131) có thể khác lúc đo tháng 11. Hai máy cùng phiên bản 27.2.1 nhưng khác build (26B131 và 26B7131).
