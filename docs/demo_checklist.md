@@ -15,7 +15,7 @@ Cách bố trí: Mac chạy app và Google Meet. Một **điện thoại** vào 
    git pull
    uv sync
    ```
-2. Chạy test. Kết quả phải không có `failed`; con số cỡ 467 passed.
+2. Chạy test. Kết quả phải không có `failed`; con số cỡ 480 passed (479 passed, 1 skipped nếu chưa có model PhoWhisper hoặc dữ liệu VIVOS).
    ```sh
    uv run --group eval pytest -q
    ```

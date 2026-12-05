@@ -135,7 +135,7 @@ uv run --with "transformers<5" --with torch python scripts/convert_capu_model.py
 uv run --group eval pytest -q
 ```
 - Phải có `--group eval`: thiếu nó thì 2 file test của bench dịch bị bỏ qua mà không báo lỗi.
-- Lần kiểm tra trên bản clone mới cho kết quả **466 passed, 1 skipped**. Test bị bỏ qua cần dữ liệu VIVOS ở `~/data/vivos`.
+- Kết quả hiện tại (05/12/2026): **480 passed** khi đã convert `phowhisper-small` và có dữ liệu VIVOS ở `~/data/vivos`. Thiếu hai thứ đó, ví dụ trên bản clone mới, thì một test bị bỏ qua: **479 passed, 1 skipped**.
 
 **6. Mở app:**
 ```sh
@@ -531,7 +531,7 @@ Mỗi backend dịch có `supports(src, tgt)`. `plan_route` chọn dịch thẳn
 ```sh
 uv run --group eval pytest -q
 ```
-Kết quả trên bản clone mới (19/11/2026): 466 passed, 1 skipped (test đó cần dữ liệu VIVOS). Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
+Kết quả hiện tại (05/12/2026): 480 passed khi đã convert `phowhisper-small` và có dữ liệu VIVOS; trên bản clone mới thì 479 passed, 1 skipped (test đó cần model và dữ liệu VIVOS). Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
 Các test dùng micro, Whisper, bộ dịch và TTS giả, nên chạy được mà không cần thiết bị âm thanh hay mạng. Phạm vi kiểm thử: luồng chạy bình thường, đèn báo (từng ngưỡng, chuyển mức, Start/Stop), câu dài, câu về sai thứ tự, Stop giữa chừng, quá tải, lỗi mạng, mất thiết bị, chọn và tải model, dịch offline kèm dự phòng, giao diện (hai chế độ, đồng bộ, khóa cài đặt, không còn chữ tiếng Anh) và CLI.
 
 ## 6. Kết quả đo
@@ -608,7 +608,11 @@ Chi tiết từng bench nằm ở mục 4 ("Chống câu ma") và mục 6.2.
 | Trễ dịch TB / P95 khi máy rảnh (50 câu, chữ PhoWhisper, beam 4) | **226 / 412 ms** | 1108 / 1560 ms | 863 / 1285 ms |
 
 - NLLB tốt nhất ở cả bốn điều kiện. Với đầu vào thật của app (chữ PhoWhisper), NLLB hơn Argos 5,6 BLEU và 3,9 chrF.
-- NLLB chậm gấp khoảng 5 lần Argos và vượt mục tiêu 500 ms/câu. Dùng beam 1 thì nhanh hơn (TB 779 ms, P95 1145 ms, 4 luồng) mà BLEU chỉ giảm 0,8 (20,1 so với 20,8, trên 50 câu). Dùng 8 luồng lại chậm hơn 4 luồng. Câu FLEURS dài, còn đoạn nói thật trong app thường ngắn hơn, nên độ trễ thực tế có thể thấp hơn, nhưng chưa đo.
+- NLLB chậm gấp khoảng 5 lần Argos và vượt mục tiêu 500 ms/câu. Dùng beam 1 thì nhanh hơn (TB 779 ms, P95 1145 ms, 4 luồng) mà BLEU chỉ giảm 0,8 (20,1 so với 20,8, trên 50 câu). Dùng 8 luồng lại chậm hơn 4 luồng.
+- Câu FLEURS dài, còn đoạn nói thật trong app thường ngắn hơn. Vì vậy đã đo thêm theo cách cắt đoạn như app (`results/mt_vi_en_restore.csv`, 09/11/2026, M1 khi máy rảnh, beam 4 như app):
+  - 347 câu FLEURS được cắt bằng webrtcvad + Segmenter thành 761 đoạn, trung bình 14,8 từ mỗi đoạn;
+  - từng đoạn được nhận dạng bằng PhoWhisper-small, khôi phục bằng `vibert-capu`, rồi dịch.
+  - NLLB mất **552 / 1160 ms** mỗi đoạn (TB / P95). Con số này thấp hơn 1108 / 1560 ms khi dịch nguyên câu, nhưng vẫn vượt mục tiêu 500 ms. Argos cùng cách đo mất 97 / 214 ms (bảng "Khôi phục chữ hoa và dấu câu" bên dưới).
 - M2M100 không hơn Argos. Một điểm bất thường chưa giải thích: BLEU của M2M100 với chữ PhoWhisper thấp hơn với chữ `small`, dù chrF lại cao hơn.
 - Ở bảng này, điểm chất lượng đo trên 347 câu. Độ trễ đo lại riêng khi máy rảnh: hàng số trễ dùng 50 câu, các số beam 1 cũng là 50 câu.
 - Giấy phép NLLB là CC-BY-NC-4.0, chỉ dùng phi thương mại. Mặc định của app vẫn là Argos, sau khi bench khôi phục bên dưới cho thấy Argos kèm khôi phục vừa nhanh vừa gần bằng NLLB.

@@ -264,4 +264,4 @@ segment was played (none dropped). Milliseconds, p50 / p95:
 uv run --group eval pytest -q
 ```
 
-Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. On a fresh clone: 466 passed, 1 skipped (that test needs the VIVOS data in `~/data/vivos`).
+Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-05): 480 passed when `phowhisper-small` is converted and the VIVOS data is in `~/data/vivos`; without them (e.g. a fresh clone) one test is skipped: 479 passed, 1 skipped.
