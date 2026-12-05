@@ -64,7 +64,7 @@ The last column, `asr_threads`, is the number of CPU threads the ASR model reall
 
 **First word of an utterance** (`--pre-roll-ms`, default 600): an utterance still starts when ≥ 5 of the last 10 frames (300 ms) are voiced, but it now keeps the 600 ms of audio before that, so a soft first syllable is no longer cut ("đồ án" → "án"). The length light and the 15 s cap are unchanged. Measured on a continuous stream of VIVOS/FLEURS through the app's Segmenter + Silero + PhoWhisper (`eval/preroll_bench.py`, `results/preroll_*.csv`): first word lost 9.5 → 7.0 % (VIVOS clean; best possible 8.0 %) and 27 → 13 % (FLEURS clean); WER better in every cell at seed 0 (FLEURS DEMAND 10 dB, seed 2: +0.73); ASR p95 in noise 5–7.5 s → 1.4–2.4 s.
 
-**Anti-stall** (experimental, **off** by default): the checkbox "Chống kẹt nhận dạng (thử nghiệm)" in Cài đặt is the preset `c4b` (`--asr-anti-stall c4b`). Its tooltip states the trade-off: the longest ASR stall drops from about 36 s to about 7.5 s in the bench, but in very heavy noise a few sentences can be lost. Opening the app with `--asr-anti-stall c4a` shows the box checked and keeps `c4a` until it is clicked. A model that is already loaded (also the `small` fallback) gets the new setting at the next Start, without a reload; a segment of the previous session still decoding keeps its old rules and is dropped. The latency log column `asr_anti_stall` (`off` / `c4a` / `c4b` / `custom`, from the model's real state) and `latency_report.py` (`anti-stall per session: …`) show it per session. The 600 ms pre-roll (default since 2026-11-16) already lowered ASR p95 in noise from 5–7.5 s to 1.4–2.4 s.
+**Anti-stall** (experimental, **off** by default): the checkbox "Chống kẹt nhận dạng (thử nghiệm)" in Cài đặt is the preset `c4b` (`--asr-anti-stall c4b`). Its tooltip states the trade-off: the longest ASR stall drops from about 36 s to about 7.5–8.3 s in the bench, but in very heavy noise a few sentences can be lost. Opening the app with `--asr-anti-stall c4a` shows the box checked and keeps `c4a` until it is clicked. A model that is already loaded (also the `small` fallback) gets the new setting at the next Start, without a reload; a segment of the previous session still decoding keeps its old rules and is dropped. The latency log column `asr_anti_stall` (`off` / `c4a` / `c4b` / `custom`, from the model's real state) and `latency_report.py` (`anti-stall per session: …`) show it per session. The 600 ms pre-roll (default since 2026-11-16) already lowered ASR p95 in noise from 5–7.5 s to 1.4–2.4 s.
 
 **Segment merging before translation: not done** (decision 2026-11-17). It would wait for the next segment and so add latency; latency comes first (the supervisor approved the current latency) and translation quality in real use is good enough. Listed as an extension.
 
@@ -90,20 +90,23 @@ uv run audio-translator --cli --list-models
 ```
 
 **Model choice: `phowhisper-small` stays the default** (2026-12-04). Measured in the real app on a
-MacBook Pro M6 (24 GB), with the same 8 spoken sentences (logs kept outside the repo):
+MacBook Pro M6 (24 GB), no call, with the same 8 spoken sentences, n = 8 segments per model (logs
+kept outside the repo):
 
 | | `phowhisper-small` (default) | `phowhisper-medium` |
 |---|---|---|
 | ASR p50 | **1.03 s** | 3.02 s (about 3×) |
 | TTS p50 | 1.17 s | 1.06 s |
-| end-to-end p50 / p95 | **2.89 / 3.30 s** | 5.08 / 8.81 s |
+| processing latency p50 / p95 | **2.89 / 3.30 s** | 4.82 / 8.12 s |
+| continuous-speech latency (end-to-end) p50 / p95 | **2.89 / 3.30 s** | 5.08 / 8.81 s |
 | Recognised text | same as medium in 6 of 8 sentences | 2 sentences differ by one word |
 
 On the M6, medium is 3 times slower without a clear quality gain on real speech. Small is
 therefore the choice for live translation, both on 8 GB machines and on faster ones. Medium's
 p95 includes one 5.9 s TTS call, which has nothing to do with the model (see below). On the
 FLEURS bench medium has a lower WER (13.0 % vs 16.7 %), but that is not worth about 2 s more per
-sentence in live translation.
+sentence in live translation. This is a paired comparison on 8 sentences; the M6's overall
+latency (4 logs, 31 segments) is under "Real-app latency" below.
 
 **ASR CPU threads** (`results/asr_threads_m6.csv`). The app lets CTranslate2 choose
 (`cpu_threads=0`, `num_workers=1`); counting the process's threads shows this means 4 threads
@@ -131,6 +134,8 @@ sentences 5 s apart.
   the TTS host. The server always sent its first audio within 0.53 s.
 - edge-tts opens a new WebSocket connection for every call, so there is no connection to open in
   advance; no warm-up was added.
+- Slow TTS depends on the network at the time, not on the machine: in the real-app logs, 4 of 39
+  TTS calls on the M6 (2026-12-04) took ≥ 3 s, against 0 of 130 on the M1 (2026-11-11 to 11-19).
 
 A model that is not downloaded is fetched from Hugging Face on first use
 (cached in `~/.cache/huggingface/hub`). Recently used models stay loaded in
@@ -217,10 +222,46 @@ Demo checklist (preparation, a 5-minute script, troubleshooting, in Vietnamese):
 
 macOS asks for microphone permission for the app that runs the command (Terminal, iTerm, VS Code) the first time. If it was denied, turn it back on in **System Settings → Privacy & Security → Microphone**. Press Start once before a real call: the first Start downloads the translation model (about 66 MB, network needed).
 
+## Real-app latency
+
+Measured with `--latency-log` and summarised with `eval/latency_report.py`; `phowhisper-small` and
+the default configuration; logs kept outside the repo because they hold the spoken text. Every
+segment was played (none dropped). Milliseconds, p50 / p95:
+
+| Machine, mode | logs · sessions · segments | ASR | TTS | playout wait | **processing** | **continuous speech** (end-to-end) |
+|---|---|---|---|---|---|---|
+| M1 8 GB, CLI | 4 · 4 · 31 | 1353 / 2204 | 1035 / 1603 | 9 / 18 | 3167 / 4912 | 3285 / 4925 |
+| M1 8 GB, GUI, no call | 5 · 6 · 21 | 1125 / 2540 | 1134 / 1774 | 9 / 21 | 3006 / 4986 | 3027 / 4997 |
+| M1 8 GB, through Meet | 7 · 8 · 55 | 1268 / 2265 | 1022 / 1936 | 10 / 1847 | 2948 / 4799 | 3039 / 5748 |
+| **M1 8 GB, all** | **16 · 18 · 107** | 1273 / 2321 | 1026 / 1765 | 9 / 1513 | **3036 / 5010** | **3142 / 5391** |
+| M6 24 GB, no call | 3 · 3 · 15 | 1039 / 1355 | 1208 / 5021 | 6 / 149 | 3015 / 6919 | 3030 / 6932 |
+| M6 24 GB, through Meet | 1 · 1 · 16 | 1034 / 1381 | 1183 / 2377 | 324 / 3150 | 2932 / 4420 | 3711 / 6103 |
+| **M6 24 GB, all** | **4 · 4 · 31** | 1039 / 1356 | 1203 / 4533 | 7 / 2332 | **2935 / 6427** | **3291 / 6717** |
+
+- **Processing latency** = end-to-end − playout wait: end of speech → translated audio ready. It
+  includes the 0.6 s of silence that tells the utterance has ended.
+- **Continuous-speech latency** = end-to-end: end of speech → English starts playing.
+  - Translations play one after another, in sentence order, so a sentence waits for the previous
+    one to finish. That wait is most of the "playout wait" column.
+  - The rest is waiting for an earlier sentence that is not translated yet (at most 5 s), plus at
+    most one output block (usually 5–20 ms).
+  - In the no-call runs the speaker said one sentence and waited, so there was almost no playout
+    wait. Through Meet the speech was more continuous: playout wait p95 1.8 s (M1) and 3.2 s (M6).
+- **Slowest stage:** ASR on the M1. TTS on the M6: Edge TTS is a cloud service, so the faster
+  machine does not speed it up, while ASR is about 20 % faster.
+- **Slow TTS depends on the network at the time.** On the M6 (2026-12-04) 4 of 39 TTS calls took
+  ≥ 3 s, all spent resolving the DNS name of the TTS host; that is why the M6's p95 is higher than
+  the M1's. On the M1 (2026-11-11 to 11-19) none of 130 calls did.
+- The M1 logs span a few app versions (pre-roll 300 ms before 2026-11-16, glossary from
+  2026-11-15). 16 logs close to the default configuration are counted; 5 others are left out
+  (token-cap trials, unknown run mode, or empty).
+- Per-stage tables, the log files of each row and the commands: `docs/report_numbers.md`
+  (Vietnamese), section 4.
+
 ## Tests
 
 ```sh
 uv run --group eval pytest -q
 ```
 
-Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. On a fresh clone: 466 passed, 1 skipped (that test needs the VIVOS data in `~/data/vivos`).
+Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-05): 480 passed when `phowhisper-small` is converted and the VIVOS data is in `~/data/vivos`; without them (e.g. a fresh clone) one test is skipped: 479 passed, 1 skipped.

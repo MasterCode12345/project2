@@ -11,6 +11,11 @@ Stages (see ``audio_translator.latency_log.DURATIONS``): ``segment_ms`` is
 end of speech (last voiced frame) -> segment cut, so it **includes** the
 silence wait (``silence_ms``, 600 ms) that tells the utterance has ended;
 ``*_wait_ms`` are queue waits; ``e2e_ms`` = first audio out - end of speech.
+
+``processing_ms`` (derived, printed after ``e2e_ms``) = ``e2e_ms`` - ``playout_wait_ms`` = end of
+speech -> translated audio ready (TTS done): the latency of the pipeline itself. ``playout_wait_ms``
+is the time ready audio waits to start, mostly behind the translation still playing (clips play
+one after another, in segment order), so ``e2e_ms`` is the latency when speaking continuously.
 """
 
 from __future__ import annotations
@@ -28,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from audio_translator.latency_log import DROPPED, DURATIONS, PLAYED  # noqa: E402
 
 STAGES = [d[0] for d in DURATIONS]
+DERIVED = [("processing_ms", "e2e_ms", "playout_wait_ms")]  # (column, minuend, subtrahend)
 
 
 def load(paths: list[Path], session: int | None = None) -> list[dict]:
@@ -45,8 +51,11 @@ def stage_stats(rows: list[dict]) -> list[tuple[str, int, float, float, float, f
     """(stage, n, mean, p50, p95, max) over played rows; stages with no value are left out."""
     out = []
     played = [r for r in rows if r.get("status") == PLAYED]
-    for st in STAGES:
-        v = np.array([float(r[st]) for r in played if r.get(st, "") != ""])
+    series = [(st, [float(r[st]) for r in played if r.get(st, "") != ""]) for st in STAGES]
+    series += [(name, [float(r[a]) - float(r[b]) for r in played if r.get(a, "") != "" and r.get(b, "") != ""])
+               for name, a, b in DERIVED]
+    for st, vals in series:
+        v = np.array(vals)
         if v.size:
             out.append((st, int(v.size), float(v.mean()), float(np.percentile(v, 50)),
                         float(np.percentile(v, 95)), float(v.max())))

@@ -73,3 +73,22 @@ def test_report_counts_glossary_segments(tmp_path, capsys):
     log.close()
     assert lr.main([str(p)]) == 0
     assert "glossary: 1 segment(s) with terms translated, 1 fallback(s)" in capsys.readouterr().out
+
+
+def test_processing_ms_is_e2e_minus_playout_wait(tmp_path):
+    import csv
+
+    p = tmp_path / "lat.csv"
+    cols = ["session_id", "segment_id", "status", "e2e_ms", "playout_wait_ms", "tts_ms"]
+    with open(p, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        w.writerow([1, 1, "played", "3000.0", "10.0", "900.0"])
+        w.writerow([1, 2, "played", "7000.0", "4000.0", "800.0"])
+        w.writerow([1, 3, "played", "2500.0", "", "700.0"])  # no playout stamp: no processing value
+        w.writerow([1, 4, "dropped", "", "", ""])
+    stats = {s[0]: s for s in lr.stage_stats(lr.load([p]))}
+    assert stats["processing_ms"][1] == 2 and stats["processing_ms"][2] == 2995.0  # mean of 2990, 3000
+    assert stats["processing_ms"][5] == 3000.0 and stats["e2e_ms"][5] == 7000.0
+    names = [s[0] for s in lr.stage_stats(lr.load([p]))]
+    assert names.index("processing_ms") == names.index("e2e_ms") + 1

@@ -281,7 +281,7 @@ def test_anti_stall_box_starts_from_the_settings_and_c4a_is_kept_until_clicked(m
     w, orch = make()
     box = w.anti_stall_check
     assert box.text() == "Chống kẹt nhận dạng (thử nghiệm)" and not box.isChecked() and box.isEnabled()
-    assert box.toolTip() == VI["anti_stall_tip"] and "36 s" in box.toolTip() and "7,5 s" in box.toolTip()
+    assert box.toolTip() == VI["anti_stall_tip"] and "36 s" in box.toolTip() and "7,5–8,3 s" in box.toolTip()
     run(w, orch)
     assert anti_stall_preset(orch.settings) == "off"  # default: off
     stopped(w)
