@@ -22,6 +22,7 @@ from .config import Settings
 from .denoise import NoiseSuppressor, from_settings as noise_suppressor_from_settings
 from .devices import DeviceInfo, resolve_device
 from .health import GREEN, HealthTracker, Metrics, format_reasons, unclear_reason
+from .languages import ASR_MODEL_LANGUAGES, PairProfile, asr_model_supports, mt_code, pair_profile
 from .latency_log import DROPPED, PLAYED, LatencyLog
 from .model_manager import ModelInfo, ModelManager
 from .models import (
@@ -78,7 +79,7 @@ class Orchestrator:
         # chosen from settings at each session start (see _prepare_translator).
         self._translator = translator
         self._translator_fixed = translator is not None
-        self._offline_tr = None  # loaded OfflineTranslator, reused across sessions
+        self._offline_tr = None  # (route URLs, loaded Argos translator), reused while the route is the same
         self._package_preparer = package_preparer
         self._offline_factory = offline_translator_factory
         self._google_factory = google_translator_factory
@@ -88,6 +89,10 @@ class Orchestrator:
         self._restorer_model = None  # (name, loaded restore model), reused across sessions
         self._restore = None  # (text) -> text for the current session, None = off
         self._synth = synthesizer
+        self._synth_fixed = synthesizer is not None  # injected: used as-is; else EdgeTTS with the session's voice
+        # Language pair of the current / last session (languages.pair_profile, read once per start).
+        # Precedence: a user choice in Settings > this profile > the default; never written into Settings.
+        self._profile: PairProfile | None = None
         self._vad_factory = vad_factory  # None: backend from settings (webrtc | silero), fresh per session
         self._in_factory = input_stream_factory
         self._out_factory = output_stream_factory
@@ -166,6 +171,11 @@ class Orchestrator:
     def selected_model(self) -> str:
         return self._selected
 
+    @property
+    def profile(self) -> PairProfile | None:
+        """The language-pair profile of the current (or last) session; None before the first start."""
+        return self._profile
+
     def list_models(self) -> list[ModelInfo]:
         """Catalog with status (not-downloaded/downloaded/loading/loaded/failed)."""
         if self._models is None:
@@ -192,6 +202,13 @@ class Orchestrator:
                 self._emit(Event(ERROR, f"Unknown model '{name}'; keeping '{self._selected}'",
                                  data={"model": name}))
                 return False
+            src = self.settings.source_lang
+            if not asr_model_supports(name, src):
+                # An explicit choice that cannot work is refused, never silently replaced (plan-lang-pairs.md §2).
+                self._emit(Event(ERROR, f"Model '{name}' cannot recognise '{src}' (it only knows "
+                                        f"{', '.join(ASR_MODEL_LANGUAGES[name])}); keeping '{self._selected}'",
+                                 data={"model": name, "source_lang": src}))
+                return False
             token = self._select_token = object()
             self._pending = name
         self._models.request(name, on_done=lambda n, err, _t=token: self._on_selected_loaded(_t, n, err))
@@ -215,14 +232,24 @@ class Orchestrator:
         self._emit(Event(MODEL, f"Model '{name}': {detail}", data={
             "model": name, "status": status, "detail": detail, "selected": name == self._selected}))
 
+    def _current_profile(self) -> PairProfile:
+        """The session's profile while starting/running; otherwise the one of the current settings
+        (a model preloaded by select_model before the first start)."""
+        s = self.settings
+        prof = getattr(self, "_profile", None)  # None also for an object built without __init__ (tests)
+        if prof is not None and (prof.source, prof.target) == (s.source_lang, s.target_lang):
+            return prof
+        return pair_profile(s.source_lang, s.target_lang)
+
     def _make_recognizer(self, name: str):
         from .asr import WhisperASR, decoding_from_settings, filter_from_settings
 
         s = self.settings
-        return WhisperASR(name, language=s.source_lang, device=s.asr_device,
+        prof = self._current_profile()
+        return WhisperASR(name, language=prof.whisper_language, device=s.asr_device,
                           compute_type=s.compute_type, beam_size=s.beam_size,
                           cpu_threads=s.asr_threads,
-                          initial_prompt=s.asr_initial_prompt, segment_filter=filter_from_settings(s),
+                          initial_prompt=s.asr_initial_prompt, segment_filter=filter_from_settings(s, prof),
                           **decoding_from_settings(s))
 
     def _release_model(self) -> None:
@@ -288,17 +315,29 @@ class Orchestrator:
         }
 
     # ------------------------------------------------------------- lifecycle
-    def _components(self):
-        s = self.settings
-        if self._synth is None:
+    def _session_voice(self, prof: PairProfile) -> str:
+        """``Settings.tts_voice`` when it speaks the target language, else the pair's voice."""
+        voice = self.settings.tts_voice
+        return voice if voice and voice.lower().startswith(prof.target.lower() + "-") else prof.tts_voice
+
+    def _components(self, prof: PairProfile):
+        if self._synth_fixed:
+            return
+        voice = self._session_voice(prof)
+        if self._synth is None or getattr(self._synth, "voice", None) != voice:
             from .tts import EdgeTTS
 
-            self._synth = EdgeTTS(s.tts_voice)
+            self._synth = EdgeTTS(voice)
 
     def _start_session(self, input_name: str | None, output_name: str) -> None:
         s = self.settings
         try:
-            self._components()
+            # Everything the language pair decides, read once (ValueError for an unknown language).
+            prof = self._profile = pair_profile(s.source_lang, s.target_lang)
+            if not prof.ready:
+                self._emit(Event(WARNING, f"Language pair {prof.source}→{prof.target} is not ready ({prof.not_ready}); "
+                                          "running it for measurement only", data={"pair_not_ready": prof.key}))
+            self._components(prof)
             if not self._synth.supports(s.target_lang):
                 raise RuntimeError(f"TTS voice does not support target language '{s.target_lang}'")
             # Resolve devices first: a missing BlackHole must not wait for a model download.
@@ -308,9 +347,9 @@ class Orchestrator:
             # no enhancer/gate/delay-line state leaks from a previous session.
             ns = noise_suppressor_from_settings(s)
             vad = self._vad_factory(s.vad_aggressiveness) if self._vad_factory else vad_from_settings(s)
-            self._prepare_translator()
-            self._prepare_glossary()
-            self._prepare_restorer()
+            self._prepare_translator(prof)
+            self._prepare_glossary(prof)
+            self._prepare_restorer(prof)
             with self._lock:
                 if self._abort_start:  # Stop during the translation-model download
                     self._set_state(STOPPED, "Stopped")
@@ -320,10 +359,9 @@ class Orchestrator:
                 self._asr.load()
             else:
                 # A selection still loading in the background is waited for (same load).
-                name = self._pending or self._selected
-                usable = self._usable_model(name)
-                fell_back = usable != name
-                name = usable
+                requested = self._pending or self._selected
+                name = self._usable_model(self._fit_language(requested, prof), prof)
+                fell_back = name != requested
                 if not self._models.is_loaded(name):
                     self._emit(Event(STATUS, f"Loading ASR model '{name}'…", data={"state": STARTING}))
                 try:
@@ -336,15 +374,21 @@ class Orchestrator:
                     with self._lock:
                         if self._pending == name:
                             self._pending = None
-                    name = self._selected
+                    name = self._usable_model(self._fit_language(self._selected, prof), prof)
                     rec = self._models.get(name, pin=True)
                 # A cached model keeps the options it was loaded with: give the model this session
-                # really uses (also a fallback) the current decoding settings (anti-stall, GUI checkbox).
+                # really uses (also a fallback) the current decoding settings (anti-stall, GUI checkbox),
+                # and the language and lists of this session's source language.
                 set_decoding = getattr(rec, "set_decoding", None)
                 if set_decoding is not None:
                     from .asr import decoding_from_settings
 
                     set_decoding(**decoding_from_settings(s))
+                set_language = getattr(rec, "set_language", None)
+                if set_language is not None:
+                    from .asr import filter_from_settings
+
+                    set_language(prof.whisper_language, filter_from_settings(s, prof))
                 with self._lock:
                     self._pinned = name
                     self._asr = rec
@@ -424,13 +468,30 @@ class Orchestrator:
                 session_id=sid,
             )
 
-    def _usable_model(self, name: str) -> str:
-        """``name``, or ``Settings.asr_fallback_model`` with a warning when ``name`` is a local
-        model (PhoWhisper) that was never converted: the session runs instead of failing."""
+    def _fit_language(self, name: str, prof: PairProfile) -> str:
+        """``name``, or the pair's model with a warning when ``name`` cannot recognise the source
+        language. Only a default or leftover model gets here: an explicit choice that cannot work is
+        refused before (``select_model``, the CLI). ``_selected`` is not changed."""
+        if asr_model_supports(name, prof.source):
+            return name
+        self._emit(Event(WARNING, f"Model '{name}' cannot recognise '{prof.source}' (it only knows "
+                                  f"{', '.join(ASR_MODEL_LANGUAGES[name])}); using the pair's model "
+                                  f"'{prof.asr_model}' for this session",
+                         data={"model_language_fallback": True, "model": name, "fallback": prof.asr_model,
+                               "source_lang": prof.source}))
+        return prof.asr_model
+
+    def _usable_model(self, name: str, prof: PairProfile) -> str:
+        """``name``, or the fallback model with a warning when ``name`` is a local model
+        (PhoWhisper) that was never converted: the session runs instead of failing. The fallback is
+        ``Settings.asr_fallback_model`` (None = none) when it can recognise the source language,
+        else the pair's."""
         from .asr import LOCAL_MODELS, convert_command, local_model_dir
         from .model_manager import NOT_DOWNLOADED
 
         fallback = self.settings.asr_fallback_model
+        if fallback is not None and not asr_model_supports(fallback, prof.source):
+            fallback = prof.asr_fallback
         if (name not in LOCAL_MODELS or not fallback or fallback == name
                 or self._models.status(name) != NOT_DOWNLOADED):
             return name
@@ -441,15 +502,17 @@ class Orchestrator:
                                "command": convert_command(name)}))
         return fallback
 
-    def _prepare_translator(self) -> None:
+    def _prepare_translator(self, prof: PairProfile | None = None) -> None:
         """Pick the MT backend for this session (runs in the session-start thread).
 
-        Offline mode downloads/loads the Argos package once and wraps it with a
-        per-segment Google fallback; if the package cannot be obtained or loaded
-        the session uses Google with a warning (and offline is retried next start).
-        A multilingual model (``translate.MT_MODELS``, converted once by
-        ``scripts/convert_mt_model.py``) is loaded the same way, never downloaded.
+        The backend is the user's (``Settings.translator``); the pair only gives the Argos route.
+        Offline mode downloads/loads the pair's Argos package(s) once (one = direct, two = through
+        English with ``PivotTranslator``) and wraps them with a per-segment Google fallback; if a
+        package cannot be obtained or loaded, or the pair has none, the session uses Google with a
+        warning (and offline is retried next start). A multilingual model (``translate.MT_MODELS``,
+        converted once by ``scripts/convert_mt_model.py``) is loaded the same way, never downloaded.
         """
+        prof = prof or self._current_profile()
         if self._translator_fixed:
             return
         s = self.settings
@@ -470,7 +533,8 @@ class Orchestrator:
             self._translator = google()
             return
 
-        from .translate import CT2MultilingualTranslator, FallbackTranslator, OfflineTranslator, ensure_argos_package
+        from .translate import (CT2MultilingualTranslator, FallbackTranslator, OfflineTranslator, PivotTranslator,
+                                ensure_argos_package)
 
         def on_fallback(exc: BaseException) -> None:
             self._emit(Event(WARNING, f"Offline translation failed ({exc}); "
@@ -493,31 +557,44 @@ class Orchestrator:
             self._translator = FallbackTranslator(self._mt_model[1], google, on_fallback)
             return
 
-        if self._offline_tr is None:
-            def on_download():
-                self._emit(Event(STATUS, "Downloading translation model (~66 MB)…",
-                                 data={"state": STARTING}))
-
+        route = prof.argos_route
+        if not route:
+            self._emit(Event(WARNING, f"Offline translation unavailable (no Argos package for "
+                                      f"{prof.source}→{prof.target}); using Google Translate"))
+            self._translator = google()
+            return
+        key = tuple(pkg.url for pkg in route)
+        if self._offline_tr is None or self._offline_tr[0] != key:
             try:
                 prepare = self._package_preparer or ensure_argos_package
-                pkg = prepare(s.translation_cache_dir, s.argos_vi_en_url, on_download=on_download,
-                              source=s.source_lang, target=s.target_lang)
-                offline = (self._offline_factory or OfflineTranslator)(pkg)
-                load = getattr(offline, "load", None)
-                if load is not None:
-                    load()
-                self._offline_tr = offline
+                legs = []
+                for pkg in route:
+                    def on_download(_pkg=pkg):
+                        self._emit(Event(STATUS, f"Downloading translation model (~{_pkg.size_mb} MB)…",
+                                         data={"state": STARTING}))
+
+                    path = prepare(s.translation_cache_dir, pkg.url, on_download=on_download,
+                                   source=mt_code(pkg.source, "argos"), target=mt_code(pkg.target, "argos"))
+                    leg = (self._offline_factory or OfflineTranslator)(path)
+                    load = getattr(leg, "load", None)
+                    if load is not None:
+                        load()
+                    legs.append(leg)
+                offline = legs[0] if len(legs) == 1 else PivotTranslator(legs[0], legs[1], pivot=route[0].target)
+                self._offline_tr = (key, offline)  # reused while the route stays the same
             except Exception as exc:
                 self._emit(Event(WARNING, f"Offline translation unavailable ({exc}); "
                                           "using Google Translate"))
                 self._translator = google()
                 return
 
-        self._translator = FallbackTranslator(self._offline_tr, google, on_fallback)
+        self._translator = FallbackTranslator(self._offline_tr[1], google, on_fallback)
 
-    def _prepare_glossary(self) -> None:
-        """Wrap the session's translator with the glossary (``Settings.glossary``). A missing user
-        file stops the start (likely a typo); bad lines in it are skipped with a WARNING each."""
+    def _prepare_glossary(self, prof: PairProfile | None = None) -> None:
+        """Wrap the session's translator with the glossary (``Settings.glossary``: the user's on/off;
+        the pair gives the shipped file). A missing user file stops the start (likely a typo); bad
+        lines in it are skipped with a WARNING each."""
+        prof = prof or self._current_profile()
         from .glossary import Glossary, GlossaryTranslator
 
         s = self.settings
@@ -525,7 +602,7 @@ class Orchestrator:
         if not s.glossary:
             return
         try:
-            gl, problems = Glossary.load(s.source_lang, s.target_lang, s.glossary_path)
+            gl, problems = Glossary.load(s.source_lang, s.target_lang, s.glossary_path, shipped=prof.glossary)
         except FileNotFoundError:
             raise FileNotFoundError(f"Glossary file not found: '{Path(s.glossary_path).expanduser()}'") from None
         for p in problems:
@@ -534,14 +611,16 @@ class Orchestrator:
             self._mt = GlossaryTranslator(self._translator, gl, s.glossary_placeholder)
             self._emit(Event(INFO, f"Glossary: {len(gl)} term(s)", data={"glossary_terms": len(gl)}))
 
-    def _prepare_restorer(self) -> None:
+    def _prepare_restorer(self, prof: PairProfile | None = None) -> None:
         """Casing/punctuation restoration for this session (``Settings.restore``), never downloaded.
 
-        ``auto`` (the default) uses a converted model for the source language and
-        silently does nothing when there is none. A model named explicitly that
+        ``auto`` (the default) follows the pair (``PairProfile.restore``): when on, it uses a
+        converted model for the source language and silently does nothing when there is none;
+        when off, nothing. Any other value is the user's and is kept. A model named explicitly that
         is not converted, or does not support the source language, leaves the
         session without restoration with a warning; it is retried next session.
         """
+        prof = prof or self._current_profile()
         s = self.settings
         from .restore import APP_RESTORERS, RESTORE_MODELS, auto_restorer_name, make_restorer
 
@@ -549,7 +628,10 @@ class Orchestrator:
             raise ValueError(f"Unknown restorer '{s.restore}' (use one of {', '.join(APP_RESTORERS)})")
         self._restore = None
         lang = s.source_lang
-        name = auto_restorer_name(lang) if s.restore == "auto" else s.restore
+        if s.restore == "auto":
+            name = auto_restorer_name(lang) if prof.restore else None
+        else:
+            name = s.restore
         if name is None or name == "off":
             return
         if name not in RESTORE_MODELS:
@@ -661,6 +743,7 @@ class Orchestrator:
             "asr_filter": "on" if filt is not None else ("off" if hasattr(asr, "segment_filter") else ""),
             "restore": restore,
             "translator": s.translator if not self._translator_fixed else type(self._translator).__name__,
+            "pair": self._profile.key if self._profile is not None else "",
         }
         self._lat_seg.clear()
         self._lat_done.clear()
@@ -962,12 +1045,15 @@ class Orchestrator:
             self._log_latency(clip.session_id, clip.segment_id, PLAYED, dict(clip.timestamps),
                               text_vi=clip.source_text, text_en=clip.text)
             lat_s = f"{lat:.2f}s" if lat is not None else "n/a"
+            prof = self._profile
+            src, tgt = (prof.source, prof.target) if prof is not None else (self.settings.source_lang,
+                                                                            self.settings.target_lang)
             self._emit(Event(
                 RESULT,
-                f"[{clip.segment_id}] VI: {clip.source_text} | EN: {clip.text} | latency {lat_s}",
+                f"[{clip.segment_id}] {src.upper()}: {clip.source_text} | {tgt.upper()}: {clip.text} | latency {lat_s}",
                 clip.session_id, clip.segment_id,
                 data={"source_text": clip.source_text, "text": clip.text, "latency": lat,
-                      "timestamps": dict(clip.timestamps)},
+                      "timestamps": dict(clip.timestamps), "source_lang": src, "target_lang": tgt},
             ))
         elif kind == "unclear":
             _, sid, _seg_id, why = item

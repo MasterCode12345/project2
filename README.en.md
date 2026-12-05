@@ -51,7 +51,8 @@ command and runs Whisper `small` (downloaded on first use, ≈ 485 MB) for the s
 
 Per-segment latency of a real session: `--latency-log PATH` (CLI and GUI), summarised by
 `uv run python eval/latency_report.py PATH`; manual test script: `docs/manual_test.md`.
-The last column, `asr_threads`, is the number of CPU threads the ASR model really uses
+The last column, `pair` (e.g. `vi-en`), is the session's language pair; logs without it are still read.
+The column before it, `asr_threads`, is the number of CPU threads the ASR model really uses
 (shown on the report's `config:` line). By default CTranslate2 chooses, which means 4 threads;
 `--asr-threads N` (CLI and GUI) changes it.
 
@@ -163,7 +164,7 @@ Press **▶ Bắt đầu** (Start), speak Vietnamese, then press **■ Dừng** 
 **Full mode**, from top to bottom:
 - a red error banner: a Vietnamese headline plus a hint. The English original is in the tooltip; **Chi tiết** (Details) opens the technical log.
 - a yellow banner when translation fell back to Google;
-- the control row;
+- the control row: the language-pair dropdown (only ready pairs, today only "Tiếng Việt → Tiếng Anh"; locked while running), Start/Stop, the status, Compact;
 - a large speaker light;
 - the translation pane: one block per sentence (VI small grey, EN large, latency on the right). It auto-scrolls unless you scrolled up, keeps the last 200 sentences, and has copy-all / clear buttons and a line with the last / session-median latency and the sentence count;
 - **Cài đặt** (Settings, collapsed): microphone, output (virtual mic), ASR model, translator, noise suppression. They are locked while running and apply from the next Start. VAD, restore, ASR filter and the token cap are CLI-only.
@@ -178,8 +179,24 @@ Press **▶ Bắt đầu** (Start), speak Vietnamese, then press **■ Dừng** 
 CLI:
 
 ```sh
-uv run audio-translator --cli [--input "MacBook Pro"] [--output BlackHole] [--model medium] [--list-models]
+uv run audio-translator --cli [--source vi --target en] [--input "MacBook Pro"] [--output BlackHole] [--model medium] [--list-models]
+uv run audio-translator --cli --list-pairs
 ```
+
+`--source/--target` default to `vi`/`en`; a pair that is not ready is refused, and `--list-pairs` prints every pair with its status. Without `--model` the pair's model runs (vi→en: `phowhisper-small`).
+
+**Language pairs** (`languages.py`, `plan-lang-pairs.md`): `LANGUAGES` has one row per language
+(backend codes, Whisper language, ASR model and fallback, voice, script, restore on/off, the
+ghost-sentence and junk-token lists), `PAIRS` one entry per pair (ready or not, glossary file,
+voice override), `ARGOS_PACKAGES` the Argos package of each direction (the vi→en package keeps
+its URL, version 1.9 and cache directory). `pair_profile(source, target)` returns everything the
+pair decides and is read once per session start; offline MT goes direct when a package exists for
+the direction, else through English with two packages (`PivotTranslator`), else Google with a
+warning. Precedence: the user's choice (CLI flag or GUI control) > the pair > the default; the
+pair never overrides a user choice. PhoWhisper only knows Vietnamese: a model the user chose that
+cannot recognise the source is an error; a default or leftover one is replaced by the pair's model
+with a warning naming both. Sources written without spaces between words (Chinese, Japanese,
+Korean) are not supported yet. Only vi→en exists, and it is ready.
 
 Ctrl+C stops the session (press twice to abort while the model is loading).
 
@@ -264,4 +281,4 @@ segment was played (none dropped). Milliseconds, p50 / p95:
 uv run --group eval pytest -q
 ```
 
-Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-05): 480 passed when `phowhisper-small` is converted and the VIVOS data is in `~/data/vivos`; without them (e.g. a fresh clone) one test is skipped: 479 passed, 1 skipped.
+Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-05): 522 passed when `phowhisper-small` is converted and the VIVOS data is in `~/data/vivos`; without them (e.g. a fresh clone) one test is skipped: 521 passed, 1 skipped.

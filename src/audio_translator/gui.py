@@ -30,7 +30,9 @@ from PySide6.QtWidgets import (
 from .asr import LOCAL_MODELS
 from .config import ANTI_STALL_PRESETS, Settings, anti_stall_preset, apply_anti_stall_preset, glossary_settings
 from .gui_strings import (MODEL_NOT_CONVERTED, MODEL_NOT_DOWNLOADED, MODEL_STATUS, NOISE, TRANSLATOR_SHORT,
-                          TRANSLATORS, VI, error_headline, is_google_fallback, model_event_text, status_text)
+                          TRANSLATORS, VI, error_headline, is_google_fallback, lang_name, model_event_text,
+                          pair_label, status_text)
+from .languages import ready_pairs
 from .gui_widgets import Banner, CollapsibleSection, CompactWindow, LightWidget, TranscriptView
 from .models import (ERROR, HEALTH, IDLE, INFO, MODEL, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING,
                      WARNING, Event)
@@ -91,8 +93,13 @@ class MainWindow(QMainWindow):
         self.warn_banner = Banner("#f9a825", color="#212121")
 
         # ---- control row
-        self.lang_label = QLabel(VI["lang_pair"])  # later: a language-pair dropdown here
-        self.lang_label.setStyleSheet("font-size: 13pt;")
+        # Language pair: only ready pairs (languages.ready_pairs, never source == target); locked while
+        # a session runs; a change applies to the next session.
+        self.pair_combo = QComboBox()
+        self.pair_combo.setStyleSheet("font-size: 13pt;")
+        for src, tgt in ready_pairs():
+            self.pair_combo.addItem(pair_label(src, tgt), f"{src}-{tgt}")
+        self.pair_combo.activated.connect(self.on_pair_activated)
         self.button = QPushButton(VI["start"])
         self.button.setMinimumHeight(44)
         self.button.setMinimumWidth(150)
@@ -177,7 +184,7 @@ class MainWindow(QMainWindow):
 
         # ---- layout
         controls = QHBoxLayout()
-        controls.addWidget(self.lang_label)
+        controls.addWidget(self.pair_combo)
         controls.addWidget(self.button)
         controls.addWidget(self.status_label, 1)
         controls.addWidget(self.compact_button)
@@ -209,8 +216,10 @@ class MainWindow(QMainWindow):
         """Dropdowns and the anti-stall box start from the orchestrator's settings (e.g.
         ``--translator nllb-600m``, ``--asr-anti-stall c4b``)."""
         s = self._orch_settings()
+        pair = f"{getattr(s, 'source_lang', '')}-{getattr(s, 'target_lang', '')}"
         for combo, value in ((self.translator_combo, getattr(s, "translator", None)),
-                             (self.noise_combo, getattr(s, "ns_mode", None))):
+                             (self.noise_combo, getattr(s, "ns_mode", None)),
+                             (self.pair_combo, pair)):
             idx = combo.findData(value)
             if idx >= 0:
                 combo.setCurrentIndex(idx)
@@ -218,16 +227,39 @@ class MainWindow(QMainWindow):
         # are until the user clicks the box (then c4b or off).
         self.anti_stall_check.setChecked(anti_stall_preset(s) != "off")
         self._anti_stall_clicked = False
+        self._update_pair_tip()
 
     @Slot()
     def _on_anti_stall_clicked(self) -> None:
         self._anti_stall_clicked = True
+
+    def selected_pair(self) -> tuple[str, str] | None:
+        data = self.pair_combo.currentData()
+        return tuple(data.split("-", 1)) if data else None
+
+    def _update_pair_tip(self) -> None:
+        pair = self.selected_pair()
+        if pair:
+            self.pair_combo.setToolTip(VI["pair_tip"].format(source=lang_name(pair[0]), target=lang_name(pair[1])))
+
+    def _write_pair(self, s) -> None:
+        pair = self.selected_pair()
+        if s is not None and pair:
+            s.source_lang, s.target_lang = pair
+
+    @Slot(int)
+    def on_pair_activated(self, index: int) -> None:
+        """User picked a pair (the combo is enabled only while stopped): the orchestrator's settings get
+        it at once, so the next session and a model selection see it."""
+        self._write_pair(getattr(self.orch, "settings", None))
+        self._update_pair_tip()
 
     def _apply_settings(self) -> None:
         """Only while stopped, right before start(): the orchestrator reads both at session start."""
         s = getattr(self.orch, "settings", None)
         if s is None:
             return
+        self._write_pair(s)
         s.translator = self.translator_combo.currentData()
         s.ns_mode = self.noise_combo.currentData()
         if self._anti_stall_clicked:  # untouched: whatever the settings had (e.g. c4a) stays
@@ -350,7 +382,12 @@ class MainWindow(QMainWindow):
                 self._reset_model_combo()
         elif ev.kind in (WARNING, INFO):
             self.log.appendPlainText(f"{ev.kind}: {ev.message}")
-            if ev.data.get("model_fallback"):
+            if ev.data.get("model_language_fallback"):
+                # The selected model cannot recognise the pair's source language: the pair's model runs.
+                self.error_label.show_message(VI["model_language"].format(
+                    model=ev.data.get("model"), fallback=ev.data.get("fallback"),
+                    language=lang_name(ev.data.get("source_lang", ""))), ev.message)
+            elif ev.data.get("model_fallback"):
                 # The selected model is missing: say so where errors show, not only in the log.
                 self.error_label.show_message(VI["model_fallback"].format(
                     model=ev.data.get("model"), fallback=ev.data.get("fallback"), command=ev.data.get("command")),
@@ -385,7 +422,7 @@ class MainWindow(QMainWindow):
             b.setText(label)
             b.setEnabled(state != STOPPING)
         stopped = state in (STOPPED, IDLE)
-        for w in (self.input_combo, self.output_combo, self.translator_combo, self.noise_combo,
+        for w in (self.pair_combo, self.input_combo, self.output_combo, self.translator_combo, self.noise_combo,
                   self.anti_stall_check):
             w.setEnabled(stopped)
         self.model_combo.setEnabled(self._has_models and stopped)

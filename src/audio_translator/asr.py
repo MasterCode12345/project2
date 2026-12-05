@@ -1,4 +1,4 @@
-"""M4: faster-whisper ASR, Vietnamese, loaded once."""
+"""M4: faster-whisper ASR, loaded once; language and lists from the session's language pair."""
 
 from __future__ import annotations
 
@@ -224,12 +224,19 @@ class SegmentFilter:
         return text, why
 
 
-def filter_from_settings(settings) -> SegmentFilter | None:
+def filter_from_settings(settings, profile=None) -> SegmentFilter | None:
+    """The app's segment filter (None when ``asr_filter`` is off). ``profile`` (a
+    ``languages.PairProfile``) gives the ghost-sentence and junk-token lists of the source language
+    (None = no list); without one the Vietnamese lists are used, as the benches always did."""
     s = settings
     if not s.asr_filter:
         return None
+    lists = {}
+    if profile is not None:
+        lists = dict(blacklist=load_blacklist(profile.hallucinations) if profile.hallucinations else (),
+                     junk_tokens=load_junk_tokens(profile.junk_tokens) if profile.junk_tokens else ())
     return SegmentFilter(s.asr_max_no_speech_prob, s.asr_min_avg_logprob, s.asr_max_compression_ratio,
-                         drop_junk=s.asr_drop_junk)
+                         drop_junk=s.asr_drop_junk, **lists)
 
 
 # Whisper's own decode limit per 30 s window (half the 448-token text context).
@@ -662,6 +669,14 @@ class WhisperASR:
                 self._model.model = self._attachment(new)
             self._decoding = new
         return True
+
+    def set_language(self, language: str, segment_filter: SegmentFilter | None) -> None:
+        """The session's source language and segment filter (its lists follow the language) on a
+        model that may already be loaded: the orchestrator calls it at every session start, as it
+        calls ``set_decoding``, so a cached model never keeps the language of an earlier session."""
+        with self._state_lock:
+            self.language = language
+            self.segment_filter = segment_filter
 
     @property
     def decoding(self) -> Decoding:

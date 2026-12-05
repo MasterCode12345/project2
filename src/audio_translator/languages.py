@@ -1,21 +1,37 @@
-"""Central language table: one row per app language code.
+"""Central language table and language-pair table.
 
-Every per-language detail lives here: the code each MT backend expects, the
-Whisper language, the preferred ASR model, the default Edge TTS voice, the
-FLEURS config, the text normaliser and the sacrebleu BLEU tokenizer. Adding a
-language means adding one ``Language`` row (and, for a script without spaces
-between words, one normaliser in ``NORMALIZERS`` and a matching
-``bleu_tokenize`` such as ``zh`` or ``ja-mecab``).
+* ``LANGUAGES``: one ``Language`` row per app language code: the code each MT backend expects, the
+  Whisper language, the preferred ASR model and its fallback, the default Edge TTS voice, the FLEURS
+  config, the text normaliser, the sacrebleu BLEU tokenizer, the script, whether casing/punctuation
+  restoration is wanted, and the ghost-sentence / junk-token lists of that language as a source.
+* ``PAIRS``: one ``Pair`` per (source, target): ready or not, the shipped glossary, a voice override.
+* ``ARGOS_PACKAGES``: the Argos package of each direction (URL with the pinned version).
+* ``pair_profile(source, target)``: everything the pair decides, read once at session start.
 
-Nothing in the app reads this table yet (the session still uses
-``Settings.source_lang``/``target_lang`` directly); the MT bench does.
+Adding a measured pair is data: a ``Language`` row per new language (and, for a new script, a
+normaliser in ``NORMALIZERS`` and a matching ``bleu_tokenize``), a ``PAIRS`` entry, its resource
+files, and its Argos packages. Sources written without spaces between words (Chinese, Japanese,
+Korean) are not supported yet: see ``SOURCE_SCRIPTS``.
+
+Precedence at session start (plan-lang-pairs.md): the user's choice (CLI flag or GUI control,
+i.e. a ``Settings`` field) > the pair profile > the default. The profile only supplies what no
+user control sets, and is never written into ``Settings``.
 """
 
 from __future__ import annotations
 
 import unicodedata
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable, Mapping
+
+RESOURCE_DIR = Path(__file__).parent  # the per-language lists and glossaries ship next to the code
+
+# Scripts a SOURCE language may be written in. The ASR filters (collapse_repeats, has_loop_tail,
+# trim_truncated_tail, strip_cap_tail), the blacklist (>= 4 words), the glossary syllable rule and the
+# latency-log word counts all split words on spaces: a source in Chinese (han), Japanese (kana/han)
+# or Korean (hangul) script is NOT supported yet, and a pair with such a source can never be ready.
+SOURCE_SCRIPTS = ("latin",)
 
 
 @dataclass(frozen=True)
@@ -29,6 +45,11 @@ class Language:
     normalizer: str  # key into NORMALIZERS
     bleu_tokenize: str  # sacrebleu ``tokenize=`` when this is the target
     mt: Mapping[str, str] = field(default_factory=dict)  # MT backend -> that backend's code
+    asr_fallback: str | None = None  # catalog model used when ``asr_model`` is not converted
+    script: str = "latin"  # see SOURCE_SCRIPTS
+    restore: bool = False  # casing/punctuation restoration wanted when this is the source (restore auto)
+    hallucinations: str | None = None  # ghost-sentence list (RESOURCE_DIR); None = confidence thresholds only
+    junk_tokens: str | None = None  # junk-token list (RESOURCE_DIR); None = off
 
 
 def _strip_punct(text: str, keep: str = "") -> str:
@@ -55,14 +76,173 @@ NORMALIZERS: dict[str, Callable[[str], str]] = {"vi": normalize_vi, "en": normal
 LANGUAGES: dict[str, Language] = {
     lang.code: lang
     for lang in (
+        # PhoWhisper-small: FLEURS WER 16.7 % vs 27.3 % for Whisper small (results/asr_fleurs_demand.csv);
+        # the lists were measured on Vietnamese (hallucinations: MUSAN, junk tokens: PhoWhisper output).
         Language("vi", "Vietnamese", whisper="vi", asr_model="phowhisper-small",
                  edge_voice="vi-VN-HoaiMyNeural", fleurs="vi_vn", normalizer="vi", bleu_tokenize="13a",
-                 mt={"argos": "vi", "google": "vi", "nllb": "vie_Latn", "m2m100": "vi", "madlad": "<2vi>"}),
+                 mt={"argos": "vi", "google": "vi", "nllb": "vie_Latn", "m2m100": "vi", "madlad": "<2vi>"},
+                 asr_fallback="small", restore=True,
+                 hallucinations="hallucinations_vi.txt", junk_tokens="junk_tokens_vi.txt"),
+        # English is only a target so far: no list measured for it as a source.
         Language("en", "English", whisper="en", asr_model="small",
                  edge_voice="en-US-AriaNeural", fleurs="en_us", normalizer="en", bleu_tokenize="13a",
                  mt={"argos": "en", "google": "en", "nllb": "eng_Latn", "m2m100": "en", "madlad": "<2en>"}),
     )
 }
+
+# ASR models that only know some languages; a model not listed is multilingual Whisper.
+# PhoWhisper (asr.LOCAL_MODELS) is Whisper fine-tuned on Vietnamese only.
+ASR_MODEL_LANGUAGES: dict[str, tuple[str, ...]] = {
+    "phowhisper-small": ("vi",),
+    "phowhisper-medium": ("vi",),
+}
+
+
+def asr_model_supports(model: str, lang: str) -> bool:
+    """``model`` can recognise ``lang`` (False only for a model limited to other languages)."""
+    langs = ASR_MODEL_LANGUAGES.get(model)
+    return langs is None or lang in langs
+
+
+@dataclass(frozen=True)
+class ArgosPackage:
+    source: str  # app codes
+    target: str
+    url: str  # the version is pinned in the file name (translate-vi_en-1_9); its stem is the cache dir
+    size_mb: int  # shown while downloading
+
+
+# One package per direction. Argos only has packages to and from English: another pair goes through
+# English with two packages (translate.plan_route + PivotTranslator).
+ARGOS_PACKAGES: dict[tuple[str, str], ArgosPackage] = {
+    ("vi", "en"): ArgosPackage("vi", "en", "https://argos-net.com/v1/translate-vi_en-1_9.argosmodel", 66),
+}
+
+
+@dataclass(frozen=True)
+class Pair:
+    source: str
+    target: str
+    ready: bool  # measured: offered in the GUI and the CLI
+    glossary: str | None = None  # shipped glossary (RESOURCE_DIR); None = none
+    tts_voice: str | None = None  # None = LANGUAGES[target].edge_voice
+    evidence: tuple[str, ...] = ()  # results files that justify ``ready``
+    note: str = ""  # why it is not ready
+
+
+PAIRS: dict[tuple[str, str], Pair] = {
+    ("vi", "en"): Pair("vi", "en", ready=True, glossary="glossary_vi_en.tsv",
+                       evidence=("results/asr_fleurs_demand.csv", "results/mt_vi_en.csv",
+                                 "results/mt_glossary_vi_en.csv")),
+}
+
+
+@dataclass(frozen=True)
+class PairProfile:
+    """Everything the language pair decides for a session (``pair_profile``)."""
+
+    source: str
+    target: str
+    ready: bool
+    not_ready: str  # why it is not ready; "" when ready
+    whisper_language: str  # faster-whisper ``language=``
+    asr_model: str  # the pair's ASR model (used when the user chose none, or chose one that cannot work)
+    asr_fallback: str | None  # used when asr_model is a local model that is not converted
+    restore: bool  # ``restore auto``: the converted restorer of the source language, if any
+    hallucinations: Path | None  # ghost-sentence list; None = confidence thresholds only
+    junk_tokens: Path | None  # junk-token list; None = off
+    glossary: Path | None  # shipped glossary; None = none
+    argos_route: tuple[ArgosPackage, ...]  # 1 package = direct, 2 = through English, () = none (Google)
+    mt_codes: Mapping[str, tuple[str, str]]  # backend -> (source code, target code)
+    tts_voice: str
+
+    @property
+    def key(self) -> str:
+        """``vi-en``: the latency-log ``pair`` column."""
+        return f"{self.source}-{self.target}"
+
+
+def _resource(name: str | None) -> Path | None:
+    return None if name is None else RESOURCE_DIR / name
+
+
+def _argos_route(source: str, target: str) -> tuple[ArgosPackage, ...]:
+    from .translate import plan_route
+
+    if source == target:
+        return ()
+    route = plan_route(lambda a, b: (a, b) in ARGOS_PACKAGES, source, target)
+    if route == "direct":
+        return (ARGOS_PACKAGES[(source, target)],)
+    if route is not None:  # "pivot:en"
+        pivot = route.split(":", 1)[1]
+        return (ARGOS_PACKAGES[(source, pivot)], ARGOS_PACKAGES[(pivot, target)])
+    return ()
+
+
+def pair_profile(source: str, target: str) -> PairProfile:
+    """The configuration of ``source``→``target``. A pair not in ``PAIRS`` (both languages known) is
+    built from the two language rows and is not ready. Raises ``ValueError`` for an unknown code."""
+    src, tgt = get_language(source), get_language(target)
+    pair = PAIRS.get((source, target))
+    reasons = []
+    if source == target:
+        reasons.append("source and target are the same language")
+    if pair is None:
+        reasons.append(f"{source}→{target} is not in languages.PAIRS")
+    elif not pair.ready:
+        reasons.append(pair.note or "not measured yet")
+    if src.script not in SOURCE_SCRIPTS:
+        reasons.append(f"a source in {src.script} script is not supported (the ASR filters split words on spaces)")
+    if pair is not None:
+        glossary = _resource(pair.glossary)
+    else:  # an unlisted pair still gets a glossary file that follows the naming rule
+        conventional = RESOURCE_DIR / f"glossary_{source}_{target}.tsv"
+        glossary = conventional if conventional.is_file() else None
+    return PairProfile(
+        source=source, target=target, ready=not reasons, not_ready="; ".join(reasons),
+        whisper_language=src.whisper, asr_model=src.asr_model, asr_fallback=src.asr_fallback,
+        restore=src.restore, hallucinations=_resource(src.hallucinations), junk_tokens=_resource(src.junk_tokens),
+        glossary=glossary, argos_route=_argos_route(source, target),
+        mt_codes={b: (src.mt[b], tgt.mt[b]) for b in src.mt if b in tgt.mt},
+        tts_voice=(pair.tts_voice if pair is not None and pair.tts_voice else tgt.edge_voice),
+    )
+
+
+def ready_pairs() -> list[tuple[str, str]]:
+    """The pairs the GUI and the CLI offer, in table order (never a same-language pair)."""
+    return [k for k, p in PAIRS.items() if p.ready and k[0] != k[1] and pair_profile(*k).ready]
+
+
+def check_tables(languages: Mapping[str, Language] | None = None, pairs: Mapping[tuple[str, str], Pair] | None = None,
+                 packages: Mapping[tuple[str, str], ArgosPackage] | None = None) -> None:
+    """Raise ``ValueError`` on an inconsistent table (run at import; the tests pass broken tables)."""
+    languages = LANGUAGES if languages is None else languages
+    pairs = PAIRS if pairs is None else pairs
+    packages = ARGOS_PACKAGES if packages is None else packages
+    for code, lang in languages.items():
+        for model in (lang.asr_model, lang.asr_fallback):
+            if model is not None and not asr_model_supports(model, code):
+                raise ValueError(f"languages: {code}: ASR model '{model}' does not recognise '{code}'")
+        for name in (lang.hallucinations, lang.junk_tokens):
+            if name is not None and not (RESOURCE_DIR / name).is_file():
+                raise ValueError(f"languages: {code}: missing resource file {name}")
+    for (s, t), pair in pairs.items():
+        if (pair.source, pair.target) != (s, t):
+            raise ValueError(f"PAIRS[{s!r}, {t!r}] holds {pair.source}→{pair.target}")
+        if s not in languages or t not in languages:
+            raise ValueError(f"PAIRS: {s}→{t} names an unknown language")
+        if s == t:
+            raise ValueError(f"PAIRS: {s}→{t}: source and target are the same language")
+        if pair.ready and languages[s].script not in SOURCE_SCRIPTS:
+            raise ValueError(f"PAIRS: {s}→{t} cannot be ready: a {languages[s].script} source is not supported")
+        if pair.glossary is not None and not (RESOURCE_DIR / pair.glossary).is_file():
+            raise ValueError(f"PAIRS: {s}→{t}: missing glossary file {pair.glossary}")
+        if pair.tts_voice is not None and not pair.tts_voice.lower().startswith(t + "-"):
+            raise ValueError(f"PAIRS: {s}→{t}: voice {pair.tts_voice} does not speak '{t}'")
+    for (s, t), pkg in packages.items():
+        if (pkg.source, pkg.target) != (s, t) or s not in languages or t not in languages:
+            raise ValueError(f"ARGOS_PACKAGES[{s!r}, {t!r}] is inconsistent ({pkg.source}→{pkg.target})")
 
 
 def get_language(code: str) -> Language:
@@ -79,3 +259,6 @@ def mt_code(code: str, backend: str) -> str | None:
 
 def normalize(text: str, code: str) -> str:
     return NORMALIZERS[get_language(code).normalizer](text)
+
+
+check_tables()

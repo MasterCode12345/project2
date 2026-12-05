@@ -13,7 +13,7 @@ from .models import IDLE, RUNNING, STARTING, STOPPED, STOPPING
 VI = {
     "window_title": "Phiên dịch giọng nói",
     "compact_title": "Phiên dịch – thu gọn",
-    "lang_pair": "Tiếng Việt → Tiếng Anh",
+    "pair_tip": "Cặp ngôn ngữ: nói {source}, phát ra {target}. Chỉ đổi được khi đã dừng.",
     "start": "▶ Bắt đầu",
     "stop": "■ Dừng",
     "compact": "Thu gọn",
@@ -56,6 +56,7 @@ VI = {
     "choose_output": "Chưa chọn đầu ra – mở Cài đặt và chọn BlackHole 2ch",
     "model_fallback": ("Model '{model}' chưa được convert, đang dùng tạm '{fallback}'. "
                        "Convert một lần bằng: {command}"),
+    "model_language": "Model '{model}' không nhận dạng được {language}, phiên này dùng '{fallback}'",
     "mt_google": "Đang dịch bằng Google (cần mạng) vì {translator} chưa sẵn sàng",
     "glossary_problem": "File thuật ngữ có dòng lỗi, đã bỏ qua: {where}",
     # status line (model work shown while stopped, and start-up progress)
@@ -63,8 +64,20 @@ VI = {
     "model_downloading": "Đang tải về model '{model}' ({size})…",
     "model_selected": "Đã chọn model '{model}'",
     "asr_loading": "Đang tải model nhận dạng…",
-    "mt_downloading": "Đang tải model dịch (~66 MB)…",
+    "mt_downloading": "Đang tải model dịch (~{size} MB)…",
 }
+
+# Language names in the pair dropdown and messages (app code -> Vietnamese name).
+LANG_NAMES = {"vi": "Tiếng Việt", "en": "Tiếng Anh"}
+
+
+def lang_name(code: str) -> str:
+    return LANG_NAMES.get(code, code)
+
+
+def pair_label(source: str, target: str) -> str:
+    """``Tiếng Việt → Tiếng Anh``."""
+    return f"{lang_name(source)} → {lang_name(target)}"
 
 STATE_TEXT = {
     IDLE: "Đã dừng",
@@ -93,6 +106,7 @@ MODEL_NOT_DOWNLOADED = "chưa tải (~{size})"
 # Orchestrator ERROR text -> Vietnamese headline + short hint (first match wins). "{name}" is the
 # first quoted name of the original message (a device or model name), when there is one.
 ERROR_PATTERNS = [
+    (r"cannot recognise", "Model '{name}' không nhận dạng được ngôn ngữ nguồn của cặp đang chọn – chọn model khác"),
     (r"Glossary file not found", "Không tìm thấy file thuật ngữ '{name}' – kiểm tra đường dẫn --glossary"),
     (r"not found", "Không tìm thấy thiết bị '{name}' – kiểm tra đã cắm/cài và chọn lại trong Cài đặt"),
     (r"stopped (responding|unexpectedly)|removed",
@@ -126,7 +140,8 @@ def status_text(state: str | None, message: str) -> str:
     if state == STARTING and message.startswith("Loading ASR model"):
         return VI["asr_loading"]
     if state == STARTING and message.startswith("Downloading translation model"):
-        return VI["mt_downloading"]
+        m = re.search(r"\(~(\d+) MB\)", message)
+        return VI["mt_downloading"].format(size=m.group(1) if m else "?")
     return STATE_TEXT.get(state or "", STATE_TEXT[STOPPED])
 
 

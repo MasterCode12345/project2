@@ -14,7 +14,13 @@ class Settings:
     input_device: str | None = None
     output_device: str = "BlackHole"
 
-    # Languages (MVP: VI -> EN only).
+    # Language pair (languages.PAIRS; --source/--target, the GUI pair dropdown). The pair's profile
+    # (languages.pair_profile, read once per session start) supplies what no user control sets: the
+    # default ASR model and fallback, restore auto on/off, the ghost-sentence and junk-token lists,
+    # the shipped glossary, the Argos route, the backend codes and the voice. Precedence: a user
+    # choice (any field below set by a CLI flag or a GUI control) > the pair profile > the default;
+    # the profile is never written into Settings. The defaults below are the vi->en values
+    # (tests/test_languages.py checks they match the vi->en profile).
     source_lang: str = "vi"
     target_lang: str = "en"
 
@@ -36,7 +42,8 @@ class Settings:
     glossary: bool = True
     glossary_path: str | None = None
     glossary_placeholder: str = "zqx"
-    argos_vi_en_url: str = "https://argos-net.com/v1/translate-vi_en-1_9.argosmodel"
+    # The Argos package of each direction (URL, pinned version) is in languages.ARGOS_PACKAGES; the
+    # package is installed in translation_cache_dir/<URL stem> (e.g. .../argos/translate-vi_en-1_9).
 
     # M2 capture
     capture_rate: int = 16000
@@ -64,7 +71,11 @@ class Settings:
     # M4 ASR
     # PhoWhisper-small: FLEURS WER 16.7% vs 27.3% for Whisper small (results/asr_fleurs_demand.csv).
     # Converted once locally (scripts/convert_phowhisper.py); when it is missing the
-    # session warns and runs asr_fallback_model instead.
+    # session warns and runs asr_fallback_model instead. PhoWhisper only knows Vietnamese: with
+    # another source language a model chosen explicitly (--model, the model dropdown) that cannot
+    # recognise it is refused; a default or leftover one is replaced by the pair's model with a
+    # WARNING (plan-lang-pairs.md §2). asr_fallback_model is likewise replaced by the pair's fallback
+    # when it cannot recognise the source; None = no fallback.
     model_size: str = "phowhisper-small"
     asr_fallback_model: str | None = "small"
     asr_device: str = "cpu"
@@ -115,7 +126,8 @@ class Settings:
     # Whisper models kept resident (LRU). ~2 fit in 8 GB RAM with int8 CPU models.
     max_loaded_models: int = 2
 
-    # M6 TTS
+    # M6 TTS: used when it speaks the target language; otherwise the pair's voice (no CLI/GUI control
+    # sets it yet).
     tts_voice: str = "en-US-AriaNeural"
 
     # Queues (every queue is bounded)

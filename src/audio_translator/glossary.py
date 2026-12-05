@@ -90,10 +90,16 @@ class Glossary:
             self._re = None
 
     @classmethod
-    def load(cls, source: str, target: str, user_path: str | Path | None = None) -> tuple["Glossary", list[str]]:
-        """Shipped file (strict) + user file (lenient). A missing user path raises ``FileNotFoundError``."""
-        shipped = glossary_path(source, target)
-        entries = parse(shipped, strict=True)[0] if shipped.is_file() else []
+    def load(cls, source: str, target: str, user_path: str | Path | None = None, *,
+             shipped: Path | None | str = "auto") -> tuple["Glossary", list[str]]:
+        """Shipped file (strict) + user file (lenient). A missing user path raises ``FileNotFoundError``.
+
+        ``shipped``: the pair's file (``languages.PairProfile.glossary``; None = no shipped glossary);
+        "auto" = ``glossary_<source>_<target>.tsv``. The user file is added to whatever pair runs
+        (tying it to one pair is a later step, plan-lang-pairs.md §8)."""
+        if isinstance(shipped, str):
+            shipped = glossary_path(source, target)
+        entries = parse(shipped, strict=True)[0] if shipped is not None and shipped.is_file() else []
         problems: list[str] = []
         if user_path:
             p = Path(user_path).expanduser()

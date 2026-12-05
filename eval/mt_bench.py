@@ -407,13 +407,15 @@ def run(corpora: list[Corpus], src: str, tgt: str, backends: list[Backend], cond
 
 
 # ---------------------------------------------------------------- real parts
-def default_argos_package() -> Path:
+def default_argos_package(source: str = "vi", target: str = "en") -> Path:
+    """Where the app installs the Argos package of ``source``->``target`` (languages.ARGOS_PACKAGES)."""
     from urllib.parse import urlparse
 
     from audio_translator.config import Settings
+    from audio_translator.languages import ARGOS_PACKAGES
 
-    s = Settings()
-    return Path(s.translation_cache_dir).expanduser() / Path(urlparse(s.argos_vi_en_url).path).stem
+    url = ARGOS_PACKAGES[(source, target)].url
+    return Path(Settings().translation_cache_dir).expanduser() / Path(urlparse(url).path).stem
 
 
 def argos_backend(packages: list[Path], beam_size: int = 4) -> Backend:

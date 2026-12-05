@@ -22,8 +22,9 @@ STAMPS = ["speech_start", "speech_end", "segmented", "asr_start", "asr_end", "mt
           "mt_end", "tts_start", "tts_end", "first_audio_out"]
 SESSION_FIELDS = ["asr_model", "asr_decode", "asr_anti_stall", "vad", "asr_filter", "restore", "translator"]
 # Session fields added later go after every other column, so rows appended to an older log keep its
-# columns in place. asr_threads: CPU threads of the Whisper model (WhisperASR.threads).
-LATE_SESSION_FIELDS = ["asr_threads"]
+# columns in place. asr_threads: CPU threads of the Whisper model (WhisperASR.threads); pair: the
+# session's language pair ("vi-en", languages.PairProfile.key).
+LATE_SESSION_FIELDS = ["asr_threads", "pair"]
 # (column, end stamp, start stamps: the first present one is used)
 DURATIONS = [
     ("segment_ms", "segmented", ("speech_end",)),
@@ -41,6 +42,8 @@ DURATIONS = [
 # speech_start and its outcome (health.py), and that level's reason; health_reasons: every reason
 # the light showed in that time, in order, each once ("vàng: … | vàng: …"); glossary: the glossary
 # terms used for that segment (";"-joined), "fallback" (placeholders lost: translated without it), or "".
+# text_vi / text_en / n_words_vi / n_words_en keep their names for older logs and reports: they hold
+# the source and target text of the session's pair (the "pair" column); words are split on spaces.
 COLUMNS = (["wall_time", "session_id", "segment_id", "status", "reason", "detail", "health_max", "health_reason",
             "health_reasons", "glossary",
             *SESSION_FIELDS,
