@@ -10,6 +10,7 @@ import threading
 from .asr import LOCAL_MODELS, convert_command
 from .config import ANTI_STALL_PRESETS, Settings, glossary_settings
 from .denoise import NS_MODES
+from .languages import ASR_MODEL_LANGUAGES, LANGUAGES, PAIRS, asr_model_supports, get_language, pair_profile, ready_pairs
 from .model_manager import CATALOG, NOT_DOWNLOADED
 from .models import ERROR, HEALTH, RESULT, STATUS, STOPPED, Event
 from .restore import APP_RESTORERS
@@ -17,17 +18,30 @@ from .segmenter import VAD_BACKENDS
 from .translate import MT_MODELS
 
 
+class ParserDefault(str):
+    """A ``--model`` value that comes from the parser's default, not from the user: ``parse_args``
+    replaces it by the pair's model, while a model the user typed is kept (or refused)."""
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="audio-translator --cli",
-                                description="Vietnamese speech -> English speech into a virtual mic")
+                                description="Speech in one language -> speech in another, into a virtual mic "
+                                            "(default: Vietnamese -> English; see --list-pairs)")
     p.add_argument("--list-devices", action="store_true", help="list audio devices and exit")
+    d = Settings()
+    p.add_argument("--source", default=d.source_lang, choices=list(LANGUAGES),
+                   help=f"language spoken into the microphone (default: {d.source_lang}); only ready pairs run")
+    p.add_argument("--target", default=d.target_lang, choices=list(LANGUAGES),
+                   help=f"language spoken into the virtual mic (default: {d.target_lang})")
+    p.add_argument("--list-pairs", action="store_true", help="list the language pairs and whether they are ready, and exit")
     p.add_argument("--input", default=None, help="input device name (substring); default: system mic")
     p.add_argument("--output", default="BlackHole", help="output device name (substring); default: BlackHole")
     p.add_argument("--list-models", action="store_true",
                    help="list Whisper models with size and download status, and exit")
-    p.add_argument("--model", default=Settings().model_size, choices=list(CATALOG),
-                   help=f"Whisper model (default: {Settings().model_size}, falling back to "
-                        f"{Settings().asr_fallback_model} when not converted; see --list-models)")
+    p.add_argument("--model", default=ParserDefault(d.model_size), choices=list(CATALOG),
+                   help=f"Whisper model (default: the pair's model; vi->en: {d.model_size}, falling back to "
+                        f"{d.asr_fallback_model} when not converted; see --list-models). A model that cannot "
+                        "recognise the source language is refused")
     p.add_argument("--asr-prompt", default=None, metavar="TEXT",
                    help="Whisper initial prompt, e.g. a Vietnamese sentence with diacritics (default: none)")
     p.add_argument("--asr-filter", action=argparse.BooleanOptionalAction, default=Settings().asr_filter,
@@ -49,7 +63,6 @@ def build_parser() -> argparse.ArgumentParser:
                    help="restore casing/punctuation of the transcript before translation: auto (default: a "
                         "converted model for the source language, else none), off, sent (capital + final "
                         "period), or vibert-capu (Vietnamese; scripts/convert_capu_model.py)")
-    d = Settings()
     p.add_argument("--latency-log", default=d.latency_log, metavar="PATH",
                    help="append one CSV row per segment (stage timestamps and ms, end-to-end latency, "
                         "texts, drop reason) to PATH; summarise with eval/latency_report.py (default: off)")
@@ -68,6 +81,39 @@ def build_parser() -> argparse.ArgumentParser:
                    help=f"skip suppression above this input SNR in dB, or 'none' to always "
                         f"suppress (default: {d.ns_gate_snr_db})")
     return p
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """CLI options, with the language pair checked (only ready pairs run) and ``--model`` resolved:
+    absent = the pair's model; a model that cannot recognise the source language is an error (an
+    explicit choice is never replaced, plan-lang-pairs.md §2)."""
+    p = build_parser()
+    args = p.parse_args(argv)
+    if args.list_pairs:
+        return args
+    if (args.source, args.target) not in ready_pairs():
+        prof = pair_profile(args.source, args.target)
+        ready = ", ".join(f"{s}->{t}" for s, t in ready_pairs())
+        p.error(f"{args.source}->{args.target} is not a ready language pair ({prof.not_ready}); ready: {ready}")
+    if isinstance(args.model, ParserDefault):  # not typed: the pair's model (vi->en: the same)
+        args.model = pair_profile(args.source, args.target).asr_model
+    elif not asr_model_supports(args.model, args.source):
+        p.error(f"--model {args.model} cannot recognise '{args.source}' (it only knows "
+                f"{', '.join(ASR_MODEL_LANGUAGES[args.model])}); choose a multilingual model "
+                f"(e.g. {pair_profile(args.source, args.target).asr_model}) or leave --model out")
+    return args
+
+
+def print_pairs(out=None) -> int:
+    out = out or sys.stdout
+    print("Language pairs (--source/--target):", file=out)
+    for (s, t) in PAIRS:
+        prof = pair_profile(s, t)
+        state = "ready" if prof.ready else f"not ready: {prof.not_ready}"
+        print(f"  {s} -> {t}  {get_language(s).name} -> {get_language(t).name}  {state}", file=out)
+    print("Sources written without spaces between words (Chinese, Japanese, Korean) are not supported yet.",
+          file=out)
+    return 0
 
 
 ASR_THREADS_HELP = ("CPU threads of the Whisper model (default 0 = CTranslate2's own choice, 4); "
@@ -157,8 +203,10 @@ def format_event(ev: Event) -> str:
     if ev.kind == RESULT:
         lat = ev.data.get("latency")
         lat_s = f"{lat:.2f} s" if lat is not None else "n/a"
-        return (f"[seg {ev.segment_id}] VI: {ev.data.get('source_text', '')}\n"
-                f"          EN: {ev.data.get('text', '')}\n"
+        src = str(ev.data.get("source_lang", "vi")).upper()
+        tgt = str(ev.data.get("target_lang", "en")).upper()
+        return (f"[seg {ev.segment_id}] {src}: {ev.data.get('source_text', '')}\n"
+                f"          {tgt}: {ev.data.get('text', '')}\n"
                 f"          latency (first_audio_out - speech_end): {lat_s}")
     if ev.kind == HEALTH:
         d = ev.data
@@ -169,7 +217,9 @@ def format_event(ev: Event) -> str:
 
 
 def main(argv: list[str] | None = None, orchestrator_factory=None) -> int:
-    args = build_parser().parse_args(argv)
+    args = parse_args(argv)
+    if args.list_pairs:
+        return print_pairs()
     if args.list_devices:
         return print_devices()
     if args.list_models:
@@ -178,6 +228,7 @@ def main(argv: list[str] | None = None, orchestrator_factory=None) -> int:
     from .orchestrator import Orchestrator
 
     settings = Settings(input_device=args.input, output_device=args.output, model_size=args.model,
+                        source_lang=args.source, target_lang=args.target,
                         asr_initial_prompt=args.asr_prompt, asr_filter=args.asr_filter, asr_threads=args.asr_threads,
                         **ANTI_STALL_PRESETS[args.asr_anti_stall],
                         **glossary_settings(args),
@@ -210,7 +261,7 @@ def main(argv: list[str] | None = None, orchestrator_factory=None) -> int:
     prev = signal.signal(signal.SIGINT, on_sigint)
     try:
         orch.start()
-        print("Speak Vietnamese. Press Ctrl+C to stop.", flush=True)
+        print(f"Speak {get_language(args.source).name}. Press Ctrl+C to stop.", flush=True)
         while not done.wait(0.2):
             pass
     except KeyboardInterrupt:

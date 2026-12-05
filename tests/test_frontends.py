@@ -121,7 +121,7 @@ def _window(qapp):
 def test_gui_preselects_blackhole_and_starts(qapp):
     w, orch = _window(qapp)
     assert w.output_combo.currentText() == "BlackHole 2ch"
-    assert w.lang_label.text() == "Tiếng Việt → Tiếng Anh"
+    assert w.pair_combo.currentText() == "Tiếng Việt → Tiếng Anh"  # was a fixed label (feat/lang-pairs)
     assert w.button.text() == "▶ Bắt đầu"
     w.button.click()
     assert orch.started_with == (None, "BlackHole 2ch")

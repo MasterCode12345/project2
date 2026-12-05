@@ -174,7 +174,7 @@ Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau n
   - Hiện tiêu đề tiếng Việt kèm gợi ý cách xử lý, ví dụ "Không tìm thấy BlackHole – cài bằng: brew install blackhole-2ch".
   - Câu gốc tiếng Anh nằm trong tooltip và trong nhật ký kỹ thuật. Nút **Chi tiết** mở nhật ký đó.
 - **Băng vàng:** "Đang dịch bằng Google (cần mạng) vì … chưa sẵn sàng", khi bộ dịch offline không dùng được.
-- **Hàng điều khiển:** nhãn "Tiếng Việt → Tiếng Anh" (sau này thay bằng ô chọn cặp ngôn ngữ), nút **▶ Bắt đầu / ■ Dừng** cỡ lớn, trạng thái, nút **Thu gọn**.
+- **Hàng điều khiển:** ô chọn cặp ngôn ngữ (chỉ liệt kê các cặp đã sẵn sàng, hiện chỉ có "Tiếng Việt → Tiếng Anh"; bị khóa khi đang chạy), nút **▶ Bắt đầu / ■ Dừng** cỡ lớn, trạng thái, nút **Thu gọn**.
 - **Đèn báo cỡ lớn:** lý do chính, và dòng "Cũng: …" cho các lý do khác.
 - **Vùng bản dịch:**
   - Mỗi câu là một khối: tiếng Việt chữ nhỏ màu xám, tiếng Anh chữ lớn, độ trễ ở bên phải.
@@ -196,8 +196,10 @@ Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau n
 
 **Chạy dòng lệnh:**
 ```sh
-uv run audio-translator --cli [--model phowhisper-small] [--input "Tên micro"] [--translator google]
+uv run audio-translator --cli [--source vi --target en] [--model phowhisper-small] [--input "Tên micro"] [--translator google]
+uv run audio-translator --cli --list-pairs
 ```
+`--source/--target` mặc định là `vi`/`en`; cặp chưa sẵn sàng bị từ chối, `--list-pairs` in mọi cặp kèm trạng thái. Không ghi `--model` thì dùng model của cặp (Việt → Anh: `phowhisper-small`).
 
 ### Đo độ trễ trong app thật
 
@@ -219,7 +221,8 @@ uv run python eval/latency_report.py "$LOG"
 - Mỗi lần chạy dùng một file mới có ngày giờ trong tên, để không ghi đè log cũ.
 - Lệnh thứ hai mở giao diện; lệnh thứ ba ở trên dùng CLI.
 - `latency_report.py` in TB / P50 / P95 / max từng khâu, số đoạn bị bỏ và mức đèn; thêm `--markdown` để in dạng bảng.
-- Cột `asr_threads` (cột cuối) ghi số luồng CPU mà model nhận dạng thật sự dùng; `latency_report.py` in nó trên dòng `config:`. Mặc định là 4 (CTranslate2 tự chọn); `--asr-threads N` (CLI và giao diện) đổi số này. Xem mục 6.4.
+- Cột `pair` (cột cuối, ví dụ `vi-en`) ghi cặp ngôn ngữ của phiên; log cũ không có cột này vẫn đọc được, và dòng mới ghi tiếp vào log cũ không làm lệch cột.
+- Cột `asr_threads` (ngay trước `pair`) ghi số luồng CPU mà model nhận dạng thật sự dùng; `latency_report.py` in nó trên dòng `config:`. Mặc định là 4 (CTranslate2 tự chọn); `--asr-threads N` (CLI và giao diện) đổi số này. Xem mục 6.4.
 - Cột `asr_decode` cho biết giới hạn giải mã có được bật không (`base` = tắt). Cột `asr_anti_stall` ghi chống kẹt thật sự chạy trong phiên đó (`off`, `c4a`, `c4b` hoặc `custom`; chỉ ghi tên preset khi limiter thật sự được gắn vào model). `latency_report.py` in dòng `anti-stall per session: 1=off, 2=c4b, …`.
 - **zsh:** khối lệnh trong README không có chú thích `#`, nên dán thẳng vào zsh được. Nếu tự thêm chú thích vào lệnh, zsh sẽ coi `#` là tham số (trừ khi đã chạy `setopt interactivecomments`).
 
@@ -517,21 +520,24 @@ uv run --group eval python eval/mt_oracle_ablation.py --fleurs-src-dir ~/data/fl
 ```
 Lệnh thứ hai dùng `--restore auto` (mặc định), tức tự dùng model khôi phục đã convert.
 
-**Bảng ngôn ngữ** (`src/audio_translator/languages.py`): mỗi ngôn ngữ một dòng, gồm:
-- mã của từng backend dịch;
-- ngôn ngữ Whisper và model ASR ưu tiên;
-- giọng Edge TTS;
-- config FLEURS;
-- cách chuẩn hóa văn bản và tokenize BLEU.
+**Bảng ngôn ngữ và bảng cặp** (`src/audio_translator/languages.py`, plan `plan-lang-pairs.md`):
+- `LANGUAGES`: mỗi ngôn ngữ một dòng: mã của từng backend dịch; ngôn ngữ Whisper, model ASR ưu tiên và model dự phòng; giọng Edge TTS; config FLEURS; cách chuẩn hóa văn bản và tokenize BLEU; chữ viết; có khôi phục dấu câu hay không; danh sách câu ma và token rác khi là ngôn ngữ nguồn.
+- `PAIRS`: mỗi cặp một mục: sẵn sàng hay chưa, file thuật ngữ, giọng đọc (nếu khác giọng mặc định của ngôn ngữ đích). Hiện chỉ có Việt → Anh, và nó sẵn sàng.
+- `ARGOS_PACKAGES`: gói Argos của từng chiều (URL ghi cố định phiên bản). Gói Việt → Anh vẫn là `translate-vi_en-1_9` trong `~/.cache/audio-translator/argos`, nên máy đã có gói không phải tải lại.
+- `pair_profile(nguồn, đích)` trả về toàn bộ cấu hình của cặp; app gọi nó một lần mỗi khi bắt đầu phiên. Dịch offline đi thẳng nếu có gói cho đúng chiều, nếu không thì qua tiếng Anh bằng hai gói (`plan_route` + `PivotTranslator`), nếu không có gói nào thì dùng Google kèm cảnh báo.
+- **Thứ tự ưu tiên:** lựa chọn của người dùng (cờ CLI hoặc ô trên giao diện: `--model`, `--translator`, `--glossary`/`--no-glossary`, `--restore`, `--ns`, `--asr-anti-stall`, `--asr-threads`) > cấu hình của cặp > giá trị mặc định. Cấu hình của cặp không bao giờ đè lên lựa chọn của người dùng.
+- **PhoWhisper chỉ biết tiếng Việt:** nếu người dùng chọn rõ một model không nhận dạng được ngôn ngữ nguồn thì app báo lỗi; nếu model đó chỉ là mặc định hoặc lựa chọn cũ còn sót thì phiên dùng model của cặp và báo cảnh báo nêu tên cả hai model.
+- **Chưa hỗ trợ** ngôn ngữ nguồn viết không có dấu cách giữa các từ (chữ Hán, Nhật, Hàn): các bộ lọc ASR, danh sách câu ma, quy tắc số âm tiết của thuật ngữ và số từ trong latency log đều tách từ theo dấu cách.
+- Cặp chưa sẵn sàng không hiện trên giao diện, CLI cũng từ chối; orchestrator vẫn chạy được nó (kèm cảnh báo) để bench đo cặp mới.
 
-Mỗi backend dịch có `supports(src, tgt)`. `plan_route` chọn dịch thẳng; chỉ khi không có model dịch thẳng mới dịch vòng qua tiếng Anh (`pivot:en`), và tên route luôn được ghi ra. App hiện chưa dùng bảng này, nên hành vi không đổi.
+Mỗi backend dịch có `supports(src, tgt)`; `plan_route` chọn dịch thẳng, chỉ khi không có mới dịch vòng qua tiếng Anh (`pivot:en`).
 
 ## 5. Kiểm thử
 
 ```sh
 uv run --group eval pytest -q
 ```
-Kết quả hiện tại (05/12/2026): 480 passed khi đã convert `phowhisper-small` và có dữ liệu VIVOS; trên bản clone mới thì 479 passed, 1 skipped (test đó cần model và dữ liệu VIVOS). Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
+Kết quả hiện tại (05/12/2026): 522 passed khi đã convert `phowhisper-small` và có dữ liệu VIVOS; trên bản clone mới thì 521 passed, 1 skipped (test đó cần model và dữ liệu VIVOS). Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
 Các test dùng micro, Whisper, bộ dịch và TTS giả, nên chạy được mà không cần thiết bị âm thanh hay mạng. Phạm vi kiểm thử: luồng chạy bình thường, đèn báo (từng ngưỡng, chuyển mức, Start/Stop), câu dài, câu về sai thứ tự, Stop giữa chừng, quá tải, lỗi mạng, mất thiết bị, chọn và tải model, dịch offline kèm dự phòng, giao diện (hai chế độ, đồng bộ, khóa cài đặt, không còn chữ tiếng Anh) và CLI.
 
 ## 6. Kết quả đo

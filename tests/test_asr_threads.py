@@ -115,7 +115,8 @@ def test_orchestrator_recognizer_gets_threads_from_settings():
 
 
 def test_latency_log_puts_asr_threads_last(tmp_path):
-    assert COLUMNS[-1] == "asr_threads" and COLUMNS[-3:-1] == ["text_vi", "text_en"]
+    # asr_threads, then pair (feat/lang-pairs), after every older column, text columns included
+    assert COLUMNS[-2:] == ["asr_threads", "pair"] and COLUMNS[-4:-2] == ["text_vi", "text_en"]
     p = tmp_path / "lat.csv"
     log = LatencyLog(p)
     log.write(session_id=1, segment_id=1, status="played", timestamps={}, session={"asr_threads": 6})
