@@ -134,6 +134,34 @@ class Settings:
     # M6 TTS: used when it speaks the target language; otherwise the pair's voice (--tts-voice, CLI
     # and GUI launch).
     tts_voice: str = "en-US-AriaNeural"
+    # Edge TTS reliability (plan-pair-en-vi.md §5.1), tts.run_policy; at most two requests:
+    # "off" = one request; "retry" = no first audio within tts_first_audio_timeout_s -> cancelled,
+    # NoAudioReceived / the cap -> one more request; "hedge" = at tts_first_audio_timeout_s without
+    # audio a second request goes next to the first, the first to finish with audio wins. A
+    # segment whose requests all fail is dropped (reason tts_error, light yellow).
+    # tts_call_timeout_s caps each request on its own, from that request's start, audio started or
+    # not (None = edge-tts's own timeouts: connect 10 s, receive 60 s; a request was once held
+    # 297 s). There is no cap for a sentence as a whole: worst case per sentence is 2 x cap for
+    # "retry" and first_audio + cap for "hedge" (the second request keeps its whole cap).
+    # Measured 2026-12-05 (Aria + HoaiMy): normal requests have their first audio 1.25 s (p99) /
+    # 1.7 s (max) after they start and finish within 2.0 s; audio streams for at most 0.52 s
+    # (1.85 s in slow requests). Everything off until the before/after measurement is approved:
+    # "off" with no cap is exactly one plain call.
+    tts_policy: str = "off"
+    tts_first_audio_timeout_s: float = 2.5
+    tts_call_timeout_s: float | None = None  # proposed: 5.0 (2.5 s to the first audio + 2.5 s of stream)
+    # A segment whose requests all failed: "off" = dropped; "macos" = read by a built-in macOS voice
+    # (tts.MacSayTTS through `say`, offline; tts_macos_voice or tts.MACOS_VOICES of the target
+    # language: Linh for Vietnamese, Samantha for English). Logged (latency-log detail "fallback ok",
+    # an INFO line naming the voice); no light, since the sentence is heard. Way (d) of
+    # eval/tts_retry_bench.py = hedge + macos. Off until the measurement is approved.
+    tts_fallback: str = "off"
+    # Engine of the translation's speech: "edge" (Edge TTS, the voices above) or "macos" (the macOS
+    # voice tts_macos_voice / tts.MACOS_VOICES of the target language, offline: no request to the
+    # service; tts_policy and tts_fallback do nothing). Way (e) of the stop-2 measurement; "edge"
+    # until it is approved (plan-pair-en-vi.md §5.1).
+    tts_engine: str = "edge"
+    tts_macos_voice: str | None = None  # the macOS voice of the "macos" engine and of the backup
 
     # Queues (every queue is bounded)
     frame_queue_size: int = 1000  # ~30 s of 30 ms frames
@@ -172,6 +200,7 @@ class Settings:
     indicator_unclear_ratio: float = 1.5
     indicator_fallback: bool = True
     indicator_unclear_hold_s: float = 4.0
+    indicator_tts_hold_s: float = 4.0  # tts: yellow this long after a segment's speech failed
     indicator_down_hold_s: float = 1.0  # a lower level shows only after holding this long
     indicator_rate_hz: float = 10.0  # max evaluations per second (monitor thread)
 

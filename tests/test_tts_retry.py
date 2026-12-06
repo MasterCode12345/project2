@@ -1,0 +1,765 @@
+"""Edge TTS reliability (plan-pair-en-vi.md §5.1): the three policies (off / retry / hedge), the
+per-request cap, and what the app does when the speech of a segment cannot be made."""
+
+from __future__ import annotations
+
+import asyncio
+import csv
+import time
+
+import numpy as np
+import pytest
+
+from conftest import FakeASR, FakeTTS, utterance
+
+from audio_translator import tts as tts_mod
+from audio_translator.config import Settings
+from audio_translator.health import TTS, YELLOW, HealthTracker, Metrics, assess
+from audio_translator.models import HEALTH, RESULT, WARNING
+from audio_translator.tts import (Attempt, EdgeTTS, NoAudio, TTSFailed, extra_requests, format_attempts, retryable,
+                                  run_policy, synthesize_with_policy)
+
+PCM = (np.full(2400, 0.5, dtype=np.float32), 24000)
+FA, CAP = 0.1, 0.3  # first-audio deadline and per-request cap of the tests (seconds)
+
+
+async def _play(plan, on_first):
+    """One scripted request: ("ok", first_s, rest_s) | ("noaudio", s) | ("stall", first_s) | ("hang",)
+    | ("error", exc, s)."""
+    kind = plan[0]
+    if kind == "ok":
+        await asyncio.sleep(plan[1])
+        on_first()
+        await asyncio.sleep(plan[2])
+        return b"mp3"
+    if kind == "noaudio":
+        await asyncio.sleep(plan[1])
+        raise NoAudio("No audio was received.")
+    if kind == "stall":
+        await asyncio.sleep(plan[1])
+        on_first()
+        await asyncio.sleep(100)
+    if kind == "hang":
+        await asyncio.sleep(100)
+    if kind == "error":
+        await asyncio.sleep(plan[2])
+        raise plan[1]
+    raise AssertionError(plan)
+
+
+def scripted(*plans):
+    plans, calls = list(plans), []
+
+    async def fetch(on_first):
+        calls.append(time.monotonic())
+        return await _play(plans.pop(0), on_first)
+
+    return fetch, calls
+
+
+def run(fetch, policy, cap=CAP, **kw):
+    t0 = time.monotonic()
+    out = asyncio.run(run_policy(fetch, policy=policy, first_audio_timeout_s=FA, call_timeout_s=cap, **kw))
+    return out, time.monotonic() - t0
+
+
+def fails(fetch, policy, cap=CAP, **kw):
+    t0 = time.monotonic()
+    with pytest.raises(TTSFailed) as e:
+        asyncio.run(run_policy(fetch, policy=policy, first_audio_timeout_s=FA, call_timeout_s=cap, **kw))
+    return e.value, time.monotonic() - t0
+
+
+def outcomes(attempts):
+    return [(a.kind, a.outcome) for a in attempts]
+
+
+# ------------------------------------------------------------ off
+def test_off_is_one_request_without_deadline():
+    fetch, calls = scripted(("ok", 0.2, 0.0))
+    (data, att), _ = run(fetch, "off", cap=None)
+    assert data == b"mp3" and outcomes(att) == [("", "ok")] and len(calls) == 1
+    fetch, calls = scripted(("noaudio", 0.0), ("ok", 0.0, 0.0))
+    f, _ = fails(fetch, "off", cap=None)
+    assert outcomes(f.attempts) == [("", "NoAudioReceived")] and len(calls) == 1
+
+
+def test_the_cap_ends_a_request_that_hangs_or_stalls_after_its_audio_began():
+    f, took = fails(scripted(("hang",))[0], "off")
+    assert outcomes(f.attempts) == [("", "cap 0.3 s")] and took < CAP + 0.15
+    f, took = fails(scripted(("stall", 0.05))[0], "off")
+    assert outcomes(f.attempts) == [("", "cap 0.3 s")] and took < CAP + 0.15
+
+
+# ------------------------------------------------------------ retry
+def test_retry_cancels_a_request_without_audio_and_sends_one_more():
+    fetch, calls = scripted(("hang",), ("ok", 0.01, 0.01))
+    (_d, att), took = run(fetch, "retry")
+    assert outcomes(att) == [("", "timeout 0.1 s"), ("retry", "ok")] and took < FA + 0.1
+    assert calls[1] - calls[0] == pytest.approx(FA, abs=0.05)
+
+
+def test_retry_after_no_audio_and_after_a_stall():
+    (_d, att), _ = run(scripted(("noaudio", 0.02), ("ok", 0.0, 0.0))[0], "retry")
+    assert outcomes(att) == [("", "NoAudioReceived"), ("retry", "ok")]
+    (_d, att), _ = run(scripted(("stall", 0.02), ("ok", 0.0, 0.0))[0], "retry")
+    assert outcomes(att) == [("", "cap 0.3 s"), ("retry", "ok")]
+
+
+def test_retry_drops_after_two_failures_within_the_bound():
+    f, took = fails(scripted(("hang",), ("hang",))[0], "retry")
+    assert outcomes(f.attempts) == [("", "timeout 0.1 s"), ("retry", "timeout 0.1 s")] and took < 2 * FA + 0.15
+    assert extra_requests(f.attempts) == 1
+
+
+def test_errors_another_request_cannot_fix_are_not_repeated():
+    fetch, calls = scripted(("error", ConnectionError("network unreachable"), 0.0), ("ok", 0.0, 0.0))
+    for policy in ("retry", "hedge"):
+        fetch, calls = scripted(("error", ConnectionError("network unreachable"), 0.0), ("ok", 0.0, 0.0))
+        f, _ = fails(fetch, policy)
+        assert outcomes(f.attempts) == [("", "ConnectionError")] and len(calls) == 1
+    assert not retryable(ValueError()) and retryable(NoAudio())
+
+    class NoAudioReceived(Exception):  # edge-tts's own class, by name
+        pass
+
+    assert retryable(NoAudioReceived())
+
+
+# ------------------------------------------------------------ hedge
+def test_hedge_sends_a_second_request_next_to_the_first_and_the_faster_wins():
+    fetch, calls = scripted(("ok", 0.25, 0.05), ("ok", 0.01, 0.01))
+    (_d, att), took = run(fetch, "hedge")
+    assert outcomes(att) == [("", "cancelled"), ("hedge", "ok")] and took < FA + 0.1
+    assert att[1].at_ms == pytest.approx(FA * 1000, abs=50) and extra_requests(att) == 1
+    assert format_attempts(att).startswith("cancelled ") and "; hedge@1" in format_attempts(att)
+
+
+def test_hedge_keeps_the_first_request_and_uses_it_when_it_finishes_first():
+    fetch, calls = scripted(("ok", 0.12, 0.01), ("ok", 0.2, 0.0))
+    (_d, att), took = run(fetch, "hedge")
+    assert outcomes(att) == [("", "ok"), ("hedge", "cancelled")] and took < 0.2
+
+
+def test_hedge_is_not_sent_when_the_audio_came_in_time():
+    fetch, calls = scripted(("ok", 0.02, 0.2), ("ok", 0.0, 0.0))
+    (_d, att), _ = run(fetch, "hedge")
+    assert outcomes(att) == [("", "ok")] and len(calls) == 1
+
+
+def test_hedge_after_an_early_failure_is_sent_at_once():
+    fetch, calls = scripted(("noaudio", 0.02), ("ok", 0.0, 0.0))
+    (_d, att), took = run(fetch, "hedge")
+    assert outcomes(att) == [("", "NoAudioReceived"), ("hedge", "ok")] and took < FA
+
+
+def test_hedge_drops_when_both_fail_within_the_bound():
+    f, took = fails(scripted(("hang",), ("hang",))[0], "hedge")
+    assert outcomes(f.attempts) == [("", "cap 0.3 s"), ("hedge", "cap 0.3 s")]
+    assert took < FA + CAP + 0.15
+
+
+def test_no_second_request_for_a_segment_that_is_no_longer_wanted():
+    for policy in ("retry", "hedge"):
+        fetch, calls = scripted(("noaudio", 0.0), ("ok", 0.0, 0.0))
+        fails(fetch, policy, keep_going=lambda: False)
+        assert len(calls) == 1
+
+
+def test_attempt_format():
+    assert format_attempts([("NoAudioReceived", 2894.4), ("timeout 2.5 s", 2501.0, "retry")]) == \
+        "NoAudioReceived 2894 ms; retry timeout 2.5 s 2501 ms"
+    assert format_attempts([Attempt("cancelled", 3410.2), Attempt("ok", 912.0, "hedge", 2500.4)]) == \
+        "cancelled 3410 ms; hedge@2500 ok 912 ms"
+
+
+# ------------------------------------------------------------ synthesize_with_policy
+class PlannedSynth:
+    """A synthesizer with ``fetch``/``decode`` (like EdgeTTS) and a plain ``synthesize``."""
+
+    def __init__(self, *plans):
+        self.plans, self.fetched, self.plain = list(plans), 0, 0
+
+    async def fetch(self, text, on_first_audio=None):
+        self.fetched += 1
+        return await _play(self.plans.pop(0), on_first_audio or (lambda: None))
+
+    def decode(self, data):
+        return PCM
+
+    def synthesize(self, text):
+        self.plain += 1
+        return PCM
+
+
+def test_off_without_a_cap_is_the_plain_call():
+    synth = PlannedSynth()
+    out, att = synthesize_with_policy(synth, "x")
+    assert out is PCM and synth.plain == 1 and synth.fetched == 0 and outcomes(att) == [("", "ok")]
+
+
+def test_a_policy_runs_the_requests_and_decodes():
+    synth = PlannedSynth(("noaudio", 0.0), ("ok", 0.0, 0.0))
+    out, att = synthesize_with_policy(synth, "x", policy="retry", first_audio_timeout_s=FA, call_timeout_s=CAP)
+    assert out is PCM and synth.fetched == 2 and synth.plain == 0
+    with pytest.raises(ValueError, match="unknown TTS policy"):
+        synthesize_with_policy(synth, "x", policy="twice")
+
+
+def test_a_plain_synthesizer_gets_one_more_call_without_deadlines():
+    calls = []
+
+    class Plain:
+        def synthesize(self, text):
+            calls.append(text)
+            if len(calls) == 1:
+                raise NoAudio("none")
+            return PCM
+
+    out, att = synthesize_with_policy(Plain(), "x", policy="hedge")
+    assert out is PCM and outcomes(att) == [("", "NoAudioReceived"), ("retry", "ok")]
+
+
+# ------------------------------------------------------------ EdgeTTS
+class FakeCommunicate:
+    """``edge_tts.Communicate``: chunks after delays (seconds), or an exception."""
+
+    script: list = []
+
+    def __init__(self, text, voice, **kw):
+        self.text = text
+
+    async def stream(self):
+        for item in list(type(self).script):
+            if isinstance(item, Exception):
+                raise item
+            delay, data = item
+            await asyncio.sleep(delay)
+            yield {"type": "audio", "data": data}
+
+
+@pytest.fixture
+def fake_edge(monkeypatch):
+    import edge_tts
+
+    monkeypatch.setattr(edge_tts, "Communicate", FakeCommunicate)
+    monkeypatch.setattr(tts_mod, "decode_mp3", lambda data, rate: np.zeros(len(data), np.float32))
+    return FakeCommunicate
+
+
+def test_edge_fetch_reports_the_first_chunk_once(fake_edge):
+    fake_edge.script = [(0.0, b"a"), (0.01, b"b")]
+    seen = []
+    data = asyncio.run(EdgeTTS("vi-VN-HoaiMyNeural").fetch("x", lambda: seen.append(1)))
+    assert data == b"ab" and seen == [1]
+
+
+def test_edge_policy_hedges_a_slow_service(fake_edge):
+    fake_edge.script = [(0.0, b"a"), (0.0, b"b")]
+    pcm, _ = synthesize_with_policy(EdgeTTS("vi-VN-HoaiMyNeural"), "x", policy="hedge", first_audio_timeout_s=FA,
+                                    call_timeout_s=CAP)[0]
+    assert pcm.size == 2
+
+
+def test_edge_no_audio_becomes_no_audio(fake_edge):
+    class NoAudioReceived(Exception):
+        pass
+
+    fake_edge.script = [NoAudioReceived("No audio was received.")]
+    with pytest.raises(NoAudio, match="No audio was received"):
+        EdgeTTS("vi-VN-HoaiMyNeural").synthesize("x")
+    fake_edge.script = []
+    with pytest.raises(NoAudio, match="returned no audio"):
+        EdgeTTS("vi-VN-HoaiMyNeural").synthesize("x")
+
+
+# ------------------------------------------------------------ the indicator
+def test_indicator_tts_reason_is_yellow_and_held():
+    s = Settings()
+    r = assess(Metrics(tts_failed="câu 3: NoAudioReceived"), s)
+    assert [(x.signal, x.level) for x in r] == [(TTS, YELLOW)]
+    assert r[0].text == "Không tạo được giọng đọc (câu 3: NoAudioReceived)"
+    tr = HealthTracker(s)
+    tr.note_tts_failed(10.0, "câu 3: NoAudioReceived")
+    assert tr.update(10.5, Metrics()).level == YELLOW
+    assert tr.update(10.0 + s.indicator_tts_hold_s + s.indicator_down_hold_s + 0.1, Metrics()).level == YELLOW
+    h = tr.update(10.0 + s.indicator_tts_hold_s + 2 * s.indicator_down_hold_s + 0.2, Metrics())
+    assert h.level == "green"
+
+
+# ------------------------------------------------------------ the app
+class AppTTS(FakeTTS):
+    """FakeTTS with EdgeTTS's ``fetch``/``decode``: per text, scripted requests (default: fast ok)."""
+
+    def __init__(self, plans: dict[str, list[tuple]]):
+        super().__init__()
+        self.plans = {k: list(v) for k, v in plans.items()}
+        self.requests: list[str] = []
+
+    def supports(self, lang):
+        return True
+
+    def _plan(self, text):
+        q = self.plans.get(text)
+        return q.pop(0) if q else ("ok", 0.0, 0.0)
+
+    async def fetch(self, text, on_first_audio=None):
+        self.requests.append(text)
+        self.entered.set()
+        return await _play(self._plan(text), on_first_audio or (lambda: None))
+
+    def decode(self, data):
+        return PCM
+
+    def synthesize(self, text):
+        self.calls.append(text)
+        self.entered.set()
+        plan = self._plan(text)
+        if plan[0] == "noaudio":
+            raise NoAudio("No audio was received.")
+        return PCM
+
+
+def _rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _wait_rows(path, n, timeout=5.0):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if path.exists() and len(_rows(path)) >= n:
+            return _rows(path)
+        time.sleep(0.02)
+    raise AssertionError(f"latency log has {len(_rows(path)) if path.exists() else 0} rows, wanted {n}")
+
+
+def _settings(p, policy, cap=CAP):
+    return Settings(latency_log=str(p), tts_policy=policy, tts_first_audio_timeout_s=FA, tts_call_timeout_s=cap)
+
+
+@pytest.mark.parametrize("policy,first,tag", [("retry", ("noaudio", 0.02), "; retry ok "),
+                                              ("hedge", ("hang",), "; hedge@")])
+def test_app_recovers_a_segment_and_plays_in_order(harness, tmp_path, policy, first, tag):
+    p = tmp_path / "lat.csv"
+    tts = AppTTS({"EN<một>": [first]})
+    h = harness(settings=_settings(p, policy), asr=FakeASR(responses=["một", "hai"]), tts=tts)
+    h.start()
+    h.say(utterance(15), utterance(15))
+    one = h.log.wait_for(lambda e: e.kind == RESULT)
+    two = h.log.wait_for(lambda e: e.kind == RESULT and e.segment_id == 2)
+    assert (one.segment_id, two.segment_id) == (1, 2)
+    assert tts.requests == ["EN<một>", "EN<một>", "EN<hai>"] and tts.calls == []
+    rows = _wait_rows(p, 2)
+    assert [r["status"] for r in rows] == ["played", "played"]
+    assert rows[0]["detail"].startswith("tts ") and tag in rows[0]["detail"] and rows[1]["detail"] == ""
+    assert not [e for e in h.log.of(WARNING) if "synthesis failed" in e.message]
+
+
+@pytest.mark.parametrize("policy", ["retry", "hedge"])
+def test_app_drops_fast_when_every_request_fails_and_shows_why(harness, tmp_path, policy):
+    p = tmp_path / "lat.csv"
+    tts = AppTTS({"EN<một>": [("hang",), ("hang",)]})
+    h = harness(settings=_settings(p, policy), asr=FakeASR(responses=["một", "hai"]), tts=tts)
+    h.start()
+    h.say(utterance(15), utterance(15))
+    warn = h.log.wait_for(lambda e: e.kind == WARNING and "synthesis failed" in e.message)
+    assert warn.segment_id == 1 and "after 2 attempts" in warn.message and warn.data["tts_failed"]
+    light = h.log.wait_for(lambda e: e.kind == HEALTH and e.data.get("signal") == TTS)
+    assert light.data["level"] == YELLOW and light.data["reason"].startswith("Không tạo được giọng đọc (câu 1: ")
+    res = h.log.wait_for(lambda e: e.kind == RESULT)
+    assert res.segment_id == 2  # the dropped id was skipped: no gap wait, order kept
+    drop = next(r for r in _wait_rows(p, 2) if r["status"] == "dropped")
+    assert drop["segment_id"] == "1" and drop["reason"] == "tts_error"
+    first, second = drop["detail"].split("; ")
+    ms = [float(x.rsplit(" ", 2)[-2]) for x in (first, second)]
+    if policy == "retry":  # cancelled at the deadline, twice
+        assert second.startswith("retry timeout 0.1 s") and sum(ms) < 2 * FA * 1000 + 100
+    else:  # the hedge goes next to the first; both end at their cap
+        at = float(second.split("@", 1)[1].split(" ", 1)[0])
+        assert second.startswith("hedge@") and at + ms[1] < (FA + CAP) * 1000 + 100
+
+
+def test_default_is_one_plain_call_with_the_old_log_detail(harness, tmp_path):
+    p = tmp_path / "lat.csv"
+    tts = AppTTS({"EN<một>": [("noaudio", 0.0)]})
+    assert (Settings().tts_policy, Settings().tts_call_timeout_s) == ("off", None)
+    h = harness(settings=Settings(latency_log=str(p)), asr=FakeASR(responses=["một", "hai"]), tts=tts)
+    h.start()
+    h.say(utterance(15), utterance(15))
+    h.log.wait_for(lambda e: e.kind == RESULT and e.segment_id == 2)
+    assert tts.calls == ["EN<một>", "EN<hai>"] and tts.requests == []
+    drop = next(r for r in _wait_rows(p, 2) if r["status"] == "dropped")
+    assert drop["detail"] == "No audio was received."
+    h.log.wait_for(lambda e: e.kind == HEALTH and e.data.get("signal") == TTS)
+
+
+def test_no_second_request_for_a_segment_of_a_stopped_session(harness):
+    tts = AppTTS({"EN<một>": [("noaudio", 0.5), ("ok", 0.0, 0.0)]})
+    h = harness(settings=Settings(tts_policy="retry", tts_first_audio_timeout_s=2.0), asr=FakeASR(responses=["một"]),
+                tts=tts)
+    h.start()
+    h.say(utterance(15))
+    assert tts.entered.wait(5)
+    h.orch.stop()
+    h.log.wait_state("stopped")
+    time.sleep(0.8)
+    assert tts.requests == ["EN<một>"]
+    assert not [e for e in h.log.of(HEALTH) if e.data.get("signal") == TTS]
+
+
+def test_cli_flags_set_the_policy_and_the_cap():
+    from audio_translator import cli
+
+    a = cli.build_parser().parse_args(["--tts-policy", "hedge", "--tts-call-timeout", "5"])
+    assert cli.tts_settings(a) == {"tts_policy": "hedge", "tts_call_timeout_s": 5.0}
+    assert cli.tts_settings(cli.build_parser().parse_args(["--tts-call-timeout", "0"])) == {"tts_call_timeout_s": None}
+    assert cli.tts_settings(cli.build_parser().parse_args([])) == {}
+    with pytest.raises(SystemExit):
+        cli.build_parser().parse_args(["--tts-policy", "twice"])
+
+
+# ------------------------------------------------------------ the macOS backup voice (way d)
+import subprocess  # noqa: E402
+import wave  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from audio_translator.models import ERROR, INFO  # noqa: E402
+from audio_translator.tts import (MacSayTTS, SayError, parse_say_voices, used_fallback)  # noqa: E402
+
+SAY_VOICES = ("Linh (Tiếng Việt (Việt Nam)) vi_VN    # Xin chào! Tên tôi là Linh.\n"
+              "Samantha            en_US    # Hello! My name is Samantha.\n"
+              "Bad News            en_US    # Hello! My name is Bad News.\n")
+
+
+class FakeSay:
+    """Stands in for ``subprocess.run`` of the ``say`` command: lists voices for ``-v ?``; otherwise
+    reads the ``-f`` text file and writes a 16-bit WAV to ``-o`` (or fails as told)."""
+
+    def __init__(self, voices=SAY_VOICES, rate=22050, channels=1, fail=None):
+        self.voices, self.rate, self.channels, self.fail = voices, rate, channels, fail
+        self.spoken: list[tuple[str, str]] = []
+        self.commands: list[list[str]] = []
+
+    def __call__(self, cmd, capture_output=True, text=True, timeout=None):
+        self.commands.append(list(cmd))
+        if cmd[1:3] == ["-v", "?"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout=self.voices, stderr="")
+        voice, src, out = cmd[cmd.index("-v") + 1], cmd[cmd.index("-f") + 1], cmd[cmd.index("-o") + 1]
+        self.spoken.append((voice, Path(src).read_text(encoding="utf-8")))
+        if self.fail == "exit":
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="Voice not found")
+        if self.fail == "timeout":
+            raise subprocess.TimeoutExpired(cmd, timeout)
+        if self.fail == "nofile":
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        with wave.open(out, "wb") as w:
+            w.setnchannels(self.channels)
+            w.setsampwidth(2)
+            w.setframerate(self.rate)
+            w.writeframes((np.full(self.rate // 10 * self.channels, 16384, dtype="<i2")).tobytes())
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+
+def test_say_voice_list_is_parsed_with_names_that_hold_spaces_and_brackets():
+    assert parse_say_voices(SAY_VOICES) == [("Linh (Tiếng Việt (Việt Nam))", "vi_VN"), ("Samantha", "en_US"),
+                                            ("Bad News", "en_US")]
+
+
+def test_macos_voice_reads_the_text_from_a_file_and_returns_float_pcm():
+    say = FakeSay(channels=2)
+    pcm, rate = MacSayTTS("Linh", "vi", run=say).synthesize("-v Xin chào")
+    assert rate == 22050 and pcm.dtype == np.float32 and pcm.shape == (2205,) and abs(pcm.max() - 0.5) < 1e-6
+    assert say.spoken == [("Linh", "-v Xin chào")]
+    assert "-v Xin chào" not in say.commands[0]  # never an argument: a text cannot be read as an option
+    assert "--data-format=LEI16" in say.commands[0] and "--file-format=WAVE" in say.commands[0]
+
+
+@pytest.mark.parametrize("fail,match", [("exit", "exited with 1: Voice not found"), ("timeout", "not finished within"),
+                                        ("nofile", "wrote no audio")])
+def test_macos_voice_errors_are_say_errors(fail, match):
+    with pytest.raises(SayError, match=match):
+        MacSayTTS("Linh", "vi", run=FakeSay(fail=fail)).synthesize("x")
+
+
+def test_macos_voice_check_names_what_is_missing():
+    assert MacSayTTS("Linh", "vi", run=FakeSay()).check() is None
+    assert MacSayTTS("Samantha", "en", run=FakeSay()).check() is None
+    assert "no 'Linh' voice for 'en'" in MacSayTTS("Linh", "en", run=FakeSay()).check()
+
+    def missing(cmd, **kw):
+        raise FileNotFoundError(2, "No such file or directory", cmd[0])
+
+    assert "'say' command is not available" in MacSayTTS("Linh", "vi", run=missing).check()
+
+
+class PlainBackup:
+    def __init__(self, fail=None):
+        self.calls, self.fail = [], fail
+
+    def synthesize(self, text):
+        self.calls.append(text)
+        if self.fail:
+            raise self.fail
+        return (np.zeros(10, dtype=np.float32), 22050)
+
+
+def test_backup_voice_reads_a_segment_whose_requests_all_failed():
+    backup = PlainBackup()
+    out, att = synthesize_with_policy(PlannedSynth(("noaudio", 0.0), ("noaudio", 0.0)), "x", policy="hedge",
+                                      first_audio_timeout_s=FA, call_timeout_s=CAP, fallback=backup)
+    assert out[1] == 22050 and backup.calls == ["x"] and used_fallback(att)
+    assert outcomes(att) == [("", "NoAudioReceived"), ("hedge", "NoAudioReceived"), ("fallback", "ok")]
+    assert extra_requests(att) == 1  # the backup voice is not a request to the service
+    assert format_attempts(att).split("; ")[-1].startswith("fallback ok ")
+
+
+def test_backup_voice_is_not_used_when_the_service_answers():
+    backup = PlainBackup()
+    out, att = synthesize_with_policy(PlannedSynth(("ok", 0.0, 0.0)), "x", policy="hedge", first_audio_timeout_s=FA,
+                                      call_timeout_s=CAP, fallback=backup)
+    assert out is PCM and backup.calls == [] and not used_fallback(att)
+
+
+def test_backup_voice_failing_too_keeps_the_service_failure():
+    backup = PlainBackup(fail=SayError("say exited with 1"))
+    with pytest.raises(TTSFailed) as e:
+        synthesize_with_policy(PlannedSynth(("noaudio", 0.0)), "x", policy="off", call_timeout_s=CAP, fallback=backup)
+    assert isinstance(e.value.last, NoAudio) and outcomes(e.value.attempts) == [("", "NoAudioReceived"),
+                                                                                ("fallback", "SayError")]
+
+
+def test_no_backup_voice_for_a_segment_no_longer_wanted():
+    backup = PlainBackup()
+    with pytest.raises(TTSFailed):
+        synthesize_with_policy(PlannedSynth(("noaudio", 0.0)), "x", policy="off", call_timeout_s=CAP, fallback=backup,
+                               keep_going=lambda: False)
+    assert backup.calls == []
+
+
+def test_backup_voice_follows_the_target_language(monkeypatch):
+    from audio_translator.languages import pair_profile
+    from audio_translator.orchestrator import Orchestrator
+
+    say = FakeSay()
+    monkeypatch.setattr(tts_mod.subprocess, "run", say)
+    orch = Orchestrator(Settings(tts_fallback="macos"), synthesizer=FakeTTS())
+    orch._prepare_fallback(pair_profile("en", "vi"))
+    assert (orch._fallback_synth.voice, orch._fallback_synth.lang) == ("Linh", "vi")
+    orch._prepare_fallback(pair_profile("vi", "en"))
+    assert (orch._fallback_synth.voice, orch._fallback_synth.lang) == ("Samantha", "en")
+    orch._prepare_fallback(pair_profile("en", "vi"))
+    assert sum(c[1:3] == ["-v", "?"] for c in say.commands) == 2  # each voice checked once
+    orch.settings.tts_fallback = "off"
+    orch._prepare_fallback(pair_profile("en", "vi"))
+    assert orch._fallback_synth is None
+
+
+def test_app_reads_with_the_backup_voice_in_order_and_logs_it(harness, tmp_path, monkeypatch):
+    say = FakeSay()
+    monkeypatch.setattr(tts_mod.subprocess, "run", say)
+    p = tmp_path / "lat.csv"
+    tts = AppTTS({"EN<một>": [("noaudio", 0.0), ("noaudio", 0.0)]})
+    s = _settings(p, "hedge")
+    s.tts_fallback = "macos"
+    h = harness(settings=s, asr=FakeASR(responses=["một", "hai"]), tts=tts)
+    h.start()
+    h.say(utterance(15), utterance(15))
+    one = h.log.wait_for(lambda e: e.kind == RESULT)
+    two = h.log.wait_for(lambda e: e.kind == RESULT and e.segment_id == 2)
+    assert (one.segment_id, two.segment_id) == (1, 2)
+    assert say.spoken == [("Samantha", "EN<một>")] and tts.requests == ["EN<một>", "EN<một>", "EN<hai>"]
+    info = h.log.wait_for(lambda e: e.kind == INFO and "backup voice" in e.message)
+    assert info.segment_id == 1 and info.data["tts_fallback"] == "Samantha (macOS)"
+    rows = _wait_rows(p, 2)
+    assert [r["status"] for r in rows] == ["played", "played"]
+    assert "fallback ok" in rows[0]["detail"] and rows[0]["detail"].endswith("backup voice Samantha (macOS)")
+    assert not [e for e in h.log.of(WARNING) if "synthesis failed" in e.message]
+    assert not [e for e in h.log.of(HEALTH) if e.data.get("signal") == TTS]  # heard: no light
+
+
+def test_app_without_the_macos_voice_warns_and_drops(harness, tmp_path, monkeypatch):
+    say = FakeSay(voices="Linh (Tiếng Việt (Việt Nam)) vi_VN    # Xin chào!\n")  # no English voice
+    monkeypatch.setattr(tts_mod.subprocess, "run", say)
+    p = tmp_path / "lat.csv"
+    tts = AppTTS({"EN<một>": [("noaudio", 0.0), ("noaudio", 0.0)]})
+    s = _settings(p, "hedge")
+    s.tts_fallback = "macos"
+    h = harness(settings=s, asr=FakeASR(responses=["một", "hai"]), tts=tts)
+    h.start()
+    warn = h.log.wait_for(lambda e: e.kind == WARNING and "Backup voice unavailable" in e.message)
+    assert "no 'Samantha' voice for 'en'" in warn.message
+    h.say(utterance(15), utterance(15))
+    h.log.wait_for(lambda e: e.kind == RESULT and e.segment_id == 2)
+    drop = next(r for r in _wait_rows(p, 2) if r["status"] == "dropped")
+    assert drop["reason"] == "tts_error" and say.spoken == []
+
+
+def test_backup_voice_is_off_by_default_and_set_by_the_flag():
+    from audio_translator import cli
+
+    assert Settings().tts_fallback == "off"
+    a = cli.build_parser().parse_args(["--tts-policy", "hedge", "--tts-fallback", "macos"])
+    assert cli.tts_settings(a) == {"tts_policy": "hedge", "tts_fallback": "macos"}
+    with pytest.raises(SystemExit):
+        cli.build_parser().parse_args(["--tts-fallback", "espeak"])
+    from audio_translator.gui import parse_args
+
+    args, rest = parse_args(["--tts-policy", "hedge", "--tts-fallback", "macos"])
+    assert rest == [] and cli.tts_settings(args) == {"tts_policy": "hedge", "tts_fallback": "macos"}
+
+
+# ------------------------------------------------------------ the macOS voice as the engine
+def _macos_engine_harness(harness, tmp_path, say, monkeypatch, **settings):
+    """A harness whose orchestrator builds its own synthesizer (as the app does) with a fake ``say``;
+    building an EdgeTTS fails the test."""
+    monkeypatch.setattr(tts_mod.subprocess, "run", say)
+
+    def no_edge(*a, **k):
+        raise AssertionError("the macos engine must not build an Edge voice")
+
+    monkeypatch.setattr(tts_mod, "EdgeTTS", no_edge)
+    p = tmp_path / "lat.csv"
+    s = Settings(latency_log=str(p), tts_engine="macos", **settings)
+    h = harness(settings=s, asr=FakeASR(responses=["một", "hai"]))
+    h.orch._synth_fixed, h.orch._synth = False, None  # not injected: the session picks its engine
+    return h, p
+
+
+def test_macos_engine_reads_every_segment_in_order_without_edge(harness, tmp_path, monkeypatch):
+    say = FakeSay()
+    # policy and backup are for Edge: with the macos engine they do nothing
+    h, p = _macos_engine_harness(harness, tmp_path, say, monkeypatch, tts_policy="hedge", tts_call_timeout_s=CAP,
+                                 tts_fallback="macos")
+    h.start()
+    h.say(utterance(15), utterance(15))
+    one = h.log.wait_for(lambda e: e.kind == RESULT)
+    two = h.log.wait_for(lambda e: e.kind == RESULT and e.segment_id == 2)
+    assert (one.segment_id, two.segment_id) == (1, 2)
+    assert say.spoken == [("Samantha", "EN<một>"), ("Samantha", "EN<hai>")]  # target en: Samantha
+    assert sum(c[1:3] == ["-v", "?"] for c in say.commands) == 1  # the voice is checked once, at start
+    assert h.orch._fallback_synth is None
+    rows = _wait_rows(p, 2)
+    assert [(r["status"], r["detail"]) for r in rows] == [("played", ""), ("played", "")]
+
+
+def test_macos_engine_picks_the_voice_of_the_target_language(monkeypatch):
+    from audio_translator.languages import pair_profile
+    from audio_translator.orchestrator import Orchestrator
+
+    monkeypatch.setattr(tts_mod.subprocess, "run", FakeSay())
+    orch = Orchestrator(Settings(tts_engine="macos", tts_fallback="macos"))
+    orch._components(pair_profile("en", "vi"))
+    assert isinstance(orch._synth, MacSayTTS) and (orch._synth.voice, orch._synth.lang) == ("Linh", "vi")
+    assert orch._fallback_synth is None and orch._synth.supports("vi")
+    orch._components(pair_profile("vi", "en"))
+    assert (orch._synth.voice, orch._synth.lang) == ("Samantha", "en")
+    orch.settings.tts_macos_voice = "Daniel"
+    with pytest.raises(RuntimeError, match="no 'Daniel' voice for 'en'"):
+        orch._components(pair_profile("vi", "en"))
+    orch.settings.tts_engine = "espeak"
+    with pytest.raises(ValueError, match="unknown TTS engine"):
+        orch._components(pair_profile("vi", "en"))
+
+
+def test_macos_engine_without_the_voice_does_not_start(harness, tmp_path, monkeypatch):
+    say = FakeSay(voices="Linh (Tiếng Việt (Việt Nam)) vi_VN    # Xin chào!\n")  # no English voice
+    h, _ = _macos_engine_harness(harness, tmp_path, say, monkeypatch)
+    assert h.orch.start(None, "BlackHole")
+    err = h.log.wait_for(lambda e: e.kind == ERROR)
+    assert "macOS voice unavailable" in err.message and "no 'Samantha' voice for 'en'" in err.message
+    assert h.orch.wait_until_stopped(2) and say.spoken == []
+
+
+def test_macos_engine_failure_drops_the_segment_and_shows_why(harness, tmp_path, monkeypatch):
+    h, p = _macos_engine_harness(harness, tmp_path, FakeSay(fail="exit"), monkeypatch)
+    h.start()
+    h.say(utterance(15))
+    warn = h.log.wait_for(lambda e: e.kind == WARNING and "synthesis failed" in e.message)
+    assert "after" not in warn.message and "Voice not found" in warn.message  # one call, no second attempt
+    light = h.log.wait_for(lambda e: e.kind == HEALTH and e.data.get("signal") == TTS)
+    assert light.data["level"] == YELLOW
+    drop = _wait_rows(p, 1)[0]
+    assert drop["status"] == "dropped" and drop["reason"] == "tts_error"
+
+
+def test_engine_is_edge_by_default_and_set_by_the_flag():
+    from audio_translator import cli
+    from audio_translator.gui import parse_args
+
+    assert Settings().tts_engine == "edge" and Settings().tts_macos_voice is None
+    a = cli.build_parser().parse_args(["--tts-engine", "macos"])
+    assert cli.tts_settings(a) == {"tts_engine": "macos"}
+    assert cli.tts_settings(cli.build_parser().parse_args([])) == {}
+    with pytest.raises(SystemExit):
+        cli.build_parser().parse_args(["--tts-engine", "espeak"])
+    args, rest = parse_args(["--tts-engine", "macos"])
+    assert rest == [] and cli.tts_settings(args) == {"tts_engine": "macos"}
+
+
+# ------------------------------------------------------------ bench helpers (offline)
+def _eval_module(name):
+    import importlib.util
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "eval"))
+    spec = importlib.util.spec_from_file_location(name, root / "eval" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_policy_bench_counts_backup_reads_apart_from_losses():
+    b = _eval_module("tts_retry_bench")
+    rows = [{"voice": "vi-VN-HoaiMyNeural", "arm": a, "outcome": o, "tts_ms": ms, "extra_requests": x, "attempts": t}
+            for a, o, ms, x, t in [
+                ("c", "lost", "7500", "1", "cap 5 s 5000 ms; hedge@2500 cap 5 s 5000 ms"),
+                ("c", "played", "900", "0", "ok 900 ms"),
+                ("d", "backup", "3300", "1", "NoAudioReceived 2400 ms; hedge@2400 NoAudioReceived 300 ms; fallback ok 600 ms"),
+                ("d", "played", "800", "0", "ok 800 ms")]]
+    lines = {ln.split()[1]: ln.split() for ln in b.summarize(rows).splitlines()[1:]}
+    # columns: voice, arm, policy, n, lost, lost%, lost_cap, failed, failed%, backup, p50 ...
+    assert lines["c"][4:10] == ["1", "50.0%", "1", "1", "50.0%", "0"]
+    assert lines["d"][4:10] == ["0", "0.0%", "0", "1", "50.0%", "1"] and lines["d"][2] == "hedge+macos"
+
+
+def test_policy_bench_macos_only_arm_says_the_sentences_of_d():
+    b = _eval_module("tts_retry_bench")
+    full = ["a", "b", "c", "d"]
+    d = [b.sentence_of(full, "d", i) for i in range(5)]
+    assert d == [3, 7, 11, 15, 19]
+    assert [b.sentence_of(["e"], "e", i) for i in range(5)] == d  # a run of e alone
+    assert [b.sentence_of(full + ["e"], "e", i) for i in range(5)] == d  # e next to the four
+    assert [b.sentence_of(full + ["e"], a, 2) for a in full] == [8, 9, 10, 11]  # the Edge arms as before
+    assert [b.sentence_of(["a", "c"], a, 1) for a in ("a", "c")] == [2, 3]
+    rows = [{"voice": "vi-VN-HoaiMyNeural", "arm": "e", "outcome": "played", "tts_ms": ms, "extra_requests": "0",
+             "attempts": f"ok {ms} ms"} for ms in ("500", "700")]
+    line = b.summarize(rows).splitlines()[1].split()
+    assert line[1:3] == ["e", "macos-only"] and line[3:5] == ["2", "0"]
+
+
+def test_pair_bench_runs_each_en_vi_speech_configuration_after_vi_en():
+    m = _eval_module("pair_latency_bench")
+    assert m.plan_round(["d", "e"]) == [(("vi", "en"), "edge"), (("en", "vi"), "d"), (("en", "vi"), "e")]
+    s = Settings()
+    m.apply_tts(s, "d")
+    assert (s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == ("edge", "hedge", 5.0, "macos")
+    m.apply_tts(s, "e")
+    assert (s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == ("macos", "off", None, "off")
+    m.apply_tts(s, "edge")
+    assert (s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == ("edge", "off", None, "off")
+    row = {"session_id": "1", "segment_id": "1", "status": "played", "reason": "", "e2e_ms": "3000",
+           "playout_wait_ms": "0", "tts_ms": "2000"}
+    rows = [dict(row, pair="en-vi/d", detail="tts cap 5 s 5000 ms; fallback ok 500 ms; backup voice Linh (macOS)"),
+            dict(row, pair="en-vi/d", detail=""), dict(row, pair="en-vi/e", detail="")]
+    out = m.summarize(rows)
+    assert out["en-vi/d"]["backup_voice"] == 1 and out["en-vi/e"]["backup_voice"] == 0
+    assert out["en-vi/d"]["tts_ms"] == {"p50": 2000, "p95": 2000, "max": 2000}
+
+
+def test_macos_bench_lists_the_english_voices_and_marks_novelties():
+    m = _eval_module("macos_tts_bench")
+    text = m.list_english(parse_say_voices(SAY_VOICES))
+    assert "Samantha" in text and "usable" in text.split("Samantha")[1].splitlines()[0]
+    assert "novelty" in text.split("Bad News")[1].splitlines()[0] and "Linh" not in text

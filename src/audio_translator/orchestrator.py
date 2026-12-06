@@ -47,6 +47,7 @@ from .models import (
 )
 from .playout import Playout
 from .segmenter import Segmenter, VadFn, vad_from_settings
+from .tts import TTSFailed, failure_label, format_attempts, synthesize_with_policy, used_fallback
 from .virtual_out import VirtualOutput
 
 EventFn = Callable[[Event], None]
@@ -63,6 +64,7 @@ class Orchestrator:
         model_manager: ModelManager | None = None,
         translator=None,
         synthesizer=None,
+        fallback_synthesizer=None,
         vad_factory: Callable[[int], VadFn] | None = None,
         input_stream_factory: Callable[..., Any] | None = None,
         output_stream_factory: Callable[..., Any] | None = None,
@@ -96,7 +98,13 @@ class Orchestrator:
         self._restorer_model = None  # (name, loaded restore model), reused across sessions
         self._restore = None  # (text) -> text for the current session, None = off
         self._synth = synthesizer
-        self._synth_fixed = synthesizer is not None  # injected: used as-is; else EdgeTTS with the session's voice
+        self._synth_fixed = synthesizer is not None  # injected: used as-is; else EdgeTTS with the session's voice,
+        # or the MacSayTTS of the target language (Settings.tts_engine = "macos")
+        # Backup voice (Settings.tts_fallback): injected, or a MacSayTTS for the target language. A macOS
+        # voice is checked once (_macos_checked: (voice, lang) -> None or why it cannot be used).
+        self._fallback_fixed = fallback_synthesizer
+        self._fallback_synth = None
+        self._macos_checked: dict[tuple[str, str], str | None] = {}
         # Language pair of the current / last session (languages.pair_profile, read once per start).
         # Precedence: a user choice in Settings > this profile > the default; never written into Settings.
         self._profile: PairProfile | None = None
@@ -153,6 +161,7 @@ class Orchestrator:
         self._lat_done: set[tuple[int, int]] = set()
         self._lat_lock = threading.Lock()
         self._lat_gloss: dict[tuple[int, int], str] = {}  # glossary terms used per segment (log column)
+        self._lat_tts: dict[tuple[int, int], str] = {}  # TTS attempts of a segment that needed a retry (detail)
         self._mt = None  # the session's translator, wrapped by the glossary when it is on
         # Speaker indicator (health.py): the tracker lives on the monitor thread; the ASR
         # worker only stamps _asr_busy = (session, asr_start) and posts "unclear" notes.
@@ -387,13 +396,61 @@ class Orchestrator:
         return voice if voice and voice.lower().startswith(prof.target.lower() + "-") else prof.tts_voice
 
     def _components(self, prof: PairProfile):
+        s = self.settings
+        if s.tts_engine not in ("edge", "macos"):
+            raise ValueError(f"unknown TTS engine {s.tts_engine!r} (choose from edge, macos)")
+        self._prepare_fallback(prof)
         if self._synth_fixed:
+            return
+        if s.tts_engine == "macos":  # the macOS voice reads every segment; the session needs it
+            synth, why = self._macos_voice(prof)
+            if synth is None:
+                raise RuntimeError(f"macOS voice unavailable: {why} (speech engine macos)")
+            if (getattr(self._synth, "voice", None), getattr(self._synth, "lang", None)) != (synth.voice, synth.lang):
+                self._synth = synth
             return
         voice = self._session_voice(prof)
         if self._synth is None or getattr(self._synth, "voice", None) != voice:
             from .tts import EdgeTTS
 
             self._synth = EdgeTTS(voice)
+
+    def _macos_voice(self, prof: PairProfile):
+        """``(MacSayTTS, None)`` for the target language (``Settings.tts_macos_voice`` or
+        ``tts.MACOS_VOICES``), or ``(None, why)``. ``say -v ?`` runs once per voice and language."""
+        from .tts import MACOS_VOICES, MacSayTTS
+
+        voice = self.settings.tts_macos_voice or MACOS_VOICES.get(prof.target)
+        if voice is None:
+            return None, f"no macOS voice is set for '{prof.target}'"
+        synth = MacSayTTS(voice, prof.target)
+        key = (voice, prof.target)
+        if key not in self._macos_checked:
+            self._macos_checked[key] = synth.check()
+        why = self._macos_checked[key]
+        return (None, why) if why else (synth, None)
+
+    def _prepare_fallback(self, prof: PairProfile) -> None:
+        """The session's backup voice (``Settings.tts_fallback``), or None. A voice macOS does not
+        have is reported once (WARNING) and the session runs without it: failed segments are dropped.
+        None with the ``macos`` engine (its voice is the main one)."""
+        s = self.settings
+        self._fallback_synth = None
+        if s.tts_fallback == "off":
+            return
+        if s.tts_fallback != "macos":
+            raise ValueError(f"unknown TTS fallback {s.tts_fallback!r} (choose from off, macos)")
+        if s.tts_engine == "macos":
+            return
+        if self._fallback_fixed is not None:
+            self._fallback_synth = self._fallback_fixed
+            return
+        synth, why = self._macos_voice(prof)
+        if synth is not None:
+            self._fallback_synth = synth
+            return
+        self._emit(Event(WARNING, f"Backup voice unavailable: {why}; a sentence whose speech fails is dropped",
+                         data={"tts_fallback_unavailable": why}))
 
     def _start_session(self, input_name: str | None, output_name: str) -> None:
         s = self.settings
@@ -870,6 +927,7 @@ class Orchestrator:
             self._lat_done.add((sid, seg_id))
             audio_s, forced = self._lat_seg.pop((sid, seg_id), (None, None))
             gloss = self._lat_gloss.pop((sid, seg_id), "")
+            detail = detail or self._lat_tts.pop((sid, seg_id), "")
         start = ts.get("speech_start", ts.get("segmented"))
         if start is None or sid != self._health_sid:
             hmax, hwhy, hall = "", "", ""
@@ -1106,15 +1164,39 @@ class Orchestrator:
                 continue
             ts = dict(tl.timestamps)
             ts["tts_start"] = self.clock()
+            s = self.settings
+            macos = s.tts_engine == "macos"  # the macOS voice itself: one call, no policy, no backup
+            policy, cap = ("off", None) if macos else (s.tts_policy, s.tts_call_timeout_s)
+            fallback = self._fallback_synth if s.tts_fallback != "off" and not macos else None
+            # one plain call, as before
+            plain = policy == "off" and cap is None and fallback is None
             try:
-                audio, rate = self._synth.synthesize(tl.text)
-            except Exception as exc:
+                (audio, rate), attempts = synthesize_with_policy(
+                    self._synth, tl.text, policy=policy, first_audio_timeout_s=s.tts_first_audio_timeout_s,
+                    call_timeout_s=cap, keep_going=lambda tl=tl: self._is_current(tl),
+                    clock=self.clock, fallback=fallback)
+            except TTSFailed as fail:
                 tl.timestamps.update(ts)
-                self._skip_report(tl, WARNING, f"Segment {tl.segment_id}: speech synthesis failed: {exc}",
-                                  {"source_text": tl.source_text, "text": tl.text}, reason="tts_error",
-                                  detail=str(exc))
+                many = len(fail.attempts) > 1
+                self._skip_report(tl, WARNING, f"Segment {tl.segment_id}: speech synthesis failed"
+                                  f"{f' after {len(fail.attempts)} attempts' if many else ''}: {fail.last}",
+                                  {"source_text": tl.source_text, "text": tl.text, "tts_failed": True},
+                                  reason="tts_error",
+                                  detail=str(fail.last) if plain else format_attempts(fail.attempts))
+                if self._is_current(tl):
+                    self._post(("tts_failed", tl.session_id, tl.segment_id, failure_label(fail.last)))
                 continue
             ts["tts_end"] = self.clock()
+            if len(attempts) > 1:
+                detail = "tts " + format_attempts(attempts)
+                if used_fallback(attempts):
+                    name = f"{getattr(fallback, 'voice', '?')} (macOS)"
+                    detail += f"; backup voice {name}"
+                    if self._is_current(tl):
+                        self._emit(Event(INFO, f"Segment {tl.segment_id}: read with the backup voice {name}; "
+                                               f"the speech service failed: {format_attempts(attempts[:-1])}",
+                                         tl.session_id, tl.segment_id, data={"tts_fallback": name}))
+                self._lat_tts[(tl.session_id, tl.segment_id)] = detail
             clip = SpeechClip(tl.session_id, tl.segment_id, audio, rate, tl.source_text, tl.text, ts)
             playout = self._playout
             if not self._is_current(clip) or playout is None:
@@ -1160,6 +1242,12 @@ class Orchestrator:
                 now = self.clock()
                 self._health_session(sid, now)
                 self._health.note_unclear(now, why)
+        elif kind == "tts_failed":
+            _, sid, seg_id, why = item
+            if sid == self._session:
+                now = self.clock()
+                self._health_session(sid, now)
+                self._health.note_tts_failed(now, f"câu {seg_id}: {why}")
         elif kind == "notice":
             _, nkind, sid, seg_id, msg = item
             if sid == self._session:

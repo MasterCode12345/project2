@@ -1,0 +1,81 @@
+# id<TAB>text: A failed+restored, B new probe form, C failed unchanged, D new+restored (eval/tts_textform.py)
+A00	Bởi nếu thành công, nghề nón cổ của làng sẽ được cả thế giới biết đến.
+B00	Tuy nhiên không bên nào tiết lộ các chi tiết về tài chính.
+C00	Bởi nếu thành công nghề nón cổ của làng sẽ được cả thế giới biết đến.
+D00	Ông liền hỏi tôi: Đất ơi. Con nấu tô cháo sao mà ngon quá vậy?
+A01	Lực lượng Cảnh sát giao thông, Công an thành phố phối hợp với các lực lượng khác đảm bảo an toàn giao thông.
+B01	Thưa linh mục liệu chắc chắn nam tây nguyên có sử thi.
+C01	Lực lượng cảnh sát giao thông công an thành phố phối hợp với các lực lượng khác đảm bảo an toàn giao thông.
+D01	Tâm lý của họ đều giống nhau, sợ con mình bị mất gốc.
+A02	Đã vậy, chợ tự phát này tạo ra việc đậu, dừng xe bừa bãi nên khu vực càng lộn xộn thêm.
+B02	Mấy bạn đó bị phạt nên mới nhiều tiền như vậy đó mẹ.
+C02	Đã vậy chợ tự phát này tạo ra việc đậu dừng xe bừa bãi nên khu vực càng lộn xộn thêm.
+D02	Chính sự kết nối làm nên kết quả đáng kinh ngạc.
+A03	Bạn bè ở cơ quan tôi bàn tán xem Dốc Tình muốn đi du lịch Đà Lạt quá.
+B03	Nhưng lúc chia tay từ thức quên hỏi nàng ở làng nào.
+C03	Bạn bè ở cơ quan tôi bàn tán xem dốc tình muốn đi du lịch đà lạt quá.
+D03	Ngoài ra, họ vẫn còn muốn giữ chân cầu thủ xuất sắc nhất của mình.
+A04	Bộ cũng sẽ làm ngân hàng giáo trình điện tử cho tất cả các môn học để sử dụng chung trong cả nước.
+B04	Hầu hết các chỉ tiêu đề ra từ đầu năm đều đạt và vượt.
+C04	Bộ cũng sẽ làm ngân hàng giáo trình điện tử cho tất cả các môn học để sử dụng chung trong cả nước.
+D04	Sự chuẩn bị tích cực cùng cơ hội đã tạo nên may mắn.
+A05	Ông Chiến, ông Khôi không còn nhớ mình đã bị hư, rơi mất mấy cái đồng hồ ướt, hỏng hết bao nhiêu tiền trong ví.
+B05	Đảm bảo quyền lợi của người được hỗ trợ đào tạo nghề.
+C05	Ông chiến ông khôi không còn nhớ mình đã bị hư rơi mất mấy cái đồng hồ ướt hỏng hết bao nhiêu tiền trong ví.
+D05	Có một học sinh cùng quê tên Bạch Văn Trữ bế giúp một đứa.
+A06	Nếu chưa thỏa đáng, các nghệ sĩ có quyền lên tiếng bằng một buổi họp báo sau đó.
+B06	Tiếp tuyến tiệm cận đứng và ngang của đồ thị hàm số.
+C06	Nếu chưa thỏa đáng các nghệ sĩ có quyền lên tiếng bằng một buổi họp báo sau đó.
+D06	Người lái thuyền giống như nghệ sĩ đang điều khiển tay chèo.
+A07	Triệu chứng thường là có cơn đau khởi phát đột ngột mà có lẽ do thiếu máu nuôi đột ngột.
+B07	Mức đóng góp tùy theo thỏa thuận của các chủ sở hữu.
+C07	Triệu chứng thường là có cơn đau khởi phát đột ngột mà có lẽ do thiếu máu nuôi đột ngột.
+D07	Muốn học hệ này, người học phải trải qua một kỳ thi tuyển.
+A08	Mọi điều chúng ta làm trong giai đoạn say mê này gần như không có nguyên tắc hoặc nỗ lực có ý thức nào hết.
+B08	Tuyệt quá vậy tối nay hai chúng ta sẽ đi đâu đó anh nhé.
+C08	Mọi điều chúng ta làm trong giai đoạn say mê này gần như không có nguyên tắc hoặc nỗ lực có ý thức nào hết.
+D08	Đoàn làm phim Giao lộ định mệnh ra mắt khán giả Thủ đô.
+A09	Do vậy, việc phân cấp còn liên quan đến các bộ, ngành cần phải rà soát lại.
+B09	Chị lan còn đang độc thân lại bốc thăm vào một cái.
+C09	Do vậy việc phân cấp còn liên quan đến các bộ ngành cần phải rà soát lại.
+D09	Váy vẫn giữ vị trí quan trọng trong những kiểu áo mùa thu.
+A10	Nếu cần, viên chức này sẽ liên lạc trực tiếp với bạn để xác định giờ và nơi hẹn phỏng vấn.
+B10	Nhiều bạn cho biết mình làm dư giờ nhưng không biết điểm cao hay thấp.
+C10	Nếu cần viên chức này sẽ liên lạc trực tiếp với bạn để xác định giờ và nơi hẹn phỏng vấn.
+D10	Làm sao các ông có thể tin chắc không có hiện tượng lại quả?
+A11	Trong đó, bất động sản du lịch là lĩnh vực hấp dẫn dòng vốn này nhất.
+B11	Vì vậy muốn có nguyên liệu công ty phải nâng giá vận chuyển.
+C11	Trong đó bất động sản du lịch là lĩnh vực hấp dẫn dòng vốn này nhất.
+D11	Cứu sống bệnh nhân bị chùm đạn chì găm ổ bụng
+A12	Việc điều trị nhầm lẫn thường dẫn đến hậu quả là bạn bị bệnh cúm áp đảo tấn công quá sâu trong cơ thể.
+B12	Tuy nhiên ngày chay tịnh cuối cùng này không diễn ra bình yên.
+C12	Việc điều trị nhầm lẫn thường dẫn đến hậu quả là bạn bị bệnh cúm áp đảo tấn công quá sâu trong cơ thể.
+D12	Nguyên nhân khách quan là thiếu chỉ đạo sát sao của Nhà nước.
+A13	Mộc nhĩ có thể dùng được nhiều cách như xào, nấu, nấu cháo, chè, làm nhân bánh giò.
+B13	Hiện cảnh sát đang truy tìm vị khách hung bạo này.
+C13	Mộc nhĩ có thể dùng được nhiều cách như xào nấu nấu cháo chè làm nhân bánh giò.
+D13	Có nhiều người giày dép đứt cả vì bị giẫm đạp.
+A14	Theo ông, xuất xứ của hát xẩm là từ người dân các miền quê ra Hà Nội kiếm ăn.
+B14	Nghệ an người dân được vay tiền để mua nhà chung cư.
+C14	Theo ông xuất xứ của hát xẩm là từ người dân các miền quê ra hà nội kiếm ăn.
+D14	Bất kể giờ nào, ngày hay đêm, trời mưa gió vẫn không thiếu các anh.
+A15	Tôi và anh có nhiều điểm chung, nhiều sở thích giống nhau đến kỳ lạ.
+B15	Tiện đây tôi cũng nói chứng cứ không phải là đúng hết đâu.
+C15	Tôi và anh có nhiều điểm chung nhiều sở thích giống nhau đến kỳ lạ.
+D15	Đối tượng tuyển sinh ngành Quản lý giáo dục Học sinh phổ thông
+A16	Cuộc vận động Học tập và làm theo tấm gương đạo đức Hồ Chí Minh
+B16	Hà nội sau tết lao động phổ thông dễ kiếm việc.
+C16	Cuộc vận động học tập và làm theo tấm gương đạo đức hồ chí minh.
+D16	Trưng bày triển lãm, sắp đặt tranh và ảnh mang tên Những giọt nước
+A17	Đôi tay làm những món ăn ngon mà không đi đến nơi đâu, con tìm ra được.
+B17	Ế sô không làm được cho mình thì tranh thủ làm cho người khác vậy.
+C17	Đôi tay làm những món ăn ngon mà không đi đến nơi đâu con tìm ra được.
+D17	Bệnh viện phải xuất tiền để mua thuốc thiết yếu phục vụ bệnh nhân.
+A18	Đi ngược với hình ảnh của ông chủ bang Mãn Thương là ông chủ Sông Bang.
+B18	Khi biết tin mình bị bệnh tuyên buồn nản và tuyệt vọng.
+C18	Đi ngược với hình ảnh của ông chủ bang mãn thương là ông chủ sông bang.
+D18	Với người Nhật, những món ăn ấy còn được xem là quốc hồn quốc túy.
+A19	Bước vào, thấy anh đang gò lưng cặm cụi chăm chút cho tôi, chị ta cay đắng tuôn ra những lời chì chiết:
+B19	Tuy nhiên không có nguy cơ đến tính mạng nhờ được cấp cứu kịp thời.
+C19	Bước vào thấy anh đang gò lưng cặm cụi chăm chút cho tôi chị ta cay đắng tuôn ra những lời chì chiết.
+D19	Khi trẻ lớn lên, thỉnh thoảng có thể có nước mắt chảy qua lỗ này.

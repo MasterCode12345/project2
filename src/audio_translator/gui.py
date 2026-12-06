@@ -534,13 +534,20 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
                    help="initial translation backend (can be changed in Cài đặt while stopped)")
     p.add_argument("--ns", default=d.ns_mode, choices=list(NS_MODES),
                    help="initial noise suppression (can be changed in Cài đặt while stopped)")
-    from .cli import ASR_THREADS_HELP, GLOSSARY_HELP, TTS_VOICE_HELP, asr_threads_arg, build_parser
+    from .cli import (ASR_THREADS_HELP, GLOSSARY_HELP, TTS_CALL_TIMEOUT_HELP, TTS_ENGINE_HELP, TTS_FALLBACK_HELP,
+                      TTS_POLICY_HELP, TTS_VOICE_HELP, asr_threads_arg, build_parser, tts_call_timeout_arg)
+    from .tts import TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES
     from .config import tts_voice_arg
 
     p.add_argument("--glossary", default=None, metavar="PATH", nargs="?", const="", action="append",
                    help=GLOSSARY_HELP)
     p.add_argument("--no-glossary", dest="glossary_off", action="store_true", help="do not use the glossary")
     p.add_argument("--tts-voice", type=tts_voice_arg, default=None, metavar="NAME", help=TTS_VOICE_HELP)
+    p.add_argument("--tts-policy", choices=list(TTS_POLICIES), default=None, help=TTS_POLICY_HELP)
+    p.add_argument("--tts-call-timeout", type=tts_call_timeout_arg, default=None, metavar="S",
+                   help=TTS_CALL_TIMEOUT_HELP)
+    p.add_argument("--tts-fallback", choices=list(TTS_FALLBACKS), default=None, help=TTS_FALLBACK_HELP)
+    p.add_argument("--tts-engine", choices=list(TTS_ENGINES), default=None, help=TTS_ENGINE_HELP)
     p.add_argument("--asr-anti-stall", default="off", choices=list(ANTI_STALL_PRESETS),
                    help="experimental, default off: bounded decoding against ASR stalls (c4a: real-token cap, a "
                         "truncated attempt is retried; c4b: also a looping temperature-0 one); see plan-asr-anti-stall.md")
@@ -553,7 +560,8 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
     cli_only = [a for a in rest if a.split("=", 1)[0] in cli_opts]
     if cli_only:  # an app option must not silently go to Qt and be ignored
         p.error(f"{' '.join(cli_only)}: only with --cli (the GUI accepts --latency-log, --translator, --ns, "
-                "--asr-anti-stall, --asr-threads, --glossary, --no-glossary, --tts-voice)")
+                "--asr-anti-stall, --asr-threads, --glossary, --no-glossary, --tts-voice, --tts-policy, "
+                "--tts-call-timeout, --tts-fallback, --tts-engine)")
     return args, rest
 
 

@@ -16,6 +16,7 @@ from .models import ERROR, HEALTH, RESULT, STATUS, STOPPED, Event
 from .restore import APP_RESTORERS
 from .segmenter import VAD_BACKENDS
 from .translate import MT_MODELS
+from .tts import TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES
 
 
 class ParserDefault(str):
@@ -56,6 +57,11 @@ def build_parser() -> argparse.ArgumentParser:
                    help=GLOSSARY_HELP)
     p.add_argument("--no-glossary", dest="glossary_off", action="store_true", help="do not use the glossary")
     p.add_argument("--tts-voice", type=tts_voice_arg, default=None, metavar="NAME", help=TTS_VOICE_HELP)
+    p.add_argument("--tts-policy", choices=list(TTS_POLICIES), default=None, help=TTS_POLICY_HELP)
+    p.add_argument("--tts-call-timeout", type=tts_call_timeout_arg, default=None, metavar="S",
+                   help=TTS_CALL_TIMEOUT_HELP)
+    p.add_argument("--tts-fallback", choices=list(TTS_FALLBACKS), default=None, help=TTS_FALLBACK_HELP)
+    p.add_argument("--tts-engine", choices=list(TTS_ENGINES), default=None, help=TTS_ENGINE_HELP)
     p.add_argument("--translator", default="offline", choices=["offline", "google", *MT_MODELS],
                    help="translation backend: offline = Argos (default), google, or a converted multilingual "
                         "model (scripts/convert_mt_model.py); offline backends fall back to google per segment")
@@ -105,12 +111,35 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def tts_settings(args) -> dict:
-    """Settings fields from ``--tts-voice`` (CLI and GUI)."""
+    """Settings fields from ``--tts-voice``, ``--tts-policy``, ``--tts-call-timeout``,
+    ``--tts-fallback`` and ``--tts-engine`` (CLI and GUI)."""
     out = {}
     voice = getattr(args, "tts_voice", None)
     if voice:
         out["tts_voice"] = voice
+    policy = getattr(args, "tts_policy", None)
+    if policy is not None:
+        out["tts_policy"] = policy
+    cap = getattr(args, "tts_call_timeout", None)
+    if cap is not None:
+        out["tts_call_timeout_s"] = cap or None  # 0 = no cap
+    fallback = getattr(args, "tts_fallback", None)
+    if fallback is not None:
+        out["tts_fallback"] = fallback
+    engine = getattr(args, "tts_engine", None)
+    if engine is not None:
+        out["tts_engine"] = engine
     return out
+
+
+def tts_call_timeout_arg(text: str) -> float:
+    try:
+        v = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number of seconds: {text!r}") from None
+    if v < 0:
+        raise argparse.ArgumentTypeError("must be >= 0 (0 = no cap)")
+    return v
 
 
 def print_pairs(out=None) -> int:
@@ -134,6 +163,19 @@ GLOSSARY_HELP = ("use the glossary of proper names of the pair (glossary_<source
 TTS_VOICE_HELP = ("Edge voice of the translation, e.g. en-US-GuyNeural (default: the pair's voice: "
                   "en-US-AriaNeural for English, vi-VN-HoaiMyNeural for Vietnamese); used when it speaks "
                   "the target language")
+TTS_POLICY_HELP = ("experimental, default off: what to do when the speech service is slow or sends no "
+                   "audio (at most two requests per sentence): retry = cancel a request without audio after "
+                   "2.5 s and send one more; hedge = after 2.5 s without audio send a second request next to "
+                   "the first and use whichever finishes first. A sentence whose requests all fail is dropped "
+                   "(plan-pair-en-vi.md §5.1)")
+TTS_CALL_TIMEOUT_HELP = ("experimental, default off: cancel a speech request that has not finished after S "
+                         "seconds, even once its audio has started (0 = no cap)")
+TTS_FALLBACK_HELP = ("experimental, default off: macos = a sentence whose speech requests all fail is read by a "
+                     "built-in macOS voice (offline: Linh for Vietnamese, Samantha for English) instead of being "
+                     "dropped; logged as 'backup voice'")
+TTS_ENGINE_HELP = ("experimental, default edge: macos = read the translation with the built-in macOS voice of the "
+                   "target language (offline, no request to Edge: Linh for Vietnamese, Samantha for English); "
+                   "--tts-voice, --tts-policy, --tts-call-timeout and --tts-fallback then do nothing")
 
 
 def asr_threads_arg(text: str) -> int:
