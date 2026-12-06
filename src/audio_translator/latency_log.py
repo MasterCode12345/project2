@@ -23,8 +23,9 @@ STAMPS = ["speech_start", "speech_end", "segmented", "asr_start", "asr_end", "mt
 SESSION_FIELDS = ["asr_model", "asr_decode", "asr_anti_stall", "vad", "asr_filter", "restore", "translator"]
 # Session fields added later go after every other column, so rows appended to an older log keep its
 # columns in place. asr_threads: CPU threads of the Whisper model (WhisperASR.threads); pair: the
-# session's language pair ("vi-en", languages.PairProfile.key).
-LATE_SESSION_FIELDS = ["asr_threads", "pair"]
+# session's language pair ("vi-en", languages.PairProfile.key); asr_hint: the Whisper name hint of
+# the session (off / hotwords / prompt; plan-en-asr-hotwords.md).
+LATE_SESSION_FIELDS = ["asr_threads", "pair", "asr_hint"]
 # (column, end stamp, start stamps: the first present one is used)
 DURATIONS = [
     ("segment_ms", "segmented", ("speech_end",)),

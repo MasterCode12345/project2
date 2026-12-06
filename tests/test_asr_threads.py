@@ -115,8 +115,9 @@ def test_orchestrator_recognizer_gets_threads_from_settings():
 
 
 def test_latency_log_puts_asr_threads_last(tmp_path):
-    # asr_threads, then pair (feat/lang-pairs), after every older column, text columns included
-    assert COLUMNS[-2:] == ["asr_threads", "pair"] and COLUMNS[-4:-2] == ["text_vi", "text_en"]
+    # asr_threads, then pair (feat/lang-pairs), then asr_hint (feat/en-asr-hotwords), after every older
+    # column, text columns included
+    assert COLUMNS[-3:] == ["asr_threads", "pair", "asr_hint"] and COLUMNS[-5:-3] == ["text_vi", "text_en"]
     p = tmp_path / "lat.csv"
     log = LatencyLog(p)
     log.write(session_id=1, segment_id=1, status="played", timestamps={}, session={"asr_threads": 6})
@@ -151,5 +152,7 @@ def test_asr_bench_asr_threads_option():
     assert ab.build_parser().parse_args(["--asr-threads", "6"]).asr_threads == 6
     with pytest.raises(SystemExit):
         ab.build_parser().parse_args(["--asr-threads", "x"])
-    # asr_threads was appended after the older columns; the English scoring columns came after it
-    assert ab.COLUMNS[-4:] == ["asr_threads", "language", "wer_wn", "cer_wn"]
+    # asr_threads was appended after the older columns; the English scoring columns came after it, then
+    # the name-hint columns (feat/en-asr-hotwords)
+    assert ab.COLUMNS[-9:-5] == ["asr_threads", "language", "wer_wn", "cer_wn"]
+    assert ab.COLUMNS[-5:] == ["hint", "hint_insertions", "hint_word_insertions", "hint_echoes", "cap_same"]

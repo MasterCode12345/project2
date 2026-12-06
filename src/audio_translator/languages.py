@@ -145,7 +145,14 @@ class Pair:
     tts_policy: str = "off"
     tts_call_timeout_s: float | None = None
     tts_fallback: str = "off"
+    # Proper-name hint for Whisper from the glossary's source terms (asr.HINT_MODES: off, hotwords,
+    # prompt; plan-en-asr-hotwords.md). English sources only; Settings.asr_hints overrides it.
+    asr_hints: str = "off"
 
+
+# Source languages that may get the ASR name hint (plan-en-asr-hotwords.md: measured on English only;
+# vi->en never gets one).
+HINT_SOURCES = frozenset({"en"})
 
 # Speech (approved 2026-12-06, plan-pair-en-vi.md §9.1-10): Edge with way (d) = hedge at 2.5 s, a 5 s
 # cap per request, the macOS voice as backup (it reads at once after the first NoAudioReceived).
@@ -194,6 +201,7 @@ class PairProfile:
     tts_call_timeout_s: float | None = None
     tts_fallback: str = "off"
     macos_voice: str | None = None
+    asr_hints: str = "off"  # the pair's ASR name hint (Pair.asr_hints)
 
     @property
     def key(self) -> str:
@@ -251,6 +259,7 @@ def pair_profile(source: str, target: str) -> PairProfile:
         tts_call_timeout_s=pair.tts_call_timeout_s if pair is not None else None,
         tts_fallback=pair.tts_fallback if pair is not None else "off",
         macos_voice=tgt.macos_voice,
+        asr_hints=pair.asr_hints if pair is not None else "off",
     )
 
 
@@ -294,6 +303,12 @@ def check_tables(languages: Mapping[str, Language] | None = None, pairs: Mapping
                              f"{pair.tts_call_timeout_s}, {pair.tts_fallback})")
         if "macos" in (pair.tts_engine, pair.tts_fallback) and languages[t].macos_voice is None:
             raise ValueError(f"PAIRS: {s}→{t}: speech uses the macOS voice but '{t}' has none")
+        from .asr import HINT_MODES
+
+        if pair.asr_hints not in HINT_MODES:
+            raise ValueError(f"PAIRS: {s}→{t}: unknown ASR hint mode '{pair.asr_hints}'")
+        if pair.asr_hints != "off" and s not in HINT_SOURCES:
+            raise ValueError(f"PAIRS: {s}→{t}: ASR name hints are for {', '.join(sorted(HINT_SOURCES))} sources only")
         if pair.glossary_placeholder is not None:
             from .glossary import FORMS, INLINE
 

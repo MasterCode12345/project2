@@ -7,7 +7,7 @@ import signal
 import sys
 import threading
 
-from .asr import LOCAL_MODELS, convert_command
+from .asr import HINT_MODES, LOCAL_MODELS, convert_command
 from .config import ANTI_STALL_PRESETS, Settings, glossary_settings, tts_voice_arg
 from .denoise import NS_MODES
 from .languages import ASR_MODEL_LANGUAGES, LANGUAGES, PAIRS, asr_model_supports, get_language, pair_profile, ready_pairs
@@ -45,6 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "recognise the source language is refused")
     p.add_argument("--asr-prompt", default=None, metavar="TEXT",
                    help="Whisper initial prompt, e.g. a Vietnamese sentence with diacritics (default: none)")
+    p.add_argument("--asr-hints", default=None, choices=list(HINT_MODES), help=ASR_HINTS_HELP)
     p.add_argument("--asr-filter", action=argparse.BooleanOptionalAction, default=Settings().asr_filter,
                    help="drop Whisper segments with low confidence or a known Vietnamese hallucination, "
                         "and write decoding loops once (default: on)")
@@ -156,6 +157,9 @@ def print_pairs(out=None) -> int:
 
 ASR_THREADS_HELP = ("CPU threads of the Whisper model (default 0 = CTranslate2's own choice, 4); "
                     "the count used is in the latency log")
+ASR_HINTS_HELP = ("proper names for Whisper, English sources only (default: the pair's, off): hotwords = the "
+                  "glossary's English terms as a list, prompt = one sentence using them; with a hint every "
+                  "decoding attempt keeps the usual limit of 224 tokens (plan-en-asr-hotwords.md)")
 GLOSSARY_HELP = ("use the glossary of proper names of the pair (glossary_<source>_<target>.tsv); PATH adds your "
                  "own file (source<TAB>target per line, overrides identical terms). Repeatable. A file whose "
                  "first line is '# pair: en-vi' is used for that pair only; without it, for the pair the app "
@@ -289,7 +293,8 @@ def main(argv: list[str] | None = None, orchestrator_factory=None) -> int:
 
     settings = Settings(input_device=args.input, output_device=args.output, model_size=args.model,
                         source_lang=args.source, target_lang=args.target,
-                        asr_initial_prompt=args.asr_prompt, asr_filter=args.asr_filter, asr_threads=args.asr_threads,
+                        asr_initial_prompt=args.asr_prompt, asr_hints=args.asr_hints,
+                        asr_filter=args.asr_filter, asr_threads=args.asr_threads,
                         **ANTI_STALL_PRESETS[args.asr_anti_stall],
                         **glossary_settings(args), **tts_settings(args),
                         vad_backend=args.vad, silero_threshold=args.silero_threshold, pre_roll_ms=args.pre_roll_ms,

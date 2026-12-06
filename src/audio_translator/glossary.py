@@ -7,7 +7,11 @@
   the file is then used for that pair only (``read_pair_header``); without it, for the pair the app
   was launched with (plan-pair-en-vi.md §6.3).
 * Matching (``Glossary.find``): Unicode NFC, case-insensitive, tone marks kept, whole words,
-  longest term first, never across punctuation.
+  longest term first, never across punctuation. An English-source glossary also matches the
+  possessive form inside a term: a word before the last may carry 's or ’s ("Hanoi's University of
+  Science and Technology", how Whisper often writes it), and the whole span is the term
+  (plan-en-asr-hotwords.md §6). After the last word nothing changes: "HUST's" matches "HUST" and
+  leaves "'s" to MT, as before.
 * ``GlossaryTranslator`` wraps a translator: a sentence without a term goes to it unchanged; one
   with terms is translated with placeholders, which must each come back exactly once, and are
   then replaced by the target terms. Otherwise the sentence is translated again without the
@@ -97,16 +101,31 @@ def parse(path: Path, *, strict: bool) -> tuple[list[Entry], list[str]]:
     return entries, problems
 
 
+# Possessive ending a word inside an English term: ' or ’ then s, before the next word.
+_POSSESSIVE = r"(?:['’]s)?"
+# Glossaries whose terms are written in these languages also match the possessive form.
+POSSESSIVE_LANGUAGES = frozenset({"en"})
+
+
 class Glossary:
-    def __init__(self, entries: list[Entry]) -> None:
+    def __init__(self, entries: list[Entry], *, possessive: bool = False) -> None:
         by_key: dict[str, Entry] = {}
         for e in entries:  # later entries (the user file) override identical source terms
             by_key[e.source.casefold()] = e
         self.entries = list(by_key.values())
+        self.possessive = possessive
         # longest first (syllables, then characters): the alternation tries them in this order
         ordered = sorted(self.entries, key=lambda e: (-len(e.source.split()), -len(e.source)))
         self._target = {e.source.casefold(): e for e in ordered}
-        if ordered:
+        self._ordered = ordered
+        if ordered and possessive:
+            # one named group per term: the match says which term it is, also when a possessive was
+            # skipped ("Hanoi's University of …") or the term has an apostrophe of its own
+            gap = _POSSESSIVE + r"[ \t]+"
+            alts = "|".join(f"(?P<t{i}>" + gap.join(map(re.escape, e.source.split())) + ")"
+                            for i, e in enumerate(ordered))
+            self._re = re.compile(rf"(?<!\w)(?:{alts})(?!\w)", re.IGNORECASE)
+        elif ordered:
             alts = "|".join(r"[ \t]+".join(map(re.escape, e.source.split())) for e in ordered)
             self._re = re.compile(rf"(?<!\w)(?:{alts})(?!\w)", re.IGNORECASE)
         else:
@@ -135,10 +154,15 @@ class Glossary:
             user, found = parse(p, strict=False)
             entries += user
             problems += found
-        return cls(entries), problems
+        return cls(entries, possessive=source in POSSESSIVE_LANGUAGES), problems
 
     def __len__(self) -> int:
         return len(self.entries)
+
+    def terms(self) -> list[str]:
+        """The source terms in file order (shipped file first, then the user's new ones), each once:
+        the ASR name hint (plan-en-asr-hotwords.md §2)."""
+        return [e.source for e in self.entries]
 
     def find(self, text: str) -> list[tuple[int, int, Entry]]:
         """(start, end, entry) of each term in ``text`` (NFC), left to right, longest first, no overlap."""
@@ -146,8 +170,11 @@ class Glossary:
             return []
         out = []
         for m in self._re.finditer(nfc(text)):
-            key = " ".join(m.group(0).split()).casefold()
-            out.append((m.start(), m.end(), self._target[key]))
+            if self.possessive:
+                entry = self._ordered[int(m.lastgroup[1:])]
+            else:
+                entry = self._target[" ".join(m.group(0).split()).casefold()]
+            out.append((m.start(), m.end(), entry))
         return out
 
 

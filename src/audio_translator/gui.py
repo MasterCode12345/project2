@@ -562,7 +562,8 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
                    help="initial translation backend (can be changed in Cài đặt while stopped)")
     p.add_argument("--ns", default=d.ns_mode, choices=list(NS_MODES),
                    help="initial noise suppression (can be changed in Cài đặt while stopped)")
-    from .cli import (ASR_THREADS_HELP, GLOSSARY_HELP, TTS_CALL_TIMEOUT_HELP, TTS_ENGINE_HELP, TTS_FALLBACK_HELP,
+    from .asr import HINT_MODES
+    from .cli import (ASR_HINTS_HELP, ASR_THREADS_HELP, GLOSSARY_HELP, TTS_CALL_TIMEOUT_HELP, TTS_ENGINE_HELP, TTS_FALLBACK_HELP,
                       TTS_POLICY_HELP, TTS_VOICE_HELP, asr_threads_arg, build_parser, tts_call_timeout_arg)
     from .tts import TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES
     from .config import tts_voice_arg
@@ -582,13 +583,14 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
 
     p.add_argument("--asr-threads", type=asr_threads_arg, default=d.asr_threads, metavar="N",
                    help=ASR_THREADS_HELP)
+    p.add_argument("--asr-hints", default=None, choices=list(HINT_MODES), help=ASR_HINTS_HELP)
     args, rest = p.parse_known_args(list(argv or []))
 
     cli_opts = {o for a in build_parser()._actions for o in a.option_strings}
     cli_only = [a for a in rest if a.split("=", 1)[0] in cli_opts]
     if cli_only:  # an app option must not silently go to Qt and be ignored
         p.error(f"{' '.join(cli_only)}: only with --cli (the GUI accepts --latency-log, --translator, --ns, "
-                "--asr-anti-stall, --asr-threads, --glossary, --no-glossary, --tts-voice, --tts-policy, "
+                "--asr-anti-stall, --asr-threads, --asr-hints, --glossary, --no-glossary, --tts-voice, --tts-policy, "
                 "--tts-call-timeout, --tts-fallback, --tts-engine)")
     return args, rest
 
@@ -599,7 +601,7 @@ def main(argv: list[str] | None = None) -> int:
     args, qt_args = parse_args(argv)
     app = QApplication.instance() or QApplication(sys.argv[:1] + qt_args)
     win = MainWindow(settings=Settings(latency_log=args.latency_log, translator=args.translator, ns_mode=args.ns,
-                                       asr_threads=args.asr_threads,
+                                       asr_threads=args.asr_threads, asr_hints=args.asr_hints,
                                        **ANTI_STALL_PRESETS[args.asr_anti_stall], **glossary_settings(args),
                                        **tts_settings(args)))
     win.show()

@@ -204,7 +204,7 @@ def test_vi_en_session_gets_no_pair_warning_and_logs_the_pair(harness, tmp_path)
     h.log.wait_state(STOPPED)
     with open(p, newline="", encoding="utf-8") as f:
         rows = list(csv.reader(f))
-    assert rows[0][-1] == "pair" and rows[1][-1] == "vi-en"
+    assert rows[0][-2:] == ["pair", "asr_hint"] and rows[1][-2:] == ["vi-en", "off"]  # vi->en: never a hint
 
 
 def test_not_ready_pair_runs_with_a_warning(harness):
@@ -398,12 +398,12 @@ def test_voice_follows_the_pair_unless_the_settings_voice_fits(french):
 
 # ------------------------------------------------------------------ latency log
 def test_pair_column_is_last_and_older_logs_still_read(tmp_path):
-    assert COLUMNS[-1] == "pair" and COLUMNS.count("pair") == 1
+    assert COLUMNS[-2:] == ["pair", "asr_hint"] and COLUMNS.count("pair") == 1  # asr_hint: feat/en-asr-hotwords
     old = tmp_path / "old.csv"
     with open(old, "w", newline="", encoding="utf-8") as f:  # a log written before the column existed
         w = csv.writer(f)
-        w.writerow(COLUMNS[:-1])
-        w.writerow(["2026-12-01T10:00:00.000", 1, 1, "played"] + [""] * (len(COLUMNS) - 5))
+        w.writerow(COLUMNS[:-2])
+        w.writerow(["2026-12-01T10:00:00.000", 1, 1, "played"] + [""] * (len(COLUMNS) - 6))
     log = LatencyLog(old)  # appended by the new code: the old header stays
     log.write(session_id=2, segment_id=1, status="played", timestamps={"speech_end": 1.0, "first_audio_out": 3.0},
               session={"pair": "vi-en"})

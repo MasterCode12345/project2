@@ -563,6 +563,77 @@ def anti_stall_label(decoding: Decoding, limiter_attached: bool) -> str:
     return name
 
 
+# ------------------------------------------------------------------ name hints (plan-en-asr-hotwords.md)
+# The source terms of the session's glossary given to Whisper as decoder context, for English
+# sources: "hotwords" = the bare term list through faster-whisper's ``hotwords`` (every 30 s window),
+# "prompt" = one sentence using the terms through ``initial_prompt`` (the first window). For a
+# segment under 30 s both put ``<|startofprev|>`` + the text's tokens before the transcript.
+HINT_MODES = ("off", "hotwords", "prompt")
+HINT_MAX_TOKENS = 120  # longest hint; the terms after that are left out (one INFO line says so)
+# A prompt raises CTranslate2's real-token limit of one attempt from 224 (448 // 2) to
+# 448 - prompt + 1 (``real_token_limit``): a decoding looping on noise could then run about twice as
+# long. With a name hint every attempt keeps the limit it has without one (plan §13.2).
+HINT_TOKEN_CAP = MAX_NEW_TOKENS
+_ORG_WORDS = frozenset({"university", "school", "college", "institute", "faculty", "department", "academy",
+                        "center", "centre", "laboratory", "lab", "company", "corporation", "hospital",
+                        "ministry", "national", "technology", "science", "group", "association"})
+
+
+def _is_person(term: str) -> bool:
+    """A name of a person for the ``prompt`` template: 2-4 capitalised words ("Tran Hai Anh"), none of
+    them an organisation word; abbreviations ("HUST") and names with "of" are not."""
+    words = term.split()
+    return 2 <= len(words) <= 4 and not any(w.casefold() in _ORG_WORDS for w in words) and all(
+        w.isalpha() and w[:1].isupper() and w[1:].islower() for w in words)
+
+
+def _and_join(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def hint_text(terms, mode: str) -> str | None:
+    """The hint of ``mode`` for ``terms`` (None for ``off`` or no term): ``hotwords`` = "A, B, C";
+    ``prompt`` = "A talk by <person> with <persons> about <the other terms>."."""
+    if mode not in HINT_MODES:
+        raise ValueError(f"unknown ASR hint mode {mode!r} (expected one of {', '.join(HINT_MODES)})")
+    terms = [" ".join(t.split()) for t in terms if t and t.strip()]
+    if mode == "off" or not terms:
+        return None
+    if mode == "hotwords":
+        return ", ".join(terms)
+    people = [t for t in terms if _is_person(t)]
+    rest = [t for t in terms if not _is_person(t)]
+    text = "A talk"
+    if people:
+        text += f" by {people[0]}" + (f" with {_and_join(people[1:])}" if len(people) > 1 else "")
+    if rest:
+        text += f" about {_and_join(rest)}"
+    return text + "."
+
+
+def fit_hint(terms, mode: str, count_tokens, limit: int = HINT_MAX_TOKENS) -> tuple[str | None, int]:
+    """(hint text, number of terms in it): the first terms, as many as fit in ``limit`` tokens
+    (``count_tokens(text)``); the order is the glossary's (shipped file first, then the user's)."""
+    terms = list(terms)
+    lo, hi = 0, len(terms)  # the longest prefix that fits (the length grows with every term)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if count_tokens(hint_text(terms[:mid], mode)) <= limit:
+            lo = mid
+        else:
+            hi = mid - 1
+    return hint_text(terms[:lo], mode), lo
+
+
+@dataclass(frozen=True)
+class Prompting:
+    """What primes the decoder, swapped as a whole like ``Decoding`` (``WhisperASR.set_hints``)."""
+
+    hotwords: str | None = None  # faster-whisper ``hotwords``
+    initial_prompt: str | None = None  # faster-whisper ``initial_prompt`` (a name hint or --asr-prompt)
+    token_cap: int | None = None  # real-token limit of every attempt (HINT_TOKEN_CAP with a name hint)
+
+
 class Recognizer(Protocol):
     def load(self) -> None: ...
 
@@ -607,7 +678,8 @@ class WhisperASR:
         self.cpu_threads = cpu_threads  # 0 = CTranslate2's default (see ct2_default_threads)
         self._threads_used: int | None = None  # set by load()
         self.beam_size = beam_size
-        self.initial_prompt = initial_prompt or None
+        # decoder context (hotwords, initial prompt, token cap): set per session by set_hints
+        self._prompting = Prompting(initial_prompt=initial_prompt or None)
         self.segment_filter = segment_filter  # None: keep every segment (previous behaviour)
         # Bounded decoding and anti-stall (None/False = faster-whisper's own decoding); readable and
         # settable one by one as attributes too (see the properties below the class).
@@ -707,6 +779,44 @@ class WhisperASR:
             self.language = language
             self.segment_filter = segment_filter
 
+    def set_hints(self, hotwords: str | None = None, initial_prompt: str | None = None,
+                  token_cap: int | None = None) -> None:
+        """The decoder context of the next calls (all three replaced): ``hotwords`` and
+        ``initial_prompt`` as faster-whisper takes them, ``token_cap`` = real-token limit of every
+        attempt (None = none; with the anti-stall limits the lower one applies). The orchestrator calls
+        it at every session start, so a cached model never keeps the hint of an earlier session. A
+        ``transcribe`` call that is running keeps the context it started with."""
+        with self._state_lock:
+            self._prompting = Prompting(hotwords or None, initial_prompt or None, token_cap)
+
+    @property
+    def prompting(self) -> Prompting:
+        """The decoder context the next ``transcribe`` call uses."""
+        return self._prompting
+
+    @property
+    def initial_prompt(self) -> str | None:
+        return self._prompting.initial_prompt
+
+    @initial_prompt.setter
+    def initial_prompt(self, value: str | None) -> None:
+        with self._state_lock:
+            self._prompting = replace(self._prompting, initial_prompt=value or None)
+
+    @property
+    def hotwords(self) -> str | None:
+        return self._prompting.hotwords
+
+    def count_tokens(self, text: str | None) -> int:
+        """Tokens ``text`` takes in the decoder context (as faster-whisper encodes a hint: with a leading
+        space). Before the model is loaded (or without its tokenizer): an estimate of 1 per 3 characters."""
+        if not text:
+            return 0
+        tok = self._tokenizer
+        if tok is None:
+            return -(-len(text) // 3)
+        return len(tok.encode(" " + text.strip(), add_special_tokens=False).ids)
+
     @property
     def decoding(self) -> Decoding:
         """The options the next ``transcribe`` call uses."""
@@ -759,22 +869,33 @@ class WhisperASR:
         self.load()
         with self._state_lock:
             decoding = self._decoding
+            prompting = self._prompting
             # This call's own view of the model: faster-whisper reads ``.model`` again for every
             # attempt, so a limiter swapped by set_decoding meanwhile must not reach this call. The
             # copy is shallow (the weights are shared); WhisperModel keeps no state of its own per call.
             model = copy.copy(self._model)
         lim = model.model if isinstance(getattr(model, "model", None), DecodeLimiter) else None
+        attached = lim is not None  # the anti-stall limiter (the latency log's anti-stall column)
+        cap = prompting.token_cap
+        if cap is not None and lim is None and getattr(model, "model", None) is not None:
+            lim = DecodeLimiter(model.model)  # this call only, on its own copy: bounds the length, nothing else
+            model.model = lim
         pcm = audio.astype(np.float32) / 32768.0 if audio.dtype == np.int16 else audio.astype(np.float32)
         audio_s = pcm.size / sample_rate
         if lim is not None:
-            lim.begin(*self.attempt_limits(audio_s, decoding), decoding.decode_budget_s)
+            t0, fb = self.attempt_limits(audio_s, decoding)
+            if cap is not None:
+                t0, fb = (cap if x is None else min(x, cap) for x in (t0, fb))
+            lim.begin(t0, fb, decoding.decode_budget_s)
+        hint = {"hotwords": prompting.hotwords} if prompting.hotwords else {}  # absent when off (as before)
         segments, _info = model.transcribe(
             pcm,
             language=self.language,
             beam_size=self.beam_size,
             vad_filter=False,  # M3 already segmented
             condition_on_previous_text=False,
-            initial_prompt=self.initial_prompt,
+            initial_prompt=prompting.initial_prompt,
+            **hint,
             **self.decode_options(audio_s, decoding),
         )
         segments = list(segments)
@@ -783,7 +904,7 @@ class WhisperASR:
         self.last_temperature = max((getattr(x, "temperature", 0.0) or 0.0 for x in segments), default=0.0)
         self.last_hit_limit = bool(lim is not None and lim.calls and lim.calls[-1][2] >= lim.calls[-1][3])
         self.last_all_truncated = bool(lim is not None and decoding.reject_truncated_all and lim.all_truncated)
-        self.last_anti_stall = anti_stall_label(decoding, lim is not None)
+        self.last_anti_stall = anti_stall_label(decoding, attached)
         if self.last_all_truncated:
             # C4, every attempt stopped at its limit: faster-whisper chose the best of them (marking
             # keeps their order). Undo the marking so the ASR filter judges the real log-prob, and

@@ -192,6 +192,8 @@ class Orchestrator:
         self._lat_gloss: dict[tuple[int, int], str] = {}  # glossary terms used per segment (log column)
         self._lat_tts: dict[tuple[int, int], str] = {}  # TTS attempts of a segment that needed a retry (detail)
         self._mt = None  # the session's translator, wrapped by the glossary when it is on
+        self._glossary = None  # the session's Glossary (None: off or empty): MT and the ASR name hint
+        self._asr_hint = "off"  # the session's ASR name hint as applied (latency log)
         # Speaker indicator (health.py): the tracker lives on the monitor thread; the ASR
         # worker only stamps _asr_busy = (session, asr_start) and posts "unclear" notes.
         self._health = HealthTracker(s)
@@ -587,6 +589,7 @@ class Orchestrator:
                     if self._pending == name:
                         self._pending = None
                         self._selected = name
+            self._prepare_hints(prof, self._asr)
         except Exception as exc:
             with self._lock:
                 self._release_model()
@@ -802,6 +805,7 @@ class Orchestrator:
 
         s = self.settings
         self._mt = None
+        self._glossary = None
         if not s.glossary:
             return
         paths = s.glossary_path
@@ -829,10 +833,64 @@ class Orchestrator:
         for p in problems + line_problems:
             self._emit(Event(WARNING, f"Glossary line skipped: {p}", data={"glossary_problem": p}))
         if len(gl):
+            self._glossary = gl
             # the pair's placeholder form when it has one (plan-pair-en-vi.md §4), else the global one
             form = prof.glossary_placeholder or s.glossary_placeholder
             self._mt = GlossaryTranslator(self._translator, gl, form)
             self._emit(Event(INFO, f"Glossary: {len(gl)} term(s)", data={"glossary_terms": len(gl)}))
+
+    def _prepare_hints(self, prof: PairProfile, rec) -> None:
+        """The Whisper name hint of this session (plan-en-asr-hotwords.md) on the recognizer it really
+        uses, also a cached one: the glossary's source terms, for an English source, when the user
+        (``--asr-hints``) or the pair asks for it. ``--asr-prompt`` takes the same way. Set at every
+        session start, so a model never keeps the hint of an earlier session (a vi→en session after an
+        en→vi one gets none). With a hint, every decoding attempt keeps 224 real tokens."""
+        from .asr import HINT_MAX_TOKENS, HINT_TOKEN_CAP, fit_hint
+        from .languages import HINT_SOURCES
+
+        s = self.settings
+        mode = s.asr_hints or prof.asr_hints
+        user_prompt = s.asr_initial_prompt or None
+        english = prof.source in HINT_SOURCES
+        hotwords = prompt = None
+        used = 0
+        if mode != "off" and not english:
+            self._emit(Event(INFO, f"ASR hint: off ({prof.source}→{prof.target}: name hints are for English "
+                                   "sources only)", data={"asr_hint": "off"}))
+            mode = "off"
+        gl = getattr(self, "_glossary", None)
+        terms = gl.terms() if mode != "off" and gl is not None else []
+        if mode != "off" and not terms:
+            self._emit(Event(INFO, "ASR hint: off (no glossary terms)", data={"asr_hint": "off"}))
+            mode = "off"
+        if mode == "prompt" and user_prompt:
+            self._emit(Event(WARNING, "ASR hint 'prompt' not used: --asr-prompt gives Whisper its own prompt",
+                             data={"asr_hint": "off", "asr_hint_skipped": "prompt"}))
+            mode = "off"
+        set_hints = getattr(rec, "set_hints", None)
+        if mode != "off" and set_hints is None:
+            mode = "off"  # a recognizer that takes no hint (an injected one)
+        if mode != "off":
+            count = getattr(rec, "count_tokens", None) or (lambda text: -(-len(text or "") // 3))
+            text, used = fit_hint(terms, mode, count)
+            if used < len(terms):
+                self._emit(Event(INFO, f"ASR hint: first {used} of {len(terms)} terms (at most {HINT_MAX_TOKENS} "
+                                       "tokens)", data={"asr_hint_terms": used, "asr_hint_terms_all": len(terms)}))
+            if text is None:
+                mode = "off"
+            elif mode == "hotwords":
+                hotwords = text
+            else:
+                prompt = text
+        if mode != "prompt":
+            prompt = user_prompt
+        if set_hints is not None:
+            set_hints(hotwords, prompt, HINT_TOKEN_CAP if mode != "off" else None)
+        self._asr_hint = mode
+        if english:
+            self._emit(Event(INFO, f"ASR hint: {mode}" + (f", {used} terms" if mode != "off" else ""),
+                             data={"asr_hint": mode, "asr_hint_terms": used,
+                                   "asr_hint_text": hotwords or (prompt if mode == "prompt" else "")}))
 
     def _prepare_restorer(self, prof: PairProfile | None = None) -> None:
         """Casing/punctuation restoration for this session (``Settings.restore``), never downloaded.
@@ -967,6 +1025,7 @@ class Orchestrator:
             "restore": restore,
             "translator": s.translator if not self._translator_fixed else type(self._translator).__name__,
             "pair": self._profile.key if self._profile is not None else "",
+            "asr_hint": getattr(self, "_asr_hint", "off"),  # name hint really set (off/hotwords/prompt)
         }
         self._lat_seg.clear()
         self._lat_done.clear()
