@@ -23,7 +23,9 @@ def test_vi_en_rows_match_the_current_app_settings():
     s = Settings()
     assert get_language(s.source_lang).mt["argos"] == "vi" and get_language(s.target_lang).mt["argos"] == "en"
     assert get_language(s.target_lang).edge_voice == s.tts_voice  # the table does not change the default voice
-    assert get_language("vi").asr_model == "phowhisper-small" and get_language("en").asr_model == "small"
+    # en: small.en since stop 2 of plan-pair-en-vi.md (approved 2026-12-06), was small
+    assert get_language("vi").asr_model == "phowhisper-small" and get_language("en").asr_model == "small.en"
+    assert (get_language("vi").macos_voice, get_language("en").macos_voice) == ("Linh", "Samantha")
     assert (get_language("vi").fleurs, get_language("en").fleurs) == ("vi_vn", "en_us")
     assert mt_code("vi", "nllb") == "vie_Latn" and mt_code("vi", "no-such-backend") is None
 

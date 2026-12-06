@@ -4,7 +4,8 @@
   Whisper language, the preferred ASR model and its fallback, the default Edge TTS voice, the FLEURS
   config, the text normaliser, the sacrebleu BLEU tokenizer, the script, whether casing/punctuation
   restoration is wanted, and the ghost-sentence / junk-token lists of that language as a source.
-* ``PAIRS``: one ``Pair`` per (source, target): ready or not, the shipped glossary, a voice override.
+* ``PAIRS``: one ``Pair`` per (source, target): ready or not, the shipped glossary, a voice override,
+  and how the translation is spoken (engine, Edge request policy, cap, backup voice).
 * ``ARGOS_PACKAGES``: the Argos package of each direction (URL with the pinned version).
 * ``pair_profile(source, target)``: everything the pair decides, read once at session start.
 
@@ -50,6 +51,7 @@ class Language:
     restore: bool = False  # casing/punctuation restoration wanted when this is the source (restore auto)
     hallucinations: str | None = None  # ghost-sentence list (RESOURCE_DIR); None = confidence thresholds only
     junk_tokens: str | None = None  # junk-token list (RESOURCE_DIR); None = off
+    macos_voice: str | None = None  # built-in macOS voice (``say``, offline) when this is the target
 
 
 def _strip_punct(text: str, keep: str = "") -> str:
@@ -82,13 +84,15 @@ LANGUAGES: dict[str, Language] = {
                  edge_voice="vi-VN-HoaiMyNeural", fleurs="vi_vn", normalizer="vi", bleu_tokenize="13a",
                  mt={"argos": "vi", "google": "vi", "nllb": "vie_Latn", "m2m100": "vi", "madlad": "<2vi>"},
                  asr_fallback="small", restore=True,
-                 hallucinations="hallucinations_vi.txt", junk_tokens="junk_tokens_vi.txt"),
-        # English as a source (plan-pair-en-vi.md): Whisper writes casing and punctuation itself, so no
-        # restorer; no junk list ("ofc" is an English word); its own ghost-sentence list.
-        Language("en", "English", whisper="en", asr_model="small",
+                 hallucinations="hallucinations_vi.txt", junk_tokens="junk_tokens_vi.txt", macos_voice="Linh"),
+        # English as a source (plan-pair-en-vi.md, approved 2026-12-06): small.en (FLEURS en WER 6.43 %
+        # vs 6.92 % for small, within the speed bound; results/asr_fleurs_en_demand.csv). Whisper writes
+        # casing and punctuation itself, so no restorer; no junk list ("ofc" is an English word); its
+        # own ghost-sentence list.
+        Language("en", "English", whisper="en", asr_model="small.en",
                  edge_voice="en-US-AriaNeural", fleurs="en_us", normalizer="en", bleu_tokenize="13a",
                  mt={"argos": "en", "google": "en", "nllb": "eng_Latn", "m2m100": "en", "madlad": "<2en>"},
-                 hallucinations="hallucinations_en.txt"),
+                 hallucinations="hallucinations_en.txt", macos_voice="Samantha"),
     )
 }
 
@@ -133,16 +137,35 @@ class Pair:
     evidence: tuple[str, ...] = ()  # results files that justify ``ready``
     note: str = ""  # why it is not ready
     glossary_placeholder: str | None = None  # placeholder form for this pair; None = Settings.glossary_placeholder
+    # How the translation is spoken (a user choice in Settings overrides each one): "edge" (Edge TTS,
+    # network) or "macos" (the target language's macOS voice, offline); for Edge, the request policy
+    # (tts.TTS_POLICIES), the cap of every request (None = none) and the backup voice ("macos" = the
+    # target language's macOS voice reads a sentence Edge could not).
+    tts_engine: str = "edge"
+    tts_policy: str = "off"
+    tts_call_timeout_s: float | None = None
+    tts_fallback: str = "off"
 
+
+# Speech (approved 2026-12-06, plan-pair-en-vi.md §9.1-10): Edge with way (d) = hedge at 2.5 s, a 5 s
+# cap per request, the macOS voice as backup (it reads at once after the first NoAudioReceived).
+# vi->en: Aria + Samantha as backup (Aria lost 0 of 220 requests; (d) cost nothing when Edge answers).
+# en->vi: the macOS voice Linh as the engine (Edge's HoaiMy lost 81.8 % of new sentences; Linh 0 %,
+# 0.49 s p50); HoaiMy when the user chooses the cloud voice, then with (d).
+EDGE_WITH_BACKUP = {"tts_policy": "hedge", "tts_call_timeout_s": 5.0, "tts_fallback": "macos"}
 
 PAIRS: dict[tuple[str, str], Pair] = {
     ("vi", "en"): Pair("vi", "en", ready=True, glossary="glossary_vi_en.tsv",
                        evidence=("results/asr_fleurs_demand.csv", "results/mt_vi_en.csv",
-                                 "results/mt_glossary_vi_en.csv")),
-    # English speaker -> Vietnamese listeners. Not ready until the measurements of plan-pair-en-vi.md §9
-    # are approved: the orchestrator runs it (benches), the GUI and the CLI do not offer it.
-    ("en", "vi"): Pair("en", "vi", ready=False, glossary="glossary_en_vi.tsv",
-                       note="being measured (plan-pair-en-vi.md); not offered until approved"),
+                                 "results/mt_glossary_vi_en.csv", "results/tts_policies_m6.csv"),
+                       tts_engine="edge", **EDGE_WITH_BACKUP),
+    # English speaker -> Vietnamese listeners (plan-pair-en-vi.md, stop 2 approved 2026-12-06).
+    ("en", "vi"): Pair("en", "vi", ready=True, glossary="glossary_en_vi.tsv",
+                       evidence=("results/asr_fleurs_en_demand.csv", "results/asr_fleurs_en_demand_filters.csv",
+                                 "results/mt_en_vi.csv", "results/mt_glossary_en_vi.csv",
+                                 "results/tts_policies_m6.csv", "results/tts_engine_macos_m6.csv",
+                                 "results/pair_latency_m6/summary.json"),
+                       tts_engine="macos", **EDGE_WITH_BACKUP),
 }
 
 
@@ -165,6 +188,12 @@ class PairProfile:
     mt_codes: Mapping[str, tuple[str, str]]  # backend -> (source code, target code)
     tts_voice: str
     glossary_placeholder: str | None = None  # the pair's placeholder form; None = Settings.glossary_placeholder
+    # speech (Pair): engine, Edge request policy and cap, backup voice; the target's macOS voice
+    tts_engine: str = "edge"
+    tts_policy: str = "off"
+    tts_call_timeout_s: float | None = None
+    tts_fallback: str = "off"
+    macos_voice: str | None = None
 
     @property
     def key(self) -> str:
@@ -217,6 +246,11 @@ def pair_profile(source: str, target: str) -> PairProfile:
         mt_codes={b: (src.mt[b], tgt.mt[b]) for b in src.mt if b in tgt.mt},
         tts_voice=(pair.tts_voice if pair is not None and pair.tts_voice else tgt.edge_voice),
         glossary_placeholder=pair.glossary_placeholder if pair is not None else None,
+        tts_engine=pair.tts_engine if pair is not None else "edge",
+        tts_policy=pair.tts_policy if pair is not None else "off",
+        tts_call_timeout_s=pair.tts_call_timeout_s if pair is not None else None,
+        tts_fallback=pair.tts_fallback if pair is not None else "off",
+        macos_voice=tgt.macos_voice,
     )
 
 
@@ -251,6 +285,15 @@ def check_tables(languages: Mapping[str, Language] | None = None, pairs: Mapping
             raise ValueError(f"PAIRS: {s}→{t}: missing glossary file {pair.glossary}")
         if pair.tts_voice is not None and not pair.tts_voice.lower().startswith(t + "-"):
             raise ValueError(f"PAIRS: {s}→{t}: voice {pair.tts_voice} does not speak '{t}'")
+        from .tts import TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES
+
+        if (pair.tts_engine not in TTS_ENGINES or pair.tts_policy not in TTS_POLICIES
+                or pair.tts_fallback not in TTS_FALLBACKS
+                or (pair.tts_call_timeout_s is not None and pair.tts_call_timeout_s <= 0)):
+            raise ValueError(f"PAIRS: {s}→{t}: unknown speech setting ({pair.tts_engine}, {pair.tts_policy}, "
+                             f"{pair.tts_call_timeout_s}, {pair.tts_fallback})")
+        if "macos" in (pair.tts_engine, pair.tts_fallback) and languages[t].macos_voice is None:
+            raise ValueError(f"PAIRS: {s}→{t}: speech uses the macOS voice but '{t}' has none")
         if pair.glossary_placeholder is not None:
             from .glossary import FORMS, INLINE
 

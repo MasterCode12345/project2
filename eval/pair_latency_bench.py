@@ -60,12 +60,13 @@ def clips_of(fleurs: Path, n: int, offset: int) -> list[tuple[str, list[np.ndarr
     return out
 
 
-# Speech configurations of the en->vi sessions (Settings fields); vi->en always runs as "edge".
+# Speech configurations of the en->vi sessions (Settings fields, all set: never the pair's default);
+# vi->en always runs as "edge", as measured at stop 2. A cap of 0 = no cap.
 TTS_CONFIGS = {
-    "edge": {"tts_engine": "edge", "tts_policy": "off", "tts_call_timeout_s": None, "tts_fallback": "off"},
+    "edge": {"tts_engine": "edge", "tts_policy": "off", "tts_call_timeout_s": 0.0, "tts_fallback": "off"},
     "d": {"tts_engine": "edge", "tts_policy": "hedge", "tts_first_audio_timeout_s": 2.5, "tts_call_timeout_s": 5.0,
           "tts_fallback": "macos"},
-    "e": {"tts_engine": "macos", "tts_policy": "off", "tts_call_timeout_s": None, "tts_fallback": "off"},
+    "e": {"tts_engine": "macos", "tts_policy": "off", "tts_call_timeout_s": 0.0, "tts_fallback": "off"},
 }
 
 
@@ -126,8 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--offset", type=int, default=100, help="skip the recordings the ASR bench used")
     p.add_argument("--feed-period", type=float, default=0.03, help="seconds per 30 ms frame (0.03 = real time)")
     p.add_argument("--en-model", default="small.en",
-                   help="ASR model of the en->vi sessions (the model the stop-2 rule picks; the en row still says "
-                        "'small' until stop 2 is approved)")
+                   help="ASR model of the en->vi sessions (default: small.en, the en row's model since stop 2)")
     p.add_argument("--en-vi-tts", default="edge",
                    help="comma list of the en->vi speech configurations: edge (today), d (hedge + macOS backup), "
                         "e (macOS engine); each is a session of its own on the same recordings")

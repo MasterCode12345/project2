@@ -1,0 +1,31 @@
+wall_time,voice,sentence,chars,arm,policy,order,outcome,tts_ms,extra_requests,attempts,error,text
+2026-12-06T21:11:19.725,vi-VN-HoaiMyNeural,0,56,d,hedge,0,backup,6843.1,1,cap 5 s 5002 ms; hedge@2501 NoAudioReceived 3677 ms; fallback ok 663 ms,,May làm sao đó chỉ là một giấc mơ dữ của bút bi mà thôi.
+2026-12-06T21:11:26.212,vi-VN-HoaiMyNeural,1,49,d,hedge,0,backup,3481.7,1,NoAudioReceived 3023 ms; hedge@2501 cancelled 523 ms; fallback ok 456 ms,,Nhưng chị vẫn không quên nổi quá khứ bị bạo hành.
+2026-12-06T21:11:32.590,vi-VN-HoaiMyNeural,2,59,d,hedge,0,backup,3373.3,1,NoAudioReceived 2912 ms; hedge@2501 cancelled 412 ms; fallback ok 458 ms,,Cha mẹ em đều đội mũ bảo hiểm nên không bị chấn thương đầu.
+2026-12-06T21:11:39.325,vi-VN-HoaiMyNeural,3,56,d,hedge,0,backup,3729.3,1,NoAudioReceived 3271 ms; hedge@2501 cancelled 771 ms; fallback ok 455 ms,,Và đến khi sử dụng thì ai cũng phải thừa nhận xứng danh.
+2026-12-06T21:11:48.240,vi-VN-HoaiMyNeural,4,54,d,hedge,0,backup,5909.8,1,cap 5 s 5001 ms; hedge@2501 NoAudioReceived 2951 ms; fallback ok 456 ms,,Năm nay bộ cũng triển khai phương hướng ra đề như vậy.
+2026-12-06T21:11:54.747,vi-VN-HoaiMyNeural,5,56,d,hedge,0,backup,3502.1,1,NoAudioReceived 3045 ms; hedge@2501 cancelled 545 ms; fallback ok 454 ms,,Chấn chỉnh sử dụng đất của doanh nghiệp có vốn nhà nước.
+2026-12-06T21:12:01.084,vi-VN-HoaiMyNeural,6,50,d,hedge,0,backup,3331.8,1,NoAudioReceived 2877 ms; hedge@2501 cancelled 376 ms; fallback ok 453 ms,,Các bạn rất coi trọng mối quan hệ gia đình họ tộc.
+2026-12-06T21:12:07.449,vi-VN-HoaiMyNeural,7,60,d,hedge,0,backup,3359.4,1,NoAudioReceived 2917 ms; hedge@2501 cancelled 416 ms; fallback ok 440 ms,,Ông là người có thể đọc và nói thông thạo đến năm ngoại ngữ.
+2026-12-06T21:12:13.835,vi-VN-HoaiMyNeural,8,63,d,hedge,0,backup,3380.6,1,NoAudioReceived 2924 ms; hedge@2501 cancelled 423 ms; fallback ok 455 ms,,Bệnh viện tuyến tỉnh thành phố đã thực hiện phẫu thuật nội soi.
+2026-12-06T21:12:20.161,vi-VN-HoaiMyNeural,9,48,d,hedge,0,backup,3321.6,1,NoAudioReceived 2869 ms; hedge@2501 cancelled 369 ms; fallback ok 450 ms,,Hai bé voi sinh đôi chơi quanh quẩn bên chân mẹ.
+2026-12-06T21:12:26.493,vi-VN-HoaiMyNeural,10,68,d,hedge,0,backup,3326.5,1,NoAudioReceived 2869 ms; hedge@2501 cancelled 368 ms; fallback ok 455 ms,,Các cầu thủ nga bùng nổ sau chiến thắng oai hùng trước tuyển hà lan.
+2026-12-06T21:12:35.334,vi-VN-HoaiMyNeural,11,71,d,hedge,0,backup,5835.2,1,cap 5 s 5001 ms; hedge@2501 NoAudioReceived 2875 ms; fallback ok 455 ms,,Dường như biển xanh đang trải mình trong đôi mắt phóng màu xanh vô tận.
+2026-12-06T21:12:41.741,vi-VN-HoaiMyNeural,12,46,d,hedge,0,backup,3402.6,1,NoAudioReceived 2949 ms; hedge@2501 cancelled 448 ms; fallback ok 451 ms,,Rồi thôi rồi đời rồi lượm ơi thôi để tôi khai.
+2026-12-06T21:12:48.083,vi-VN-HoaiMyNeural,13,64,d,hedge,0,backup,3336.6,1,NoAudioReceived 2884 ms; hedge@2501 cancelled 384 ms; fallback ok 450 ms,,Tôi luôn làm theo những gì con tim mách bảo một cách chân chính.
+2026-12-06T21:12:54.484,vi-VN-HoaiMyNeural,14,55,d,hedge,0,backup,3396.0,1,NoAudioReceived 2942 ms; hedge@2501 cancelled 442 ms; fallback ok 451 ms,,Chính những điều đó đã làm suy thoái bộ máy công quyền.
+2026-12-06T21:13:00.888,vi-VN-HoaiMyNeural,15,53,d,hedge,0,backup,3398.6,1,NoAudioReceived 2937 ms; hedge@2501 cancelled 436 ms; fallback ok 459 ms,,Biết đâu em vừa bị mấy bà chủ trọ cho ăn một quả lừa.
+2026-12-06T21:13:07.347,vi-VN-HoaiMyNeural,16,46,d,hedge,0,backup,3454.2,1,NoAudioReceived 3000 ms; hedge@2501 cancelled 499 ms; fallback ok 453 ms,,Giời ơi ông nói gà bà nói vịt còn em thì bị ế.
+2026-12-06T21:13:13.956,vi-VN-HoaiMyNeural,17,68,d,hedge,0,backup,3603.2,1,NoAudioReceived 3145 ms; hedge@2501 cancelled 644 ms; fallback ok 456 ms,,Liên kết đào tạo huấn luyện cho tuyến dưới để giảm tải ở tuyến trên.
+2026-12-06T21:13:20.282,vi-VN-HoaiMyNeural,18,64,d,hedge,0,backup,3321.1,1,NoAudioReceived 2865 ms; hedge@2501 cancelled 364 ms; fallback ok 454 ms,,Dân chúng ói mửa trước những nhà lãnh đạo tham nhũng và bất tài.
+2026-12-06T21:13:26.792,vi-VN-HoaiMyNeural,19,48,d,hedge,0,backup,3504.8,1,NoAudioReceived 3056 ms; hedge@2501 cancelled 556 ms; fallback ok 446 ms,,Em học sinh kể xong thầy cảm ơn rồi bắt đầu hỏi.
+2026-12-06T21:13:33.549,vi-VN-HoaiMyNeural,20,62,d,hedge,0,backup,3751.3,1,NoAudioReceived 3300 ms; hedge@2501 cancelled 799 ms; fallback ok 449 ms,,Ngành nghề dịch vụ đại lý giao nhận hàng hóa môi giới vận tải.
+2026-12-06T21:13:42.536,vi-VN-HoaiMyNeural,21,48,d,hedge,0,backup,5982.1,1,cap 5 s 5001 ms; hedge@2501 NoAudioReceived 3029 ms; fallback ok 449 ms,,Tháng mười một bạn đi công tác ở tỉnh nhiều lần.
+2026-12-06T21:13:49.648,vi-VN-HoaiMyNeural,22,65,d,hedge,0,played,4111.2,1,ok 4092 ms; hedge@2501 cancelled 1592 ms,,Sự khác biệt giới tính không dừng lại ngay cả khi ánh đèn đã tắt.
+2026-12-06T21:13:59.211,vi-VN-HoaiMyNeural,23,46,d,hedge,0,backup,6562.0,1,cap 5 s 5002 ms; hedge@2501 NoAudioReceived 3612 ms; fallback ok 448 ms,,Không có cách gì hơn người chồng cứ lọ mọ sửa.
+2026-12-06T21:14:05.707,vi-VN-HoaiMyNeural,24,51,d,hedge,0,backup,3491.3,1,NoAudioReceived 3043 ms; hedge@2501 cancelled 542 ms; fallback ok 446 ms,,Bạn đã nghe cái răng cái tóc là gốc con người chưa.
+2026-12-06T21:14:14.672,vi-VN-HoaiMyNeural,25,71,d,hedge,0,backup,5959.1,1,cap 5 s 5002 ms; hedge@2501 NoAudioReceived 2995 ms; fallback ok 461 ms,,Trẻ con sốt người lớn bệnh mọi người nhao nhác làm sao đây hoài thương.
+2026-12-06T21:14:23.729,vi-VN-HoaiMyNeural,26,55,d,hedge,0,backup,6052.5,1,cap 5 s 5002 ms; hedge@2501 NoAudioReceived 3099 ms; fallback ok 451 ms,,Theo ông nên làm thế nào với lứa tuổi rất nhạy cảm này.
+2026-12-06T21:14:29.987,vi-VN-HoaiMyNeural,27,50,d,hedge,0,backup,3252.0,1,NoAudioReceived 2798 ms; hedge@2501 cancelled 297 ms; fallback ok 451 ms,,Ví dụ tôi mua một cây tre về đóng cọc cho công ty.
+2026-12-06T21:14:36.280,vi-VN-HoaiMyNeural,28,52,d,hedge,0,backup,3288.4,1,NoAudioReceived 2833 ms; hedge@2501 cancelled 333 ms; fallback ok 452 ms,,Và tôi chuyên tâm làm nghề mạng và sang sợi quần áo.
+2026-12-06T21:14:45.043,vi-VN-HoaiMyNeural,29,56,d,hedge,0,backup,5757.5,1,cap 5 s 5002 ms; hedge@2501 NoAudioReceived 2813 ms; fallback ok 442 ms,,Nhưng bất chấp những khó khăn anh đã tập luyện miệt mài.

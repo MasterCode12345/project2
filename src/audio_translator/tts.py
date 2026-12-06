@@ -37,10 +37,9 @@ TTS_POLICIES = ("off", "retry", "hedge")
 # built-in macOS voice (MacSayTTS, offline) instead.
 TTS_FALLBACKS = ("off", "macos")
 # Which engine reads the translation: "edge" = Edge TTS (network); "macos" = a built-in macOS voice
-# (MacSayTTS, offline: no request to the service, no policy, no backup voice).
+# (MacSayTTS, offline: no request to the service, no policy, no backup voice). The macOS voice of
+# each language is ``languages.Language.macos_voice``.
 TTS_ENGINES = ("edge", "macos")
-# The macOS voice per target language (built in, offline; `say -v '?'` lists them).
-MACOS_VOICES = {"vi": "Linh", "en": "Samantha"}
 
 
 class NoAudio(RuntimeError):
@@ -90,6 +89,11 @@ def failure_label(exc: BaseException) -> str:
     if isinstance(exc, NoAudio) or type(exc).__name__ == "NoAudioReceived":
         return "NoAudioReceived"
     return type(exc).__name__
+
+
+def is_no_audio(exc: BaseException | None) -> bool:
+    """The service answered and closed without any audio (edge-tts ``NoAudioReceived``)."""
+    return isinstance(exc, NoAudio) or type(exc).__name__ == "NoAudioReceived"
 
 
 def retryable(exc: BaseException) -> bool:
@@ -179,7 +183,8 @@ async def _wait_first_audio(req: _Request, seconds: float) -> bool:
 
 async def run_policy(fetch: Fetch, *, policy: str, first_audio_timeout_s: float = 2.5,
                      call_timeout_s: float | None = None, keep_going: Callable[[], bool] = lambda: True,
-                     clock: Callable[[], float] = time.monotonic) -> tuple[bytes, list[Attempt]]:
+                     clock: Callable[[], float] = time.monotonic,
+                     no_audio_ends: bool = False) -> tuple[bytes, list[Attempt]]:
     """One segment's speech under ``policy`` (at most two requests); raises ``TTSFailed``.
 
     * ``off``: one request (bounded by ``call_timeout_s`` when set);
@@ -192,7 +197,12 @@ async def run_policy(fetch: Fetch, *, policy: str, first_audio_timeout_s: float 
     Every request is bounded by ``call_timeout_s`` on its own, from its own start (None: edge-tts's
     own timeouts only); the segment as a whole has no cap: at most 2 x ``call_timeout_s`` for
     ``retry``, ``first_audio_timeout_s`` + ``call_timeout_s`` for ``hedge``.
-    ``keep_going()`` is asked before a second request: False = the segment is no longer wanted."""
+    ``keep_going()`` is asked before a second request: False = the segment is no longer wanted.
+
+    ``no_audio_ends`` (set when a backup voice is ready): the first ``NoAudioReceived`` ends the
+    segment's requests at once (any other one is cancelled), so the backup voice reads without
+    waiting for a second request; on 2026-12-06 the second request saved 0 of 55 HoaiMy sentences
+    in ``retry`` and in ``hedge``. Slow requests are still hedged at ``first_audio_timeout_s``."""
     if policy not in TTS_POLICIES:
         raise ValueError(f"unknown TTS policy {policy!r} (choose from {', '.join(TTS_POLICIES)})")
     t_start = clock()
@@ -230,7 +240,7 @@ async def run_policy(fetch: Fetch, *, policy: str, first_audio_timeout_s: float 
             data = settle(first)
             if data is not None:
                 return data, attempts()
-        if not (retryable(last) and keep_going()):
+        if not (retryable(last) and keep_going()) or (no_audio_ends and is_no_audio(last)):
             raise TTSFailed(attempts(), last)
         second = launch("retry")
         if not await _wait_first_audio(second, first_audio_timeout_s):
@@ -257,6 +267,10 @@ async def run_policy(fetch: Fetch, *, policy: str, first_audio_timeout_s: float 
                 for other in reqs:
                     await other.cancel()
                 return data, attempts()
+            if no_audio_ends and is_no_audio(last):  # the backup voice reads at once
+                for other in reqs:
+                    await other.cancel()
+                raise TTSFailed(attempts(), last)
         still = [r for r in reqs if r.attempt is None]
         if not still and can_add and retryable(last) and keep_going():
             launch("hedge" if policy == "hedge" else "retry")
@@ -274,12 +288,14 @@ def synthesize_with_policy(synth: Synthesizer, text: str, *, policy: str = "off"
     ``run_policy``; a plain one gets the same at-most-two-requests rule without deadlines.
 
     ``fallback`` (e.g. ``MacSayTTS``): when every request failed and the segment is still wanted, it
-    reads the text instead (one more ``Attempt`` of kind ``fallback``). If it fails too, ``TTSFailed``
-    keeps the service's last failure as ``last``."""
+    reads the text instead (one more ``Attempt`` of kind ``fallback``). With a fallback, the first
+    ``NoAudioReceived`` ends the requests at once (``run_policy(no_audio_ends=True)``). If the
+    fallback fails too, ``TTSFailed`` keeps the service's last failure as ``last``."""
     t_start = clock()
     try:
         return _synthesize(synth, text, policy=policy, first_audio_timeout_s=first_audio_timeout_s,
-                           call_timeout_s=call_timeout_s, keep_going=keep_going, clock=clock)
+                           call_timeout_s=call_timeout_s, keep_going=keep_going, clock=clock,
+                           no_audio_ends=fallback is not None)
     except TTSFailed as fail:
         if fallback is None or not keep_going():
             raise
@@ -293,14 +309,15 @@ def synthesize_with_policy(synth: Synthesizer, text: str, *, policy: str = "off"
 
 
 def _synthesize(synth: Synthesizer, text: str, *, policy: str, first_audio_timeout_s: float,
-                call_timeout_s: float | None, keep_going: Callable[[], bool], clock: Callable[[], float]):
+                call_timeout_s: float | None, keep_going: Callable[[], bool], clock: Callable[[], float],
+                no_audio_ends: bool = False):
     if policy not in TTS_POLICIES:
         raise ValueError(f"unknown TTS policy {policy!r} (choose from {', '.join(TTS_POLICIES)})")
     fetch = getattr(synth, "fetch", None)
     if (policy != "off" or call_timeout_s is not None) and fetch is not None:
         data, attempts = asyncio.run(run_policy(
             lambda on_first: fetch(text, on_first), policy=policy, first_audio_timeout_s=first_audio_timeout_s,
-            call_timeout_s=call_timeout_s, keep_going=keep_going, clock=clock))
+            call_timeout_s=call_timeout_s, keep_going=keep_going, clock=clock, no_audio_ends=no_audio_ends))
         return synth.decode(data), attempts
     attempts: list[Attempt] = []
     last: BaseException | None = None
@@ -313,7 +330,7 @@ def _synthesize(synth: Synthesizer, text: str, *, policy: str, first_audio_timeo
         except Exception as exc:  # noqa: BLE001 - any synthesizer error drops the segment
             attempts.append(Attempt(failure_label(exc), (clock() - t0) * 1000.0, "retry" if k else ""))
             last = exc
-            if not retryable(exc):
+            if not retryable(exc) or (no_audio_ends and is_no_audio(exc)):
                 break
             continue
         attempts.append(Attempt("ok", (clock() - t0) * 1000.0, "retry" if k else ""))

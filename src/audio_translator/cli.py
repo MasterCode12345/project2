@@ -122,7 +122,7 @@ def tts_settings(args) -> dict:
         out["tts_policy"] = policy
     cap = getattr(args, "tts_call_timeout", None)
     if cap is not None:
-        out["tts_call_timeout_s"] = cap or None  # 0 = no cap
+        out["tts_call_timeout_s"] = cap  # 0 = no cap (None would mean the pair's cap)
     fallback = getattr(args, "tts_fallback", None)
     if fallback is not None:
         out["tts_fallback"] = fallback
@@ -163,19 +163,21 @@ GLOSSARY_HELP = ("use the glossary of proper names of the pair (glossary_<source
 TTS_VOICE_HELP = ("Edge voice of the translation, e.g. en-US-GuyNeural (default: the pair's voice: "
                   "en-US-AriaNeural for English, vi-VN-HoaiMyNeural for Vietnamese); used when it speaks "
                   "the target language")
-TTS_POLICY_HELP = ("experimental, default off: what to do when the speech service is slow or sends no "
-                   "audio (at most two requests per sentence): retry = cancel a request without audio after "
-                   "2.5 s and send one more; hedge = after 2.5 s without audio send a second request next to "
-                   "the first and use whichever finishes first. A sentence whose requests all fail is dropped "
-                   "(plan-pair-en-vi.md §5.1)")
-TTS_CALL_TIMEOUT_HELP = ("experimental, default off: cancel a speech request that has not finished after S "
+TTS_POLICY_HELP = ("default: the pair's (hedge for Vietnamese -> English and for English -> Vietnamese with "
+                   "--tts-engine edge). What to do when the speech service is slow or sends no audio (at most "
+                   "two requests per sentence): off = one request; retry = cancel a request without audio after "
+                   "2.5 s and send one more; hedge = after 2.5 s without audio send a second request next to the "
+                   "first and use whichever finishes first (plan-pair-en-vi.md §5.1)")
+TTS_CALL_TIMEOUT_HELP = ("default: the pair's (5 s). Cancel a speech request that has not finished after S "
                          "seconds, even once its audio has started (0 = no cap)")
-TTS_FALLBACK_HELP = ("experimental, default off: macos = a sentence whose speech requests all fail is read by a "
-                     "built-in macOS voice (offline: Linh for Vietnamese, Samantha for English) instead of being "
-                     "dropped; logged as 'backup voice'")
-TTS_ENGINE_HELP = ("experimental, default edge: macos = read the translation with the built-in macOS voice of the "
-                   "target language (offline, no request to Edge: Linh for Vietnamese, Samantha for English); "
-                   "--tts-voice, --tts-policy, --tts-call-timeout and --tts-fallback then do nothing")
+TTS_FALLBACK_HELP = ("default: the pair's (macos). macos = a sentence the speech service fails to read is read by "
+                     "the built-in macOS voice of the target language (offline: Linh for Vietnamese, Samantha for "
+                     "English), at once after the first 'no audio' answer; off = such a sentence is dropped")
+TTS_ENGINE_HELP = ("default: the pair's (macos for English -> Vietnamese, edge for Vietnamese -> English). "
+                   "macos = the built-in macOS voice of the target language reads every sentence (offline, fast, "
+                   "no request to Edge: Linh, Samantha); --tts-voice, --tts-policy, --tts-call-timeout and "
+                   "--tts-fallback then do nothing. edge = Edge TTS (more natural, needs the network). A macOS "
+                   "voice this Mac does not have: warned once, and Edge reads instead")
 
 
 def asr_threads_arg(text: str) -> int:

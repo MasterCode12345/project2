@@ -16,7 +16,7 @@ import threading
 import time
 from collections import OrderedDict
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 from .capture import AudioCapture
 from .config import Settings
@@ -47,12 +47,39 @@ from .models import (
 )
 from .playout import Playout
 from .segmenter import Segmenter, VadFn, vad_from_settings
-from .tts import TTSFailed, failure_label, format_attempts, synthesize_with_policy, used_fallback
+from .tts import (TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES, TTSFailed, failure_label, format_attempts,
+                  synthesize_with_policy, used_fallback)
 from .virtual_out import VirtualOutput
 
 EventFn = Callable[[Event], None]
 _POLL = 0.05
 OFFLINE_ROUTES_KEPT = 3  # loaded Argos routes kept (≈150 MB each): both directions of a pair + one more
+
+
+class SpeechPlan(NamedTuple):
+    """How a session speaks, resolved once per start (``Orchestrator._components``): each field is the
+    user's choice (Settings) or else the pair's (languages.PAIRS), after the voices this Mac has."""
+    engine: str  # what reads: "edge" (Edge TTS, network) or "macos" (the `say` voice, offline)
+    voice: str  # the voice that reads
+    policy: str  # tts.run_policy; "off" for the macos engine (one call)
+    first_audio_s: float
+    cap_s: float | None  # per request; None = no cap (the macos engine: none)
+    backup: str | None  # the macOS backup voice, None = no backup
+
+    def describe(self) -> str:
+        if self.engine == "macos":
+            return f"{self.voice} (macOS, offline)"
+        how = "one request" if self.policy == "off" else f"{self.policy} at {self.first_audio_s:g} s"
+        cap = f", cap {self.cap_s:g} s per request" if self.cap_s is not None else ""
+        backup = f", backup: {self.backup} (macOS)" if self.backup else ", no backup"
+        return f"{self.voice} (Edge TTS, network; {how}{cap}{backup})"
+
+
+def _chosen(user: str | None, pair: str, allowed: tuple[str, ...], what: str) -> str:
+    value = pair if user is None else user
+    if value not in allowed:
+        raise ValueError(f"unknown {what} {value!r} (choose from {', '.join(allowed)})")
+    return value
 
 
 class Orchestrator:
@@ -105,6 +132,8 @@ class Orchestrator:
         self._fallback_fixed = fallback_synthesizer
         self._fallback_synth = None
         self._macos_checked: dict[tuple[str, str], str | None] = {}
+        self._macos_warned: set[tuple[str, str, str]] = set()  # (voice, lang, role): warned once per run
+        self._speech: SpeechPlan | None = None  # how the current / last session speaks
         # Language pair of the current / last session (languages.pair_profile, read once per start).
         # Precedence: a user choice in Settings > this profile > the default; never written into Settings.
         self._profile: PairProfile | None = None
@@ -396,31 +425,63 @@ class Orchestrator:
         return voice if voice and voice.lower().startswith(prof.target.lower() + "-") else prof.tts_voice
 
     def _components(self, prof: PairProfile):
+        """The session's synthesizer, backup voice and ``SpeechPlan``. Each speech setting is the
+        user's (Settings, not None) or else the pair's (approved 2026-12-06: en->vi the macOS voice
+        Linh, vi->en Edge Aria with way (d) and Samantha as the backup). A macOS voice this Mac does
+        not have is warned once per run: as the engine, the session speaks with the pair's Edge voice
+        instead (the same policy and cap, no backup); as the backup, Edge runs without one."""
         s = self.settings
-        if s.tts_engine not in ("edge", "macos"):
-            raise ValueError(f"unknown TTS engine {s.tts_engine!r} (choose from edge, macos)")
-        self._prepare_fallback(prof)
-        if self._synth_fixed:
-            return
-        if s.tts_engine == "macos":  # the macOS voice reads every segment; the session needs it
+        engine = _chosen(s.tts_engine, prof.tts_engine, TTS_ENGINES, "TTS engine")
+        policy = _chosen(s.tts_policy, prof.tts_policy, TTS_POLICIES, "TTS policy")
+        fallback = _chosen(s.tts_fallback, prof.tts_fallback, TTS_FALLBACKS, "TTS fallback")
+        cap = s.tts_call_timeout_s if s.tts_call_timeout_s is not None else prof.tts_call_timeout_s
+        if cap is not None and cap < 0:
+            raise ValueError(f"TTS call timeout must be >= 0 (0 = no cap), got {cap}")
+        cap = cap or None  # 0 = no cap
+        self._fallback_synth = None
+        if engine == "macos":
+            if self._synth_fixed:  # injected: it reads as the macOS voice would, one call
+                self._speech = SpeechPlan("macos", str(getattr(self._synth, "voice", "?")), "off",
+                                          s.tts_first_audio_timeout_s, None, None)
+                return
             synth, why = self._macos_voice(prof)
-            if synth is None:
-                raise RuntimeError(f"macOS voice unavailable: {why} (speech engine macos)")
-            if (getattr(self._synth, "voice", None), getattr(self._synth, "lang", None)) != (synth.voice, synth.lang):
-                self._synth = synth
-            return
-        voice = self._session_voice(prof)
-        if self._synth is None or getattr(self._synth, "voice", None) != voice:
-            from .tts import EdgeTTS
+            if synth is not None:
+                if (getattr(self._synth, "voice", None), getattr(self._synth, "lang", None)) != (synth.voice,
+                                                                                               synth.lang):
+                    self._synth = synth
+                self._speech = SpeechPlan("macos", synth.voice, "off", s.tts_first_audio_timeout_s, None, None)
+                return
+            # this Mac lacks the voice: the pair's Edge voice reads, with the same policy and cap; the
+            # same missing voice cannot be its backup
+            voice = self._macos_voice_name(prof)
+            self._warn_voice_missing("engine", voice, prof.target, why, f"{why}; speaking with {self._session_voice(prof)} "
+                                     "(Edge TTS, needs the network) instead, without a backup voice",
+                                     {"tts_engine_unavailable": why, "voice": voice,
+                                      "instead": self._session_voice(prof)})
+            engine, fallback = "edge", "off"
+        if fallback == "macos":
+            self._prepare_fallback(prof)
+        if not self._synth_fixed:
+            voice = self._session_voice(prof)
+            if self._synth is None or getattr(self._synth, "voice", None) != voice:  # macOS voices: no "-"
+                from .tts import EdgeTTS
 
-            self._synth = EdgeTTS(voice)
+                self._synth = EdgeTTS(voice)
+        backup = None
+        if self._fallback_synth is not None:
+            backup = str(getattr(self._fallback_synth, "voice", "?"))
+        self._speech = SpeechPlan("edge", str(getattr(self._synth, "voice", "?")), policy,
+                                  s.tts_first_audio_timeout_s, cap, backup)
+
+    def _macos_voice_name(self, prof: PairProfile) -> str | None:
+        return self.settings.tts_macos_voice or prof.macos_voice
 
     def _macos_voice(self, prof: PairProfile):
-        """``(MacSayTTS, None)`` for the target language (``Settings.tts_macos_voice`` or
-        ``tts.MACOS_VOICES``), or ``(None, why)``. ``say -v ?`` runs once per voice and language."""
-        from .tts import MACOS_VOICES, MacSayTTS
+        """``(MacSayTTS, None)`` for the target language (``Settings.tts_macos_voice`` or the
+        language's ``macos_voice``), or ``(None, why)``. ``say -v ?`` runs once per voice and language."""
+        from .tts import MacSayTTS
 
-        voice = self.settings.tts_macos_voice or MACOS_VOICES.get(prof.target)
+        voice = self._macos_voice_name(prof)
         if voice is None:
             return None, f"no macOS voice is set for '{prof.target}'"
         synth = MacSayTTS(voice, prof.target)
@@ -430,18 +491,21 @@ class Orchestrator:
         why = self._macos_checked[key]
         return (None, why) if why else (synth, None)
 
+    def _warn_voice_missing(self, role: str, voice: str | None, lang: str, why: str, message: str,
+                            data: dict) -> None:
+        """One WARNING per missing macOS voice, language and role (``engine``: Edge reads instead;
+        ``backup``: Edge runs without one) in a run: every session start would otherwise repeat it.
+        The session's INFO line ``Speech: …`` still says how it speaks."""
+        key = (voice or "", lang, role)
+        if key in self._macos_warned:
+            return
+        self._macos_warned.add(key)
+        self._emit(Event(WARNING, message, data={**data, "tts_voice_missing": voice or "", "lang": lang}))
+
     def _prepare_fallback(self, prof: PairProfile) -> None:
-        """The session's backup voice (``Settings.tts_fallback``), or None. A voice macOS does not
-        have is reported once (WARNING) and the session runs without it: failed segments are dropped.
-        None with the ``macos`` engine (its voice is the main one)."""
-        s = self.settings
+        """The session's backup voice: injected, or the target language's macOS voice. A voice macOS
+        does not have is warned once and the session runs without it: failed segments are dropped."""
         self._fallback_synth = None
-        if s.tts_fallback == "off":
-            return
-        if s.tts_fallback != "macos":
-            raise ValueError(f"unknown TTS fallback {s.tts_fallback!r} (choose from off, macos)")
-        if s.tts_engine == "macos":
-            return
         if self._fallback_fixed is not None:
             self._fallback_synth = self._fallback_fixed
             return
@@ -449,8 +513,10 @@ class Orchestrator:
         if synth is not None:
             self._fallback_synth = synth
             return
-        self._emit(Event(WARNING, f"Backup voice unavailable: {why}; a sentence whose speech fails is dropped",
-                         data={"tts_fallback_unavailable": why}))
+        voice = self._macos_voice_name(prof)
+        self._warn_voice_missing("backup", voice, prof.target, why,
+                                 f"Backup voice unavailable: {why}; a sentence whose speech fails is dropped",
+                                 {"tts_fallback_unavailable": why, "voice": voice})
 
     def _start_session(self, input_name: str | None, output_name: str) -> None:
         s = self.settings
@@ -463,6 +529,7 @@ class Orchestrator:
             self._components(prof)
             if not self._synth.supports(s.target_lang):
                 raise RuntimeError(f"TTS voice does not support target language '{s.target_lang}'")
+            self._emit(Event(INFO, f"Speech: {self._speech.describe()}", data={"speech": self._speech._asdict()}))
             # Resolve devices first: a missing BlackHole must not wait for a model download.
             in_dev = self._resolve(input_name, "input")
             out_dev = self._resolve(output_name, "output")
@@ -1164,15 +1231,15 @@ class Orchestrator:
                 continue
             ts = dict(tl.timestamps)
             ts["tts_start"] = self.clock()
-            s = self.settings
-            macos = s.tts_engine == "macos"  # the macOS voice itself: one call, no policy, no backup
-            policy, cap = ("off", None) if macos else (s.tts_policy, s.tts_call_timeout_s)
-            fallback = self._fallback_synth if s.tts_fallback != "off" and not macos else None
+            plan = self._speech  # the macos engine: one call, no policy, no backup
+            policy, cap = (plan.policy, plan.cap_s) if plan is not None else ("off", None)
+            fallback = self._fallback_synth if plan is not None and plan.backup is not None else None
             # one plain call, as before
             plain = policy == "off" and cap is None and fallback is None
             try:
                 (audio, rate), attempts = synthesize_with_policy(
-                    self._synth, tl.text, policy=policy, first_audio_timeout_s=s.tts_first_audio_timeout_s,
+                    self._synth, tl.text, policy=policy,
+                    first_audio_timeout_s=plan.first_audio_s if plan is not None else 2.5,
                     call_timeout_s=cap, keep_going=lambda tl=tl: self._is_current(tl),
                     clock=self.clock, fallback=fallback)
             except TTSFailed as fail:

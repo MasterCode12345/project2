@@ -145,7 +145,8 @@ def main(argv: list[str] | None = None) -> int:
             print(summarize(list(csv.DictReader(f)), args.cap_s))
         return 0
 
-    from audio_translator.tts import MACOS_VOICES, EdgeTTS, MacSayTTS
+    from audio_translator.languages import get_language
+    from audio_translator.tts import EdgeTTS, MacSayTTS
 
     voices = [v.strip() for v in args.voices.split(",") if v.strip()]
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
@@ -154,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     backups = {}
     if set(arms) & (BACKUP_ARMS | MACOS_ARMS):
         for v in voices:
-            backups[v] = MacSayTTS(MACOS_VOICES[v[:2]], v[:2])
+            backups[v] = MacSayTTS(get_language(v[:2]).macos_voice, v[:2])
             why = backups[v].check()
             if why:
                 raise SystemExit(f"arms d/e: {why}")

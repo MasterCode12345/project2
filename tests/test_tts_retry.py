@@ -380,11 +380,12 @@ def test_app_drops_fast_when_every_request_fails_and_shows_why(harness, tmp_path
         assert second.startswith("hedge@") and at + ms[1] < (FA + CAP) * 1000 + 100
 
 
-def test_default_is_one_plain_call_with_the_old_log_detail(harness, tmp_path):
+def test_policy_off_without_cap_or_backup_is_one_plain_call_with_the_old_log_detail(harness, tmp_path):
+    # (the default until stop 2; now the pair's way (d) is, so the choice is explicit)
     p = tmp_path / "lat.csv"
     tts = AppTTS({"EN<một>": [("noaudio", 0.0)]})
-    assert (Settings().tts_policy, Settings().tts_call_timeout_s) == ("off", None)
-    h = harness(settings=Settings(latency_log=str(p)), asr=FakeASR(responses=["một", "hai"]), tts=tts)
+    s = Settings(latency_log=str(p), tts_policy="off", tts_call_timeout_s=0.0, tts_fallback="off")
+    h = harness(settings=s, asr=FakeASR(responses=["một", "hai"]), tts=tts)
     h.start()
     h.say(utterance(15), utterance(15))
     h.log.wait_for(lambda e: e.kind == RESULT and e.segment_id == 2)
@@ -413,7 +414,8 @@ def test_cli_flags_set_the_policy_and_the_cap():
 
     a = cli.build_parser().parse_args(["--tts-policy", "hedge", "--tts-call-timeout", "5"])
     assert cli.tts_settings(a) == {"tts_policy": "hedge", "tts_call_timeout_s": 5.0}
-    assert cli.tts_settings(cli.build_parser().parse_args(["--tts-call-timeout", "0"])) == {"tts_call_timeout_s": None}
+    # 0 = no cap; None would mean the pair's cap
+    assert cli.tts_settings(cli.build_parser().parse_args(["--tts-call-timeout", "0"])) == {"tts_call_timeout_s": 0.0}
     assert cli.tts_settings(cli.build_parser().parse_args([])) == {}
     with pytest.raises(SystemExit):
         cli.build_parser().parse_args(["--tts-policy", "twice"])
@@ -505,12 +507,15 @@ class PlainBackup:
 
 
 def test_backup_voice_reads_a_segment_whose_requests_all_failed():
+    # with a backup, the first NoAudioReceived ends the requests (approved at stop 2: a second request
+    # saved 0 of 55 sentences); a request without audio by the deadline still gets the hedge
     backup = PlainBackup()
-    out, att = synthesize_with_policy(PlannedSynth(("noaudio", 0.0), ("noaudio", 0.0)), "x", policy="hedge",
-                                      first_audio_timeout_s=FA, call_timeout_s=CAP, fallback=backup)
-    assert out[1] == 22050 and backup.calls == ["x"] and used_fallback(att)
-    assert outcomes(att) == [("", "NoAudioReceived"), ("hedge", "NoAudioReceived"), ("fallback", "ok")]
-    assert extra_requests(att) == 1  # the backup voice is not a request to the service
+    synth = PlannedSynth(("noaudio", 0.0), ("noaudio", 0.0))
+    out, att = synthesize_with_policy(synth, "x", policy="hedge", first_audio_timeout_s=FA, call_timeout_s=CAP,
+                                      fallback=backup)
+    assert out[1] == 22050 and backup.calls == ["x"] and used_fallback(att) and synth.fetched == 1
+    assert outcomes(att) == [("", "NoAudioReceived"), ("fallback", "ok")]
+    assert extra_requests(att) == 0  # the backup voice is not a request to the service
     assert format_attempts(att).split("; ")[-1].startswith("fallback ok ")
 
 
@@ -551,8 +556,8 @@ def test_backup_voice_follows_the_target_language(monkeypatch):
     orch._prepare_fallback(pair_profile("en", "vi"))
     assert sum(c[1:3] == ["-v", "?"] for c in say.commands) == 2  # each voice checked once
     orch.settings.tts_fallback = "off"
-    orch._prepare_fallback(pair_profile("en", "vi"))
-    assert orch._fallback_synth is None
+    orch._components(pair_profile("vi", "en"))
+    assert orch._fallback_synth is None and orch._speech.backup is None
 
 
 def test_app_reads_with_the_backup_voice_in_order_and_logs_it(harness, tmp_path, monkeypatch):
@@ -568,7 +573,8 @@ def test_app_reads_with_the_backup_voice_in_order_and_logs_it(harness, tmp_path,
     one = h.log.wait_for(lambda e: e.kind == RESULT)
     two = h.log.wait_for(lambda e: e.kind == RESULT and e.segment_id == 2)
     assert (one.segment_id, two.segment_id) == (1, 2)
-    assert say.spoken == [("Samantha", "EN<một>")] and tts.requests == ["EN<một>", "EN<một>", "EN<hai>"]
+    # the first NoAudioReceived hands the sentence to the backup voice: no second request
+    assert say.spoken == [("Samantha", "EN<một>")] and tts.requests == ["EN<một>", "EN<hai>"]
     info = h.log.wait_for(lambda e: e.kind == INFO and "backup voice" in e.message)
     assert info.segment_id == 1 and info.data["tts_fallback"] == "Samantha (macOS)"
     rows = _wait_rows(p, 2)
@@ -595,10 +601,13 @@ def test_app_without_the_macos_voice_warns_and_drops(harness, tmp_path, monkeypa
     assert drop["reason"] == "tts_error" and say.spoken == []
 
 
-def test_backup_voice_is_off_by_default_and_set_by_the_flag():
+def test_backup_voice_is_the_pairs_by_default_and_set_by_the_flag():
     from audio_translator import cli
+    from audio_translator.languages import pair_profile
 
-    assert Settings().tts_fallback == "off"
+    # None = the pair's: a macOS backup for both pairs since stop 2
+    assert Settings().tts_fallback is None
+    assert pair_profile("vi", "en").tts_fallback == pair_profile("en", "vi").tts_fallback == "macos"
     a = cli.build_parser().parse_args(["--tts-policy", "hedge", "--tts-fallback", "macos"])
     assert cli.tts_settings(a) == {"tts_policy": "hedge", "tts_fallback": "macos"}
     with pytest.raises(SystemExit):
@@ -648,27 +657,57 @@ def test_macos_engine_picks_the_voice_of_the_target_language(monkeypatch):
     from audio_translator.orchestrator import Orchestrator
 
     monkeypatch.setattr(tts_mod.subprocess, "run", FakeSay())
-    orch = Orchestrator(Settings(tts_engine="macos", tts_fallback="macos"))
+    events = []
+    orch = Orchestrator(Settings(tts_engine="macos", tts_fallback="macos"), on_event=events.append)
     orch._components(pair_profile("en", "vi"))
     assert isinstance(orch._synth, MacSayTTS) and (orch._synth.voice, orch._synth.lang) == ("Linh", "vi")
     assert orch._fallback_synth is None and orch._synth.supports("vi")
     orch._components(pair_profile("vi", "en"))
     assert (orch._synth.voice, orch._synth.lang) == ("Samantha", "en")
-    orch.settings.tts_macos_voice = "Daniel"
-    with pytest.raises(RuntimeError, match="no 'Daniel' voice for 'en'"):
-        orch._components(pair_profile("vi", "en"))
+    orch.settings.tts_macos_voice = "Daniel"  # not on this Mac: warned, and Edge reads (no longer refused)
+    orch._components(pair_profile("vi", "en"))
+    assert orch._speech.engine == "edge" and orch._synth.voice == "en-US-AriaNeural"
+    assert [e.message for e in events if e.kind == WARNING and "no 'Daniel' voice for 'en'" in e.message]
     orch.settings.tts_engine = "espeak"
     with pytest.raises(ValueError, match="unknown TTS engine"):
         orch._components(pair_profile("vi", "en"))
 
 
-def test_macos_engine_without_the_voice_does_not_start(harness, tmp_path, monkeypatch):
+class EdgeStandIn(AppTTS):
+    """Stands in for ``tts.EdgeTTS(voice)`` in a session that builds its own synthesizer."""
+
+    made: list = []
+
+    def __init__(self, voice):
+        super().__init__({})
+        self.voice = voice
+        EdgeStandIn.made.append(self)
+
+
+def test_macos_engine_without_the_voice_warns_once_and_speaks_with_edge(harness, tmp_path, monkeypatch):
+    # (until stop 2 the session did not start; approved 2026-12-06: warn once, the pair's Edge voice
+    # reads with the pair's policy and cap, without a backup since the backup is that same voice)
     say = FakeSay(voices="Linh (Tiếng Việt (Việt Nam)) vi_VN    # Xin chào!\n")  # no English voice
-    h, _ = _macos_engine_harness(harness, tmp_path, say, monkeypatch)
-    assert h.orch.start(None, "BlackHole")
-    err = h.log.wait_for(lambda e: e.kind == ERROR)
-    assert "macOS voice unavailable" in err.message and "no 'Samantha' voice for 'en'" in err.message
-    assert h.orch.wait_until_stopped(2) and say.spoken == []
+    h, p = _macos_engine_harness(harness, tmp_path, say, monkeypatch)
+    EdgeStandIn.made = []
+    monkeypatch.setattr(tts_mod, "EdgeTTS", EdgeStandIn)
+    for name in ("tts_policy", "tts_call_timeout_s", "tts_fallback"):
+        setattr(h.orch.settings, name, None)  # the pair's (vi->en: hedge, cap 5 s, macOS backup)
+    for _ in range(2):  # two sessions of one run
+        n = len(h.log.events)
+        assert h.orch.start(None, "BlackHole")
+        h.log.wait_state("running", after=n)
+        h.say(utterance(15))
+        h.log.wait_for(lambda e: e.kind == RESULT and h.log.events.index(e) >= n)
+        h.orch.stop()
+        h.log.wait_state("stopped", after=n)
+    warns = [e for e in h.log.of(WARNING) if e.data.get("tts_voice_missing")]
+    assert len(warns) == 1 and "no 'Samantha' voice for 'en'" in warns[0].message  # once per run
+    assert warns[0].data["instead"] == "en-US-AriaNeural" and "tts_engine_unavailable" in warns[0].data
+    plan = h.orch._speech
+    assert (plan.engine, plan.voice, plan.policy, plan.cap_s, plan.backup) == ("edge", "en-US-AriaNeural", "hedge",
+                                                                              5.0, None)
+    assert say.spoken == [] and len(EdgeStandIn.made) == 1 and EdgeStandIn.made[0].requests == ["EN<một>", "EN<hai>"]
 
 
 def test_macos_engine_failure_drops_the_segment_and_shows_why(harness, tmp_path, monkeypatch):
@@ -683,11 +722,14 @@ def test_macos_engine_failure_drops_the_segment_and_shows_why(harness, tmp_path,
     assert drop["status"] == "dropped" and drop["reason"] == "tts_error"
 
 
-def test_engine_is_edge_by_default_and_set_by_the_flag():
+def test_engine_is_the_pairs_by_default_and_set_by_the_flag():
     from audio_translator import cli
     from audio_translator.gui import parse_args
+    from audio_translator.languages import pair_profile
 
-    assert Settings().tts_engine == "edge" and Settings().tts_macos_voice is None
+    # None = the pair's (stop 2): en->vi the macOS voice, vi->en Edge
+    assert Settings().tts_engine is None and Settings().tts_macos_voice is None
+    assert (pair_profile("en", "vi").tts_engine, pair_profile("vi", "en").tts_engine) == ("macos", "edge")
     a = cli.build_parser().parse_args(["--tts-engine", "macos"])
     assert cli.tts_settings(a) == {"tts_engine": "macos"}
     assert cli.tts_settings(cli.build_parser().parse_args([])) == {}
@@ -695,6 +737,152 @@ def test_engine_is_edge_by_default_and_set_by_the_flag():
         cli.build_parser().parse_args(["--tts-engine", "espeak"])
     args, rest = parse_args(["--tts-engine", "macos"])
     assert rest == [] and cli.tts_settings(args) == {"tts_engine": "macos"}
+
+
+# ------------------------------------------------------------ the pairs' speech (stop 2, 2026-12-06)
+@pytest.mark.parametrize("policy", ["off", "retry", "hedge"])
+def test_first_no_audio_ends_the_requests_when_a_backup_waits(policy):
+    fetch, calls = scripted(("noaudio", 0.0), ("ok", 0.0, 0.0))
+    fail, took = fails(fetch, policy, no_audio_ends=True)
+    assert len(calls) == 1 and outcomes(fail.attempts) == [("", "NoAudioReceived")] and took < FA
+    if policy != "off":  # without a backup, retry and hedge still send their second request
+        fetch, calls = scripted(("noaudio", 0.0), ("ok", 0.0, 0.0))
+        (data, _), _ = run(fetch, policy)
+        assert data == b"mp3" and len(calls) == 2
+
+
+def test_a_slow_request_still_gets_the_hedge_when_a_backup_waits():
+    fetch, calls = scripted(("hang",), ("ok", 0.0, 0.0))  # no audio by the deadline: hedge at FA
+    (data, att), _ = run(fetch, "hedge", no_audio_ends=True)
+    assert data == b"mp3" and len(calls) == 2 and FA - 0.02 <= calls[1] - calls[0] < FA + 0.1
+    assert ("hedge", "ok") in outcomes(att)
+    fetch, calls = scripted(("hang",), ("noaudio", 0.0))  # the hedge gets no audio: the backup, at once
+    fail, took = fails(fetch, "hedge", no_audio_ends=True)
+    assert len(calls) == 2 and took < FA + 0.1 < CAP and isinstance(fail.last, NoAudio)
+
+
+def _orch(monkeypatch, voices=SAY_VOICES, **settings):
+    """An orchestrator that builds its own speech (as the app does) with a fake ``say`` and Edge."""
+    from audio_translator.orchestrator import Orchestrator
+
+    say = FakeSay(voices=voices)
+    monkeypatch.setattr(tts_mod.subprocess, "run", say)
+    EdgeStandIn.made = []
+    monkeypatch.setattr(tts_mod, "EdgeTTS", EdgeStandIn)
+    events = []
+    return Orchestrator(Settings(**settings), on_event=events.append), events, say
+
+
+def _plan(orch):
+    p = orch._speech
+    return p.engine, p.voice, p.policy, p.cap_s, p.backup
+
+
+def test_each_pair_speaks_its_own_way_by_default(monkeypatch):
+    from audio_translator.languages import pair_profile
+
+    orch, events, _ = _orch(monkeypatch)
+    orch._components(pair_profile("en", "vi"))  # (e): the macOS voice Linh, offline
+    assert _plan(orch) == ("macos", "Linh", "off", None, None) and isinstance(orch._synth, MacSayTTS)
+    orch._components(pair_profile("vi", "en"))  # Aria with way (d), Samantha as the backup
+    assert _plan(orch) == ("edge", "en-US-AriaNeural", "hedge", 5.0, "Samantha")
+    assert orch._speech.first_audio_s == 2.5 and orch._fallback_synth.voice == "Samantha"
+    assert not [e for e in events if e.kind == WARNING]
+
+
+def test_the_users_choice_comes_before_the_pairs(monkeypatch):
+    from audio_translator.languages import pair_profile
+
+    orch, _, _ = _orch(monkeypatch, tts_engine="edge")  # the cloud voice on en->vi: HoaiMy with way (d)
+    orch._components(pair_profile("en", "vi"))
+    assert _plan(orch) == ("edge", "vi-VN-HoaiMyNeural", "hedge", 5.0, "Linh")
+    orch.settings.tts_engine = "macos"
+    orch._components(pair_profile("vi", "en"))
+    assert _plan(orch) == ("macos", "Samantha", "off", None, None)
+    s = orch.settings
+    s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback = None, "retry", 0.0, "off"
+    orch._components(pair_profile("vi", "en"))
+    assert _plan(orch) == ("edge", "en-US-AriaNeural", "retry", None, None)  # cap 0 = no cap
+    s.tts_call_timeout_s = -1.0
+    with pytest.raises(ValueError, match=">= 0"):
+        orch._components(pair_profile("vi", "en"))
+    s.tts_call_timeout_s, s.tts_policy = None, "twice"
+    with pytest.raises(ValueError, match="unknown TTS policy"):
+        orch._components(pair_profile("vi", "en"))
+
+
+def test_without_linh_en_vi_warns_once_and_reads_with_hoaimy_way_d(monkeypatch):
+    from audio_translator.languages import pair_profile
+
+    orch, events, say = _orch(monkeypatch, voices="Samantha            en_US    # Hello!\n")
+    for _ in range(2):  # two sessions
+        orch._components(pair_profile("en", "vi"))
+    # (d) without its backup: the missing voice is that backup
+    assert _plan(orch) == ("edge", "vi-VN-HoaiMyNeural", "hedge", 5.0, None) and orch._fallback_synth is None
+    warns = [e for e in events if e.kind == WARNING]
+    assert len(warns) == 1 and "no 'Linh' voice for 'vi'" in warns[0].message
+    assert "vi-VN-HoaiMyNeural" in warns[0].message and warns[0].data["tts_voice_missing"] == "Linh"
+    assert sum(c[1:3] == ["-v", "?"] for c in say.commands) == 1  # checked once
+    orch.settings.tts_engine = "edge"  # the cloud voice chosen: Linh would be its backup
+    orch._components(pair_profile("en", "vi"))
+    warns = [e for e in events if e.kind == WARNING]
+    assert len(warns) == 2 and "Backup voice unavailable" in warns[1].message  # its own warning, once
+    orch.settings.tts_engine = None
+    orch._components(pair_profile("en", "vi"))
+    assert len([e for e in events if e.kind == WARNING]) == 2
+
+
+def test_without_samantha_vi_en_warns_once_and_aria_runs_without_backup(monkeypatch):
+    from audio_translator.languages import pair_profile
+
+    orch, events, _ = _orch(monkeypatch, voices="Linh (Tiếng Việt (Việt Nam)) vi_VN    # Xin chào!\n")
+    for _ in range(2):
+        orch._components(pair_profile("vi", "en"))
+    assert _plan(orch) == ("edge", "en-US-AriaNeural", "hedge", 5.0, None) and orch._fallback_synth is None
+    warns = [e for e in events if e.kind == WARNING]
+    assert len(warns) == 1 and "Backup voice unavailable" in warns[0].message and "'Samantha'" in warns[0].message
+    assert warns[0].data["tts_voice_missing"] == "Samantha" and "tts_engine_unavailable" not in warns[0].data
+
+
+def test_the_speech_plan_says_how_a_session_speaks(harness):
+    from audio_translator.orchestrator import SpeechPlan
+
+    assert SpeechPlan("macos", "Linh", "off", 2.5, None, None).describe() == "Linh (macOS, offline)"
+    assert SpeechPlan("edge", "en-US-AriaNeural", "hedge", 2.5, 5.0, "Samantha").describe() == (
+        "en-US-AriaNeural (Edge TTS, network; hedge at 2.5 s, cap 5 s per request, backup: Samantha (macOS))")
+    assert SpeechPlan("edge", "x", "off", 2.5, None, None).describe() == "x (Edge TTS, network; one request, no backup)"
+    h = harness()
+    h.start()
+    info = next(e for e in h.log.of(INFO) if e.message.startswith("Speech: "))
+    assert info.data["speech"]["engine"] == "edge" and info.data["speech"]["policy"] == "off"
+
+
+def test_vi_en_by_default_reads_a_failed_sentence_with_samantha_at_once(harness, tmp_path, monkeypatch):
+    """The network drops: Edge answers 'no audio', and Samantha reads at once (no second request)."""
+    say = FakeSay()
+    monkeypatch.setattr(tts_mod.subprocess, "run", say)
+    p = tmp_path / "lat.csv"
+    tts = AppTTS({"EN<một>": [("noaudio", 0.0), ("noaudio", 0.0)]})
+    h = harness(settings=Settings(latency_log=str(p), tts_first_audio_timeout_s=FA), asr=FakeASR(responses=["một"]),
+                tts=tts)
+    for name in ("tts_policy", "tts_call_timeout_s", "tts_fallback"):
+        setattr(h.orch.settings, name, None)  # the pair's (the harness keeps the old one-request speech)
+    h.start()
+    h.say(utterance(15))
+    h.log.wait_for(lambda e: e.kind == RESULT)
+    assert tts.requests == ["EN<một>"] and say.spoken == [("Samantha", "EN<một>")]
+    assert _wait_rows(p, 1)[0]["detail"].endswith("backup voice Samantha (macOS)")
+
+
+def test_en_vi_by_default_reads_with_linh_without_the_network(harness, tmp_path, monkeypatch):
+    say = FakeSay()
+    h, _ = _macos_engine_harness(harness, tmp_path, say, monkeypatch)  # building an Edge voice fails
+    h.orch.settings.tts_engine = None  # the pair's
+    h.orch.settings.source_lang, h.orch.settings.target_lang = "en", "vi"
+    h.start()
+    h.say(utterance(15))
+    h.log.wait_for(lambda e: e.kind == RESULT)
+    assert say.spoken == [("Linh", "EN<một>")] and h.orch._speech.engine == "macos"
 
 
 # ------------------------------------------------------------ bench helpers (offline)
@@ -746,9 +934,9 @@ def test_pair_bench_runs_each_en_vi_speech_configuration_after_vi_en():
     m.apply_tts(s, "d")
     assert (s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == ("edge", "hedge", 5.0, "macos")
     m.apply_tts(s, "e")
-    assert (s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == ("macos", "off", None, "off")
-    m.apply_tts(s, "edge")
-    assert (s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == ("edge", "off", None, "off")
+    assert (s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == ("macos", "off", 0.0, "off")
+    m.apply_tts(s, "edge")  # every field set (0 = no cap): never the pair's default
+    assert (s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == ("edge", "off", 0.0, "off")
     row = {"session_id": "1", "segment_id": "1", "status": "played", "reason": "", "e2e_ms": "3000",
            "playout_wait_ms": "0", "tts_ms": "2000"}
     rows = [dict(row, pair="en-vi/d", detail="tts cap 5 s 5000 ms; fallback ok 500 ms; backup voice Linh (macOS)"),

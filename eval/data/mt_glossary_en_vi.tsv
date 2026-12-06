@@ -3,7 +3,7 @@
 # expect = tên tiếng Việt trong glossary_en_vi.tsv. Hai phía đã được TÁC GIẢ DUYỆT ngày 2026-11-16 (reviewed=yes).
 # Câu loại *_lower: tên riêng trong src được viết thường (chỉ đổi chữ hoa/thường so với bản đã duyệt).
 # g09: ref giữ tên cũ "Viện ..." của câu gốc; expect là tên trong bảng ("Trường ...").
-# Câu mới (HUST, SoICT, "hustle") do Claude soạn, chưa duyệt: reviewed=no.
+# Câu mới (HUST, SoICT, "hustle") do Claude soạn; TÁC GIẢ DUYỆT ngày 2026-12-06 (reviewed=yes), n05: ref sửa thành "… trong giới sinh viên."
 # Cột: id <TAB> category <TAB> reviewed <TAB> src <TAB> ref <TAB> expect <TAB> check
 id	category	reviewed	src	ref	expect	check
 g01	term_start	yes	Hanoi University of Science and Technology is the largest technical university in Vietnam.	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	Đại học Bách khoa Hà Nội
@@ -33,8 +33,8 @@ p01	phrase	yes	I am working on my graduation project about speech translation.	T
 p02	phrase	yes	The graduation project must be submitted before December twentieth.	Đồ án tốt nghiệp phải nộp trước ngày hai mươi tháng Mười Hai.		đồ án tốt nghiệp
 p03	phrase	yes	My supervisor is very enthusiastic.	Giảng viên hướng dẫn của tôi rất nhiệt tình.		giảng viên hướng dẫn
 p04	phrase	yes	I will send the draft to my supervisor tonight.	Em sẽ gửi bản nháp cho giảng viên hướng dẫn tối nay.		giảng viên hướng dẫn
-h01	abbrev	no	I study at HUST.	Tôi học ở Đại học Bách khoa Hà Nội.	Đại học Bách khoa Hà Nội
-h02	abbrev	no	SoICT has many laboratories.	Trường Công nghệ Thông tin và Truyền thông có nhiều phòng thí nghiệm.	Trường Công nghệ Thông tin và Truyền thông
-h03	abbrev_two	no	SoICT is part of HUST.	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
-n04	generic	no	I love the hustle and bustle of the city.	Tôi yêu sự nhộn nhịp của thành phố.
-n05	generic	no	Hustle culture is common among students.	Lối sống cày cuốc rất phổ biến trong sinh viên.
+h01	abbrev	yes	I study at HUST.	Tôi học ở Đại học Bách khoa Hà Nội.	Đại học Bách khoa Hà Nội
+h02	abbrev	yes	SoICT has many laboratories.	Trường Công nghệ Thông tin và Truyền thông có nhiều phòng thí nghiệm.	Trường Công nghệ Thông tin và Truyền thông
+h03	abbrev_two	yes	SoICT is part of HUST.	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+n04	generic	yes	I love the hustle and bustle of the city.	Tôi yêu sự nhộn nhịp của thành phố.
+n05	generic	yes	Hustle culture is common among students.	Lối sống cày cuốc rất phổ biến trong giới sinh viên.

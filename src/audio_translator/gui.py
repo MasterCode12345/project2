@@ -30,9 +30,9 @@ from PySide6.QtWidgets import (
 from .asr import LOCAL_MODELS
 from .config import ANTI_STALL_PRESETS, Settings, anti_stall_preset, apply_anti_stall_preset, glossary_settings
 from .gui_strings import (MODEL_NOT_CONVERTED, MODEL_NOT_DOWNLOADED, MODEL_STATUS, NOISE, TRANSLATOR_SHORT,
-                          TRANSLATORS, VI, error_headline, is_google_fallback, lang_name, model_event_text,
+                          TRANSLATORS, VI, VOICES, error_headline, is_google_fallback, lang_name, model_event_text,
                           pair_label, pair_short, status_text)
-from .languages import asr_model_supports, ready_pairs
+from .languages import asr_model_supports, pair_profile, ready_pairs
 from .gui_widgets import Banner, CollapsibleSection, CompactWindow, LightWidget, TranscriptView
 from .models import (ERROR, HEALTH, IDLE, INFO, MODEL, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING,
                      WARNING, Event)
@@ -153,6 +153,14 @@ class MainWindow(QMainWindow):
         self.noise_combo = QComboBox()
         for value, label in NOISE:
             self.noise_combo.addItem(label, value)
+        # Speech: the selected pair's default (languages.PAIRS) until the user picks one (``activated``
+        # fires only on user interaction); a pick, or --tts-engine, then holds for every pair.
+        self.voice_combo = QComboBox()
+        for value, label in VOICES:
+            self.voice_combo.addItem(label, value)
+        self.voice_combo.setToolTip(VI["voice_tip"])
+        self.voice_combo.activated.connect(self._on_voice_activated)
+        self._voice_choice: str | None = None
         # Anti-stall (experimental, off by default): checked = preset c4b. ``clicked`` fires only on
         # user interaction, so a preset opened from the command line (c4a) is kept until clicked.
         self.anti_stall_check = QCheckBox(VI["anti_stall"])
@@ -169,6 +177,7 @@ class MainWindow(QMainWindow):
         form.addRow(VI["model"], self.model_combo)
         form.addRow(VI["translator"], self.translator_combo)
         form.addRow(VI["noise"], self.noise_combo)
+        form.addRow(VI["voice"], self.voice_combo)
         form.addRow("", self.anti_stall_check)
         settings_box = QWidget()
         settings_col = QVBoxLayout(settings_box)
@@ -229,6 +238,7 @@ class MainWindow(QMainWindow):
         # are until the user clicks the box (then c4b or off).
         self.anti_stall_check.setChecked(anti_stall_preset(s) != "off")
         self._anti_stall_clicked = False
+        self._voice_choice = getattr(s, "tts_engine", None)  # --tts-engine counts as a pick
         self._update_pair_tip()
 
     @Slot()
@@ -239,10 +249,23 @@ class MainWindow(QMainWindow):
         data = self.pair_combo.currentData()
         return tuple(data.split("-", 1)) if data else None
 
+    @Slot(int)
+    def _on_voice_activated(self, index: int) -> None:
+        self._voice_choice = self.voice_combo.itemData(index)
+
     def _update_pair_tip(self) -> None:
         pair = self.selected_pair()
         if pair:
             self.pair_combo.setToolTip(VI["pair_tip"].format(source=lang_name(pair[0]), target=lang_name(pair[1])))
+        self._sync_voice_combo()
+
+    def _sync_voice_combo(self) -> None:
+        """The user's pick, else the selected pair's default engine."""
+        pair = self.selected_pair()
+        value = self._voice_choice or (pair_profile(*pair).tts_engine if pair else None)
+        idx = self.voice_combo.findData(value)
+        if idx >= 0:
+            self.voice_combo.setCurrentIndex(idx)
 
     def _write_pair(self, s) -> None:
         pair = self.selected_pair()
@@ -305,6 +328,7 @@ class MainWindow(QMainWindow):
         self._write_pair(s)
         s.translator = self.translator_combo.currentData()
         s.ns_mode = self.noise_combo.currentData()
+        s.tts_engine = self._voice_choice  # None: the pair's engine
         if self._anti_stall_clicked:  # untouched: whatever the settings had (e.g. c4a) stays
             apply_anti_stall_preset(s, "c4b" if self.anti_stall_check.isChecked() else "off")
 
@@ -470,6 +494,10 @@ class MainWindow(QMainWindow):
                 text = VI["glossary_problem"].format(where=where)
                 self.warn_banner.show_message(f"{prev}; {where}" if prev.startswith(text.split(":")[0]) else text,
                                               ev.message)
+            elif ev.kind == WARNING and "tts_voice_missing" in ev.data:
+                key = "voice_missing" if "tts_engine_unavailable" in ev.data else "backup_missing"
+                self.warn_banner.show_message(VI[key].format(voice=ev.data.get("voice") or "?",
+                                                             instead=ev.data.get("instead", "")), ev.message)
             elif ev.kind == WARNING and is_google_fallback(ev.message):
                 value = self.translator_combo.currentData()
                 label = TRANSLATOR_SHORT.get(value, self.translator_combo.currentText())
@@ -498,7 +526,7 @@ class MainWindow(QMainWindow):
         # the pair can also change while running (a live switch), never while starting/stopping
         self.pair_combo.setEnabled(state in (STOPPED, IDLE, RUNNING) and not switching)
         for w in (self.input_combo, self.output_combo, self.translator_combo, self.noise_combo,
-                  self.anti_stall_check):
+                  self.voice_combo, self.anti_stall_check):
             w.setEnabled(stopped)
         self.model_combo.setEnabled(self._has_models and stopped)
         self.settings_note.setVisible(not stopped)

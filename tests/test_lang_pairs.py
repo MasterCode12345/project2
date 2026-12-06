@@ -96,10 +96,10 @@ def test_vi_en_argos_package_keeps_url_version_and_cache_dir():
     assert _load_eval("mt_bench").default_argos_package() == cache / "translate-vi_en-1_9"
 
 
-def test_only_vi_en_is_ready():
-    assert ready_pairs() == [("vi", "en")]
-    # en->vi is in the table but not ready until its measurements are approved (plan-pair-en-vi.md)
-    assert list(PAIRS) == [("vi", "en"), ("en", "vi")] and not PAIRS[("en", "vi")].ready
+def test_vi_en_and_en_vi_are_ready():
+    # en->vi is ready since its measurements were approved (stop 2, 2026-12-06, plan-pair-en-vi.md)
+    assert ready_pairs() == [("vi", "en"), ("en", "vi")]
+    assert list(PAIRS) == [("vi", "en"), ("en", "vi")] and PAIRS[("en", "vi")].ready
     assert set(LANGUAGES) == {"vi", "en"}
     assert SOURCE_SCRIPTS == ("latin",)  # Chinese / Japanese / Korean sources not supported
 
@@ -120,13 +120,13 @@ def test_unlisted_and_same_language_pairs_are_not_ready_and_say_why(french):
 
 def test_same_language_pair_is_never_offered(monkeypatch):
     monkeypatch.setitem(PAIRS, ("en", "en"), Pair("en", "en", ready=True))
-    assert ready_pairs() == [("vi", "en")]
+    assert ready_pairs() == [("vi", "en"), ("en", "vi")]
 
 
 def test_not_ready_pair_is_not_offered(french):
-    assert ready_pairs() == [("vi", "en")]
+    assert ready_pairs() == [("vi", "en"), ("en", "vi")]
     french(ready=True)
-    assert ready_pairs() == [("vi", "en"), ("vi", "fr")]
+    assert ready_pairs() == [("vi", "en"), ("en", "vi"), ("vi", "fr")]
 
 
 def test_asr_model_languages():
@@ -145,7 +145,8 @@ def test_asr_model_languages():
     ({"packages": {("vi", "en"): ArgosPackage("en", "vi", VI_EN_URL, 66)}}, "inconsistent"),
 ])
 def test_table_checks(broken, match):
-    langs = {**LANGUAGES, "zh": dataclasses.replace(LANGUAGES["en"], code="zh", script="han")}
+    # (the en row's model is small.en since stop 2: a copy of it needs a multilingual model)
+    langs = {**LANGUAGES, "zh": dataclasses.replace(LANGUAGES["en"], code="zh", script="han", asr_model="small")}
     langs.update(broken.get("languages", {}))
     with pytest.raises(ValueError, match=match):
         check_tables(langs, broken.get("pairs", PAIRS), broken.get("packages", ARGOS_PACKAGES))
@@ -230,16 +231,16 @@ def test_default_phowhisper_on_a_non_vietnamese_source_switches_with_a_warning(h
     h.start()
     h.say(utterance(15))
     ev = h.log.wait_for(lambda e: e.kind == RESULT)
-    assert ev.data["source_text"] == "text from small"
+    assert ev.data["source_text"] == "text from small.en"  # the en row's model since stop 2
     warn = h.log.wait_for(lambda e: e.kind == WARNING and e.data.get("model_language_fallback"))
-    assert "'phowhisper-small' cannot recognise 'en'" in warn.message and "'small'" in warn.message
-    assert (warn.data["model"], warn.data["fallback"]) == ("phowhisper-small", "small")
+    assert "'phowhisper-small' cannot recognise 'en'" in warn.message and "'small.en'" in warn.message
+    assert (warn.data["model"], warn.data["fallback"]) == ("phowhisper-small", "small.en")
     assert h.orch.selected_model == "phowhisper-small"  # the selection itself is not changed
     h.orch.stop()
     h.log.wait_state(STOPPED)
     with open(p, newline="", encoding="utf-8") as f:
         row = next(csv.DictReader(f))
-    assert row["asr_model"] == "small"  # the model that really ran
+    assert row["asr_model"] == "small.en"  # the model that really ran
 
 
 def test_explicit_incompatible_model_selection_is_refused(harness):
@@ -420,18 +421,18 @@ def test_cli_defaults_to_vi_en_and_the_pair_model():
     assert cli.parse_args(["--model", "small"]).model == "small"  # a compatible user choice is kept
 
 
-def test_cli_refuses_a_pair_that_is_not_ready(capsys):
+def test_cli_refuses_a_pair_that_is_not_ready(capsys, french):
+    # (en->vi is ready since stop 2: the not-ready pair is now vi->fr)
     with pytest.raises(SystemExit):
-        cli.parse_args(["--source", "en", "--target", "vi"])
-    assert "en->vi is not a ready language pair" in capsys.readouterr().err
+        cli.parse_args(["--source", "vi", "--target", "fr"])
+    assert "vi->fr is not a ready language pair" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         cli.parse_args(["--source", "en"])  # en->en
     assert "same language" in capsys.readouterr().err
 
 
 def test_cli_explicit_incompatible_model_is_an_error(monkeypatch, capsys):
-    monkeypatch.setitem(PAIRS, ("en", "vi"), Pair("en", "vi", ready=True))
-    assert cli.parse_args(["--source", "en", "--target", "vi"]).model == "small"  # default: the pair's model
+    assert cli.parse_args(["--source", "en", "--target", "vi"]).model == "small.en"  # default: the pair's model
     assert cli.parse_args(["--source", "en", "--target", "vi", "--model", "medium"]).model == "medium"
     with pytest.raises(SystemExit):
         cli.parse_args(["--source", "en", "--target", "vi", "--model", "phowhisper-small"])
@@ -489,7 +490,8 @@ def _window(orch=None):
 def test_pair_dropdown_lists_only_ready_pairs(qapp, french, monkeypatch):
     monkeypatch.setitem(PAIRS, ("en", "en"), Pair("en", "en", ready=True))
     w, _ = _window()
-    assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())] == ["Tiếng Việt → Tiếng Anh"]
+    assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())] == ["Tiếng Việt → Tiếng Anh",
+                                                                                "Tiếng Anh → Tiếng Việt"]
     assert "Tiếng Việt" in w.pair_combo.toolTip() and "dừng" in w.pair_combo.toolTip()
     w.shutdown()
 
@@ -501,9 +503,9 @@ def test_pair_dropdown_writes_the_pair_and_is_locked_while_starting_or_stopping(
 
     french(ready=True)
     w, orch = _window()
-    assert w.pair_combo.count() == 2 and w.pair_combo.currentText() == "Tiếng Việt → Tiếng Anh"
-    w.pair_combo.setCurrentIndex(1)
-    w.on_pair_activated(1)
+    assert w.pair_combo.count() == 3 and w.pair_combo.currentText() == "Tiếng Việt → Tiếng Anh"
+    w.pair_combo.setCurrentIndex(2)
+    w.on_pair_activated(2)
     assert (orch.settings.source_lang, orch.settings.target_lang) == ("vi", "fr")
     w.button.click()
     w.on_event(Event(STATUS, "Starting", data={"state": STARTING}))

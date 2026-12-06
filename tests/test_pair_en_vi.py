@@ -52,13 +52,29 @@ def _result_after(h, n, timeout=5.0):
 # ------------------------------------------------------------------ tables
 def test_en_vi_profile():
     prof = pair_profile("en", "vi")
-    assert prof.whisper_language == "en" and prof.asr_model in ("small", "small.en")
+    assert prof.ready and prof.whisper_language == "en" and prof.asr_model == "small.en"  # stop 2
     assert prof.restore is False and prof.junk_tokens is None  # Whisper writes casing; "ofc" is English
     assert prof.hallucinations.name == "hallucinations_en.txt" and prof.hallucinations.is_file()
     assert prof.glossary.name == "glossary_en_vi.tsv"
     assert [p.url.rsplit("/", 1)[1] for p in prof.argos_route] == ["translate-en_vi-1_9.argosmodel"]  # direct
     assert prof.tts_voice == "vi-VN-HoaiMyNeural"
+    # speech (stop 2): the macOS voice Linh; the cloud voice HoaiMy, if chosen, with way (d)
+    assert (prof.tts_engine, prof.macos_voice, prof.tts_policy, prof.tts_call_timeout_s, prof.tts_fallback) == (
+        "macos", "Linh", "hedge", 5.0, "macos")
     assert prof.mt_codes["nllb"] == ("eng_Latn", "vie_Latn") and prof.mt_codes["google"] == ("en", "vi")
+
+
+def test_pair_speech_settings_are_checked():
+    from audio_translator.languages import LANGUAGES
+
+    for field, value in (("tts_engine", "espeak"), ("tts_policy", "twice"), ("tts_fallback", "beep"),
+                         ("tts_call_timeout_s", 0.0)):
+        bad = dataclasses.replace(PAIRS[("vi", "en")], **{field: value})
+        with pytest.raises(ValueError, match="unknown speech setting"):
+            check_tables(pairs={**PAIRS, ("vi", "en"): bad})
+    no_voice = {**LANGUAGES, "vi": dataclasses.replace(LANGUAGES["vi"], macos_voice=None)}
+    with pytest.raises(ValueError, match="macOS voice but 'vi' has none"):
+        check_tables(languages=no_voice)
 
 
 def test_small_en_is_offered_for_english_only():
@@ -406,19 +422,14 @@ def qapp():
     return QApplication.instance() or QApplication([])
 
 
-@pytest.fixture
-def en_vi_ready(monkeypatch):
-    monkeypatch.setitem(PAIRS, ("en", "vi"), dataclasses.replace(PAIRS[("en", "vi")], ready=True))
-
-
-def _switch_window(result=True):
+def _switch_window(result=True, settings=None):
     from test_frontends import ModelOrch
 
     from audio_translator.gui import MainWindow
 
     class SwitchOrch(ModelOrch):
         def __init__(self):
-            super().__init__(Settings(), selected="phowhisper-small", downloaded=tuple(CATALOG))
+            super().__init__(settings or Settings(), selected="phowhisper-small", downloaded=tuple(CATALOG))
             self.switch_calls, self.result = [], result
 
         def switch_pair(self, source, target):
@@ -443,7 +454,7 @@ def _wait(qapp, cond, timeout=5.0):
         time.sleep(0.01)
 
 
-def test_gui_lists_both_pairs_and_the_models_of_the_source(qapp, en_vi_ready):
+def test_gui_lists_both_pairs_and_the_models_of_the_source(qapp):
     w, orch = _switch_window()
     assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())] == [
         "Tiếng Việt → Tiếng Anh", "Tiếng Anh → Tiếng Việt"]
@@ -455,7 +466,7 @@ def test_gui_lists_both_pairs_and_the_models_of_the_source(qapp, en_vi_ready):
     w.shutdown()
 
 
-def test_gui_switches_the_pair_while_running(qapp, en_vi_ready):
+def test_gui_switches_the_pair_while_running(qapp):
     from audio_translator.models import STATUS, STOPPING, Event
 
     w, orch = _switch_window()
@@ -483,7 +494,7 @@ def test_gui_switches_the_pair_while_running(qapp, en_vi_ready):
     w.shutdown()
 
 
-def test_gui_refused_switch_returns_to_the_running_pair(qapp, en_vi_ready):
+def test_gui_refused_switch_returns_to_the_running_pair(qapp):
     from audio_translator.models import STATUS, Event
 
     w, orch = _switch_window(result=False)
@@ -497,7 +508,7 @@ def test_gui_refused_switch_returns_to_the_running_pair(qapp, en_vi_ready):
     w.shutdown()
 
 
-def test_gui_failed_restart_unlocks_the_dropdown(qapp, en_vi_ready):
+def test_gui_failed_restart_unlocks_the_dropdown(qapp):
     from audio_translator.models import STATUS, Event
 
     w, orch = _switch_window()
@@ -548,3 +559,66 @@ def test_glossary_bench_measures_the_pair_it_is_given(tmp_path, monkeypatch):
     assert all(r["leaks"] in ("", "0") for r in rows)
     # nothing measurable: no crash on the BLEU signature
     assert gb.main(["--src", "en", "--tgt", "vi", "--backends", "", "--out", str(out)]) == 0
+
+
+# ------------------------------------------------------------ voice selector (stop 2)
+def _voice(w):
+    return w.voice_combo.currentData()
+
+
+def test_gui_voice_follows_the_pair_until_picked_and_is_locked_while_running(qapp):
+    from audio_translator.models import STATUS, Event
+
+    w, orch = _switch_window()
+    assert [w.voice_combo.itemText(i) for i in range(w.voice_combo.count())] == [
+        "Giọng máy tính (offline, nhanh)", "Giọng cloud (tự nhiên hơn, cần mạng)"]
+    assert _voice(w) == "edge"  # vi->en: Aria
+    w.pair_combo.setCurrentIndex(1)
+    w.on_pair_activated(1)
+    assert _voice(w) == "macos"  # en->vi: Linh
+    w.button.click()
+    assert orch.settings.tts_engine is None  # untouched: the pair's own
+    w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
+    assert not w.voice_combo.isEnabled()
+    w.on_event(Event(STATUS, "Stopped", data={"state": STOPPED}))
+    assert w.voice_combo.isEnabled()
+    w.shutdown()
+
+
+def test_gui_voice_pick_holds_for_every_pair(qapp):
+    w, orch = _switch_window()
+    w.pair_combo.setCurrentIndex(1)
+    w.on_pair_activated(1)
+    w.voice_combo.setCurrentIndex(1)
+    w._on_voice_activated(1)  # the cloud voice on en->vi: HoaiMy with way (d)
+    for index in (0, 1):
+        w.pair_combo.setCurrentIndex(index)
+        w.on_pair_activated(index)
+        assert _voice(w) == "edge"
+    w.button.click()
+    assert orch.settings.tts_engine == "edge"
+    w.shutdown()
+
+
+def test_gui_voice_starts_from_the_command_line(qapp):
+    w, orch = _switch_window(settings=Settings(tts_engine="macos"))
+    assert _voice(w) == "macos"  # vi->en, but --tts-engine macos
+    w.button.click()
+    assert orch.settings.tts_engine == "macos"
+    w.shutdown()
+
+
+def test_gui_says_when_a_macos_voice_is_missing(qapp):
+    from audio_translator.models import Event
+
+    w, _ = _switch_window()
+    w.on_event(Event(WARNING, "macOS has no 'Linh' voice for 'vi'; speaking with vi-VN-HoaiMyNeural …", data={
+        "tts_engine_unavailable": "macOS has no 'Linh' voice for 'vi'", "voice": "Linh",
+        "instead": "vi-VN-HoaiMyNeural", "tts_voice_missing": "Linh", "lang": "vi"}))
+    assert w.warn_banner.text() == ("Máy này không có giọng Linh của macOS: đang đọc bằng giọng cloud "
+                                    "vi-VN-HoaiMyNeural (cần mạng)")
+    w.on_event(Event(WARNING, "Backup voice unavailable: macOS has no 'Samantha' voice for 'en'; …", data={
+        "tts_fallback_unavailable": "macOS has no 'Samantha' voice for 'en'", "voice": "Samantha",
+        "tts_voice_missing": "Samantha", "lang": "en"}))
+    assert w.warn_banner.text() == "Máy này không có giọng Samantha của macOS: giọng cloud chạy không có giọng dự phòng"
+    w.shutdown()

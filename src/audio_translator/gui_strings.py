@@ -45,6 +45,10 @@ VI = {
     "model": "Model nhận dạng:",
     "translator": "Bộ dịch:",
     "noise": "Lọc nhiễu:",
+    "voice": "Giọng đọc:",
+    "voice_tip": ("Giọng đọc bản dịch. Ban đầu theo mặc định của cặp (Anh → Việt: giọng máy tính Linh; "
+                  "Việt → Anh: giọng cloud Aria, mất mạng thì giọng máy tính Samantha đọc thay). "
+                  "Đã chọn thì áp dụng cho mọi cặp. Có hiệu lực từ lần Bắt đầu tiếp theo."),
     "anti_stall": "Chống kẹt nhận dạng (thử nghiệm)",
     "anti_stall_tip": ("Giảm thời gian kẹt nhận dạng lâu nhất (khoảng 36 s xuống khoảng 7,5–8,3 s trong bench), "
                        "nhưng trong nhiễu rất nặng có thể mất vài câu. Có hiệu lực từ lần Bắt đầu tiếp theo."),
@@ -61,6 +65,8 @@ VI = {
     "model_language": "Model '{model}' không nhận dạng được {language}, phiên này dùng '{fallback}'",
     "mt_google": "Đang dịch bằng Google (cần mạng) vì {translator} chưa sẵn sàng",
     "glossary_problem": "File thuật ngữ có dòng lỗi, đã bỏ qua: {where}",
+    "voice_missing": "Máy này không có giọng {voice} của macOS: đang đọc bằng giọng cloud {instead} (cần mạng)",
+    "backup_missing": "Máy này không có giọng {voice} của macOS: giọng cloud chạy không có giọng dự phòng",
     # status line (model work shown while stopped, and start-up progress)
     "model_loading": "Đang tải model '{model}'…",
     "model_downloading": "Đang tải về model '{model}' ({size})…",
@@ -106,6 +112,8 @@ TRANSLATORS = [
 ]
 # Short names for messages ("… vì Argos chưa sẵn sàng").
 TRANSLATOR_SHORT = {"offline": "Argos", "nllb-600m": "NLLB-600M", "m2m100-418m": "M2M100-418M", "google": "Google"}
+# Speech dropdown: (Settings.tts_engine value, label); the pair's default until the user picks one.
+VOICES = [("macos", "Giọng máy tính (offline, nhanh)"), ("edge", "Giọng cloud (tự nhiên hơn, cần mạng)")]
 # Noise suppression dropdown: (Settings.ns_mode value, label).
 NOISE = [("off", "Tắt"), ("logmmse", "logMMSE (thử nghiệm)")]
 

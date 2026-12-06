@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import collections
 import gc
+import subprocess
 import threading
 import time
 
@@ -260,6 +261,12 @@ class Harness:
 
         s = settings or Settings()
         s.silence_ms = 300
+        # Speech as before the pair defaults (2026-12-06: vi->en hedge + cap 5 s + macOS backup): one
+        # request, no cap, no backup, unless the test sets them. The engine stays the pair's (an
+        # injected synthesizer reads either way).
+        for name, value in (("tts_policy", "off"), ("tts_call_timeout_s", 0.0), ("tts_fallback", "off")):
+            if getattr(s, name) is None:
+                setattr(s, name, value)
         s.device_watchdog_s = min(s.device_watchdog_s, 0.5)
         self.orch = Orchestrator(
             s, asr=self.asr, model_manager=model_manager, translator=self.translator, synthesizer=self.tts,
@@ -301,6 +308,24 @@ def _qt_garbage_on_the_main_thread(request):
     yield
     if "qapp" in request.fixturenames:
         gc.collect()
+
+
+@pytest.fixture(autouse=True)
+def _no_real_say(monkeypatch):
+    """The pairs' defaults use macOS voices (Linh, Samantha), checked with ``say -v ?``: no test runs
+    the real ``say``. Its voice list here holds both voices; reading text fails. A test that needs
+    ``say`` patches ``subprocess.run`` itself (tests/test_tts_retry.py: FakeSay)."""
+    real = subprocess.run
+
+    def run(cmd, *a, **k):
+        if not (isinstance(cmd, (list, tuple)) and cmd and cmd[0] == "say"):
+            return real(cmd, *a, **k)
+        if list(cmd[1:3]) == ["-v", "?"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout=("Linh (Tiếng Việt (Việt Nam)) vi_VN    # Xin chào!\n"
+                                                               "Samantha            en_US    # Hello!\n"), stderr="")
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="say is not run in tests")
+
+    monkeypatch.setattr(subprocess, "run", run)
 
 
 @pytest.fixture(autouse=True)
