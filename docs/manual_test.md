@@ -1,6 +1,8 @@
-# Kịch bản thử thật: Việt → Anh
+# Kịch bản thử thật: Việt → Anh và Anh → Việt
 
-Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong cả ba, gửi lại các file ở mục [Gửi lại](#gửi-lại).
+Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
+
+(i) và (j) chỉ làm được khi cặp Anh → Việt đã được đánh dấu sẵn sàng (sau điểm dừng 2 của `plan-pair-en-vi.md`); trước đó giao diện và CLI chưa cho chọn cặp này.
 
 > ⚠️ **Luôn đeo tai nghe.** Nếu loa Mac phát ra tiếng (của Meet hay của bất kỳ ứng dụng nào), micro sẽ thu lại và app sẽ dịch chính tiếng đó. Đây là vòng lặp âm thanh đã gặp trước đây (README mục 8). Trong kịch bản (b), điện thoại nghe cũng phải để xa Mac hoặc đeo tai nghe.
 
@@ -274,6 +276,70 @@ uv run audio-translator --cli --latency-log "$LOG"
    ```
 4. Ghi vào bảng kết quả số câu đúng chữ đầu ở mỗi lần chạy. Kỳ vọng: 600 ms đúng bằng hoặc nhiều hơn 300 ms. Đèn "câu dài" vẫn bật vàng ở khoảng 8 s như trước.
 
+## (i) Người nói tiếng Anh (Anh → Việt)
+
+Mục đích: người nói tiếng Anh vào micro, người bên kia nghe tiếng Việt. Kiểm tra nhận dạng tiếng Anh, tên riêng, các câu ngắn nói thật (không bị lọc nhầm là câu ma) và giọng tiếng Việt.
+
+```sh
+LOG=~/gr2_manual/latency_en_vi_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Ở ô cặp ngôn ngữ (cạnh nút Bắt đầu), chọn **Tiếng Anh → Tiếng Việt**. Mở **Cài đặt**: ô Model chỉ còn các model nghe được tiếng Anh (có `small.en`, không có `phowhisper-…`).
+2. Bấm **▶ Bắt đầu**. Lần đầu có thể thấy "Đang tải model nhận dạng…" vài giây.
+3. Đọc 6 câu, im khoảng 2 giây giữa các câu:
+   - "Hello everyone, my name is Tran Trung Nghia."
+   - "I am a student at HUST, in SoICT."
+   - "My supervisor is Mr. Tran Hai Anh."
+   - "The meeting starts at three thirty on Friday, December twelfth."
+   - "Our model reached ninety five percent accuracy on two thousand sentences."
+   - "I love the hustle and bustle of Hanoi." Câu này **không** được đổi thành tên trường.
+4. Ở vùng Bản dịch, dòng tiếng Việt phải có "Trần Trung Nghĩa", "Đại học Bách khoa Hà Nội", "Trường Công nghệ Thông tin và Truyền thông", "Trần Hải Anh". Không được thấy chữ "ZQX" (hay dạng giữ chỗ khác) ở đâu cả, kể cả trong giọng đọc.
+5. **Câu ngắn nói thật:** nói riêng từng câu, im 3 giây giữa các câu: "Thank you.", "Okay.", "Yes.", "No.", "Bye.", "Sorry?", "Really?", "Good morning." Mỗi câu phải được dịch và đọc ra. Câu nào bị bỏ thì ghi lại. File log ghi lý do ở cột `detail` (ví dụ `blacklist_short`).
+6. **Im lặng có tiếng ồn:** để quạt hoặc nhạc nhỏ trong 60 giây, không nói gì. Đếm số câu bị đọc ra (kỳ vọng 0).
+7. **Giọng đọc:** nghe hai file mẫu `results/voice_samples_vi/HoaiMy.mp3` và `NamMinh.mp3` (cùng một đoạn, có tên riêng và số). Ghi giọng nào dễ nghe hơn. App dùng HoaiMy: NamMinh lỗi 17/30 lần gọi khi đo (máy chủ không trả âm thanh), nên câu dịch hay bị mất. Muốn thử giọng nam trong app (sẽ thấy câu bị bỏ, đèn vàng "Không tạo được giọng đọc"):
+
+   ```sh
+   uv run audio-translator --tts-voice vi-VN-NamMinhNeural --latency-log "$LOG"
+   ```
+
+   Giọng chỉ được dùng cho cặp có đích là tiếng Việt; cặp Việt → Anh vẫn đọc bằng giọng tiếng Anh.
+
+   **Giọng macOS (đề xuất cho Anh → Việt, chờ duyệt):** làm lại bước 1–4 với giọng Linh của macOS, không gọi Edge. Ghi lại: Linh dễ nghe hơn hay kém HoaiMy, có câu nào bị mất không.
+
+   ```sh
+   uv run audio-translator --tts-engine macos --latency-log "$LOG"
+   ```
+
+   Thử thêm cách (d): HoaiMy là giọng chính, câu nào Edge không trả âm thanh thì Linh đọc thay. Nghe xem việc đổi giọng giữa các câu có khó chịu không. Nhật ký kỹ thuật và cột `detail` ghi "backup voice Linh (macOS)".
+
+   ```sh
+   uv run audio-translator --tts-policy hedge --tts-call-timeout 5 --tts-fallback macos --latency-log "$LOG"
+   ```
+8. Bản CLI của cùng phép thử: `uv run audio-translator --cli --source en --target vi --latency-log "$LOG"`.
+
+Sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
+
+## (j) Đổi cặp ngôn ngữ giữa cuộc gọi
+
+Mục đích: đổi Việt → Anh sang Anh → Việt (và ngược lại) **khi đang chạy**, trong cuộc gọi Meet thật.
+
+```sh
+LOG=~/gr2_manual/latency_switch_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Vào Meet như (b), Microphone = **BlackHole 2ch**, đeo tai nghe. Trong app chọn **Tiếng Việt → Tiếng Anh**, bấm **▶ Bắt đầu**, nói 2 câu tiếng Việt.
+2. Nói một câu tiếng Việt dài. **Trong lúc bản dịch tiếng Anh đang phát**, đổi ô cặp sang **Tiếng Anh → Tiếng Việt**. Kỳ vọng:
+   - câu tiếng Anh đang phát **dừng ngay**, phần còn lại không phát nữa;
+   - ô cặp và nút Dừng bị khóa (xám) cho tới khi đổi xong;
+   - lần đổi đầu tiên: dòng trạng thái "Đang tải model nhận dạng…", đèn xám, rồi đèn xanh;
+   - vùng Bản dịch có một dòng ngăn "— Anh → Việt —" dưới các câu cũ.
+3. Nói 2 câu tiếng Anh: điện thoại phải nghe tiếng Việt.
+4. Đổi lại **Tiếng Việt → Tiếng Anh** rồi đổi tiếp qua lại thêm 2 lần, mỗi lần nói một câu. Từ lần thứ hai trở đi, việc đổi phải nhanh (không còn "Đang tải model…", vì model đã nằm trong RAM).
+5. **Rút thiết bị khi đổi:** nếu micro là tai nghe USB hoặc Bluetooth, rút (tắt) nó ra rồi đổi cặp. App phải báo đỏ, về trạng thái Đã dừng, ô cặp dùng được. Cắm lại, bấm **▶ Bắt đầu**: chạy lại bình thường với cặp đang chọn.
+6. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`: mỗi lần đổi là một phiên mới, cột `pair` của file CSV ghi `vi-en` hoặc `en-vi` đúng theo phiên.
+
 ---
 
 ## Bảng kết quả (chép thành `~/gr2_manual/ket_qua.md` và điền)
@@ -336,6 +402,27 @@ Nguồn nhiễu ở (c): <...>
 | Nó liên quan… | | | | |
 | Vì vậy chúng ta… | | | | |
 
+## (i) Anh → Việt
+| # | Câu đã nói | EN app nhận | VI nghe được | Đúng nghĩa? | Tên riêng đúng? | Ghi chú |
+|---|---|---|---|---|---|---|
+| 1 | Hello everyone, my name is Tran Trung Nghia. | | | | | |
+| … | | | | | | |
+- Câu ngắn (Thank you., Okay., Yes., No., Bye., Sorry?, Really?, Good morning.): bị bỏ = <câu nào, lý do trong `detail`>
+- 60 giây im lặng có ồn: số câu bị đọc ra = <n>; nội dung: <...>
+- Giọng: HoaiMy / NamMinh, giọng nào dễ nghe hơn: <...>
+- Giọng macOS Linh (`--tts-engine macos`) so với HoaiMy: <...>; câu bị mất: <n>
+- Cách (d), HoaiMy + Linh dự phòng: số câu Linh đọc thay = <n>; đổi giọng giữa các câu có khó chịu không: <...>
+
+## (j) Đổi cặp
+| Bước | Kỳ vọng | Thực tế | Đúng? |
+|---|---|---|---|
+| 2. Đổi khi đang phát | câu đang phát dừng ngay; ô cặp khóa; dòng ngăn | | |
+| 2. Lần đổi đầu | "Đang tải model…", đèn xám rồi xanh | | |
+| 3. Câu tiếng Anh | điện thoại nghe tiếng Việt | | |
+| 4. Đổi qua lại | nhanh, không tải lại model | | |
+| 5. Rút thiết bị | báo đỏ, Đã dừng, chạy lại được | | |
+| 6. `latency_report` / cột `pair` | mỗi phiên đúng cặp | | |
+
 ## Nhận xét chung
 - Câu bị lặp hai lần (vòng lặp âm thanh)? <có/không>
 - Cảm nhận độ trễ khi gọi: <...>
@@ -351,7 +438,8 @@ Nguồn nhiễu ở (c): <...>
 5. `~/gr2_manual/latency_cap_<ngày_giờ>.csv` (nếu làm (e))
 6. `~/gr2_manual/latency_compact_<ngày_giờ>.csv` (kịch bản (f)); `latency_antistall_gui_<ngày_giờ>.csv` nếu làm phần ô chống kẹt của (e)
 7. `~/gr2_manual/latency_preroll600_<ngày_giờ>.csv` và `latency_preroll300_<ngày_giờ>.csv` (kịch bản (h))
-8. `~/gr2_manual/ket_qua.md` (bảng đã điền)
+8. `~/gr2_manual/latency_en_vi_<ngày_giờ>.csv` (kịch bản (i)) và `latency_switch_<ngày_giờ>.csv` (kịch bản (j))
+9. `~/gr2_manual/ket_qua.md` (bảng đã điền)
 
 `ls -lt ~/gr2_manual/` liệt kê các file, mới nhất ở trên.
 
