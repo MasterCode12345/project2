@@ -34,10 +34,14 @@ def make(gated=(), fail=(), downloaded=("small", "medium"), cap=2):
     return m, f, ch
 
 
-def test_catalog_is_multilingual_hub_models_then_local_vietnamese_models():
-    assert list(CATALOG) == ["tiny", "base", "small", "medium", "large-v3-turbo", "large-v3",
+def test_catalog_is_hub_models_then_local_vietnamese_models():
+    assert list(CATALOG) == ["tiny", "base", "small", "small.en", "medium", "large-v3-turbo", "large-v3",
                              "phowhisper-small", "phowhisper-medium"]
-    assert not any(n.endswith(".en") or n.startswith("distil") for n in CATALOG)
+    assert not any(n.startswith("distil") for n in CATALOG)
+    # the one English-only model is offered for an English source only (the pair guard reads this)
+    from audio_translator.languages import ASR_MODEL_LANGUAGES
+    assert [n for n in CATALOG if n.endswith(".en")] == ["small.en"]
+    assert ASR_MODEL_LANGUAGES["small.en"] == ("en",)
 
 
 def test_status_reports_download_state_and_size():

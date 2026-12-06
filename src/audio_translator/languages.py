@@ -83,10 +83,12 @@ LANGUAGES: dict[str, Language] = {
                  mt={"argos": "vi", "google": "vi", "nllb": "vie_Latn", "m2m100": "vi", "madlad": "<2vi>"},
                  asr_fallback="small", restore=True,
                  hallucinations="hallucinations_vi.txt", junk_tokens="junk_tokens_vi.txt"),
-        # English is only a target so far: no list measured for it as a source.
+        # English as a source (plan-pair-en-vi.md): Whisper writes casing and punctuation itself, so no
+        # restorer; no junk list ("ofc" is an English word); its own ghost-sentence list.
         Language("en", "English", whisper="en", asr_model="small",
                  edge_voice="en-US-AriaNeural", fleurs="en_us", normalizer="en", bleu_tokenize="13a",
-                 mt={"argos": "en", "google": "en", "nllb": "eng_Latn", "m2m100": "en", "madlad": "<2en>"}),
+                 mt={"argos": "en", "google": "en", "nllb": "eng_Latn", "m2m100": "en", "madlad": "<2en>"},
+                 hallucinations="hallucinations_en.txt"),
     )
 }
 
@@ -95,6 +97,7 @@ LANGUAGES: dict[str, Language] = {
 ASR_MODEL_LANGUAGES: dict[str, tuple[str, ...]] = {
     "phowhisper-small": ("vi",),
     "phowhisper-medium": ("vi",),
+    "small.en": ("en",),  # Whisper's English-only model
 }
 
 
@@ -116,6 +119,7 @@ class ArgosPackage:
 # English with two packages (translate.plan_route + PivotTranslator).
 ARGOS_PACKAGES: dict[tuple[str, str], ArgosPackage] = {
     ("vi", "en"): ArgosPackage("vi", "en", "https://argos-net.com/v1/translate-vi_en-1_9.argosmodel", 66),
+    ("en", "vi"): ArgosPackage("en", "vi", "https://argos-net.com/v1/translate-en_vi-1_9.argosmodel", 68),
 }
 
 
@@ -128,12 +132,17 @@ class Pair:
     tts_voice: str | None = None  # None = LANGUAGES[target].edge_voice
     evidence: tuple[str, ...] = ()  # results files that justify ``ready``
     note: str = ""  # why it is not ready
+    glossary_placeholder: str | None = None  # placeholder form for this pair; None = Settings.glossary_placeholder
 
 
 PAIRS: dict[tuple[str, str], Pair] = {
     ("vi", "en"): Pair("vi", "en", ready=True, glossary="glossary_vi_en.tsv",
                        evidence=("results/asr_fleurs_demand.csv", "results/mt_vi_en.csv",
                                  "results/mt_glossary_vi_en.csv")),
+    # English speaker -> Vietnamese listeners. Not ready until the measurements of plan-pair-en-vi.md §9
+    # are approved: the orchestrator runs it (benches), the GUI and the CLI do not offer it.
+    ("en", "vi"): Pair("en", "vi", ready=False, glossary="glossary_en_vi.tsv",
+                       note="being measured (plan-pair-en-vi.md); not offered until approved"),
 }
 
 
@@ -155,6 +164,7 @@ class PairProfile:
     argos_route: tuple[ArgosPackage, ...]  # 1 package = direct, 2 = through English, () = none (Google)
     mt_codes: Mapping[str, tuple[str, str]]  # backend -> (source code, target code)
     tts_voice: str
+    glossary_placeholder: str | None = None  # the pair's placeholder form; None = Settings.glossary_placeholder
 
     @property
     def key(self) -> str:
@@ -206,6 +216,7 @@ def pair_profile(source: str, target: str) -> PairProfile:
         glossary=glossary, argos_route=_argos_route(source, target),
         mt_codes={b: (src.mt[b], tgt.mt[b]) for b in src.mt if b in tgt.mt},
         tts_voice=(pair.tts_voice if pair is not None and pair.tts_voice else tgt.edge_voice),
+        glossary_placeholder=pair.glossary_placeholder if pair is not None else None,
     )
 
 
@@ -240,6 +251,11 @@ def check_tables(languages: Mapping[str, Language] | None = None, pairs: Mapping
             raise ValueError(f"PAIRS: {s}→{t}: missing glossary file {pair.glossary}")
         if pair.tts_voice is not None and not pair.tts_voice.lower().startswith(t + "-"):
             raise ValueError(f"PAIRS: {s}→{t}: voice {pair.tts_voice} does not speak '{t}'")
+        if pair.glossary_placeholder is not None:
+            from .glossary import FORMS, INLINE
+
+            if pair.glossary_placeholder not in (*FORMS, INLINE):
+                raise ValueError(f"PAIRS: {s}→{t}: unknown glossary placeholder form '{pair.glossary_placeholder}'")
     for (s, t), pkg in packages.items():
         if (pkg.source, pkg.target) != (s, t) or s not in languages or t not in languages:
             raise ValueError(f"ARGOS_PACKAGES[{s!r}, {t!r}] is inconsistent ({pkg.source}→{pkg.target})")

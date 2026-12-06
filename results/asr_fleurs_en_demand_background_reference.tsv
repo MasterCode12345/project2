@@ -1,0 +1,101 @@
+model	clip	noise_file	start_s	end_s	reference
+medium	0	DKITCHEN.wav	241.46	257.60	
+medium	1	DLIVING.wav	184.43	194.89	
+medium	2	DWASHING.wav	146.98	159.42	
+medium	3	NFIELD.wav	78.05	88.75	Thanks for watching!
+medium	4	NPARK.wav	89.20	99.42	
+medium	5	NRIVER.wav	11.77	24.57	. . .
+medium	6	OHALLWAY.wav	21.31	38.15	. . . .
+medium	7	OMEETING.wav	4.77	16.19	I would dress with flip-flops even if it rains now because I want to feel like it's summer in any way possible, even under the rain.
+medium	8	OOFFICE.wav	50.20	63.78	
+medium	9	PCAFETER.wav	231.28	246.90	
+medium	10	PRESTO.wav	189.59	197.65	
+medium	11	PSTATION.wav	261.49	275.01	
+medium	12	SPSQUARE.wav	146.49	155.63	
+medium	13	STRAFFIC.wav	174.56	186.82	Thanks for watching!
+medium	14	TBUS.wav	282.24	291.50	
+medium	15	TCAR.wav	208.11	222.83	
+medium	16	TMETRO.wav	182.62	193.79	Thank you for watching!
+medium	17	DKITCHEN.wav	155.77	169.23	
+medium	18	DLIVING.wav	158.96	175.06	
+medium	19	DWASHING.wav	270.80	281.20	
+medium	20	NFIELD.wav	80.44	90.42	Thanks for watching!
+medium	21	NPARK.wav	228.69	248.39	
+medium	22	NRIVER.wav	192.07	205.77	. . .
+medium	23	OHALLWAY.wav	0.76	24.66	. . . .
+medium	24	OMEETING.wav	111.36	128.84	and the microphone spacing is 2.5 centimeters. It's a staggered grid. One inch. Yeah. Slightly less than one inch between microphones. One inch is 2.5.
+medium	25	OOFFICE.wav	250.21	258.39	
+medium	26	PCAFETER.wav	160.47	170.99	
+medium	27	PRESTO.wav	9.73	20.01	
+medium	28	PSTATION.wav	219.36	232.58	
+medium	29	SPSQUARE.wav	208.51	222.75	
+medium	30	STRAFFIC.wav	245.92	255.44	
+medium	31	TBUS.wav	51.09	60.23	
+medium	32	TCAR.wav	25.32	41.76	
+medium	33	TMETRO.wav	249.77	260.41	
+medium	34	DKITCHEN.wav	6.35	19.09	You
+medium	35	DLIVING.wav	151.84	171.42	
+medium	36	DWASHING.wav	23.34	33.08	
+medium	37	NFIELD.wav	86.23	98.53	Thanks for watching please subscribe and hit that like button....
+medium	38	NPARK.wav	137.21	151.99	
+medium	39	NRIVER.wav	121.98	133.40	Thanks for watching!
+medium	40	OHALLWAY.wav	117.38	126.28	
+medium	41	OMEETING.wav	8.14	20.82	because I want to feel like it's somewhere in any way possible, even under the brain.
+medium	42	OOFFICE.wav	1.54	13.08	
+medium	43	PCAFETER.wav	35.43	50.33	
+medium	44	PRESTO.wav	2.39	13.37	
+medium	45	PSTATION.wav	194.74	204.36	
+medium	46	SPSQUARE.wav	149.26	165.30	
+medium	47	STRAFFIC.wav	184.71	199.31	
+medium	48	TBUS.wav	73.40	88.12	
+medium	49	TCAR.wav	174.94	190.66	
+medium	50	TMETRO.wav	220.75	231.83	Thanks for watching!
+medium	51	DKITCHEN.wav	104.69	131.83	I'm going to try to make it a little bit more
+medium	52	DLIVING.wav	129.06	149.06	
+medium	53	DWASHING.wav	290.05	299.19	Thanks for watching!
+medium	54	NFIELD.wav	229.31	244.45	
+medium	55	NPARK.wav	286.00	294.42	
+medium	56	NRIVER.wav	110.36	119.58	Thanks for watching!
+medium	57	OHALLWAY.wav	198.58	208.92	
+medium	58	OMEETING.wav	263.03	286.19	during cooking. I've done one recording in one of the offices while people are supposedly working. And one in the hallway during close to coffee break time, so that there's lots of people walking past. And now I'm recording an office.
+medium	59	OOFFICE.wav	182.40	201.98	
+medium	60	PCAFETER.wav	237.66	254.84	
+medium	61	PRESTO.wav	195.37	211.59	
+medium	62	PSTATION.wav	200.69	215.63	
+medium	63	SPSQUARE.wav	111.35	125.05	
+medium	64	STRAFFIC.wav	249.09	264.47	
+medium	65	TBUS.wav	39.10	49.68	Thanks for watching!
+medium	66	TCAR.wav	166.85	178.63	You
+medium	67	TMETRO.wav	207.91	219.75	Station Saint-Anne, access Interhistorique, Lénice, Hôtel Dieu, Place Hauche
+medium	68	DKITCHEN.wav	243.84	255.44	. . .
+medium	69	DLIVING.wav	152.08	162.60	
+medium	70	DWASHING.wav	109.08	118.52	
+medium	71	NFIELD.wav	87.95	104.47	
+medium	72	NPARK.wav	122.36	133.06	
+medium	73	NRIVER.wav	139.80	152.06	
+medium	74	OHALLWAY.wav	201.95	221.01	
+medium	75	OMEETING.wav	254.68	268.36	home, which includes, for example, inside the bathroom while the washer is running, inside the kitchen while you're cooking. I've done one.
+medium	76	OOFFICE.wav	20.81	35.47	
+medium	77	PCAFETER.wav	271.57	280.83	
+medium	78	PRESTO.wav	153.31	164.79	
+medium	79	PSTATION.wav	102.46	116.10	
+medium	80	SPSQUARE.wav	193.66	205.80	
+medium	81	STRAFFIC.wav	158.14	181.44	
+medium	82	TBUS.wav	73.38	85.16	Thank you for watching!
+medium	83	TCAR.wav	90.65	109.03	You
+medium	84	TMETRO.wav	203.24	220.78	Station Saint Anne, access Centre Historique, L'Innis, Hôtel Dieu, Place Hauch
+medium	85	DKITCHEN.wav	172.79	182.05	
+medium	86	DLIVING.wav	144.60	157.94	
+medium	87	DWASHING.wav	98.12	107.74	
+medium	88	NFIELD.wav	219.70	230.88	
+medium	89	NPARK.wav	111.63	126.59	
+medium	90	NRIVER.wav	93.76	108.06	. . . .
+medium	91	OHALLWAY.wav	258.95	268.09	
+medium	92	OMEETING.wav	75.31	89.97	The structure itself will then, of course, play a significant role in the occlusion between microphones, etc. I have heard of people building spherical microphone arrays, but...
+medium	93	OOFFICE.wav	65.43	77.39	
+medium	94	PCAFETER.wav	205.07	217.93	
+medium	95	PRESTO.wav	178.18	192.26	
+medium	96	PSTATION.wav	13.88	27.94	
+medium	97	SPSQUARE.wav	24.29	35.17	
+medium	98	STRAFFIC.wav	109.11	119.81	Thanks for watching!
+medium	99	TBUS.wav	240.99	251.57	

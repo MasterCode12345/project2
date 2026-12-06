@@ -151,4 +151,5 @@ def test_asr_bench_asr_threads_option():
     assert ab.build_parser().parse_args(["--asr-threads", "6"]).asr_threads == 6
     with pytest.raises(SystemExit):
         ab.build_parser().parse_args(["--asr-threads", "x"])
-    assert ab.COLUMNS[-1] == "asr_threads"
+    # asr_threads was appended after the older columns; the English scoring columns came after it
+    assert ab.COLUMNS[-4:] == ["asr_threads", "language", "wer_wn", "cer_wn"]

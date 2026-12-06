@@ -18,6 +18,8 @@ or, only when there is none, a pivot through English.
 
 from __future__ import annotations
 
+import copy
+
 import json
 import re
 import shutil
@@ -327,6 +329,18 @@ class CT2MultilingualTranslator:
             sp = self._spm_factory(str(self.model_dir / SPM_FILE))
             self._model = self._ct2_factory(str(self.model_dir))
             self._sp = sp
+
+    def for_pair(self, source: str, target: str) -> "CT2MultilingualTranslator":
+        """The same loaded model translating ``source``→``target`` (loads it first if needed): a
+        language-pair switch costs no reload of ~1 GB (the view shares the model and the tokenizer)."""
+        if not self.supports_family(self.family, source, target):
+            raise ValueError(f"{self.name} has no language code for {source}→{target} in languages.py")
+        self.load()
+        view = copy.copy(self)  # shares _model, _sp and _lock
+        view.source, view.target = source, target
+        view._src_tok = _lang_token(self.family, source)
+        view._tgt_tok = _lang_token(self.family, target)
+        return view
 
     def translate(self, text: str) -> str:
         sentences = split_sentences(text)

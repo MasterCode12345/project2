@@ -1,0 +1,13 @@
+# Glossary of proper names, English -> Vietnamese (people, schools, organisations only).
+# The vi->en glossary reversed (one Vietnamese name per English name), plus the abbreviations HUST and
+# SoICT (short_ok: one word each; matched as whole words only). plan-pair-en-vi.md §4.
+# One entry per line: English term <TAB> Vietnamese [<TAB> flags]. Lines starting with # are comments.
+# "Vietnam National University, Hanoi" has a comma, which a term cannot hold: the entry is the first
+# three words; ", Hanoi" is left to MT.
+Hanoi University of Science and Technology	Đại học Bách khoa Hà Nội
+School of Information and Communication Technology	Trường Công nghệ Thông tin và Truyền thông
+Vietnam National University	Đại học Quốc gia
+Tran Hai Anh	Trần Hải Anh
+Tran Trung Nghia	Trần Trung Nghĩa
+HUST	Đại học Bách khoa Hà Nội	short_ok
+SoICT	Trường Công nghệ Thông tin và Truyền thông	short_ok

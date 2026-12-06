@@ -84,12 +84,12 @@ def health_counts(rows: list[dict]) -> list[tuple[str, int, int, str]]:
     return out
 
 
-def anti_stall_by_session(rows: list[dict]) -> list[tuple[str, str]]:
+def anti_stall_by_session(rows: list[dict], column: str = "asr_anti_stall") -> list[tuple[str, str]]:
     """(session, asr_anti_stall) in session order, e.g. ("2", "c4b"); "file#id" over several files;
-    [] for logs written before the column existed."""
+    [] for logs written before the column existed. ``column="pair"``: the language pair per session."""
     seen: dict[tuple[str, str], str] = {}
     for r in rows:
-        seen.setdefault((r["_file"], r.get("session_id", "")), r.get("asr_anti_stall", "") or "?")
+        seen.setdefault((r["_file"], r.get("session_id", "")), r.get(column, "") or "?")
     if all(v == "?" for v in seen.values()):
         return []
     files = {f for f, _ in seen}
@@ -115,6 +115,9 @@ def report(rows: list[dict], markdown: bool = False) -> str:
     anti = anti_stall_by_session(rows)
     if anti:
         lines.append("anti-stall per session: " + ", ".join(f"{s}={a}" for s, a in anti))
+    pairs = anti_stall_by_session(rows, "pair")
+    if len({p for _s, p in pairs}) > 1:  # a pair switch (feat/pair-en-vi): which session ran which pair
+        lines.append("pair per session: " + ", ".join(f"{s}={p}" for s, p in pairs))
     words = [int(r["n_words_vi"]) for r in rows if r.get("status") == PLAYED and r.get("n_words_vi")]
     if words:
         lines.append(f"words per played segment (vi): mean {np.mean(words):.1f}, max {max(words)}")

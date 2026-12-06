@@ -43,7 +43,15 @@ printed. A failed call (Google
 blocked…) counts in ``n_failed`` and that sentence is left out of the scores of
 that row only; ``n_sents`` is the number scored. ``src_wer`` is the WER of the
 translator's input against the normalised source. Latency times each
-``translate`` call (perf_counter) after one untimed warm-up call per backend.
+``translate`` call (perf_counter) after one untimed warm-up call per backend:
+``mean``/``p50``/``p95_latency_ms``. ``asr_seg`` filters with the pair's lists
+(``languages.pair_profile(src, tgt)``: ghost sentences and junk tokens of the
+source language), as a session of that pair; Argos defaults to the pair's
+package in the app's cache.
+
+    uv run --group eval python eval/mt_bench.py --src en --tgt vi \\
+        --fleurs-src-dir ~/data/fleurs_en --fleurs-tgt-tsv ~/data/fleurs_vi/test.tsv \\
+        --asr-models small --asr-cache results/mt_asr_cache_en.tsv --out results/mt_en_vi.csv
 
     uv run --group eval python eval/mt_bench.py --src vi --tgt en \\
         --fleurs-src-dir ~/data/fleurs_vi --fleurs-tgt-tsv ~/data/fleurs_en/test.tsv \\
@@ -71,12 +79,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import denoise_bench as db  # noqa: E402
 
-from audio_translator.languages import LANGUAGES, get_language, mt_code, normalize  # noqa: E402
+from audio_translator.languages import ARGOS_PACKAGES, LANGUAGES, get_language, mt_code, normalize  # noqa: E402
 from audio_translator.translate import PivotTranslator, plan_route  # noqa: E402
 
 COLUMNS = ["corpus", "src_lang", "tgt_lang", "backend", "condition", "asr_model", "restore", "n_sents",
            "src_wer", "bleu", "chrf", "bleu_lc", "chrf_lc", "n_inputs", "mean_words", "mean_latency_ms",
-           "p95_latency_ms", "restore_mean_ms", "restore_p95_ms", "n_failed"]
+           "p95_latency_ms", "restore_mean_ms", "restore_p95_ms", "n_failed", "p50_latency_ms"]
 SAMPLE_COLUMNS = ["corpus", "id", "backend", "condition", "asr_model", "restore", "source", "input", "hypothesis",
                   "reference"]
 CONDITIONS = ("text", "text_norm", "asr", "asr_seg")
@@ -300,6 +308,10 @@ def _latency(secs: list[float]) -> tuple[str, str]:
     return f"{a.mean():.0f}", f"{np.percentile(a, 95):.0f}"
 
 
+def _p50(secs: list[float]) -> str:
+    return f"{np.percentile(np.array(secs) * 1000, 50):.0f}" if secs else ""
+
+
 # ---------------------------------------------------------------------- bench
 def restore_inputs(restorer: Callable[[str, str], str], segments: list[list[str]], lang: str,
                    clock: Callable[[], float] = time.perf_counter) -> tuple[list[list[str]], list[float]]:
@@ -394,7 +406,8 @@ def run(corpora: list[Corpus], src: str, tgt: str, backends: list[Backend], cond
                       **{k: f"{scores[k]:.2f}" if scores else "" for k in ("bleu", "chrf", "bleu_lc", "chrf_lc")},
                       "n_inputs": len(inputs), "mean_words": f"{words:.1f}",
                       "mean_latency_ms": mean_ms, "p95_latency_ms": p95_ms,
-                      "restore_mean_ms": r_mean, "restore_p95_ms": r_p95, "n_failed": failed})
+                      "restore_mean_ms": r_mean, "restore_p95_ms": r_p95, "n_failed": failed,
+                      "p50_latency_ms": _p50(secs)})
                 for p, segs, h in zip(c.pairs, segments, hyps):
                     if p.id in sample_ids.get(c.name, ()):
                         emit_sample({"corpus": c.name, "id": p.id, "backend": label, "condition": cond,
@@ -458,15 +471,17 @@ def seg_model_key(model: str, app) -> str:
     return f"{model}+seg({vad},{app.silence_ms}ms{',filter' if app.asr_filter else ''})"
 
 
-def whisper_recognizer(language: str, beam_size: int, segmented=None):
+def whisper_recognizer(language: str, beam_size: int, segmented=None, profile=None):
     """Whole-recording transcript (no VAD, no filter), or with ``segmented=Settings`` the app's VAD +
-    Segmenter + ASR filter, one transcript per segment joined with SEG_SEP (empty segments dropped)."""
+    Segmenter + ASR filter, one transcript per segment joined with SEG_SEP (empty segments dropped).
+    ``profile`` (``languages.pair_profile``) gives the filter the source language's lists, as a
+    session of that pair; None = the Vietnamese lists."""
     def make(model: str) -> Callable[[Pair], str]:
         from audio_translator.asr import WhisperASR, filter_from_settings
         from audio_translator.segmenter import vad_from_settings
 
         asr = WhisperASR(model, language=language, beam_size=beam_size,
-                         segment_filter=filter_from_settings(segmented) if segmented is not None else None)
+                         segment_filter=filter_from_settings(segmented, profile) if segmented is not None else None)
         asr.load()
 
         def recognize(pair: Pair) -> str:
@@ -672,7 +687,9 @@ def main(argv: list[str] | None = None) -> int:
         backends = []
         for b in wanted:
             if b == "argos":
-                pkgs = [p.expanduser() for p in (args.argos_package or [default_argos_package()])]
+                default = [default_argos_package(args.src, args.tgt)] if (args.src, args.tgt) in ARGOS_PACKAGES \
+                    else [default_argos_package()]
+                pkgs = [p.expanduser() for p in (args.argos_package or default)]
                 log(f"argos packages: {[str(p) for p in pkgs if p.is_dir()] or 'none installed'}")
                 backends.append(argos_backend(pkgs))
             elif b in MT_MODELS:
@@ -686,8 +703,11 @@ def main(argv: list[str] | None = None) -> int:
 
         app = Settings(**({"vad_backend": args.seg_vad} if args.seg_vad else {}),
                        **({"asr_filter": args.seg_filter == "on"} if args.seg_filter else {}))
+        from audio_translator.languages import pair_profile
+
         recognizers = {False: whisper_recognizer(src_lang.whisper, args.beam_size),
-                       True: whisper_recognizer(src_lang.whisper, args.beam_size, segmented=app)}
+                       True: whisper_recognizer(src_lang.whisper, args.beam_size, segmented=app,
+                                                profile=pair_profile(args.src, args.tgt))}
         cache = AsrCache(args.asr_cache)
 
         def make_recognizer(model: str, segmented: bool):

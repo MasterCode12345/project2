@@ -1,4 +1,4 @@
-"""Collect what Whisper "hears" in noise-only audio, to curate hallucinations_vi.txt.
+"""Collect what Whisper "hears" in noise-only audio, to curate hallucinations_<language>.txt.
 
 The noise must be *disjoint* from what the benches measure on, or the
 blacklist would be tuned on the test set. Sources used here:
@@ -17,7 +17,11 @@ and every Whisper segment is printed with its count, model and confidence::
 
 Phrases that recur and are clearly not speech (channel outros, greetings to
 viewers…) are then copied by hand into ``src/audio_translator/hallucinations_vi.txt``
-with their source.
+with their source. ``--language en`` decodes as English, for ``hallucinations_en.txt``
+(plan-pair-en-vi.md §2.3)::
+
+    uv run --group eval python scripts/collect_hallucinations.py --musan-dir ~/data/musan --language en \\
+        --models small,small.en --out results/hallucination_candidates_en.tsv
 """
 
 from __future__ import annotations
@@ -95,7 +99,8 @@ def collect(files: list[Path], asrs: dict, make_vad, *, seed: int = 0, log=print
         log(f"[{i + 1}/{len(files)}] {path.parent.name}/{path.name}")
     rows = [{"model": m, "count": st["count"], "n_files": len(st["files"]), "words": len(k.split()),
              "normalised": k, "example": st["text"], "no_speech_prob": f"{np.mean(st['nsp']):.2f}",
-             "avg_logprob": f"{np.mean(st['lp']):.2f}", "compression_ratio": f"{np.mean(st['cr']):.2f}"}
+             "avg_logprob": f"{np.mean(st['lp']):.2f}", "compression_ratio": f"{np.mean(st['cr']):.2f}",
+             "no_speech_min": f"{np.min(st['nsp']):.2f}", "no_speech_max": f"{np.max(st['nsp']):.2f}"}
             for (m, k), st in stats.items()]
     rows.sort(key=lambda r: (-r["count"], r["model"], r["normalised"]))
     return rows
@@ -110,13 +115,14 @@ def _utterances(seg, clip: np.ndarray):
 
 
 COLUMNS = ["model", "count", "n_files", "words", "normalised", "example", "no_speech_prob", "avg_logprob",
-           "compression_ratio"]
+           "compression_ratio", "no_speech_min", "no_speech_max"]  # no_speech_prob: the mean
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="List Whisper output on noise disjoint from the bench noise.")
     p.add_argument("--musan-dir", type=Path, required=True, help="MUSAN root (contains noise/ and music/)")
     p.add_argument("--models", default="small,phowhisper-small")
+    p.add_argument("--language", default="vi", help="Whisper language of the decode (default vi)")
     p.add_argument("--exclude-files", type=int, default=20, help="bench --noise-files to exclude (default 20)")
     p.add_argument("--exclude-seed", type=int, default=0, help="bench --seed to exclude (default 0)")
     p.add_argument("--max-files", type=int, default=200, help="noise/music files to use (0 = all; default 200)")
@@ -135,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
 
     asrs = {}
     for m in (x.strip() for x in args.models.split(",") if x.strip()):
-        asrs[m] = WhisperASR(m, language="vi")
+        asrs[m] = WhisperASR(m, language=args.language)
         asrs[m].load()
     rows = collect(files, asrs, lambda: webrtc_vad(args.vad_aggressiveness),
                    log=lambda s: print(s, flush=True))

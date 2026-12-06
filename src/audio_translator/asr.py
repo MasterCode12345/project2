@@ -155,17 +155,40 @@ def collapse_repeats(text: str, max_unit: int = 8) -> str:
     return " ".join(out) if len(out) < len(words) else text
 
 
-def load_blacklist(path: Path = BLACKLIST_PATH) -> tuple[str, ...]:
-    """Phrases, one per line (``phrase<TAB># source``); ``#`` lines are comments."""
-    phrases = []
+_NO_SPEECH_RULE = re.compile(r"no_speech>=([0-9]*\.?[0-9]+)")
+
+
+def parse_blacklist(path: Path = BLACKLIST_PATH) -> tuple[tuple[str, ...], tuple[tuple[str, float], ...]]:
+    """(phrases, short rules) of a ghost-sentence file; ``#`` starts a comment.
+
+    * ``phrase<TAB># source``: a phrase of >= 4 words, dropped wherever it appears in a segment
+      (whole words): video-channel formulas nobody says in a call.
+    * ``phrase<TAB>no_speech>=0.NN<TAB># source``: a short phrase people really say ("thank you"):
+      dropped only when it is the **whole** segment **and** Whisper's ``no_speech_prob`` is at least
+      the threshold (plan-pair-en-vi.md §2.3); any length.
+    """
+    phrases, rules = [], []
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        phrase = normalize_text(line.split("\t", 1)[0].split("#", 1)[0])
+        cols = line.split("#", 1)[0].split("\t")
+        phrase = normalize_text(cols[0])
         if not phrase:
+            continue
+        cond = cols[1].strip() if len(cols) > 1 else ""
+        if cond:
+            m = _NO_SPEECH_RULE.fullmatch(cond)
+            if m is None or not 0.0 <= float(m.group(1)) <= 1.0:
+                raise ValueError(f"{path}:{n}: unknown condition {cond!r} (expected no_speech>=0.NN)")
+            rules.append((phrase, float(m.group(1))))
             continue
         if len(phrase.split()) < MIN_BLACKLIST_WORDS:
             raise ValueError(f"{path}:{n}: blacklist phrase needs >= {MIN_BLACKLIST_WORDS} words: {phrase!r}")
         phrases.append(phrase)
-    return tuple(phrases)
+    return tuple(phrases), tuple(rules)
+
+
+def load_blacklist(path: Path = BLACKLIST_PATH) -> tuple[str, ...]:
+    """The phrases of a ghost-sentence file (``parse_blacklist``; the short rules are left out)."""
+    return parse_blacklist(path)[0]
 
 
 @dataclass
@@ -184,6 +207,8 @@ class SegmentFilter:
     min_avg_logprob: float = -1.0
     max_compression_ratio: float = 2.4
     blacklist: tuple[str, ...] = field(default_factory=load_blacklist)
+    # (phrase, min no_speech_prob): dropped only as the whole segment, at or above the threshold
+    short_rules: tuple[tuple[str, float], ...] = ()
     collapse_loops: bool = True
     drop_junk: bool = True  # strip_junk: junk_tokens_vi.txt, never in the references; WER never worse
     junk_tokens: tuple[str, ...] = field(default_factory=lambda: JUNK_TOKENS)
@@ -196,9 +221,12 @@ class SegmentFilter:
             return "avg_logprob"
         if seg.compression_ratio > self.max_compression_ratio:
             return "compression_ratio"
-        padded = f" {normalize_text(seg.text)} "
+        norm = normalize_text(seg.text)
+        padded = f" {norm} "
         if any(f" {phrase} " in padded for phrase in self.blacklist):
             return "blacklist"
+        if any(norm == phrase and seg.no_speech_prob >= th for phrase, th in self.short_rules):
+            return "blacklist_short"
         return None
 
     def keep(self, seg) -> bool:
@@ -233,7 +261,8 @@ def filter_from_settings(settings, profile=None) -> SegmentFilter | None:
         return None
     lists = {}
     if profile is not None:
-        lists = dict(blacklist=load_blacklist(profile.hallucinations) if profile.hallucinations else (),
+        phrases, rules = parse_blacklist(profile.hallucinations) if profile.hallucinations else ((), ())
+        lists = dict(blacklist=phrases, short_rules=rules,
                      junk_tokens=load_junk_tokens(profile.junk_tokens) if profile.junk_tokens else ())
     return SegmentFilter(s.asr_max_no_speech_prob, s.asr_min_avg_logprob, s.asr_max_compression_ratio,
                          drop_junk=s.asr_drop_junk, **lists)

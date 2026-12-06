@@ -103,8 +103,9 @@ class _SentenceBlock(QWidget):
 
 
 class TranscriptView(QWidget):
-    """Sentence blocks (VI small grey, EN larger, latency right), newest last, at most
-    ``MAX_SENTENCES``; follows the newest sentence unless the user scrolled up."""
+    """Sentence blocks (source small grey, translation larger, latency right), newest last, at most
+    ``MAX_SENTENCES`` rows; follows the newest sentence unless the user scrolled up. A divider row
+    (``add_divider``) marks a language-pair switch."""
 
     def __init__(self, clipboard: Callable[[], object] | None = None) -> None:
         super().__init__()
@@ -126,7 +127,8 @@ class TranscriptView(QWidget):
         col.addLayout(head)
         col.addWidget(self.list, 1)
         col.addWidget(self.stats)
-        self.sentences: list[tuple[str, str, float | None]] = []
+        # one entry per list row: ("s", source, translation, latency) or ("d", divider text)
+        self._rows: list[tuple] = []
         self.session_latencies: list[float] = []
         self._clipboard = clipboard or QApplication.clipboard
         self.copy_button.clicked.connect(self.copy_all)
@@ -137,21 +139,39 @@ class TranscriptView(QWidget):
         bar = self.list.verticalScrollBar()
         return bar.value() >= bar.maximum() - 4
 
+    @property
+    def sentences(self) -> list[tuple[str, str, float | None]]:
+        return [r[1:] for r in self._rows if r[0] == "s"]
+
     def add(self, vi: str, en: str, latency: float | None) -> None:
-        follow = self.at_bottom()
-        block = _SentenceBlock(vi, en, latency)
-        item = QListWidgetItem()
-        self.list.addItem(item)
-        self.list.setItemWidget(item, block)
-        self._fit(item, block)
-        self.sentences.append((vi, en, latency))
-        while self.list.count() > MAX_SENTENCES:
-            old = self.list.takeItem(0)
-            del old
-            self.sentences.pop(0)
+        self._append(_SentenceBlock(vi, en, latency), ("s", vi, en, latency))
         if latency is not None:
             self.session_latencies.append(latency)
         self._update_stats()
+
+    def add_divider(self, text: str) -> None:
+        """A centred grey line, e.g. "— Anh → Việt —": the sentences above belong to the other pair."""
+        label = QLabel(f"— {text} —")
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        label.setStyleSheet("color: #8a8a8a; font-style: italic; padding: 4px;")
+        box = QWidget()
+        lay = QVBoxLayout(box)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(label)
+        box.label = label
+        self._append(box, ("d", text))
+
+    def _append(self, widget: QWidget, row: tuple) -> None:
+        follow = self.at_bottom()
+        item = QListWidgetItem()
+        self.list.addItem(item)
+        self.list.setItemWidget(item, widget)
+        self._fit(item, widget)
+        self._rows.append(row)
+        while self.list.count() > MAX_SENTENCES:
+            old = self.list.takeItem(0)
+            del old
+            self._rows.pop(0)
         if follow:
             self.list.scrollToBottom()
 
@@ -174,12 +194,12 @@ class TranscriptView(QWidget):
 
     def clear(self) -> None:
         self.list.clear()
-        self.sentences = []
+        self._rows = []
         self.session_latencies = []
         self._update_stats()
 
     def text_all(self) -> str:
-        return "".join(f"{vi}\n{en}\n\n" for vi, en, _lat in self.sentences)
+        return "".join(f"{r[1]}\n{r[2]}\n\n" if r[0] == "s" else f"— {r[1]} —\n\n" for r in self._rows)
 
     def copy_all(self) -> None:
         self._clipboard().setText(self.text_all())

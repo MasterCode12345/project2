@@ -8,7 +8,7 @@ import sys
 import threading
 
 from .asr import LOCAL_MODELS, convert_command
-from .config import ANTI_STALL_PRESETS, Settings, glossary_settings
+from .config import ANTI_STALL_PRESETS, Settings, glossary_settings, tts_voice_arg
 from .denoise import NS_MODES
 from .languages import ASR_MODEL_LANGUAGES, LANGUAGES, PAIRS, asr_model_supports, get_language, pair_profile, ready_pairs
 from .model_manager import CATALOG, NOT_DOWNLOADED
@@ -52,10 +52,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--asr-anti-stall", default="off", choices=list(ANTI_STALL_PRESETS),
                    help="experimental, default off: bounded decoding against ASR stalls (c4a: real-token cap, a "
                         "truncated attempt is retried; c4b: also a looping temperature-0 one); see plan-asr-anti-stall.md")
-    p.add_argument("--glossary", default=None, metavar="PATH", nargs="?", const="",
-                   help="use the glossary of proper names (glossary_vi_en.tsv); PATH adds your own file "
-                        "(source<TAB>English per line, overrides identical terms)")
+    p.add_argument("--glossary", default=None, metavar="PATH", nargs="?", const="", action="append",
+                   help=GLOSSARY_HELP)
     p.add_argument("--no-glossary", dest="glossary_off", action="store_true", help="do not use the glossary")
+    p.add_argument("--tts-voice", type=tts_voice_arg, default=None, metavar="NAME", help=TTS_VOICE_HELP)
     p.add_argument("--translator", default="offline", choices=["offline", "google", *MT_MODELS],
                    help="translation backend: offline = Argos (default), google, or a converted multilingual "
                         "model (scripts/convert_mt_model.py); offline backends fall back to google per segment")
@@ -104,6 +104,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
+def tts_settings(args) -> dict:
+    """Settings fields from ``--tts-voice`` (CLI and GUI)."""
+    out = {}
+    voice = getattr(args, "tts_voice", None)
+    if voice:
+        out["tts_voice"] = voice
+    return out
+
+
 def print_pairs(out=None) -> int:
     out = out or sys.stdout
     print("Language pairs (--source/--target):", file=out)
@@ -118,6 +127,13 @@ def print_pairs(out=None) -> int:
 
 ASR_THREADS_HELP = ("CPU threads of the Whisper model (default 0 = CTranslate2's own choice, 4); "
                     "the count used is in the latency log")
+GLOSSARY_HELP = ("use the glossary of proper names of the pair (glossary_<source>_<target>.tsv); PATH adds your "
+                 "own file (source<TAB>target per line, overrides identical terms). Repeatable. A file whose "
+                 "first line is '# pair: en-vi' is used for that pair only; without it, for the pair the app "
+                 "starts with")
+TTS_VOICE_HELP = ("Edge voice of the translation, e.g. en-US-GuyNeural (default: the pair's voice: "
+                  "en-US-AriaNeural for English, vi-VN-HoaiMyNeural for Vietnamese); used when it speaks "
+                  "the target language")
 
 
 def asr_threads_arg(text: str) -> int:
@@ -231,7 +247,7 @@ def main(argv: list[str] | None = None, orchestrator_factory=None) -> int:
                         source_lang=args.source, target_lang=args.target,
                         asr_initial_prompt=args.asr_prompt, asr_filter=args.asr_filter, asr_threads=args.asr_threads,
                         **ANTI_STALL_PRESETS[args.asr_anti_stall],
-                        **glossary_settings(args),
+                        **glossary_settings(args), **tts_settings(args),
                         vad_backend=args.vad, silero_threshold=args.silero_threshold, pre_roll_ms=args.pre_roll_ms,
                         translator=args.translator,
                         restore=args.restore, latency_log=args.latency_log,

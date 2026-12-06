@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import gc
 import threading
 import time
 
@@ -288,6 +289,18 @@ def harness():
     yield make
     for h in made:
         h.orch.shutdown()
+
+
+@pytest.fixture(autouse=True)
+def _qt_garbage_on_the_main_thread(request):
+    """Windows of a GUI test are often left in reference cycles. Collected later by whatever thread
+    happens to allocate (the cyclic GC runs on any allocation, e.g. in a GUI worker thread), a
+    QWidget is destroyed off the Qt thread and the run crashes (2026-12-06: segfault in
+    processEvents of tests/test_pair_en_vi.py, only after test_frontends + test_lang_pairs). Collect
+    them here, on the main thread, right after every test that used Qt."""
+    yield
+    if "qapp" in request.fixturenames:
+        gc.collect()
 
 
 @pytest.fixture(autouse=True)

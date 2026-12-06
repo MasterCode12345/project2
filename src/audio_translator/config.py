@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass
 
 
@@ -34,13 +36,16 @@ class Settings:
     translation_cache_dir: str = "~/.cache/audio-translator/argos"
     # Glossary of proper names (glossary.py, glossary_<src>_<tgt>.tsv; plan-glossary.md): terms are
     # protected with placeholders during MT and replaced by the official English names; a sentence
-    # whose placeholders do not survive is translated again without it. glossary_path adds a user
-    # file (overrides identical terms). glossary_placeholder: x | zqx | bracket | under | inline.
+    # whose placeholders do not survive is translated again without it. glossary_path adds user
+    # files (one path or several; they override identical terms). A file whose first line is
+    # "# pair: en-vi" is used for that pair only; without it, for the pair the app was launched with
+    # (plan-pair-en-vi.md §6.3). glossary_placeholder: x | zqx | bracket | under | inline (a pair may
+    # set its own, languages.Pair.glossary_placeholder).
     # On by default since the glossary bench (results/mt_glossary_vi_en.csv): Argos term accuracy
     # 0 -> 100 % with "zqx", no placeholder ever leaked, sentences without a term unchanged,
     # BLEU/chrF not worse, matching costs about 0.004 ms per sentence. --no-glossary turns it off.
     glossary: bool = True
-    glossary_path: str | None = None
+    glossary_path: str | tuple[str, ...] | None = None
     glossary_placeholder: str = "zqx"
     # The Argos package of each direction (URL, pinned version) is in languages.ARGOS_PACKAGES; the
     # package is installed in translation_cache_dir/<URL stem> (e.g. .../argos/translate-vi_en-1_9).
@@ -126,8 +131,8 @@ class Settings:
     # Whisper models kept resident (LRU). ~2 fit in 8 GB RAM with int8 CPU models.
     max_loaded_models: int = 2
 
-    # M6 TTS: used when it speaks the target language; otherwise the pair's voice (no CLI/GUI control
-    # sets it yet).
+    # M6 TTS: used when it speaks the target language; otherwise the pair's voice (--tts-voice, CLI
+    # and GUI launch).
     tts_voice: str = "en-US-AriaNeural"
 
     # Queues (every queue is bounded)
@@ -224,12 +229,31 @@ def apply_anti_stall_preset(settings, name: str) -> None:
 
 
 def glossary_settings(args) -> dict:
-    """Settings fields from the --glossary [PATH] / --no-glossary flags (CLI and GUI)."""
+    """Settings fields from the --glossary [PATH] (repeatable) / --no-glossary flags (CLI and GUI):
+    one PATH gives ``glossary_path=PATH``, several a tuple of them."""
     out: dict = {}
-    if getattr(args, "glossary", None) is not None:  # --glossary (with or without PATH): on
+    given = getattr(args, "glossary", None)
+    if given is not None:  # --glossary (with or without PATH): on
         out["glossary"] = True
-        if args.glossary:
-            out["glossary_path"] = args.glossary
+        paths = [x for x in ([given] if isinstance(given, str) else given) if x]
+        if len(paths) == 1:
+            out["glossary_path"] = paths[0]
+        elif paths:
+            out["glossary_path"] = tuple(paths)
     if getattr(args, "glossary_off", False):
         out["glossary"] = False
     return out
+
+
+_EDGE_VOICE = re.compile(r"[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural")
+
+
+def tts_voice_arg(text: str) -> str:
+    """argparse type of ``--tts-voice``: an Edge voice name such as ``vi-VN-NamMinhNeural``. It is
+    used for a pair whose target language it speaks; another pair keeps its own voice."""
+    if not _EDGE_VOICE.fullmatch(text.strip()):
+        import argparse
+
+        raise argparse.ArgumentTypeError(f"'{text}' is not an Edge voice name like vi-VN-HoaiMyNeural "
+                                         "(language-REGION-NameNeural)")
+    return text.strip()

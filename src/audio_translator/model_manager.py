@@ -14,13 +14,14 @@ from typing import Callable
 
 from .asr import LOCAL_MODELS, Recognizer, local_model_dir
 
-# Multilingual faster-whisper models (``.en`` / ``distil-*`` are English-only),
+# Multilingual faster-whisper models, Whisper's English-only ``small.en`` (languages.ASR_MODEL_LANGUAGES),
 # then Vietnamese fine-tunes converted locally (see asr.LOCAL_MODELS).
 # Approximate download/disk size in MB (int8 CPU memory use is of the same order).
 CATALOG: dict[str, int] = {
     "tiny": 75,
     "base": 145,
     "small": 485,
+    "small.en": 485,
     "medium": 1530,
     "large-v3-turbo": 1620,
     "large-v3": 3090,

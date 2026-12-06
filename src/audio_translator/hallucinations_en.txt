@@ -1,0 +1,44 @@
+# English Whisper hallucinations dropped by the ASR filter (--asr-filter), English source only
+# (plan-pair-en-vi.md §2.3). Compared on normalised text (lowercase, no punctuation) as whole words.
+# Built with scripts/collect_hallucinations.py --language en from noise NOT used by the benches
+# (200 files: MUSAN noise outside the bench's seed-0 sample + MUSAN music; models small, small.en;
+# 3 levels; 2026-12-06). Source: results/hallucination_candidates_en.tsv.
+# Counts after "#": Whisper segments with the phrase / noise files, per model.
+#
+# Two kinds of lines (rule fixed before the list was chosen):
+# A. "phrase": >= 4 words, seen in >= 2 noise files, a video-channel formula nobody says in a call;
+#    dropped wherever it appears in a segment. Left out because people do say them in a call:
+#    "I'll see you next time", "thank you very much", "I hope you enjoyed it", "we'll be right back".
+# B. "phrase<TAB>no_speech>=0.15": a short phrase (<= 3 words) seen in >= 5 noise files; dropped only
+#    when it is the WHOLE segment AND Whisper's no_speech_prob >= 0.15. Threshold: the lowest 0.05
+#    step above every "must keep" segment of eval/short_phrase_bench.py (8 short phrases x 2 Edge
+#    voices, clean / DEMAND 10 / 5 dB, small.en and small): highest no_speech_prob 0.105
+#    (results/short_phrases_en_*_nolist.csv). Segments above 0.6 are already dropped by the
+#    thresholds, so B acts on 0.15..0.6.
+#
+# A: formulas
+thank you for watching	# small 20/18, small.en 7/7 (also "... please subscribe and hit that like button")
+thank you very much for watching	# small 5/4 (also "... and I'll see you in the next video" 3/3)
+thank you so much for watching	# small.en 3/3
+see you in the next video	# "I'll see you in the next video": small.en 5/4, small 2/2
+this is the end of the video	# small.en 8/8
+this is the end of this video	# small.en 2/2
+this video is made possible by	# "... by the U.S. Department of Homeland Security": small.en 4/4
+that's it for this video	# "and that's it for this video": small.en 2/2
+beep beep beep beep	# small.en 7/6 (+ longer runs in 5, 4, 3 files), small 3/3 (repetition below the compression threshold)
+f f f f	# "F F F F F F F": small.en 5/4, 8 to 13 letters 4/2 and 2/2
+# B: short phrases, whole segment only
+you	no_speech>=0.15	# small 165/88, small.en 31/26 (no_speech 0.26-0.92)
+thanks for watching	no_speech>=0.15	# small.en 121/73, small 30/16 (no_speech 0.14-0.88)
+i	no_speech>=0.15	# small 54/41 (no_speech 0.26-0.72)
+music	no_speech>=0.15	# small 52/24, small.en 24/16 (no_speech 0.07-0.58)
+thank you	no_speech>=0.15	# small.en 35/24, small 24/13 (no_speech 0.05-0.83); real "Thank you." <= 0.049
+the	no_speech>=0.15	# small.en 29/22 (no_speech 0.20-0.52)
+beep beep beep	no_speech>=0.15	# small.en 24/8
+beep beep	no_speech>=0.15	# small.en 12/6
+beep	no_speech>=0.15	# small.en 23/5
+beeping	no_speech>=0.15	# small.en 11/9
+phone rings	no_speech>=0.15	# small.en 21/5
+the end	no_speech>=0.15	# small.en 16/10
+oh	no_speech>=0.15	# small 16/8, small.en 7/5 (no_speech 0.32-0.76)
+www mooji org	no_speech>=0.15	# small.en 6/5

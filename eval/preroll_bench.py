@@ -28,6 +28,9 @@ Columns per (corpus, noise, SNR, pre-roll):
 ``--samples`` writes every utterance whose first word is lost at any pre-roll: reference, best
 possible, and the hypothesis per pre-roll. Never downloads anything.
 
+``--language en`` (plan-pair-en-vi.md §2.4) recognises English with the English pair's model (or
+``--model``) and filter lists, and normalises with ``languages.normalize``.
+
     caffeinate -i uv run --group eval python eval/preroll_bench.py --corpus vivos --vivos-dir ~/data/vivos \\
         --noise-dir ~/data/demand_ch01 --snrs clean,10,5 --out results/preroll_vivos_demand.csv \\
         --samples results/preroll_vivos_demand_samples.tsv
@@ -63,8 +66,8 @@ COLUMNS = ["corpus", "noise", "snr_db", "pre_roll_ms", "n_utts", "wer", "cer", "
 WARMUP_S, PAD_S, PIECE_S, XFADE_S = 2.0, 0.5, 20.0, 0.5
 
 
-def first_word_lost(ref: str, hyp: str) -> bool:
-    r, h = db.normalize_vi(ref).split(), db.normalize_vi(hyp).split()
+def first_word_lost(ref: str, hyp: str, normalize: Callable[[str], str] = db.normalize_vi) -> bool:
+    r, h = normalize(ref).split(), normalize(hyp).split()
     return bool(r) and r[0] not in h[:2]
 
 
@@ -172,15 +175,15 @@ def _transcribe(asr, audio, seed):
 
 def bench_cell(utts, stream: Stream, asr, make_vad: Callable, pre_rolls, *, corpus: str, noise: str,
                snr_db: float | None, seed: int, emit: Callable[[dict], None], samples: list | None = None,
-               log=print):
+               log=print, normalize: Callable[[str], str] = db.normalize_vi):
     refs = [r for _, r in utts]
-    nref = [db.normalize_vi(r) for r in refs]
+    nref = [normalize(r) for r in refs]
     pad = int(PAD_S * RATE)
     best = []
     for k, (s, e) in enumerate(stream.spans):  # the best possible: whole utterance, nothing cut
         best.append(_transcribe(asr, stream.audio[max(0, s - pad):e + pad], seed + k)[0])
-    best_lost = [first_word_lost(r, h) for r, h in zip(refs, best)]
-    bw, bc = db.error_rates(nref, [db.normalize_vi(h) for h in best])
+    best_lost = [first_word_lost(r, h, normalize) for r, h in zip(refs, best)]
+    bw, bc = db.error_rates(nref, [normalize(h) for h in best])
     hyps_by_pr = {}
     for pr in pre_rolls:
         segs = segment_stream(stream.audio, make_vad(), pr)
@@ -193,8 +196,8 @@ def bench_cell(utts, stream: Stream, asr, make_vad: Callable, pre_rolls, *, corp
                 secs.append(sec)
         hyps = [" ".join(t for t, o in zip(texts, owner) if o == k) for k in range(len(utts))]
         hyps_by_pr[pr] = hyps
-        lost = [first_word_lost(r, h) for r, h in zip(refs, hyps)]
-        w, c = db.error_rates(nref, [db.normalize_vi(h) for h in hyps])
+        lost = [first_word_lost(r, h, normalize) for r, h in zip(refs, hyps)]
+        w, c = db.error_rates(nref, [normalize(h) for h in hyps])
         outside = [j for j, o in enumerate(owner) if o is None]
         ms = np.array(secs) * 1000 if secs else np.zeros(1)
         row = {"corpus": corpus, "noise": noise if snr_db is not None else "-",
@@ -210,11 +213,11 @@ def bench_cell(utts, stream: Stream, asr, make_vad: Callable, pre_rolls, *, corp
         emit(row)
     if samples is not None:
         for k, ref in enumerate(refs):
-            if any(first_word_lost(ref, hyps_by_pr[pr][k]) for pr in pre_rolls):
+            if any(first_word_lost(ref, hyps_by_pr[pr][k], normalize) for pr in pre_rolls):
                 samples.append({"corpus": corpus, "noise": noise if snr_db is not None else "-",
                                 "snr_db": "clean" if snr_db is None else f"{snr_db:g}", "utt": k,
-                                "ref": nref[k], "best": db.normalize_vi(best[k]),
-                                **{f"pre_roll_{pr}": db.normalize_vi(hyps_by_pr[pr][k]) for pr in pre_rolls}})
+                                "ref": nref[k], "best": normalize(best[k]),
+                                **{f"pre_roll_{pr}": normalize(hyps_by_pr[pr][k]) for pr in pre_rolls}})
 
 
 # ------------------------------------------------------------------------ smoke
@@ -258,6 +261,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--corpus", choices=["vivos", "fleurs"], default="vivos")
     p.add_argument("--vivos-dir", type=Path)
     p.add_argument("--fleurs-dir", type=Path)
+    p.add_argument("--language", default="vi", help="spoken language (default vi)")
+    p.add_argument("--model", default=None,
+                   help="ASR model (default: the app's model for a vi source, the pair's model otherwise)")
     p.add_argument("--noise-dir", type=Path, help="directory of noise .wav files (needed for a noisy SNR)")
     p.add_argument("--snrs", type=_snrs, default=[None, 10.0, 5.0], help="comma list, 'clean' = no noise")
     p.add_argument("--pre-rolls", default=",".join(map(str, PRE_ROLLS)))
@@ -276,6 +282,17 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     pre_rolls = [int(v) for v in args.pre_rolls.split(",") if v.strip()]
+    from audio_translator import languages
+
+    try:
+        languages.get_language(args.language)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    def normalize(text: str) -> str:
+        return languages.normalize(text, args.language)
+
     if args.smoke:
         utts, noises = smoke_data(args.seed)
         corpus, noise_name = "smoke", "smoke"
@@ -306,15 +323,19 @@ def main(argv: list[str] | None = None) -> int:
         from audio_translator.segmenter import vad_from_settings
 
         s = Settings()
-        asr = WhisperASR(s.model_size, language=s.source_lang, device=s.asr_device, compute_type=s.compute_type,
-                         beam_size=s.beam_size, initial_prompt=s.asr_initial_prompt,
-                         segment_filter=filter_from_settings(s))
+        if args.language == "vi":
+            model, seg_filter = args.model or s.model_size, filter_from_settings(s)
+        else:  # a session whose source is this language: the pair's model and filter lists
+            prof = languages.pair_profile(args.language, "vi")
+            model, seg_filter = args.model or prof.asr_model, filter_from_settings(s, prof)
+        asr = WhisperASR(model, language=args.language, device=s.asr_device, compute_type=s.compute_type,
+                         beam_size=s.beam_size, initial_prompt=s.asr_initial_prompt, segment_filter=seg_filter)
         asr.load()
 
         def make_vad():
             return vad_from_settings(s)  # Silero 0.5, a fresh one per stream as per session
 
-    print(f"{corpus}: {len(utts)} utterance(s), noise {noise_name}, SNRs "
+    print(f"{corpus} ({args.language}): {len(utts)} utterance(s), noise {noise_name}, SNRs "
           f"{['clean' if v is None else v for v in args.snrs]}, pre-rolls {pre_rolls}", flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     samples = [] if args.samples else None
@@ -333,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
                                   quiet_every=args.quiet_every, quiet_s=args.quiet_s,
                                   level=None if args.smoke else args.level)
             bench_cell(utts, stream, asr, make_vad, pre_rolls, corpus=corpus, noise=noise_name, snr_db=snr,
-                       seed=args.seed, emit=emit, samples=samples)
+                       seed=args.seed, emit=emit, samples=samples, normalize=normalize)
     if samples is not None:
         args.samples.parent.mkdir(parents=True, exist_ok=True)
         with open(args.samples, "w", newline="", encoding="utf-8") as f:

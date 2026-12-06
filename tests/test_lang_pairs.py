@@ -18,7 +18,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from audio_translator import cli, languages  # noqa: E402
 from audio_translator.asr import (  # noqa: E402
     BLACKLIST_PATH, JUNK_TOKENS, JUNK_TOKENS_PATH, LOCAL_MODELS, SegmentFilter, WhisperASR, filter_from_settings,
-    load_blacklist,
+    load_blacklist, parse_blacklist,
 )
 from audio_translator.config import Settings  # noqa: E402
 from audio_translator.glossary import Glossary, glossary_path  # noqa: E402
@@ -98,7 +98,9 @@ def test_vi_en_argos_package_keeps_url_version_and_cache_dir():
 
 def test_only_vi_en_is_ready():
     assert ready_pairs() == [("vi", "en")]
-    assert list(PAIRS) == [("vi", "en")] and set(LANGUAGES) == {"vi", "en"}  # no new pair in this step
+    # en->vi is in the table but not ready until its measurements are approved (plan-pair-en-vi.md)
+    assert list(PAIRS) == [("vi", "en"), ("en", "vi")] and not PAIRS[("en", "vi")].ready
+    assert set(LANGUAGES) == {"vi", "en"}
     assert SOURCE_SCRIPTS == ("latin",)  # Chinese / Japanese / Korean sources not supported
 
 
@@ -107,8 +109,8 @@ def test_unknown_language_is_refused():
         pair_profile("vi", "xx")
 
 
-def test_unlisted_and_same_language_pairs_are_not_ready_and_say_why():
-    p = pair_profile("en", "vi")
+def test_unlisted_and_same_language_pairs_are_not_ready_and_say_why(french):
+    p = pair_profile("fr", "vi")  # both languages known, the pair not in PAIRS
     assert not p.ready and "not in languages.PAIRS" in p.not_ready
     assert (p.asr_model, p.asr_fallback, p.restore, p.hallucinations, p.junk_tokens) == ("small", None, False, None, None)
     assert p.argos_route == () and p.glossary is None and p.tts_voice == "vi-VN-HoaiMyNeural"
@@ -163,7 +165,10 @@ def test_filter_lists_follow_the_profile():
     assert plain.blacklist == load_blacklist() and plain.junk_tokens == JUNK_TOKENS
     assert filter_from_settings(s, pair_profile("vi", "en")) == plain
     en = filter_from_settings(s, pair_profile("en", "en"))
-    assert en.blacklist == () and en.junk_tokens == ()
+    # (feat/pair-en-vi: English now has its own ghost list, hallucinations_en.txt; still no junk list)
+    phrases, rules = parse_blacklist(pair_profile("en", "en").hallucinations)
+    assert phrases and rules and (en.blacklist, en.short_rules) == (phrases, rules) and en.junk_tokens == ()
+    assert not set(en.blacklist) & set(plain.blacklist)  # nothing Vietnamese on an English source
     assert filter_from_settings(Settings(asr_filter=False), pair_profile("vi", "en")) is None
 
 
@@ -266,7 +271,8 @@ def test_cached_model_gets_the_language_of_each_session(harness):
     h.say(utterance(15))
     h.log.wait_for(lambda e: e.kind == RESULT and h.log.events.index(e) >= n)
     assert [c[0] for c in calls] == ["vi", "en"]
-    assert calls[0][1] == load_blacklist() and calls[1][1] == ()
+    # (feat/pair-en-vi: the English session gets hallucinations_en.txt, no longer an empty list)
+    assert calls[0][1] == load_blacklist() and calls[1][1] == load_blacklist(pair_profile("en", "en").hallucinations)
 
 
 def test_vi_en_keeps_the_users_translator_and_no_glossary(harness):
@@ -488,8 +494,10 @@ def test_pair_dropdown_lists_only_ready_pairs(qapp, french, monkeypatch):
     w.shutdown()
 
 
-def test_pair_dropdown_writes_the_pair_and_is_locked_while_running(qapp, french):
-    from audio_translator.models import RUNNING, STATUS
+def test_pair_dropdown_writes_the_pair_and_is_locked_while_starting_or_stopping(qapp, french):
+    # (feat/pair-en-vi: the pair can now change while running, test_pair_en_vi.py; it stays locked
+    # while a session starts or stops)
+    from audio_translator.models import RUNNING, STARTING, STATUS, STOPPING
 
     french(ready=True)
     w, orch = _window()
@@ -498,7 +506,11 @@ def test_pair_dropdown_writes_the_pair_and_is_locked_while_running(qapp, french)
     w.on_pair_activated(1)
     assert (orch.settings.source_lang, orch.settings.target_lang) == ("vi", "fr")
     w.button.click()
+    w.on_event(Event(STATUS, "Starting", data={"state": STARTING}))
+    assert not w.pair_combo.isEnabled()
     w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
+    assert w.pair_combo.isEnabled()
+    w.on_event(Event(STATUS, "Stopping", data={"state": STOPPING}))
     assert not w.pair_combo.isEnabled()
     w.on_event(Event(STATUS, "Stopped", data={"state": STOPPED}))
     assert w.pair_combo.isEnabled()

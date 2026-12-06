@@ -13,7 +13,9 @@ from .models import IDLE, RUNNING, STARTING, STOPPED, STOPPING
 VI = {
     "window_title": "Phiên dịch giọng nói",
     "compact_title": "Phiên dịch – thu gọn",
-    "pair_tip": "Cặp ngôn ngữ: nói {source}, phát ra {target}. Chỉ đổi được khi đã dừng.",
+    "pair_tip": "Cặp ngôn ngữ: nói {source}, phát ra {target}. Đổi khi đang chạy thì phiên đang chạy dừng "
+                "rồi chạy lại ngay với cặp mới (câu đang phát bị ngắt).",
+    "pair_switching": "Đang chuyển sang {pair}…",
     "start": "▶ Bắt đầu",
     "stop": "■ Dừng",
     "compact": "Thu gọn",
@@ -78,6 +80,14 @@ def lang_name(code: str) -> str:
 def pair_label(source: str, target: str) -> str:
     """``Tiếng Việt → Tiếng Anh``."""
     return f"{lang_name(source)} → {lang_name(target)}"
+
+
+LANG_SHORT = {"vi": "Việt", "en": "Anh"}
+
+
+def pair_short(source: str, target: str) -> str:
+    """``Anh → Việt``: the divider of the translation pane after a pair switch."""
+    return f"{LANG_SHORT.get(source, source)} → {LANG_SHORT.get(target, target)}"
 
 STATE_TEXT = {
     IDLE: "Đã dừng",

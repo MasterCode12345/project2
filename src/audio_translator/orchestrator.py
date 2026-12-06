@@ -14,6 +14,7 @@ from __future__ import annotations
 import queue
 import threading
 import time
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Callable
 
@@ -50,6 +51,7 @@ from .virtual_out import VirtualOutput
 
 EventFn = Callable[[Event], None]
 _POLL = 0.05
+OFFLINE_ROUTES_KEPT = 3  # loaded Argos routes kept (≈150 MB each): both directions of a pair + one more
 
 
 class Orchestrator:
@@ -79,12 +81,17 @@ class Orchestrator:
         # chosen from settings at each session start (see _prepare_translator).
         self._translator = translator
         self._translator_fixed = translator is not None
-        self._offline_tr = None  # (route URLs, loaded Argos translator), reused while the route is the same
+        self._offline_tr = None  # (route URLs, loaded Argos translator) of the current session
+        # Loaded Argos routes, most recent last: switching pairs back and forth reloads nothing.
+        self._offline_cache: OrderedDict[tuple, Any] = OrderedDict()
         self._package_preparer = package_preparer
         self._offline_factory = offline_translator_factory
         self._google_factory = google_translator_factory
         self._mt_model_factory = mt_model_factory  # (name, source, target) -> translator; None: CT2 model
-        self._mt_model = None  # ((name, source, target), loaded multilingual model), reused across sessions
+        self._mt_model = None  # ((name, source, target), translator) of the current session
+        # The loaded multilingual model per name (one name kept): every pair gets a view of the same
+        # weights (CT2MultilingualTranslator.for_pair) instead of a reload of ~1 GB.
+        self._mt_models: dict[str, Any] = {}
         self._restorer_factory = restorer_factory  # name -> object with restore(text, lang); None: restore.py
         self._restorer_model = None  # (name, loaded restore model), reused across sessions
         self._restore = None  # (text) -> text for the current session, None = off
@@ -108,7 +115,13 @@ class Orchestrator:
             self._models = ModelManager(self._make_recognizer, max_loaded=s.max_loaded_models)
         if self._models is not None:
             self._models.on_change = self._on_model_change
-        self._selected = s.model_size  # model used by the next session
+        # ASR model chosen per source language (selected_model = the current source's): switching
+        # vi→en → en→vi → vi→en gives back the Vietnamese model. A source never chosen uses
+        # Settings.model_size when it can recognise it, else the pair's model.
+        self._selected_by_lang: dict[str, str] = {s.source_lang: s.model_size}
+        # A user glossary file without a "# pair:" header belongs to the pair the app was launched with.
+        self._launch_pair = (s.source_lang, s.target_lang)
+        self._start_args: tuple[str | None, str | None] = (None, None)  # devices of the last start()
         self._pending: str | None = None  # selection waiting for its background load
         self._select_token: object | None = None
         self._pinned: str | None = None  # model pinned by the current session
@@ -172,6 +185,29 @@ class Orchestrator:
         return self._selected
 
     @property
+    def _selected(self) -> str:
+        """The ASR model chosen for the current source language (see ``_selected_by_lang``)."""
+        s = self.settings
+        chosen = getattr(self, "_selected_by_lang", {}).get(s.source_lang)
+        if chosen is not None:
+            return chosen
+        if asr_model_supports(s.model_size, s.source_lang):
+            return s.model_size
+        try:
+            return pair_profile(s.source_lang, s.target_lang).asr_model
+        except ValueError:
+            return s.model_size
+
+    @_selected.setter
+    def _selected(self, name: str) -> None:
+        self._select_for(self.settings.source_lang, name)
+
+    def _select_for(self, source: str, name: str) -> None:
+        if not hasattr(self, "_selected_by_lang"):
+            self._selected_by_lang = {}
+        self._selected_by_lang[source] = name
+
+    @property
     def profile(self) -> PairProfile | None:
         """The language-pair profile of the current (or last) session; None before the first start."""
         return self._profile
@@ -211,16 +247,18 @@ class Orchestrator:
                 return False
             token = self._select_token = object()
             self._pending = name
-        self._models.request(name, on_done=lambda n, err, _t=token: self._on_selected_loaded(_t, n, err))
+        self._models.request(name, on_done=lambda n, err, _t=token, _src=src: self._on_selected_loaded(
+            _t, n, err, _src))
         return True
 
-    def _on_selected_loaded(self, token: object, name: str, error: BaseException | None) -> None:
+    def _on_selected_loaded(self, token: object, name: str, error: BaseException | None,
+                            source: str | None = None) -> None:
         with self._lock:
             if self._select_token is not token:
                 return  # superseded by a later selection: the model just stays cached
             self._pending = None
             if error is None:
-                self._selected = name
+                self._select_for(source or self.settings.source_lang, name)
         if error is None:
             self._emit(Event(MODEL, f"Model '{name}' selected", data={
                 "model": name, "status": "loaded", "detail": "selected", "selected": True}))
@@ -267,6 +305,7 @@ class Orchestrator:
             if self._state not in (IDLE, STOPPED):
                 return False
             self._abort_start = False
+            self._start_args = (input_device, output_device)
             self._set_state(STARTING, "Starting…")
         self._ensure_workers()
         threading.Thread(
@@ -285,6 +324,33 @@ class Orchestrator:
                 self._abort_start = True
                 return
         self._stop_session()
+
+    def switch_pair(self, source: str, target: str) -> bool:
+        """Change the language pair. Stopped: it applies to the next start. Running: the session is
+        stopped (its playing translation is cut, every in-flight item of it is dropped by the session
+        id) and a new one starts on the same devices with the new pair. Refused (False) while a
+        session is starting or stopping, and for an unknown language (ValueError)."""
+        pair_profile(source, target)  # ValueError for an unknown language
+        with self._lock:
+            if self._state not in (IDLE, STOPPED, RUNNING):
+                self._emit(Event(WARNING, f"Cannot switch the language pair while a session is {self._state}",
+                                 data={"pair": f"{source}-{target}"}))
+                return False
+            running = self._state == RUNNING
+            devices = self._start_args
+            old = (self.settings.source_lang, self.settings.target_lang)
+        if running:
+            self._stop_session()
+        with self._lock:
+            if self._state not in (IDLE, STOPPED):  # started again from elsewhere meanwhile
+                return False
+            self.settings.source_lang, self.settings.target_lang = source, target
+        self._emit(Event(INFO, f"Language pair {old[0]}→{old[1]} switched to {source}→{target}",
+                         data={"pair_switched": f"{source}-{target}", "previous_pair": f"{old[0]}-{old[1]}",
+                               "restart": running}))
+        if running:
+            return self.start(*devices)
+        return True
 
     def shutdown(self) -> None:
         self.stop()
@@ -359,7 +425,9 @@ class Orchestrator:
                 self._asr.load()
             else:
                 # A selection still loading in the background is waited for (same load).
-                requested = self._pending or self._selected
+                # (a selection made for another source language, before a pair switch, waits for its pair)
+                pending = self._pending if self._pending and asr_model_supports(self._pending, prof.source) else None
+                requested = pending or self._selected
                 name = self._usable_model(self._fit_language(requested, prof), prof)
                 fell_back = name != requested
                 if not self._models.is_loaded(name):
@@ -544,10 +612,15 @@ class Orchestrator:
             key = (s.translator, s.source_lang, s.target_lang)
             if self._mt_model is None or self._mt_model[0] != key:
                 try:
-                    model = (self._mt_model_factory or CT2MultilingualTranslator)(*key)
-                    load = getattr(model, "load", None)
-                    if load is not None:
-                        load()
+                    base = self._mt_models.get(s.translator)
+                    if base is not None and hasattr(base, "for_pair"):
+                        model = base.for_pair(s.source_lang, s.target_lang)  # same weights, no reload
+                    else:
+                        model = (self._mt_model_factory or CT2MultilingualTranslator)(*key)
+                        load = getattr(model, "load", None)
+                        if load is not None:
+                            load()
+                        self._mt_models = {s.translator: model}  # one model name kept loaded
                     self._mt_model = (key, model)
                 except Exception as exc:
                     self._emit(Event(WARNING, f"Offline translation model {s.translator} unavailable ({exc}); "
@@ -564,6 +637,9 @@ class Orchestrator:
             self._translator = google()
             return
         key = tuple(pkg.url for pkg in route)
+        if key in self._offline_cache:
+            self._offline_cache.move_to_end(key)
+            self._offline_tr = (key, self._offline_cache[key])
         if self._offline_tr is None or self._offline_tr[0] != key:
             try:
                 prepare = self._package_preparer or ensure_argos_package
@@ -581,7 +657,10 @@ class Orchestrator:
                         load()
                     legs.append(leg)
                 offline = legs[0] if len(legs) == 1 else PivotTranslator(legs[0], legs[1], pivot=route[0].target)
-                self._offline_tr = (key, offline)  # reused while the route stays the same
+                self._offline_tr = (key, offline)
+                self._offline_cache[key] = offline  # reused whenever this route comes back
+                while len(self._offline_cache) > OFFLINE_ROUTES_KEPT:
+                    self._offline_cache.popitem(last=False)
             except Exception as exc:
                 self._emit(Event(WARNING, f"Offline translation unavailable ({exc}); "
                                           "using Google Translate"))
@@ -595,20 +674,40 @@ class Orchestrator:
         the pair gives the shipped file). A missing user file stops the start (likely a typo); bad
         lines in it are skipped with a WARNING each."""
         prof = prof or self._current_profile()
-        from .glossary import Glossary, GlossaryTranslator
+        from .glossary import Glossary, GlossaryError, GlossaryTranslator, read_pair_header
 
         s = self.settings
         self._mt = None
         if not s.glossary:
             return
-        try:
-            gl, problems = Glossary.load(s.source_lang, s.target_lang, s.glossary_path, shipped=prof.glossary)
-        except FileNotFoundError:
-            raise FileNotFoundError(f"Glossary file not found: '{Path(s.glossary_path).expanduser()}'") from None
-        for p in problems:
+        paths = s.glossary_path
+        paths = [paths] if isinstance(paths, (str, Path)) else list(paths or ())
+        pair = (prof.source, prof.target)
+        used, problems = [], []
+        for raw in paths:
+            path = Path(raw).expanduser()
+            if not path.is_file():
+                raise FileNotFoundError(f"Glossary file not found: '{path}'")
+            try:
+                # "# pair: en-vi" ties the file to that pair; no header: the pair the app was launched with
+                header = read_pair_header(path)
+            except GlossaryError as exc:
+                problems.append(str(exc))
+                continue
+            owner = header or getattr(self, "_launch_pair", pair)
+            if tuple(owner) != pair:
+                self._emit(Event(INFO, f"Glossary file '{path}' is for {owner[0]}→{owner[1]}; "
+                                       f"not used for {pair[0]}→{pair[1]}",
+                                 data={"glossary_skipped": str(path), "glossary_pair": f"{owner[0]}-{owner[1]}"}))
+                continue
+            used.append(path)
+        gl, line_problems = Glossary.load(prof.source, prof.target, used, shipped=prof.glossary)
+        for p in problems + line_problems:
             self._emit(Event(WARNING, f"Glossary line skipped: {p}", data={"glossary_problem": p}))
         if len(gl):
-            self._mt = GlossaryTranslator(self._translator, gl, s.glossary_placeholder)
+            # the pair's placeholder form when it has one (plan-pair-en-vi.md §4), else the global one
+            form = prof.glossary_placeholder or s.glossary_placeholder
+            self._mt = GlossaryTranslator(self._translator, gl, form)
             self._emit(Event(INFO, f"Glossary: {len(gl)} term(s)", data={"glossary_terms": len(gl)}))
 
     def _prepare_restorer(self, prof: PairProfile | None = None) -> None:

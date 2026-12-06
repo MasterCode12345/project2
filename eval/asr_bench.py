@@ -15,6 +15,19 @@ Corpora (never downloaded by this script):
   (rotating over the recordings of each sentence); reference = FLEURS's own
   normalised ``transcription`` column. Not among PhoWhisper's
   listed training sources: the out-of-domain check.
+* FLEURS English test (``en_us``): the same loader with ``--language en``
+  (plan-pair-en-vi.md §1).
+
+``--language`` (default ``vi``) is the Whisper language, the WER normaliser
+(``languages.normalize``) and the source of the filter's lists (``--filters on``:
+the language's ghost-sentence and junk-token lists, as a session of that source
+language; ``nolist``: the same thresholds without any list). For English,
+``wer_wn``/``cer_wn`` score again after Whisper's ``EnglishTextNormalizer``
+(``eval/whisper_normalizers``, vendored) on both sides: "one hundred percent" and
+"100%" then count as the same words. Its reference is FLEURS's normalised
+column, not the raw one: the normaliser deletes text in parentheses (Whisper's
+training data used them for non-speech), and FLEURS's raw sentences put spoken
+words there ("exhale (that is, breathe out)").
 
 Latency columns time ``transcribe`` on the scored segments: mean and P95 per
 segment, and RTF = total ASR time / total segment audio. ``load_s`` is the
@@ -57,14 +70,14 @@ DEFAULT_MODELS = ["small", "phowhisper-small", "phowhisper-medium", "large-v3-tu
 DEFAULT_PROMPT = "Xin chào, sau đây là đoạn hội thoại bằng tiếng Việt."
 PROMPT_MODES = ("off", "on")
 VAD_NAMES = ("webrtc", "silero")
-FILTER_MODES = ("off", "on")
+FILTER_MODES = ("off", "nolist", "on")
 COLUMNS = ["corpus", "noise", "model", "prompt", "vad", "filter", "decode", "snr_db", "n_utts", "wer", "cer",
            "asr_ms_mean", "asr_ms_p95", "asr_rtf", "load_s", "vad_extra_segs", "vad_false_triggers",
            "ghost_texts", "asr_ms_max", "noise_segs", "noise_asr_ms_mean", "noise_asr_ms_p95", "noise_asr_ms_max",
            "fallback_segs", "noise_fallback_segs", "noise_redecodes", "cap_hits", "max_tok_per_s",
            "asr_ms_p50", "noise_asr_ms_p50", "redecodes", "budget_skips", "noise_budget_skips",
            "t0_rejected", "noise_t0_rejected", "trunc_rejected", "all_truncated", "noise_all_truncated",
-           "asr_threads"]
+           "asr_threads", "language", "wer_wn", "cer_wn"]
 # Decoding columns (bounded decoding, plan-speaker-indicator.md), from DecodeProbe (one entry per
 # CTranslate2 generate call = one decoding attempt): ``decode`` = the variant label;
 # ``asr_ms_max`` over scored speech segments; ``noise_*`` = ASR time over every segment of the
@@ -76,28 +89,64 @@ COLUMNS = ["corpus", "noise", "model", "prompt", "vad", "filter", "decode", "snr
 
 
 # ------------------------------------------------------------------ corpora
-def load_fleurs(root: Path, limit: int | None) -> list[tuple[np.ndarray, str]]:
-    """FLEURS ``test.tsv`` (id, file, raw, normalised transcription, …): one recording per sentence id."""
+def fleurs_rows(root: Path, limit: int | None) -> list[list[str]]:
+    """The ``test.tsv`` rows (id, file, raw, normalised transcription, …) the bench uses: one
+    recording per sentence id, rotating over the recordings of each sentence."""
     tsv = root / "test.tsv"
     if not tsv.is_file():
         raise FileNotFoundError(f"FLEURS transcript not found: {tsv}")
-    by_sentence: dict[str, list[tuple[str, str]]] = {}
+    by_sentence: dict[str, list[list[str]]] = {}
     for line in tsv.read_text(encoding="utf-8").splitlines():
         cols = line.split("\t")
         if len(cols) >= 4 and cols[1].endswith(".wav"):
-            by_sentence.setdefault(cols[0], []).append((cols[1], cols[3]))
-    utts = []
+            by_sentence.setdefault(cols[0], []).append(cols)
+    rows = []
     for j, recs in enumerate(by_sentence.values()):
-        if limit and len(utts) >= limit:
+        if limit and len(rows) >= limit:
             break
-        file, text = recs[j % len(recs)]  # rotate speakers across sentences
-        wav = root / "test" / file
+        rows.append(recs[j % len(recs)])  # rotate speakers across sentences
+    if not rows:
+        raise FileNotFoundError(f"no utterances listed in {tsv}")
+    return rows
+
+
+def load_fleurs(root: Path, limit: int | None) -> list[tuple[np.ndarray, str]]:
+    """(audio, normalised transcription) of ``fleurs_rows``."""
+    utts = []
+    for cols in fleurs_rows(root, limit):
+        wav = root / "test" / cols[1]
         if not wav.is_file():
             raise FileNotFoundError(f"FLEURS wav missing: {wav}")
-        utts.append((db.read_wav(wav), text))
-    if not utts:
-        raise FileNotFoundError(f"no utterances listed in {tsv}")
+        utts.append((db.read_wav(wav), cols[3]))
     return utts
+
+
+def whisper_normalizer(language: str) -> Callable[[str], str] | None:
+    """Whisper's ``EnglishTextNormalizer`` for English (vendored, MIT); None for other languages."""
+    if language != "en":
+        return None
+    from whisper_normalizers import EnglishTextNormalizer
+
+    return EnglishTextNormalizer()
+
+
+def segment_filter(mode: str, language: str):
+    """The ``--filters`` mode as a SegmentFilter (None = off): ``on`` = the app's filter for a session
+    whose source is ``language`` (its ghost-sentence and junk lists); ``nolist`` = the same
+    thresholds, no list. Vietnamese ``on`` is ``SegmentFilter()`` as before."""
+    from audio_translator.asr import SegmentFilter, load_junk_tokens, parse_blacklist
+    from audio_translator.languages import pair_profile
+
+    if mode == "off":
+        return None
+    if mode == "nolist":
+        return SegmentFilter(blacklist=(), junk_tokens=())
+    if language == "vi":
+        return SegmentFilter()
+    prof = pair_profile(language, "vi" if language != "vi" else "en")
+    phrases, rules = parse_blacklist(prof.hallucinations) if prof.hallucinations else ((), ())
+    return SegmentFilter(blacklist=phrases, short_rules=rules,
+                         junk_tokens=load_junk_tokens(prof.junk_tokens) if prof.junk_tokens else ())
 
 
 # --------------------------------------------------------------------- timing
@@ -240,7 +289,7 @@ def latency_stats(calls: list[tuple[float, float]]) -> tuple[float, float, float
 
 
 SEG_COLUMNS = ["decode", "snr_db", "clip", "kind", "audio_s", "asr_ms", "attempts", "text", "ref", "t0_rejected",
-               "all_truncated"]
+               "all_truncated", "model", "filter"]
 
 
 def _seg_row(snr, k: int, kind: str, call: tuple, text: str, ref: str) -> dict:
@@ -287,55 +336,68 @@ def decode_stats(speech: list[tuple], noise: list[tuple]) -> dict:
 def bench_model(utts, noises, asr, make_vad: Callable, *, corpus: str, noise_name: str, model: str,
                 prompt: str | None, snrs, seed: int, load_s: float, emit: Callable[[dict], None],
                 vad_name: str = "webrtc", segment_filter=None, decode: str = "base",
-                seg_log: Callable[[dict], None] | None = None) -> None:
+                seg_log: Callable[[dict], None] | None = None, filter_name: str | None = None,
+                language: str = "vi", normalize: Callable[[str], str] = db.normalize_vi,
+                wn_refs: list[str] | None = None, wnorm: Callable[[str], str] | None = None) -> None:
+    """``normalize`` scores ``wer``/``cer``; with ``wnorm`` (Whisper's English normaliser) and
+    ``wn_refs`` (raw references, one per utterance), ``wer_wn``/``cer_wn`` too."""
     asr.initial_prompt = prompt
     asr.segment_filter = segment_filter
+    filter_name = filter_name or ("on" if segment_filter is not None else "off")
     for snr in snrs:
         rng = np.random.default_rng(seed)  # identical clips for every model and prompt
-        refs, hyps, scored, noise_calls = [], [], [], []
+        refs, hyps, raw_hyps, scored, noise_calls = [], [], [], [], []
         extra = false_triggers = ghosts = 0
         for k, (speech, ref) in enumerate(utts):
             clip = db.build_clip(speech, noises[k % len(noises)], snr, rng)
             timed = TimedASR(asr)
             seed_decoder(seed + k)  # per clip, so a row does not depend on the rows before it
             r = db.run_pipeline(clip.noisy, None, make_vad(), timed)
-            refs.append(db.normalize_vi(ref))
-            hyps.append(db.normalize_vi(r.text_in(clip.speech_s)))
+            refs.append(normalize(ref))
+            raw_hyps.append(r.text_in(clip.speech_s))
+            hyps.append(normalize(raw_hyps[-1]))
             for (a, b, text), call in zip(r.segments, timed.calls):
                 if db.overlaps((a, b), clip.speech_s):
                     scored.append(call)
                 else:
                     extra += 1
                 if seg_log is not None:
-                    seg_log(_seg_row(snr, k, "speech" if db.overlaps((a, b), clip.speech_s) else "extra",
-                                     call, text, ref))
+                    seg_log({**_seg_row(snr, k, "speech" if db.overlaps((a, b), clip.speech_s) else "extra",
+                                        call, text, ref), "model": model, "filter": filter_name})
             seed_decoder(seed + k)
             timed_noise = TimedASR(asr)
             noise_run = db.run_pipeline(clip.noise_only, None, make_vad(), timed_noise)
             noise_calls += timed_noise.calls
             if seg_log is not None:
                 for (_a, _b, text), call in zip(noise_run.segments, timed_noise.calls):
-                    seg_log(_seg_row(snr, k, "noise", call, text, ""))
+                    seg_log({**_seg_row(snr, k, "noise", call, text, ""), "model": model, "filter": filter_name})
             for a, b, text in noise_run.segments:
                 if db.overlaps((a, b), clip.noise_window_s):
                     false_triggers += 1
                     ghosts += bool(text.strip())
         wer, cer = db.error_rates(refs, hyps)
+        wn = ("", "")
+        if wnorm is not None and wn_refs is not None:
+            w2, c2 = db.error_rates([wnorm(t) for t in wn_refs], [wnorm(t) for t in raw_hyps])
+            wn = (f"{w2:.4f}", f"{c2:.4f}")
         mean_ms, p95_ms, rtf = latency_stats(scored)
         emit({"corpus": corpus, "noise": noise_name if snr is not None else "-", "model": model,
               "prompt": "on" if prompt else "off", "vad": vad_name,
-              "filter": "on" if segment_filter is not None else "off", "decode": decode, "snr_db": "clean" if snr is None else f"{snr:g}",
+              "filter": filter_name, "decode": decode, "snr_db": "clean" if snr is None else f"{snr:g}",
               "n_utts": len(utts), "wer": f"{wer:.4f}", "cer": f"{cer:.4f}", "asr_ms_mean": f"{mean_ms:.0f}",
               "asr_ms_p95": f"{p95_ms:.0f}", "asr_rtf": f"{rtf:.3f}", "load_s": f"{load_s:.1f}",
               "vad_extra_segs": extra, "vad_false_triggers": false_triggers, "ghost_texts": ghosts,
-              "asr_threads": getattr(asr, "threads", ""), **decode_stats(scored, noise_calls)})
+              "asr_threads": getattr(asr, "threads", ""), "language": language, "wer_wn": wn[0], "cer_wn": wn[1],
+              **decode_stats(scored, noise_calls)})
 
 
 def run(utts, noises, models: list[str], make_asr: Callable[[str], object], make_vad: Callable, *,
         corpus: str, noise_name: str, prompts: list[str | None], snrs, seed: int,
         emit: Callable[[dict], None], log=print, vads: tuple[str, ...] = ("webrtc",),
-        filters: tuple = (None,), decode: str = "base", seg_log: Callable[[dict], None] | None = None) -> int:
-    """``make_vad(name)`` builds a fresh VAD; ``filters`` holds SegmentFilter or None (= off)."""
+        filters: tuple = (None,), decode: str = "base", seg_log: Callable[[dict], None] | None = None,
+        filter_names: tuple[str, ...] | None = None, **scoring) -> int:
+    """``make_vad(name)`` builds a fresh VAD; ``filters`` holds SegmentFilter or None (= off), named by
+    ``filter_names`` (default on/off); ``scoring`` = bench_model's language/normalize/wn_refs/wnorm."""
     """Benchmark each model in turn (one resident at a time); returns the number of models measured."""
     done = 0
     for model in models:
@@ -353,11 +415,12 @@ def run(utts, noises, models: list[str], make_asr: Callable[[str], object], make
             for vad_name in vads:
                 if memo is not None:
                     memo.clear()  # shared by the filter modes of one prompt x VAD only
-                for seg_filter in filters:
+                for i, seg_filter in enumerate(filters):
                     bench_model(utts, noises, asr, lambda v=vad_name: make_vad(v), corpus=corpus,
                                 noise_name=noise_name, model=model, prompt=prompt, snrs=snrs, seed=seed,
                                 load_s=load_s, emit=emit, vad_name=vad_name, segment_filter=seg_filter,
-                                decode=decode, seg_log=seg_log)
+                                decode=decode, seg_log=seg_log,
+                                filter_name=filter_names[i] if filter_names else None, **scoring)
         done += 1
         del asr
         gc.collect()  # free the model before loading the next one (8 GB machine)
@@ -403,7 +466,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--smoke", action="store_true", help="synthetic signals + toy ASR, fully offline")
     p.add_argument("--corpus", choices=["vivos", "fleurs"], default="vivos")
     p.add_argument("--vivos-dir", type=Path, help="VIVOS root (contains test/prompts.txt, test/waves/)")
-    p.add_argument("--fleurs-dir", type=Path, help="FLEURS vi_vn dir (contains test.tsv, test/*.wav)")
+    p.add_argument("--fleurs-dir", type=Path, help="FLEURS dir of the language, e.g. vi_vn (test.tsv, test/*.wav)")
+    p.add_argument("--language", default="vi",
+                   help="spoken language: Whisper language, WER normaliser, filter lists (default vi)")
     p.add_argument("--noise-dir", type=Path, help="directory of noise .wav files")
     p.add_argument("--models", default=",".join(DEFAULT_MODELS),
                    help=f"comma-separated model names (default: {','.join(DEFAULT_MODELS)})")
@@ -411,7 +476,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--prompt-modes", default="off,on", help="comma-separated subset of off,on")
     p.add_argument("--vads", default="webrtc", help="comma-separated subset of webrtc,silero")
     p.add_argument("--silero-threshold", type=float, default=0.5)
-    p.add_argument("--filters", default="off", help="comma-separated subset of off,on (ASR filter)")
+    p.add_argument("--filters", default="off",
+                   help="comma-separated subset of off,nolist,on (ASR filter; nolist = thresholds only)")
     p.add_argument("--snrs", type=_snrs, default=list(db.SNRS),
                    help="comma-separated SNRs in dB and/or 'clean' (default: clean,20,10,5,0)")
     p.add_argument("--limit", type=int, default=100, help="max utterances (0 = all; default 100)")
@@ -466,10 +532,17 @@ def main(argv: list[str] | None = None) -> int:
     if not filter_modes or any(f not in FILTER_MODES for f in filter_modes):
         print(f"error: --filters must be a subset of {','.join(FILTER_MODES)}", file=sys.stderr)
         return 2
-    from audio_translator.asr import SegmentFilter
+    from audio_translator import languages
     from audio_translator.segmenter import silero_vad, webrtc_vad
 
-    filters = tuple(SegmentFilter() if f == "on" else None for f in filter_modes)
+    try:
+        languages.get_language(args.language)
+    except (KeyError, ValueError):
+        print(f"error: unknown --language {args.language!r}", file=sys.stderr)
+        return 2
+    filters = tuple(segment_filter(f, args.language) for f in filter_modes)
+    scoring = dict(language=args.language, normalize=lambda t: languages.normalize(t, args.language),
+                   wnorm=whisper_normalizer(args.language))
     models = [m.strip() for m in args.models.split(",") if m.strip()]
     temps = tuple(float(t) for t in args.temperatures.split(",") if t.strip()) if args.temperatures else None
     decode = args.decode_label or decode_label(args.max_tokens_per_s, args.max_tokens_base, temps,
@@ -501,6 +574,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             loader = db.load_vivos if args.corpus == "vivos" else load_fleurs
             utts = loader(corpus_dir.expanduser(), args.limit or None)
+            if args.corpus == "fleurs" and scoring["wnorm"] is not None:
+                # the normalised column: the raw one has spoken words in parentheses, which the normaliser drops
+                scoring["wn_refs"] = [cols[3] for cols in fleurs_rows(corpus_dir.expanduser(), args.limit or None)]
             noises = db.load_noises(args.noise_dir.expanduser(), args.noise_files, args.seed)
         except (FileNotFoundError, ValueError, wave.Error) as exc:
             print(f"error: {exc}", file=sys.stderr)
@@ -509,7 +585,7 @@ def main(argv: list[str] | None = None) -> int:
         from audio_translator.asr import WhisperASR
 
         def make_asr(name):
-            return WhisperASR(name, language="vi", beam_size=args.beam_size, cpu_threads=args.asr_threads,
+            return WhisperASR(name, language=args.language, beam_size=args.beam_size, cpu_threads=args.asr_threads,
                               max_tokens_per_s=args.max_tokens_per_s,
                               max_tokens_base=args.max_tokens_base, temperatures=temps,
                               fallback_max_tokens_per_s=args.fallback_max_tokens_per_s,
@@ -521,7 +597,7 @@ def main(argv: list[str] | None = None) -> int:
             return webrtc_vad(args.vad_aggressiveness) if name == "webrtc" else silero_vad(args.silero_threshold)
 
     print(f"{corpus}: {len(utts)} utterance(s), {len(noises)} noise source(s), models {models}, "
-          f"prompts {modes}, VADs {list(vads)}, filters {filter_modes}, SNRs {['clean' if s is None else s for s in args.snrs]}", flush=True)
+          f"language {args.language}, prompts {modes}, VADs {list(vads)}, filters {filter_modes}, SNRs {['clean' if s is None else s for s in args.snrs]}", flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     rows = 0
     with open(args.out, "w", newline="", encoding="utf-8") as f:
@@ -549,7 +625,7 @@ def main(argv: list[str] | None = None) -> int:
             done = run(utts, noises, models, make_asr, make_vad, corpus=corpus, noise_name=noise_name,
                        prompts=prompts, snrs=args.snrs, seed=args.seed, emit=emit,
                        log=lambda s: print(s, flush=True), vads=vads, filters=filters, decode=decode,
-                       seg_log=seg_log if seg_w else None)
+                       seg_log=seg_log if seg_w else None, filter_names=tuple(filter_modes), **scoring)
         finally:
             if seg_f:
                 seg_f.close()
