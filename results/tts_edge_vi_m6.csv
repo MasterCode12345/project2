@@ -1,0 +1,61 @@
+wall_time,session,call,first,chars,total_ms,import_ms,connect_ms,dns_ms,first_audio_ms,stream_ms,decode_ms,audio_s,error,voice
+2026-12-05T22:43:56.354,0,0,1,115,974.0,64.2,415.2,3.6,225.1,167.0,6.0,6.6,,vi-VN-HoaiMyNeural
+2026-12-05T22:44:02.159,0,1,0,64,800.3,0.0,382.5,1.3,197.0,131.3,0.7,4.32,,vi-VN-HoaiMyNeural
+2026-12-05T22:44:08.119,0,2,0,82,956.3,0.0,430.1,1.6,206.1,140.5,0.8,5.35,,vi-VN-HoaiMyNeural
+2026-12-05T22:44:13.981,0,3,0,102,857.3,0.0,441.0,1.3,143.9,177.2,0.8,6.19,,vi-VN-HoaiMyNeural
+2026-12-05T22:44:19.897,0,4,0,83,910.3,0.0,474.9,1.3,212.3,126.3,0.9,5.3,,vi-VN-HoaiMyNeural
+2026-12-05T22:44:25.686,0,5,0,53,783.9,0.0,377.9,2.4,158.3,151.6,0.6,4.08,,vi-VN-HoaiMyNeural
+2026-12-05T22:45:28.615,1,0,1,49,2831.2,67.8,392.4,3.6,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:45:41.794,1,1,0,114,8174.2,0.0,387.0,1.3,6220.5,1409.8,4.2,6.53,,vi-VN-NamMinhNeural
+2026-12-05T22:45:49.739,1,2,0,103,2940.3,0.0,428.1,2.2,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:45:59.792,1,3,0,104,5048.4,0.0,422.6,21.6,3926.3,549.0,1.0,6.14,,vi-VN-NamMinhNeural
+2026-12-05T22:46:05.820,1,4,0,119,1022.8,0.0,489.9,11.7,359.0,60.1,1.0,6.74,,vi-VN-NamMinhNeural
+2026-12-05T22:46:13.589,1,5,0,109,2763.4,0.0,413.3,1.3,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:47:16.537,2,0,1,103,2845.3,72.2,392.7,10.6,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-HoaiMyNeural
+2026-12-05T22:47:22.422,2,1,0,93,880.3,0.0,452.3,50.4,203.7,133.1,3.8,5.62,,vi-VN-HoaiMyNeural
+2026-12-05T22:47:28.295,2,2,0,84,868.1,0.0,445.6,7.3,182.2,150.5,0.7,5.52,,vi-VN-HoaiMyNeural
+2026-12-05T22:47:34.168,2,3,0,73,868.0,0.0,395.2,2.3,172.4,146.3,0.8,4.78,,vi-VN-HoaiMyNeural
+2026-12-05T22:47:40.176,2,4,0,103,1002.9,0.0,439.9,2.5,145.1,330.4,1.0,6.29,,vi-VN-HoaiMyNeural
+2026-12-05T22:47:46.380,2,5,0,117,1199.5,0.0,524.5,8.8,257.2,321.2,1.1,7.37,,vi-VN-HoaiMyNeural
+2026-12-05T22:48:49.332,3,0,1,108,2864.9,54.0,426.4,27.7,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:48:55.236,3,1,0,73,893.8,0.0,441.8,2.3,232.6,128.7,0.9,5.52,,vi-VN-NamMinhNeural
+2026-12-05T22:49:01.079,3,2,0,80,833.1,0.0,426.7,2.3,136.9,177.8,0.8,5.35,,vi-VN-NamMinhNeural
+2026-12-05T22:49:08.809,3,3,0,104,2720.5,0.0,402.9,1.2,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:49:14.702,3,4,0,124,882.3,0.0,383.5,1.3,178.4,229.4,1.4,9.91,,vi-VN-NamMinhNeural
+2026-12-05T22:49:20.599,3,5,0,53,887.5,0.0,396.6,14.4,161.4,210.8,0.6,4.34,,vi-VN-NamMinhNeural
+2026-12-05T22:50:21.655,4,0,1,85,971.4,47.7,435.5,12.2,175.7,173.0,1.0,6.41,,vi-VN-HoaiMyNeural
+2026-12-05T22:50:27.435,4,1,0,74,770.3,0.0,381.2,2.1,235.4,64.6,0.7,4.78,,vi-VN-HoaiMyNeural
+2026-12-05T22:50:33.374,4,2,0,106,929.1,0.0,384.7,1.5,228.8,215.7,1.1,6.86,,vi-VN-HoaiMyNeural
+2026-12-05T22:50:39.512,4,3,0,82,1137.2,0.0,577.8,11.7,178.4,288.2,0.6,5.47,,vi-VN-HoaiMyNeural
+2026-12-05T22:50:45.532,4,4,0,110,1010.8,0.0,484.7,2.3,182.0,196.2,1.1,6.79,,vi-VN-HoaiMyNeural
+2026-12-05T22:50:53.494,4,5,0,73,2951.4,0.0,469.6,2.1,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-HoaiMyNeural
+2026-12-05T22:51:54.840,5,0,1,81,1234.4,71.9,640.7,73.9,260.4,159.5,3.9,5.54,,vi-VN-NamMinhNeural
+2026-12-05T22:52:00.834,5,1,0,85,983.0,0.0,452.4,2.3,263.4,175.2,0.8,6.58,,vi-VN-NamMinhNeural
+2026-12-05T22:52:08.734,5,2,0,64,2890.9,0.0,427.3,2.3,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:52:14.530,5,3,0,59,785.8,0.0,391.7,1.8,255.9,40.2,0.6,3.86,,vi-VN-NamMinhNeural
+2026-12-05T22:52:22.301,5,4,0,85,2760.6,0.0,404.0,1.2,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:52:30.115,5,5,0,110,2809.6,0.0,384.1,2.3,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:53:31.514,6,0,1,108,1299.2,73.2,604.2,69.6,207.4,306.8,3.8,5.95,,vi-VN-HoaiMyNeural
+2026-12-05T22:53:37.508,6,1,0,101,988.5,0.0,508.6,2.3,173.8,211.8,0.9,7.85,,vi-VN-HoaiMyNeural
+2026-12-05T22:53:43.425,6,2,0,82,911.6,0.0,431.9,1.9,206.4,174.2,1.0,6.07,,vi-VN-HoaiMyNeural
+2026-12-05T22:53:49.430,6,3,0,69,1005.3,0.0,557.5,84.2,233.7,121.7,0.9,5.26,,vi-VN-HoaiMyNeural
+2026-12-05T22:53:55.335,6,4,0,57,899.6,0.0,422.8,1.3,183.1,153.4,0.8,5.06,,vi-VN-HoaiMyNeural
+2026-12-05T22:54:01.380,6,5,0,97,1040.4,0.0,457.5,2.2,308.0,169.2,0.8,5.81,,vi-VN-HoaiMyNeural
+2026-12-05T22:55:02.443,7,0,1,90,958.6,76.3,459.2,55.9,199.1,117.8,6.1,6.14,,vi-VN-NamMinhNeural
+2026-12-05T22:55:08.438,7,1,0,105,990.1,0.0,529.9,2.1,225.5,120.8,1.1,6.31,,vi-VN-NamMinhNeural
+2026-12-05T22:55:24.772,7,2,0,91,11329.0,0.0,527.1,1.5,8780.1,1579.8,0.9,5.81,,vi-VN-NamMinhNeural
+2026-12-05T22:55:32.858,7,3,0,93,3080.5,0.0,443.9,9.1,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:55:41.017,7,4,0,75,3153.5,0.0,432.7,2.1,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:55:49.309,7,5,0,90,3287.1,0.0,653.6,131.9,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:56:50.528,8,0,1,83,1133.6,51.6,587.1,197.4,160.0,247.7,1.0,5.42,,vi-VN-HoaiMyNeural
+2026-12-05T22:56:56.487,8,1,0,76,954.1,0.0,477.7,2.2,289.6,81.9,0.7,4.49,,vi-VN-HoaiMyNeural
+2026-12-05T22:57:17.184,8,2,0,74,15692.4,0.0,406.5,2.1,13346.4,1851.1,1.1,6.1,,vi-VN-HoaiMyNeural
+2026-12-05T22:57:23.114,8,3,0,77,924.9,0.0,454.3,2.5,194.5,191.5,0.8,4.85,,vi-VN-HoaiMyNeural
+2026-12-05T22:57:29.334,8,4,0,125,1214.8,0.0,519.1,2.4,427.2,172.7,1.1,6.82,,vi-VN-HoaiMyNeural
+2026-12-05T22:57:35.209,8,5,0,96,870.1,0.0,415.2,2.2,250.8,104.8,1.1,7.13,,vi-VN-HoaiMyNeural
+2026-12-05T22:58:38.190,9,0,1,74,2896.7,55.4,393.4,11.7,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:58:46.176,9,1,0,82,2980.9,0.0,492.5,2.4,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:58:54.062,9,2,0,99,2880.8,0.0,385.5,9.4,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:59:02.039,9,3,0,96,2972.1,0.0,440.2,2.6,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:59:10.446,9,4,0,109,3401.6,0.0,861.2,2.3,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural
+2026-12-05T22:59:18.329,9,5,0,113,2878.2,0.0,420.6,2.5,,,,0.0,NoAudioReceived: No audio was received. Please verify that your parameters are correct.,vi-VN-NamMinhNeural

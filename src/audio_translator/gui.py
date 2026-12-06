@@ -30,9 +30,9 @@ from PySide6.QtWidgets import (
 from .asr import LOCAL_MODELS
 from .config import ANTI_STALL_PRESETS, Settings, anti_stall_preset, apply_anti_stall_preset, glossary_settings
 from .gui_strings import (MODEL_NOT_CONVERTED, MODEL_NOT_DOWNLOADED, MODEL_STATUS, NOISE, TRANSLATOR_SHORT,
-                          TRANSLATORS, VI, error_headline, is_google_fallback, lang_name, model_event_text,
-                          pair_label, status_text)
-from .languages import ready_pairs
+                          TRANSLATORS, VI, VOICES, error_headline, is_google_fallback, lang_name, model_event_text,
+                          pair_label, pair_short, status_text)
+from .languages import asr_model_supports, pair_profile, ready_pairs
 from .gui_widgets import Banner, CollapsibleSection, CompactWindow, LightWidget, TranscriptView
 from .models import (ERROR, HEALTH, IDLE, INFO, MODEL, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING,
                      WARNING, Event)
@@ -93,8 +93,12 @@ class MainWindow(QMainWindow):
         self.warn_banner = Banner("#f9a825", color="#212121")
 
         # ---- control row
-        # Language pair: only ready pairs (languages.ready_pairs, never source == target); locked while
-        # a session runs; a change applies to the next session.
+        # Language pair: only ready pairs (languages.ready_pairs, never source == target). Stopped: the
+        # next session uses it. Running: Orchestrator.switch_pair stops the session and starts one with
+        # the new pair on the same devices; the dropdown stays locked until that is done (and while
+        # starting/stopping).
+        self._switching = False  # a live pair switch is in progress
+        self._switch_restarted = False  # its new session is starting (after the old one stopped)
         self.pair_combo = QComboBox()
         self.pair_combo.setStyleSheet("font-size: 13pt;")
         for src, tgt in ready_pairs():
@@ -138,9 +142,7 @@ class MainWindow(QMainWindow):
         models = self._list_models()
         self._has_models = bool(models)
         if self._has_models:
-            for info in models:
-                self.model_combo.addItem(model_item_text(info), info.name)
-            self._reset_model_combo()
+            self._fill_model_combo(models)
             # ``activated`` fires only on user interaction, never on programmatic changes.
             self.model_combo.activated.connect(self.on_model_activated)
         else:
@@ -151,6 +153,14 @@ class MainWindow(QMainWindow):
         self.noise_combo = QComboBox()
         for value, label in NOISE:
             self.noise_combo.addItem(label, value)
+        # Speech: the selected pair's default (languages.PAIRS) until the user picks one (``activated``
+        # fires only on user interaction); a pick, or --tts-engine, then holds for every pair.
+        self.voice_combo = QComboBox()
+        for value, label in VOICES:
+            self.voice_combo.addItem(label, value)
+        self.voice_combo.setToolTip(VI["voice_tip"])
+        self.voice_combo.activated.connect(self._on_voice_activated)
+        self._voice_choice: str | None = None
         # Anti-stall (experimental, off by default): checked = preset c4b. ``clicked`` fires only on
         # user interaction, so a preset opened from the command line (c4a) is kept until clicked.
         self.anti_stall_check = QCheckBox(VI["anti_stall"])
@@ -167,6 +177,7 @@ class MainWindow(QMainWindow):
         form.addRow(VI["model"], self.model_combo)
         form.addRow(VI["translator"], self.translator_combo)
         form.addRow(VI["noise"], self.noise_combo)
+        form.addRow(VI["voice"], self.voice_combo)
         form.addRow("", self.anti_stall_check)
         settings_box = QWidget()
         settings_col = QVBoxLayout(settings_box)
@@ -227,6 +238,7 @@ class MainWindow(QMainWindow):
         # are until the user clicks the box (then c4b or off).
         self.anti_stall_check.setChecked(anti_stall_preset(s) != "off")
         self._anti_stall_clicked = False
+        self._voice_choice = getattr(s, "tts_engine", None)  # --tts-engine counts as a pick
         self._update_pair_tip()
 
     @Slot()
@@ -237,22 +249,76 @@ class MainWindow(QMainWindow):
         data = self.pair_combo.currentData()
         return tuple(data.split("-", 1)) if data else None
 
+    @Slot(int)
+    def _on_voice_activated(self, index: int) -> None:
+        self._voice_choice = self.voice_combo.itemData(index)
+
     def _update_pair_tip(self) -> None:
         pair = self.selected_pair()
         if pair:
             self.pair_combo.setToolTip(VI["pair_tip"].format(source=lang_name(pair[0]), target=lang_name(pair[1])))
+        self._sync_voice_combo()
+
+    def _sync_voice_combo(self) -> None:
+        """The user's pick, else the selected pair's default engine."""
+        pair = self.selected_pair()
+        value = self._voice_choice or (pair_profile(*pair).tts_engine if pair else None)
+        idx = self.voice_combo.findData(value)
+        if idx >= 0:
+            self.voice_combo.setCurrentIndex(idx)
 
     def _write_pair(self, s) -> None:
         pair = self.selected_pair()
         if s is not None and pair:
             s.source_lang, s.target_lang = pair
 
+    def _orch_pair(self) -> tuple[str, str] | None:
+        s = getattr(self.orch, "settings", None)
+        return (s.source_lang, s.target_lang) if s is not None else None
+
+    def _show_pair(self, pair: tuple[str, str] | None) -> None:
+        idx = self.pair_combo.findData(f"{pair[0]}-{pair[1]}") if pair else -1
+        if idx >= 0:
+            self.pair_combo.setCurrentIndex(idx)
+        self._update_pair_tip()
+
     @Slot(int)
     def on_pair_activated(self, index: int) -> None:
-        """User picked a pair (the combo is enabled only while stopped): the orchestrator's settings get
-        it at once, so the next session and a model selection see it."""
+        """User picked a pair. Stopped: the orchestrator's settings get it at once (the next session and
+        a model selection see it). Running: a live switch (``Orchestrator.switch_pair``, off the Qt
+        thread: it closes and opens audio streams)."""
+        pair = self.selected_pair()
+        if pair is None:
+            return
+        if self._state == RUNNING and not self._switching and hasattr(self.orch, "switch_pair"):
+            if pair == self._orch_pair():
+                return
+            self._switching, self._switch_restarted = True, False
+            self._apply_state(self._state)  # locks the dropdown and the button
+            self.status_label.setText(VI["pair_switching"].format(pair=pair_label(*pair)))
+
+            def run(_pair=pair):
+                try:
+                    ok = self.orch.switch_pair(*_pair)
+                except Exception as exc:  # unknown language…: reported like a refusal
+                    ok = False
+                    self.bridge.event.emit(Event(ERROR, f"Could not switch the language pair: {exc}"))
+                if not ok:
+                    self.bridge.event.emit(Event(INFO, "Language pair switch refused",
+                                                 data={"pair_switch_failed": True}))
+
+            threading.Thread(target=run, name="at-gui-switch", daemon=True).start()
+            return
+        if self._state not in (STOPPED, IDLE):  # not reachable (locked): keep the running pair
+            self._show_pair(self._orch_pair())
+            return
         self._write_pair(getattr(self.orch, "settings", None))
         self._update_pair_tip()
+        self._fill_model_combo()
+
+    def _end_switch(self) -> None:
+        self._switching = self._switch_restarted = False
+        self._apply_state(self._state)
 
     def _apply_settings(self) -> None:
         """Only while stopped, right before start(): the orchestrator reads both at session start."""
@@ -262,6 +328,7 @@ class MainWindow(QMainWindow):
         self._write_pair(s)
         s.translator = self.translator_combo.currentData()
         s.ns_mode = self.noise_combo.currentData()
+        s.tts_engine = self._voice_choice  # None: the pair's engine
         if self._anti_stall_clicked:  # untouched: whatever the settings had (e.g. c4a) stays
             apply_anti_stall_preset(s, "c4b" if self.anti_stall_check.isChecked() else "off")
 
@@ -333,6 +400,19 @@ class MainWindow(QMainWindow):
     def _selected_model_name(self) -> str:
         return getattr(self.orch, "selected_model", "") or ""
 
+    def _fill_model_combo(self, models: list | None = None) -> None:
+        """Only the models that can recognise the source language of the pair (an English-only model
+        is not offered for Vietnamese); called again when the pair changes."""
+        if not self._has_models:
+            return
+        pair = self._orch_pair() or self.selected_pair()
+        source = pair[0] if pair else None
+        self.model_combo.clear()
+        for info in (models if models is not None else self._list_models()):
+            if source is None or asr_model_supports(info.name, source):
+                self.model_combo.addItem(model_item_text(info), info.name)
+        self._reset_model_combo()
+
     def _reset_model_combo(self) -> None:
         """Point the dropdown back at the orchestrator's selected model."""
         idx = self.model_combo.findData(self._selected_model_name())
@@ -353,6 +433,8 @@ class MainWindow(QMainWindow):
             self.log.appendPlainText(f"{ev.kind}: {ev.message}")
             if state:
                 self._apply_state(state)
+                if self._switching and (state == RUNNING or (state == STOPPED and self._switch_restarted)):
+                    self._end_switch()  # the new session runs, or its start failed (error banner)
             self.status_label.setText(status_text(state or self._state, ev.message))
         elif ev.kind == HEALTH:
             if ev.session_id is not None and ev.session_id == getattr(self.orch, "current_session", ev.session_id):
@@ -382,7 +464,21 @@ class MainWindow(QMainWindow):
                 self._reset_model_combo()
         elif ev.kind in (WARNING, INFO):
             self.log.appendPlainText(f"{ev.kind}: {ev.message}")
-            if ev.data.get("model_language_fallback"):
+            if ev.data.get("pair_switched"):
+                # emitted after the old session stopped: every sentence of it is already above the line
+                pair = tuple(ev.data["pair_switched"].split("-", 1))
+                self._show_pair(pair)
+                self.transcript.add_divider(pair_short(*pair))
+                self.transcript.new_session()
+                self._fill_model_combo()
+                if ev.data.get("restart"):
+                    self._switch_restarted = True
+                elif self._switching:
+                    self._end_switch()
+            elif ev.data.get("pair_switch_failed"):
+                self._show_pair(self._orch_pair())
+                self._end_switch()
+            elif ev.data.get("model_language_fallback"):
                 # The selected model cannot recognise the pair's source language: the pair's model runs.
                 self.error_label.show_message(VI["model_language"].format(
                     model=ev.data.get("model"), fallback=ev.data.get("fallback"),
@@ -398,6 +494,10 @@ class MainWindow(QMainWindow):
                 text = VI["glossary_problem"].format(where=where)
                 self.warn_banner.show_message(f"{prev}; {where}" if prev.startswith(text.split(":")[0]) else text,
                                               ev.message)
+            elif ev.kind == WARNING and "tts_voice_missing" in ev.data:
+                key = "voice_missing" if "tts_engine_unavailable" in ev.data else "backup_missing"
+                self.warn_banner.show_message(VI[key].format(voice=ev.data.get("voice") or "?",
+                                                             instead=ev.data.get("instead", "")), ev.message)
             elif ev.kind == WARNING and is_google_fallback(ev.message):
                 value = self.translator_combo.currentData()
                 label = TRANSLATOR_SHORT.get(value, self.translator_combo.currentText())
@@ -418,12 +518,15 @@ class MainWindow(QMainWindow):
         self._state = state
         running_like = state in (STARTING, RUNNING)
         label = VI["stop"] if running_like else VI["start"]
+        switching = getattr(self, "_switching", False)
         for b in (self.button, self.compact.button):
             b.setText(label)
-            b.setEnabled(state != STOPPING)
+            b.setEnabled(state != STOPPING and not switching)
         stopped = state in (STOPPED, IDLE)
-        for w in (self.pair_combo, self.input_combo, self.output_combo, self.translator_combo, self.noise_combo,
-                  self.anti_stall_check):
+        # the pair can also change while running (a live switch), never while starting/stopping
+        self.pair_combo.setEnabled(state in (STOPPED, IDLE, RUNNING) and not switching)
+        for w in (self.input_combo, self.output_combo, self.translator_combo, self.noise_combo,
+                  self.voice_combo, self.anti_stall_check):
             w.setEnabled(stopped)
         self.model_combo.setEnabled(self._has_models and stopped)
         self.settings_note.setVisible(not stopped)
@@ -459,14 +562,23 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
                    help="initial translation backend (can be changed in Cài đặt while stopped)")
     p.add_argument("--ns", default=d.ns_mode, choices=list(NS_MODES),
                    help="initial noise suppression (can be changed in Cài đặt while stopped)")
-    p.add_argument("--glossary", default=None, metavar="PATH", nargs="?", const="",
-                   help="use the glossary of proper names (glossary_vi_en.tsv); PATH adds your own file "
-                        "(source<TAB>English per line, overrides identical terms)")
+    from .cli import (ASR_THREADS_HELP, GLOSSARY_HELP, TTS_CALL_TIMEOUT_HELP, TTS_ENGINE_HELP, TTS_FALLBACK_HELP,
+                      TTS_POLICY_HELP, TTS_VOICE_HELP, asr_threads_arg, build_parser, tts_call_timeout_arg)
+    from .tts import TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES
+    from .config import tts_voice_arg
+
+    p.add_argument("--glossary", default=None, metavar="PATH", nargs="?", const="", action="append",
+                   help=GLOSSARY_HELP)
     p.add_argument("--no-glossary", dest="glossary_off", action="store_true", help="do not use the glossary")
+    p.add_argument("--tts-voice", type=tts_voice_arg, default=None, metavar="NAME", help=TTS_VOICE_HELP)
+    p.add_argument("--tts-policy", choices=list(TTS_POLICIES), default=None, help=TTS_POLICY_HELP)
+    p.add_argument("--tts-call-timeout", type=tts_call_timeout_arg, default=None, metavar="S",
+                   help=TTS_CALL_TIMEOUT_HELP)
+    p.add_argument("--tts-fallback", choices=list(TTS_FALLBACKS), default=None, help=TTS_FALLBACK_HELP)
+    p.add_argument("--tts-engine", choices=list(TTS_ENGINES), default=None, help=TTS_ENGINE_HELP)
     p.add_argument("--asr-anti-stall", default="off", choices=list(ANTI_STALL_PRESETS),
                    help="experimental, default off: bounded decoding against ASR stalls (c4a: real-token cap, a "
                         "truncated attempt is retried; c4b: also a looping temperature-0 one); see plan-asr-anti-stall.md")
-    from .cli import ASR_THREADS_HELP, asr_threads_arg, build_parser
 
     p.add_argument("--asr-threads", type=asr_threads_arg, default=d.asr_threads, metavar="N",
                    help=ASR_THREADS_HELP)
@@ -476,15 +588,19 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
     cli_only = [a for a in rest if a.split("=", 1)[0] in cli_opts]
     if cli_only:  # an app option must not silently go to Qt and be ignored
         p.error(f"{' '.join(cli_only)}: only with --cli (the GUI accepts --latency-log, --translator, --ns, "
-                "--asr-anti-stall, --asr-threads, --glossary, --no-glossary)")
+                "--asr-anti-stall, --asr-threads, --glossary, --no-glossary, --tts-voice, --tts-policy, "
+                "--tts-call-timeout, --tts-fallback, --tts-engine)")
     return args, rest
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .cli import tts_settings
+
     args, qt_args = parse_args(argv)
     app = QApplication.instance() or QApplication(sys.argv[:1] + qt_args)
     win = MainWindow(settings=Settings(latency_log=args.latency_log, translator=args.translator, ns_mode=args.ns,
                                        asr_threads=args.asr_threads,
-                                       **ANTI_STALL_PRESETS[args.asr_anti_stall], **glossary_settings(args)))
+                                       **ANTI_STALL_PRESETS[args.asr_anti_stall], **glossary_settings(args),
+                                       **tts_settings(args)))
     win.show()
     return app.exec()

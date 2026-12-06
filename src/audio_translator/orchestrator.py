@@ -14,8 +14,9 @@ from __future__ import annotations
 import queue
 import threading
 import time
+from collections import OrderedDict
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 from .capture import AudioCapture
 from .config import Settings
@@ -46,10 +47,39 @@ from .models import (
 )
 from .playout import Playout
 from .segmenter import Segmenter, VadFn, vad_from_settings
+from .tts import (TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES, TTSFailed, failure_label, format_attempts,
+                  synthesize_with_policy, used_fallback)
 from .virtual_out import VirtualOutput
 
 EventFn = Callable[[Event], None]
 _POLL = 0.05
+OFFLINE_ROUTES_KEPT = 3  # loaded Argos routes kept (≈150 MB each): both directions of a pair + one more
+
+
+class SpeechPlan(NamedTuple):
+    """How a session speaks, resolved once per start (``Orchestrator._components``): each field is the
+    user's choice (Settings) or else the pair's (languages.PAIRS), after the voices this Mac has."""
+    engine: str  # what reads: "edge" (Edge TTS, network) or "macos" (the `say` voice, offline)
+    voice: str  # the voice that reads
+    policy: str  # tts.run_policy; "off" for the macos engine (one call)
+    first_audio_s: float
+    cap_s: float | None  # per request; None = no cap (the macos engine: none)
+    backup: str | None  # the macOS backup voice, None = no backup
+
+    def describe(self) -> str:
+        if self.engine == "macos":
+            return f"{self.voice} (macOS, offline)"
+        how = "one request" if self.policy == "off" else f"{self.policy} at {self.first_audio_s:g} s"
+        cap = f", cap {self.cap_s:g} s per request" if self.cap_s is not None else ""
+        backup = f", backup: {self.backup} (macOS)" if self.backup else ", no backup"
+        return f"{self.voice} (Edge TTS, network; {how}{cap}{backup})"
+
+
+def _chosen(user: str | None, pair: str, allowed: tuple[str, ...], what: str) -> str:
+    value = pair if user is None else user
+    if value not in allowed:
+        raise ValueError(f"unknown {what} {value!r} (choose from {', '.join(allowed)})")
+    return value
 
 
 class Orchestrator:
@@ -61,6 +91,7 @@ class Orchestrator:
         model_manager: ModelManager | None = None,
         translator=None,
         synthesizer=None,
+        fallback_synthesizer=None,
         vad_factory: Callable[[int], VadFn] | None = None,
         input_stream_factory: Callable[..., Any] | None = None,
         output_stream_factory: Callable[..., Any] | None = None,
@@ -79,17 +110,30 @@ class Orchestrator:
         # chosen from settings at each session start (see _prepare_translator).
         self._translator = translator
         self._translator_fixed = translator is not None
-        self._offline_tr = None  # (route URLs, loaded Argos translator), reused while the route is the same
+        self._offline_tr = None  # (route URLs, loaded Argos translator) of the current session
+        # Loaded Argos routes, most recent last: switching pairs back and forth reloads nothing.
+        self._offline_cache: OrderedDict[tuple, Any] = OrderedDict()
         self._package_preparer = package_preparer
         self._offline_factory = offline_translator_factory
         self._google_factory = google_translator_factory
         self._mt_model_factory = mt_model_factory  # (name, source, target) -> translator; None: CT2 model
-        self._mt_model = None  # ((name, source, target), loaded multilingual model), reused across sessions
+        self._mt_model = None  # ((name, source, target), translator) of the current session
+        # The loaded multilingual model per name (one name kept): every pair gets a view of the same
+        # weights (CT2MultilingualTranslator.for_pair) instead of a reload of ~1 GB.
+        self._mt_models: dict[str, Any] = {}
         self._restorer_factory = restorer_factory  # name -> object with restore(text, lang); None: restore.py
         self._restorer_model = None  # (name, loaded restore model), reused across sessions
         self._restore = None  # (text) -> text for the current session, None = off
         self._synth = synthesizer
-        self._synth_fixed = synthesizer is not None  # injected: used as-is; else EdgeTTS with the session's voice
+        self._synth_fixed = synthesizer is not None  # injected: used as-is; else EdgeTTS with the session's voice,
+        # or the MacSayTTS of the target language (Settings.tts_engine = "macos")
+        # Backup voice (Settings.tts_fallback): injected, or a MacSayTTS for the target language. A macOS
+        # voice is checked once (_macos_checked: (voice, lang) -> None or why it cannot be used).
+        self._fallback_fixed = fallback_synthesizer
+        self._fallback_synth = None
+        self._macos_checked: dict[tuple[str, str], str | None] = {}
+        self._macos_warned: set[tuple[str, str, str]] = set()  # (voice, lang, role): warned once per run
+        self._speech: SpeechPlan | None = None  # how the current / last session speaks
         # Language pair of the current / last session (languages.pair_profile, read once per start).
         # Precedence: a user choice in Settings > this profile > the default; never written into Settings.
         self._profile: PairProfile | None = None
@@ -108,7 +152,13 @@ class Orchestrator:
             self._models = ModelManager(self._make_recognizer, max_loaded=s.max_loaded_models)
         if self._models is not None:
             self._models.on_change = self._on_model_change
-        self._selected = s.model_size  # model used by the next session
+        # ASR model chosen per source language (selected_model = the current source's): switching
+        # vi→en → en→vi → vi→en gives back the Vietnamese model. A source never chosen uses
+        # Settings.model_size when it can recognise it, else the pair's model.
+        self._selected_by_lang: dict[str, str] = {s.source_lang: s.model_size}
+        # A user glossary file without a "# pair:" header belongs to the pair the app was launched with.
+        self._launch_pair = (s.source_lang, s.target_lang)
+        self._start_args: tuple[str | None, str | None] = (None, None)  # devices of the last start()
         self._pending: str | None = None  # selection waiting for its background load
         self._select_token: object | None = None
         self._pinned: str | None = None  # model pinned by the current session
@@ -140,6 +190,7 @@ class Orchestrator:
         self._lat_done: set[tuple[int, int]] = set()
         self._lat_lock = threading.Lock()
         self._lat_gloss: dict[tuple[int, int], str] = {}  # glossary terms used per segment (log column)
+        self._lat_tts: dict[tuple[int, int], str] = {}  # TTS attempts of a segment that needed a retry (detail)
         self._mt = None  # the session's translator, wrapped by the glossary when it is on
         # Speaker indicator (health.py): the tracker lives on the monitor thread; the ASR
         # worker only stamps _asr_busy = (session, asr_start) and posts "unclear" notes.
@@ -170,6 +221,29 @@ class Orchestrator:
     @property
     def selected_model(self) -> str:
         return self._selected
+
+    @property
+    def _selected(self) -> str:
+        """The ASR model chosen for the current source language (see ``_selected_by_lang``)."""
+        s = self.settings
+        chosen = getattr(self, "_selected_by_lang", {}).get(s.source_lang)
+        if chosen is not None:
+            return chosen
+        if asr_model_supports(s.model_size, s.source_lang):
+            return s.model_size
+        try:
+            return pair_profile(s.source_lang, s.target_lang).asr_model
+        except ValueError:
+            return s.model_size
+
+    @_selected.setter
+    def _selected(self, name: str) -> None:
+        self._select_for(self.settings.source_lang, name)
+
+    def _select_for(self, source: str, name: str) -> None:
+        if not hasattr(self, "_selected_by_lang"):
+            self._selected_by_lang = {}
+        self._selected_by_lang[source] = name
 
     @property
     def profile(self) -> PairProfile | None:
@@ -211,16 +285,18 @@ class Orchestrator:
                 return False
             token = self._select_token = object()
             self._pending = name
-        self._models.request(name, on_done=lambda n, err, _t=token: self._on_selected_loaded(_t, n, err))
+        self._models.request(name, on_done=lambda n, err, _t=token, _src=src: self._on_selected_loaded(
+            _t, n, err, _src))
         return True
 
-    def _on_selected_loaded(self, token: object, name: str, error: BaseException | None) -> None:
+    def _on_selected_loaded(self, token: object, name: str, error: BaseException | None,
+                            source: str | None = None) -> None:
         with self._lock:
             if self._select_token is not token:
                 return  # superseded by a later selection: the model just stays cached
             self._pending = None
             if error is None:
-                self._selected = name
+                self._select_for(source or self.settings.source_lang, name)
         if error is None:
             self._emit(Event(MODEL, f"Model '{name}' selected", data={
                 "model": name, "status": "loaded", "detail": "selected", "selected": True}))
@@ -267,6 +343,7 @@ class Orchestrator:
             if self._state not in (IDLE, STOPPED):
                 return False
             self._abort_start = False
+            self._start_args = (input_device, output_device)
             self._set_state(STARTING, "Starting…")
         self._ensure_workers()
         threading.Thread(
@@ -285,6 +362,33 @@ class Orchestrator:
                 self._abort_start = True
                 return
         self._stop_session()
+
+    def switch_pair(self, source: str, target: str) -> bool:
+        """Change the language pair. Stopped: it applies to the next start. Running: the session is
+        stopped (its playing translation is cut, every in-flight item of it is dropped by the session
+        id) and a new one starts on the same devices with the new pair. Refused (False) while a
+        session is starting or stopping, and for an unknown language (ValueError)."""
+        pair_profile(source, target)  # ValueError for an unknown language
+        with self._lock:
+            if self._state not in (IDLE, STOPPED, RUNNING):
+                self._emit(Event(WARNING, f"Cannot switch the language pair while a session is {self._state}",
+                                 data={"pair": f"{source}-{target}"}))
+                return False
+            running = self._state == RUNNING
+            devices = self._start_args
+            old = (self.settings.source_lang, self.settings.target_lang)
+        if running:
+            self._stop_session()
+        with self._lock:
+            if self._state not in (IDLE, STOPPED):  # started again from elsewhere meanwhile
+                return False
+            self.settings.source_lang, self.settings.target_lang = source, target
+        self._emit(Event(INFO, f"Language pair {old[0]}→{old[1]} switched to {source}→{target}",
+                         data={"pair_switched": f"{source}-{target}", "previous_pair": f"{old[0]}-{old[1]}",
+                               "restart": running}))
+        if running:
+            return self.start(*devices)
+        return True
 
     def shutdown(self) -> None:
         self.stop()
@@ -321,13 +425,98 @@ class Orchestrator:
         return voice if voice and voice.lower().startswith(prof.target.lower() + "-") else prof.tts_voice
 
     def _components(self, prof: PairProfile):
-        if self._synth_fixed:
-            return
-        voice = self._session_voice(prof)
-        if self._synth is None or getattr(self._synth, "voice", None) != voice:
-            from .tts import EdgeTTS
+        """The session's synthesizer, backup voice and ``SpeechPlan``. Each speech setting is the
+        user's (Settings, not None) or else the pair's (approved 2026-12-06: en->vi the macOS voice
+        Linh, vi->en Edge Aria with way (d) and Samantha as the backup). A macOS voice this Mac does
+        not have is warned once per run: as the engine, the session speaks with the pair's Edge voice
+        instead (the same policy and cap, no backup); as the backup, Edge runs without one."""
+        s = self.settings
+        engine = _chosen(s.tts_engine, prof.tts_engine, TTS_ENGINES, "TTS engine")
+        policy = _chosen(s.tts_policy, prof.tts_policy, TTS_POLICIES, "TTS policy")
+        fallback = _chosen(s.tts_fallback, prof.tts_fallback, TTS_FALLBACKS, "TTS fallback")
+        cap = s.tts_call_timeout_s if s.tts_call_timeout_s is not None else prof.tts_call_timeout_s
+        if cap is not None and cap < 0:
+            raise ValueError(f"TTS call timeout must be >= 0 (0 = no cap), got {cap}")
+        cap = cap or None  # 0 = no cap
+        self._fallback_synth = None
+        if engine == "macos":
+            if self._synth_fixed:  # injected: it reads as the macOS voice would, one call
+                self._speech = SpeechPlan("macos", str(getattr(self._synth, "voice", "?")), "off",
+                                          s.tts_first_audio_timeout_s, None, None)
+                return
+            synth, why = self._macos_voice(prof)
+            if synth is not None:
+                if (getattr(self._synth, "voice", None), getattr(self._synth, "lang", None)) != (synth.voice,
+                                                                                               synth.lang):
+                    self._synth = synth
+                self._speech = SpeechPlan("macos", synth.voice, "off", s.tts_first_audio_timeout_s, None, None)
+                return
+            # this Mac lacks the voice: the pair's Edge voice reads, with the same policy and cap; the
+            # same missing voice cannot be its backup
+            voice = self._macos_voice_name(prof)
+            self._warn_voice_missing("engine", voice, prof.target, why, f"{why}; speaking with {self._session_voice(prof)} "
+                                     "(Edge TTS, needs the network) instead, without a backup voice",
+                                     {"tts_engine_unavailable": why, "voice": voice,
+                                      "instead": self._session_voice(prof)})
+            engine, fallback = "edge", "off"
+        if fallback == "macos":
+            self._prepare_fallback(prof)
+        if not self._synth_fixed:
+            voice = self._session_voice(prof)
+            if self._synth is None or getattr(self._synth, "voice", None) != voice:  # macOS voices: no "-"
+                from .tts import EdgeTTS
 
-            self._synth = EdgeTTS(voice)
+                self._synth = EdgeTTS(voice)
+        backup = None
+        if self._fallback_synth is not None:
+            backup = str(getattr(self._fallback_synth, "voice", "?"))
+        self._speech = SpeechPlan("edge", str(getattr(self._synth, "voice", "?")), policy,
+                                  s.tts_first_audio_timeout_s, cap, backup)
+
+    def _macos_voice_name(self, prof: PairProfile) -> str | None:
+        return self.settings.tts_macos_voice or prof.macos_voice
+
+    def _macos_voice(self, prof: PairProfile):
+        """``(MacSayTTS, None)`` for the target language (``Settings.tts_macos_voice`` or the
+        language's ``macos_voice``), or ``(None, why)``. ``say -v ?`` runs once per voice and language."""
+        from .tts import MacSayTTS
+
+        voice = self._macos_voice_name(prof)
+        if voice is None:
+            return None, f"no macOS voice is set for '{prof.target}'"
+        synth = MacSayTTS(voice, prof.target)
+        key = (voice, prof.target)
+        if key not in self._macos_checked:
+            self._macos_checked[key] = synth.check()
+        why = self._macos_checked[key]
+        return (None, why) if why else (synth, None)
+
+    def _warn_voice_missing(self, role: str, voice: str | None, lang: str, why: str, message: str,
+                            data: dict) -> None:
+        """One WARNING per missing macOS voice, language and role (``engine``: Edge reads instead;
+        ``backup``: Edge runs without one) in a run: every session start would otherwise repeat it.
+        The session's INFO line ``Speech: …`` still says how it speaks."""
+        key = (voice or "", lang, role)
+        if key in self._macos_warned:
+            return
+        self._macos_warned.add(key)
+        self._emit(Event(WARNING, message, data={**data, "tts_voice_missing": voice or "", "lang": lang}))
+
+    def _prepare_fallback(self, prof: PairProfile) -> None:
+        """The session's backup voice: injected, or the target language's macOS voice. A voice macOS
+        does not have is warned once and the session runs without it: failed segments are dropped."""
+        self._fallback_synth = None
+        if self._fallback_fixed is not None:
+            self._fallback_synth = self._fallback_fixed
+            return
+        synth, why = self._macos_voice(prof)
+        if synth is not None:
+            self._fallback_synth = synth
+            return
+        voice = self._macos_voice_name(prof)
+        self._warn_voice_missing("backup", voice, prof.target, why,
+                                 f"Backup voice unavailable: {why}; a sentence whose speech fails is dropped",
+                                 {"tts_fallback_unavailable": why, "voice": voice})
 
     def _start_session(self, input_name: str | None, output_name: str) -> None:
         s = self.settings
@@ -340,6 +529,7 @@ class Orchestrator:
             self._components(prof)
             if not self._synth.supports(s.target_lang):
                 raise RuntimeError(f"TTS voice does not support target language '{s.target_lang}'")
+            self._emit(Event(INFO, f"Speech: {self._speech.describe()}", data={"speech": self._speech._asdict()}))
             # Resolve devices first: a missing BlackHole must not wait for a model download.
             in_dev = self._resolve(input_name, "input")
             out_dev = self._resolve(output_name, "output")
@@ -359,7 +549,9 @@ class Orchestrator:
                 self._asr.load()
             else:
                 # A selection still loading in the background is waited for (same load).
-                requested = self._pending or self._selected
+                # (a selection made for another source language, before a pair switch, waits for its pair)
+                pending = self._pending if self._pending and asr_model_supports(self._pending, prof.source) else None
+                requested = pending or self._selected
                 name = self._usable_model(self._fit_language(requested, prof), prof)
                 fell_back = name != requested
                 if not self._models.is_loaded(name):
@@ -544,10 +736,15 @@ class Orchestrator:
             key = (s.translator, s.source_lang, s.target_lang)
             if self._mt_model is None or self._mt_model[0] != key:
                 try:
-                    model = (self._mt_model_factory or CT2MultilingualTranslator)(*key)
-                    load = getattr(model, "load", None)
-                    if load is not None:
-                        load()
+                    base = self._mt_models.get(s.translator)
+                    if base is not None and hasattr(base, "for_pair"):
+                        model = base.for_pair(s.source_lang, s.target_lang)  # same weights, no reload
+                    else:
+                        model = (self._mt_model_factory or CT2MultilingualTranslator)(*key)
+                        load = getattr(model, "load", None)
+                        if load is not None:
+                            load()
+                        self._mt_models = {s.translator: model}  # one model name kept loaded
                     self._mt_model = (key, model)
                 except Exception as exc:
                     self._emit(Event(WARNING, f"Offline translation model {s.translator} unavailable ({exc}); "
@@ -564,6 +761,9 @@ class Orchestrator:
             self._translator = google()
             return
         key = tuple(pkg.url for pkg in route)
+        if key in self._offline_cache:
+            self._offline_cache.move_to_end(key)
+            self._offline_tr = (key, self._offline_cache[key])
         if self._offline_tr is None or self._offline_tr[0] != key:
             try:
                 prepare = self._package_preparer or ensure_argos_package
@@ -581,7 +781,10 @@ class Orchestrator:
                         load()
                     legs.append(leg)
                 offline = legs[0] if len(legs) == 1 else PivotTranslator(legs[0], legs[1], pivot=route[0].target)
-                self._offline_tr = (key, offline)  # reused while the route stays the same
+                self._offline_tr = (key, offline)
+                self._offline_cache[key] = offline  # reused whenever this route comes back
+                while len(self._offline_cache) > OFFLINE_ROUTES_KEPT:
+                    self._offline_cache.popitem(last=False)
             except Exception as exc:
                 self._emit(Event(WARNING, f"Offline translation unavailable ({exc}); "
                                           "using Google Translate"))
@@ -595,20 +798,40 @@ class Orchestrator:
         the pair gives the shipped file). A missing user file stops the start (likely a typo); bad
         lines in it are skipped with a WARNING each."""
         prof = prof or self._current_profile()
-        from .glossary import Glossary, GlossaryTranslator
+        from .glossary import Glossary, GlossaryError, GlossaryTranslator, read_pair_header
 
         s = self.settings
         self._mt = None
         if not s.glossary:
             return
-        try:
-            gl, problems = Glossary.load(s.source_lang, s.target_lang, s.glossary_path, shipped=prof.glossary)
-        except FileNotFoundError:
-            raise FileNotFoundError(f"Glossary file not found: '{Path(s.glossary_path).expanduser()}'") from None
-        for p in problems:
+        paths = s.glossary_path
+        paths = [paths] if isinstance(paths, (str, Path)) else list(paths or ())
+        pair = (prof.source, prof.target)
+        used, problems = [], []
+        for raw in paths:
+            path = Path(raw).expanduser()
+            if not path.is_file():
+                raise FileNotFoundError(f"Glossary file not found: '{path}'")
+            try:
+                # "# pair: en-vi" ties the file to that pair; no header: the pair the app was launched with
+                header = read_pair_header(path)
+            except GlossaryError as exc:
+                problems.append(str(exc))
+                continue
+            owner = header or getattr(self, "_launch_pair", pair)
+            if tuple(owner) != pair:
+                self._emit(Event(INFO, f"Glossary file '{path}' is for {owner[0]}→{owner[1]}; "
+                                       f"not used for {pair[0]}→{pair[1]}",
+                                 data={"glossary_skipped": str(path), "glossary_pair": f"{owner[0]}-{owner[1]}"}))
+                continue
+            used.append(path)
+        gl, line_problems = Glossary.load(prof.source, prof.target, used, shipped=prof.glossary)
+        for p in problems + line_problems:
             self._emit(Event(WARNING, f"Glossary line skipped: {p}", data={"glossary_problem": p}))
         if len(gl):
-            self._mt = GlossaryTranslator(self._translator, gl, s.glossary_placeholder)
+            # the pair's placeholder form when it has one (plan-pair-en-vi.md §4), else the global one
+            form = prof.glossary_placeholder or s.glossary_placeholder
+            self._mt = GlossaryTranslator(self._translator, gl, form)
             self._emit(Event(INFO, f"Glossary: {len(gl)} term(s)", data={"glossary_terms": len(gl)}))
 
     def _prepare_restorer(self, prof: PairProfile | None = None) -> None:
@@ -771,6 +994,7 @@ class Orchestrator:
             self._lat_done.add((sid, seg_id))
             audio_s, forced = self._lat_seg.pop((sid, seg_id), (None, None))
             gloss = self._lat_gloss.pop((sid, seg_id), "")
+            detail = detail or self._lat_tts.pop((sid, seg_id), "")
         start = ts.get("speech_start", ts.get("segmented"))
         if start is None or sid != self._health_sid:
             hmax, hwhy, hall = "", "", ""
@@ -1007,15 +1231,39 @@ class Orchestrator:
                 continue
             ts = dict(tl.timestamps)
             ts["tts_start"] = self.clock()
+            plan = self._speech  # the macos engine: one call, no policy, no backup
+            policy, cap = (plan.policy, plan.cap_s) if plan is not None else ("off", None)
+            fallback = self._fallback_synth if plan is not None and plan.backup is not None else None
+            # one plain call, as before
+            plain = policy == "off" and cap is None and fallback is None
             try:
-                audio, rate = self._synth.synthesize(tl.text)
-            except Exception as exc:
+                (audio, rate), attempts = synthesize_with_policy(
+                    self._synth, tl.text, policy=policy,
+                    first_audio_timeout_s=plan.first_audio_s if plan is not None else 2.5,
+                    call_timeout_s=cap, keep_going=lambda tl=tl: self._is_current(tl),
+                    clock=self.clock, fallback=fallback)
+            except TTSFailed as fail:
                 tl.timestamps.update(ts)
-                self._skip_report(tl, WARNING, f"Segment {tl.segment_id}: speech synthesis failed: {exc}",
-                                  {"source_text": tl.source_text, "text": tl.text}, reason="tts_error",
-                                  detail=str(exc))
+                many = len(fail.attempts) > 1
+                self._skip_report(tl, WARNING, f"Segment {tl.segment_id}: speech synthesis failed"
+                                  f"{f' after {len(fail.attempts)} attempts' if many else ''}: {fail.last}",
+                                  {"source_text": tl.source_text, "text": tl.text, "tts_failed": True},
+                                  reason="tts_error",
+                                  detail=str(fail.last) if plain else format_attempts(fail.attempts))
+                if self._is_current(tl):
+                    self._post(("tts_failed", tl.session_id, tl.segment_id, failure_label(fail.last)))
                 continue
             ts["tts_end"] = self.clock()
+            if len(attempts) > 1:
+                detail = "tts " + format_attempts(attempts)
+                if used_fallback(attempts):
+                    name = f"{getattr(fallback, 'voice', '?')} (macOS)"
+                    detail += f"; backup voice {name}"
+                    if self._is_current(tl):
+                        self._emit(Event(INFO, f"Segment {tl.segment_id}: read with the backup voice {name}; "
+                                               f"the speech service failed: {format_attempts(attempts[:-1])}",
+                                         tl.session_id, tl.segment_id, data={"tts_fallback": name}))
+                self._lat_tts[(tl.session_id, tl.segment_id)] = detail
             clip = SpeechClip(tl.session_id, tl.segment_id, audio, rate, tl.source_text, tl.text, ts)
             playout = self._playout
             if not self._is_current(clip) or playout is None:
@@ -1061,6 +1309,12 @@ class Orchestrator:
                 now = self.clock()
                 self._health_session(sid, now)
                 self._health.note_unclear(now, why)
+        elif kind == "tts_failed":
+            _, sid, seg_id, why = item
+            if sid == self._session:
+                now = self.clock()
+                self._health_session(sid, now)
+                self._health.note_tts_failed(now, f"câu {seg_id}: {why}")
         elif kind == "notice":
             _, nkind, sid, seg_id, msg = item
             if sid == self._session:

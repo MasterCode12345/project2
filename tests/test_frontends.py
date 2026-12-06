@@ -220,7 +220,9 @@ def test_cli_restore_option_defaults_to_auto():
         cli.build_parser().parse_args(["--restore", "magic"])
 
 
-CATALOG_INDEX = {n: i for i, n in enumerate(CATALOG)}
+# the dropdown lists the models that recognise the pair's source language (vi: not small.en)
+VI_MODELS = [n for n in CATALOG if n != "small.en"]
+CATALOG_INDEX = {n: i for i, n in enumerate(VI_MODELS)}
 
 
 def _model_window(qapp, **kw):
@@ -245,7 +247,7 @@ def _pick(w, name):
 def test_gui_model_dropdown_initial_view(qapp):
     w, orch = _model_window(qapp)
     texts = _texts(w)
-    assert [w.model_combo.itemData(i) for i in range(w.model_combo.count())] == list(CATALOG)
+    assert [w.model_combo.itemData(i) for i in range(w.model_combo.count())] == VI_MODELS
     assert w.model_combo.currentData() == "medium" and w.model_combo.isEnabled()
     assert texts[CATALOG_INDEX["medium"]] == "medium — đã tải ✓"
     assert texts[CATALOG_INDEX["small"]] == "small — đã tải"

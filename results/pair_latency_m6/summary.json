@@ -1,0 +1,245 @@
+{
+ "rounds": 4,
+ "clips_per_pair_per_round": 10,
+ "en_model": "small.en",
+ "en_vi_tts": {
+  "d": {
+   "tts_engine": "edge",
+   "tts_policy": "hedge",
+   "tts_first_audio_timeout_s": 2.5,
+   "tts_call_timeout_s": 5.0,
+   "tts_fallback": "macos"
+  },
+  "e": {
+   "tts_engine": "macos",
+   "tts_policy": "off",
+   "tts_call_timeout_s": null,
+   "tts_fallback": "off"
+  }
+ },
+ "wall_s": 2123,
+ "peak_rss_mb": 2070,
+ "switches": [
+  [
+   0,
+   "vi-en",
+   0.39,
+   1092
+  ],
+  [
+   0,
+   "en-vi/d",
+   1.08,
+   1889
+  ],
+  [
+   0,
+   "en-vi/e",
+   0.06,
+   1889
+  ],
+  [
+   1,
+   "vi-en",
+   0.05,
+   1889
+  ],
+  [
+   1,
+   "en-vi/d",
+   0.06,
+   2070
+  ],
+  [
+   1,
+   "en-vi/e",
+   0.06,
+   2070
+  ],
+  [
+   2,
+   "vi-en",
+   0.05,
+   2070
+  ],
+  [
+   2,
+   "en-vi/d",
+   0.06,
+   2070
+  ],
+  [
+   2,
+   "en-vi/e",
+   0.06,
+   2070
+  ],
+  [
+   3,
+   "vi-en",
+   0.06,
+   2070
+  ],
+  [
+   3,
+   "en-vi/d",
+   0.06,
+   2070
+  ],
+  [
+   3,
+   "en-vi/e",
+   0.05,
+   2070
+  ]
+ ],
+ "pairs": {
+  "en-vi/d": {
+   "played": 48,
+   "dropped": {},
+   "backup_voice": 42,
+   "tts_ms": {
+    "p50": 6038,
+    "p95": 8021,
+    "max": 8225
+   },
+   "processing_ms": {
+    "p50": 8012,
+    "p95": 10365,
+    "mean": 8434
+   },
+   "stage_p50_ms": {
+    "segment_ms": 680,
+    "asr_wait_ms": 0,
+    "asr_ms": 1014,
+    "mt_ms": 86,
+    "tts_ms": 6038,
+    "playout_wait_ms": 3,
+    "e2e_ms": 8047
+   }
+  },
+  "en-vi/e": {
+   "played": 48,
+   "dropped": {},
+   "backup_voice": 0,
+   "tts_ms": {
+    "p50": 458,
+    "p95": 520,
+    "max": 682
+   },
+   "processing_ms": {
+    "p50": 2258,
+    "p95": 2735,
+    "mean": 2290
+   },
+   "stage_p50_ms": {
+    "segment_ms": 674,
+    "asr_wait_ms": 0,
+    "asr_ms": 1016,
+    "mt_ms": 87,
+    "tts_ms": 458,
+    "playout_wait_ms": 3,
+    "e2e_ms": 2298
+   }
+  },
+  "vi-en": {
+   "played": 103,
+   "dropped": {},
+   "backup_voice": 0,
+   "tts_ms": {
+    "p50": 1178,
+    "p95": 1821,
+    "max": 2220
+   },
+   "processing_ms": {
+    "p50": 3249,
+    "p95": 10059,
+    "mean": 4020
+   },
+   "stage_p50_ms": {
+    "segment_ms": 711,
+    "asr_wait_ms": 0,
+    "asr_ms": 1121,
+    "restore_ms": 18,
+    "mt_ms": 46,
+    "tts_ms": 1178,
+    "playout_wait_ms": 3,
+    "e2e_ms": 3309
+   }
+  }
+ },
+ "per_round_p50_ms": [
+  [
+   0,
+   "en-vi/d",
+   10,
+   7827.4
+  ],
+  [
+   0,
+   "en-vi/e",
+   10,
+   2295.95
+  ],
+  [
+   0,
+   "vi-en",
+   29,
+   3086.3999999999996
+  ],
+  [
+   1,
+   "en-vi/d",
+   13,
+   8703.6
+  ],
+  [
+   1,
+   "en-vi/e",
+   13,
+   2197.2
+  ],
+  [
+   1,
+   "vi-en",
+   27,
+   3111.6000000000004
+  ],
+  [
+   2,
+   "en-vi/d",
+   14,
+   7982.949999999999
+  ],
+  [
+   2,
+   "en-vi/e",
+   14,
+   2208.35
+  ],
+  [
+   2,
+   "vi-en",
+   28,
+   3295.1000000000004
+  ],
+  [
+   3,
+   "en-vi/d",
+   11,
+   8095.7
+  ],
+  [
+   3,
+   "en-vi/e",
+   11,
+   2288.2000000000003
+  ],
+  [
+   3,
+   "vi-en",
+   19,
+   3498.5
+  ]
+ ]
+}

@@ -1,0 +1,9 @@
+corpus,src_lang,tgt_lang,backend,condition,asr_model,restore,n_sents,src_wer,bleu,chrf,bleu_lc,chrf_lc,n_inputs,mean_words,mean_latency_ms,p95_latency_ms,restore_mean_ms,restore_p95_ms,n_failed,p50_latency_ms
+fleurs_en_us,en,vi,argos,text,-,off,100,0.0000,32.96,52.50,34.27,53.42,100,22.2,126,213,,,0,117
+fleurs_en_us,en,vi,argos,asr_seg,small.en,off,100,0.0788,27.88,48.64,29.33,49.75,118,18.7,104,182,,,0,103
+fleurs_en_us,en,vi,nllb-600m,text,-,off,100,0.0000,39.29,57.03,40.33,57.88,100,22.2,631,1060,,,0,577
+fleurs_en_us,en,vi,nllb-600m,asr_seg,small.en,off,100,0.0788,32.49,52.54,34.23,53.76,118,18.7,515,903,,,0,492
+fleurs_en_us,en,vi,m2m100-418m,text,-,off,100,0.0000,32.49,51.67,33.30,52.40,100,22.2,517,986,,,0,472
+fleurs_en_us,en,vi,m2m100-418m,asr_seg,small.en,off,100,0.0788,27.10,48.00,28.35,48.95,118,18.7,425,750,,,0,413
+fleurs_en_us,en,vi,google,text,-,off,0,0.0000,,,,,100,22.2,,,,,100,
+fleurs_en_us,en,vi,google,asr_seg,small.en,off,1,0.0788,0.00,0.00,0.00,0.00,118,18.7,,,,,118,

@@ -1,6 +1,6 @@
-# Kịch bản thử thật: Việt → Anh
+# Kịch bản thử thật: Việt → Anh và Anh → Việt
 
-Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong cả ba, gửi lại các file ở mục [Gửi lại](#gửi-lại).
+Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
 
 > ⚠️ **Luôn đeo tai nghe.** Nếu loa Mac phát ra tiếng (của Meet hay của bất kỳ ứng dụng nào), micro sẽ thu lại và app sẽ dịch chính tiếng đó. Đây là vòng lặp âm thanh đã gặp trước đây (README mục 8). Trong kịch bản (b), điện thoại nghe cũng phải để xa Mac hoặc đeo tai nghe.
 
@@ -13,19 +13,24 @@ uv sync
 mkdir -p ~/gr2_manual
 uv run audio-translator --cli --list-devices
 uv run audio-translator --cli --list-models
+say -v '?' | grep -E '^(Linh|Samantha) '
 ```
 
 - `~/gr2_manual` nằm **ngoài repo**, vì file đo có chữ bạn nói.
 - `--list-devices` phải thấy "BlackHole 2ch" ở output; `--list-models` phải thấy `phowhisper-small` là "downloaded" (đã convert).
+- Lệnh `say` phải in hai dòng, một dòng Linh (`vi_VN`) và một dòng Samantha (`en_US`). Thiếu giọng nào thì cài trong System Settings → Accessibility → Spoken Content → System Voice → Manage Voices, hoặc cứ để thiếu nếu muốn thử cảnh báo "Máy này không có giọng … của macOS".
 - **Chép lệnh vào zsh:** các khối lệnh trong tài liệu này không có chú thích `#`. zsh khi gõ lệnh không hiểu `#` là chú thích, nên một dòng như `lệnh  # ghi chú (d)` sẽ báo `number expected` và lệnh không chạy. Nếu chép lệnh từ nơi khác, bỏ phần sau `#`, hoặc chạy `setopt interactivecomments` một lần.
 
 - Cấu hình mặc định của app hiện nay:
-  - ASR: `phowhisper-small`, dùng tạm `small` nếu chưa convert;
+  - ASR: `phowhisper-small` cho tiếng Việt (dùng tạm `small` nếu chưa convert), `small.en` cho tiếng Anh;
   - VAD: Silero;
   - bộ lọc câu ma: bật;
   - khôi phục dấu câu: `vibert-capu` (`--restore auto`);
   - dịch: Argos offline, dự phòng Google;
-  - TTS: Edge (cần internet).
+  - giọng đọc (ô **Giọng đọc** trong Cài đặt, hoặc `--tts-engine`):
+    - Việt → Anh: Aria (Edge, cần internet); câu nào Edge không trả âm thanh thì Samantha (macOS) đọc thay;
+    - Anh → Việt: Linh (macOS, offline, không cần internet).
+  - Đầu mỗi phiên, Nhật ký kỹ thuật có một dòng `INFO: Speech: …` ghi giọng đang đọc.
 - Nếu app báo *"Model 'phowhisper-small' chưa được convert, đang dùng tạm 'small'"*, hãy dừng lại và convert trước (lệnh nằm ngay trong thông báo). Nếu không, số đo sẽ là của `small`. Cột `asr_model` trong file log luôn ghi đúng model đã thật sự chạy.
 - Lần chạy đầu có thể mất thêm vài giây để nạp model. Câu đầu tiên của mỗi lần thử nên là một câu chào ngắn để "khởi động"; câu này không tính vào kết quả.
 - **Không ghi đè log cũ.** Mỗi lần chạy, đặt tên file log có ngày giờ (biến `LOG` ở từng kịch bản bên dưới), ví dụ `~/gr2_manual/latency_meet_20261113_1350.csv`. Không dùng `mv` hay `cp` để đổi tên file đè lên file đã có: một lần như vậy đã làm mất log Meet có đoạn ASR 20 giây. Nếu chạy lại một kịch bản, cứ để file mới có tên mới. `--latency-log` chỉ nối thêm vào cuối file, không bao giờ xóa dữ liệu cũ.
@@ -274,6 +279,96 @@ uv run audio-translator --cli --latency-log "$LOG"
    ```
 4. Ghi vào bảng kết quả số câu đúng chữ đầu ở mỗi lần chạy. Kỳ vọng: 600 ms đúng bằng hoặc nhiều hơn 300 ms. Đèn "câu dài" vẫn bật vàng ở khoảng 8 s như trước.
 
+## (i) Người nói tiếng Anh (Anh → Việt)
+
+Mục đích: người nói tiếng Anh vào micro, người bên kia nghe tiếng Việt. Kiểm tra nhận dạng tiếng Anh, tên riêng, các câu ngắn nói thật (không bị lọc nhầm là câu ma) và giọng tiếng Việt.
+
+```sh
+LOG=~/gr2_manual/latency_en_vi_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Ở ô cặp ngôn ngữ (cạnh nút Bắt đầu), chọn **Tiếng Anh → Tiếng Việt**. Mở **Cài đặt**: ô Model chỉ còn các model nghe được tiếng Anh (có `small.en`, không có `phowhisper-…`).
+2. Bấm **▶ Bắt đầu**. Lần đầu có thể thấy "Đang tải model nhận dạng…" vài giây.
+3. Đọc 6 câu, im khoảng 2 giây giữa các câu:
+   - "Hello everyone, my name is Tran Trung Nghia."
+   - "I am a student at HUST, in SoICT."
+   - "My supervisor is Mr. Tran Hai Anh."
+   - "The meeting starts at three thirty on Friday, December twelfth."
+   - "Our model reached ninety five percent accuracy on two thousand sentences."
+   - "I love the hustle and bustle of Hanoi." Câu này **không** được đổi thành tên trường.
+4. Ở vùng Bản dịch, dòng tiếng Việt phải có "Trần Trung Nghĩa", "Đại học Bách khoa Hà Nội", "Trường Công nghệ Thông tin và Truyền thông", "Trần Hải Anh". Không được thấy chữ "ZQX" (hay dạng giữ chỗ khác) ở đâu cả, kể cả trong giọng đọc.
+5. **Câu ngắn nói thật:** nói riêng từng câu, im 3 giây giữa các câu: "Thank you.", "Okay.", "Yes.", "No.", "Bye.", "Sorry?", "Really?", "Good morning." Mỗi câu phải được dịch và đọc ra. Câu nào bị bỏ thì ghi lại. File log ghi lý do ở cột `detail` (ví dụ `blacklist_short`).
+6. **Im lặng có tiếng ồn:** để quạt hoặc nhạc nhỏ trong 60 giây, không nói gì. Đếm số câu bị đọc ra (kỳ vọng 0).
+7. **Giọng đọc:** mặc định của cặp này là **Linh** (giọng có sẵn của macOS, offline). Mở Nhật ký kỹ thuật: phải có dòng `INFO: Speech: Linh (macOS, offline)`. Ghi lại: Linh có dễ nghe không, có câu nào bị mất không. Giọng cloud HoaiMy thử ở kịch bản (k).
+
+   Muốn nghe thêm giọng nam của Edge (sẽ thấy câu bị bỏ hoặc Linh đọc thay, vì NamMinh lỗi 17/30 lần gọi khi đo):
+
+   ```sh
+   uv run audio-translator --tts-engine edge --tts-voice vi-VN-NamMinhNeural --latency-log "$LOG"
+   ```
+
+   Giọng chỉ được dùng cho cặp có đích là tiếng Việt; cặp Việt → Anh vẫn đọc bằng giọng tiếng Anh. Hai file mẫu `results/voice_samples_vi/HoaiMy.mp3` và `NamMinh.mp3` (cùng một đoạn, có tên riêng và số) để so giọng mà không cần chạy app.
+8. Bản CLI của cùng phép thử: `uv run audio-translator --cli --source en --target vi --latency-log "$LOG"`.
+
+Sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
+
+## (j) Đổi cặp ngôn ngữ giữa cuộc gọi
+
+Mục đích: đổi Việt → Anh sang Anh → Việt (và ngược lại) **khi đang chạy**, trong cuộc gọi Meet thật.
+
+```sh
+LOG=~/gr2_manual/latency_switch_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Vào Meet như (b), Microphone = **BlackHole 2ch**, đeo tai nghe. Trong app chọn **Tiếng Việt → Tiếng Anh**, bấm **▶ Bắt đầu**, nói 2 câu tiếng Việt.
+2. Nói một câu tiếng Việt dài. **Trong lúc bản dịch tiếng Anh đang phát**, đổi ô cặp sang **Tiếng Anh → Tiếng Việt**. Kỳ vọng:
+   - câu tiếng Anh đang phát **dừng ngay**, phần còn lại không phát nữa;
+   - ô cặp và nút Dừng bị khóa (xám) cho tới khi đổi xong;
+   - lần đổi đầu tiên: dòng trạng thái "Đang tải model nhận dạng…", đèn xám, rồi đèn xanh;
+   - vùng Bản dịch có một dòng ngăn "— Anh → Việt —" dưới các câu cũ.
+3. Nói 2 câu tiếng Anh: điện thoại phải nghe tiếng Việt.
+4. Đổi lại **Tiếng Việt → Tiếng Anh** rồi đổi tiếp qua lại thêm 2 lần, mỗi lần nói một câu. Từ lần thứ hai trở đi, việc đổi phải nhanh (không còn "Đang tải model…", vì model đã nằm trong RAM).
+5. **Rút thiết bị khi đổi:** nếu micro là tai nghe USB hoặc Bluetooth, rút (tắt) nó ra rồi đổi cặp. App phải báo đỏ, về trạng thái Đã dừng, ô cặp dùng được. Cắm lại, bấm **▶ Bắt đầu**: chạy lại bình thường với cặp đang chọn.
+6. **Giọng đi theo cặp:** sau mỗi lần đổi, Nhật ký kỹ thuật có một dòng `Speech: …` mới: Việt → Anh là `en-US-AriaNeural (Edge TTS, …, backup: Samantha (macOS))`, Anh → Việt là `Linh (macOS, offline)`. Ô **Giọng đọc** (trong Cài đặt, bị khóa khi đang chạy) đổi theo: "Giọng cloud" khi Việt → Anh, "Giọng máy tính" khi Anh → Việt.
+7. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`: mỗi lần đổi là một phiên mới, cột `pair` của file CSV ghi `vi-en` hoặc `en-vi` đúng theo phiên.
+
+## (k) Đổi giọng đọc
+
+Mục đích: ô **Giọng đọc** trong Cài đặt chọn được giọng máy tính (macOS) hoặc giọng cloud (Edge), và lựa chọn được giữ khi đổi cặp. Không cần Meet; nghe bằng tai nghe qua BlackHole như (a), hoặc nhìn Nhật ký kỹ thuật.
+
+```sh
+LOG=~/gr2_manual/latency_voice_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Mở **Cài đặt**. Cặp **Tiếng Việt → Tiếng Anh**: ô Giọng đọc ghi "Giọng cloud (tự nhiên hơn, cần mạng)". Đổi cặp sang **Tiếng Anh → Tiếng Việt** (khi đang dừng): ô đổi thành "Giọng máy tính (offline, nhanh)". Chưa chọn gì thì ô cứ đi theo cặp như vậy.
+2. Ở cặp Anh → Việt, chọn **Giọng cloud**. Bấm **▶ Bắt đầu**: dòng `Speech:` ghi `vi-VN-HoaiMyNeural (Edge TTS, network; hedge at 2.5 s, cap 5 s per request, backup: Linh (macOS))`. Ô Giọng đọc bị khóa khi đang chạy.
+3. Nói 6–10 câu tiếng Anh. HoaiMy hay không trả âm thanh: câu đó Linh đọc thay **ngay** sau lần lỗi đầu (bench: P50 khoảng 3,5 s từ lúc dịch xong, có câu 6–7 s khi yêu cầu bị treo; trước đây khoảng 6 s), Nhật ký kỹ thuật ghi `read with the backup voice Linh (macOS)`. Đếm số câu Linh đọc thay; nghe xem đổi giọng giữa các câu có khó chịu không.
+4. Bấm **■ Dừng**, đổi cặp sang **Tiếng Việt → Tiếng Anh**: ô Giọng đọc vẫn là "Giọng cloud" (lựa chọn đã giữ). Chọn **Giọng máy tính**, bấm Bắt đầu: dòng `Speech:` ghi `Samantha (macOS, offline)`. Nói 2 câu tiếng Việt, nghe giọng Samantha.
+5. Đóng app, mở lại: ô Giọng đọc về lại mặc định của cặp (lựa chọn không được lưu qua lần mở app).
+6. **Máy thiếu giọng (tùy chọn, chỉ khi máy chưa cài Linh):** chọn Anh → Việt, bấm Bắt đầu: băng vàng "Máy này không có giọng Linh của macOS: đang đọc bằng giọng cloud vi-VN-HoaiMyNeural (cần mạng)" hiện **một lần**, và dòng `Speech:` ghi HoaiMy. Dừng rồi Bắt đầu lại: băng không hiện lại. Máy đã có Linh thì bỏ qua bước này.
+
+## (l) Rút mạng giữa chừng
+
+Mục đích: mất mạng trong lúc đang chạy. Việt → Anh phải chuyển sang Samantha cho các câu Edge không đọc được; Anh → Việt với Linh vẫn chạy bình thường.
+
+```sh
+LOG=~/gr2_manual/latency_offline_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Cặp **Tiếng Việt → Tiếng Anh**, giọng mặc định. Bấm **▶ Bắt đầu**, nói 2 câu tiếng Việt: Aria đọc.
+2. **Tắt Wi-Fi** (và rút cáp mạng nếu có). Nói 4 câu tiếng Việt, im khoảng 3 giây giữa các câu. Kỳ vọng:
+   - mỗi câu vẫn được đọc, bằng giọng **Samantha**; Nhật ký kỹ thuật ghi `read with the backup voice Samantha (macOS)`;
+   - đèn không chuyển vàng vì giọng đọc (người nghe vẫn nghe được câu);
+   - bản dịch vẫn có (Argos offline). Nếu thấy băng "Đang dịch bằng Google…" thì ghi lại.
+   Ghi lại mỗi câu mất bao lâu từ lúc nói xong tới lúc nghe Samantha.
+3. Vẫn tắt mạng, đổi cặp sang **Tiếng Anh → Tiếng Việt** (đang chạy cũng được). Nói 4 câu tiếng Anh: Linh đọc như thường, không có cảnh báo về giọng, độ trễ như khi có mạng.
+4. **Bật lại Wi-Fi**, đổi về **Tiếng Việt → Tiếng Anh**, nói 2 câu: Aria đọc lại (không còn dòng "backup voice").
+5. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `detail` của các câu lúc mất mạng có `backup voice Samantha (macOS)`.
+
 ---
 
 ## Bảng kết quả (chép thành `~/gr2_manual/ket_qua.md` và điền)
@@ -336,6 +431,45 @@ Nguồn nhiễu ở (c): <...>
 | Nó liên quan… | | | | |
 | Vì vậy chúng ta… | | | | |
 
+## (i) Anh → Việt
+| # | Câu đã nói | EN app nhận | VI nghe được | Đúng nghĩa? | Tên riêng đúng? | Ghi chú |
+|---|---|---|---|---|---|---|
+| 1 | Hello everyone, my name is Tran Trung Nghia. | | | | | |
+| … | | | | | | |
+- Câu ngắn (Thank you., Okay., Yes., No., Bye., Sorry?, Really?, Good morning.): bị bỏ = <câu nào, lý do trong `detail`>
+- 60 giây im lặng có ồn: số câu bị đọc ra = <n>; nội dung: <...>
+- Giọng Linh (mặc định): dễ nghe không: <...>; câu bị mất: <n>; dòng `Speech:` đúng? <có/không>
+
+## (j) Đổi cặp
+| Bước | Kỳ vọng | Thực tế | Đúng? |
+|---|---|---|---|
+| 2. Đổi khi đang phát | câu đang phát dừng ngay; ô cặp khóa; dòng ngăn | | |
+| 2. Lần đổi đầu | "Đang tải model…", đèn xám rồi xanh | | |
+| 3. Câu tiếng Anh | điện thoại nghe tiếng Việt | | |
+| 4. Đổi qua lại | nhanh, không tải lại model | | |
+| 5. Rút thiết bị | báo đỏ, Đã dừng, chạy lại được | | |
+| 6. Dòng `Speech:` và ô Giọng đọc | Aria + Samantha / Linh theo cặp | | |
+| 7. `latency_report` / cột `pair` | mỗi phiên đúng cặp | | |
+
+## (k) Đổi giọng đọc
+| Bước | Kỳ vọng | Thực tế | Đúng? |
+|---|---|---|---|
+| 1. Ô theo cặp khi chưa chọn | Việt → Anh: cloud; Anh → Việt: máy tính | | |
+| 2. Giọng cloud ở Anh → Việt | `Speech:` HoaiMy + backup Linh; ô khóa khi chạy | | |
+| 3. Linh đọc thay | số câu = <n>; mỗi câu khoảng 3,5 s, có câu 6–7 s | | |
+| 4. Lựa chọn giữ khi đổi cặp; giọng máy tính ở Việt → Anh | Samantha | | |
+| 5. Mở lại app | về mặc định của cặp | | |
+| 6. Thiếu giọng (tùy chọn) | băng vàng một lần | | |
+- Đổi giọng giữa các câu (HoaiMy ↔ Linh) có khó chịu không: <...>
+
+## (l) Rút mạng giữa chừng
+| Bước | Kỳ vọng | Thực tế | Đúng? |
+|---|---|---|---|
+| 2. Việt → Anh, mất mạng | Samantha đọc mọi câu; đèn không vàng vì giọng đọc | | |
+| 2. Thời gian tới lúc nghe Samantha | <giây, từng câu> | | |
+| 3. Anh → Việt, mất mạng | Linh đọc như thường | | |
+| 4. Có mạng lại | Aria đọc lại | | |
+
 ## Nhận xét chung
 - Câu bị lặp hai lần (vòng lặp âm thanh)? <có/không>
 - Cảm nhận độ trễ khi gọi: <...>
@@ -351,7 +485,9 @@ Nguồn nhiễu ở (c): <...>
 5. `~/gr2_manual/latency_cap_<ngày_giờ>.csv` (nếu làm (e))
 6. `~/gr2_manual/latency_compact_<ngày_giờ>.csv` (kịch bản (f)); `latency_antistall_gui_<ngày_giờ>.csv` nếu làm phần ô chống kẹt của (e)
 7. `~/gr2_manual/latency_preroll600_<ngày_giờ>.csv` và `latency_preroll300_<ngày_giờ>.csv` (kịch bản (h))
-8. `~/gr2_manual/ket_qua.md` (bảng đã điền)
+8. `~/gr2_manual/latency_en_vi_<ngày_giờ>.csv` (kịch bản (i)) và `latency_switch_<ngày_giờ>.csv` (kịch bản (j))
+9. `~/gr2_manual/latency_voice_<ngày_giờ>.csv` (kịch bản (k)) và `latency_offline_<ngày_giờ>.csv` (kịch bản (l))
+10. `~/gr2_manual/ket_qua.md` (bảng đã điền)
 
 `ls -lt ~/gr2_manual/` liệt kê các file, mới nhất ở trên.
 

@@ -1,12 +1,14 @@
-"""Speaker indicator: green / yellow / red, from three signals (observation only).
+"""Speaker indicator: green / yellow / red, from these signals (observation only).
 
 * ``length``: how long the utterance being spoken is (open segment, audio time);
 * ``backlog``: segments waiting for ASR and how long the current ASR has run;
+* ``playout``: how long the newest ready translation waits behind the one playing;
+* ``tts``: the speech of a translation could not be made (the segment was dropped);
 * ``quality``: the last finished segment was filtered, took abnormally long
   to recognise for its length, or needed a decoder temperature fallback.
 
 The level shown is the highest one; on a tie the reason follows
-``PRIORITY`` (backlog > length > quality). Nothing here changes how the
+``PRIORITY`` (backlog > playout > length > tts > quality). Nothing here changes how the
 pipeline processes audio. ``assess`` is pure; ``HealthTracker`` (owned by the
 orchestrator's monitor thread) adds the quality hold, the down-hold smoothing
 and a short history for the latency log.
@@ -21,8 +23,10 @@ from dataclasses import dataclass
 GREEN, YELLOW, RED = "green", "yellow", "red"
 RANK = {GREEN: 0, YELLOW: 1, RED: 2}
 LEVELS = (GREEN, YELLOW, RED)
-BACKLOG, PLAYOUT, LENGTH, QUALITY = "backlog", "playout", "length", "quality"
-PRIORITY = (BACKLOG, PLAYOUT, LENGTH, QUALITY)  # playout is part of the backlog, ranked after ASR
+BACKLOG, PLAYOUT, LENGTH, QUALITY, TTS = "backlog", "playout", "length", "quality", "tts"
+# playout is part of the backlog, ranked after ASR; a dropped translation (tts) is a certain loss,
+# ranked before the quality hint.
+PRIORITY = (BACKLOG, PLAYOUT, LENGTH, TTS, QUALITY)
 
 MESSAGES = {
     (LENGTH, YELLOW): "Câu dài, hãy ngắt nghỉ",
@@ -32,6 +36,7 @@ MESSAGES = {
     (PLAYOUT, YELLOW): "Đang phát bản dịch, chờ một chút",
     (PLAYOUT, RED): "Đang phát bản dịch, chờ một chút",
     (QUALITY, YELLOW): "Câu vừa rồi nghe không rõ, hãy nói lại",
+    (TTS, YELLOW): "Không tạo được giọng đọc",
 }
 OK_MESSAGE = "Đang nghe, nói bình thường"
 LEVEL_WORDS = {GREEN: "xanh", YELLOW: "vàng", RED: "đỏ"}
@@ -44,6 +49,7 @@ class Metrics:
     asr_busy_s: float = 0.0  # how long the segment in ASR has been processed (0 when idle)
     unclear: str = ""  # why the last segment looked unclear, while its hold lasts ("" = no)
     playout_wait_s: float = 0.0  # how long the newest ready translation still waits to be played
+    tts_failed: str = ""  # which segment's speech could not be made, while its hold lasts ("" = none)
 
 
 @dataclass(frozen=True)
@@ -90,6 +96,8 @@ def assess(m: Metrics, s) -> list[Reason]:
         out.append(Reason(LENGTH, RED, MESSAGES[(LENGTH, RED)], f"câu {_fmt_s(m.open_s)}"))
     elif m.open_s >= s.indicator_long_warn_s:
         out.append(Reason(LENGTH, YELLOW, MESSAGES[(LENGTH, YELLOW)], f"câu {_fmt_s(m.open_s)}"))
+    if m.tts_failed:
+        out.append(Reason(TTS, YELLOW, MESSAGES[(TTS, YELLOW)], m.tts_failed))
     if m.unclear:
         out.append(Reason(QUALITY, YELLOW, MESSAGES[(QUALITY, YELLOW)], m.unclear))
     out.sort(key=lambda r: (-RANK[r.level], PRIORITY.index(r.signal)))
@@ -132,7 +140,8 @@ class Health:
             "others": [r.text for r in self.reasons[1:]],
             "metrics": {"open_s": round(self.metrics.open_s, 2), "asr_waiting": self.metrics.asr_waiting,
                         "asr_busy_s": round(self.metrics.asr_busy_s, 2), "unclear": self.metrics.unclear,
-                        "playout_wait_s": round(self.metrics.playout_wait_s, 2)},
+                        "playout_wait_s": round(self.metrics.playout_wait_s, 2),
+                        "tts_failed": self.metrics.tts_failed},
         }
 
 
@@ -153,6 +162,7 @@ class HealthTracker:
 
     def reset(self, now: float) -> Health:
         self._unclear, self._unclear_until = "", 0.0
+        self._tts_failed, self._tts_until = "", 0.0
         self._lower_since: float | None = None
         self.current = Health(GREEN, (), Metrics())
         with self._lock:
@@ -164,10 +174,18 @@ class HealthTracker:
         if why:
             self._unclear, self._unclear_until = why, now + self.s.indicator_unclear_hold_s
 
+    def note_tts_failed(self, now: float, why: str) -> None:
+        """A segment was dropped because its speech could not be made: yellow for the hold."""
+        if why:
+            self._tts_failed, self._tts_until = why, now + self.s.indicator_tts_hold_s
+
     def update(self, now: float, m: Metrics) -> Health:
         if self._unclear and now >= self._unclear_until:
             self._unclear = ""
+        if self._tts_failed and now >= self._tts_until:
+            self._tts_failed = ""
         m.unclear = self._unclear
+        m.tts_failed = self._tts_failed
         reasons = tuple(assess(m, self.s))
         cand = Health(reasons[0].level if reasons else GREEN, reasons, m)
         cur = self.current

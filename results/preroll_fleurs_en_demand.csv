@@ -1,0 +1,5 @@
+corpus,noise,snr_db,pre_roll_ms,n_utts,wer,cer,first_lost,first_lost_rate,also_lost_best,best_wer,best_cer,best_first_lost,best_first_lost_rate,segs,segs_outside,ghosts,asr_ms_p50,asr_ms_p95,seg_audio_s
+fleurs,-,clean,300,100,0.0665,0.0330,6,0.0600,3,0.0610,0.0299,3,0.0300,121,0,0,1492,1993,7.01
+fleurs,-,clean,600,100,0.0656,0.0326,3,0.0300,3,0.0610,0.0299,3,0.0300,121,0,0,1537,1994,7.27
+fleurs,demand_ch01,10,300,100,0.0833,0.0441,9,0.0900,3,0.0683,0.0349,3,0.0300,135,6,6,1635,2173,6.34
+fleurs,demand_ch01,10,600,100,0.0833,0.0439,8,0.0800,3,0.0683,0.0349,3,0.0300,136,5,5,1577,2041,6.55

@@ -1,0 +1,40 @@
+# Bộ câu đánh giá bảng thuật ngữ (eval/glossary_bench.py --src en --tgt vi), en -> vi.
+# Là bộ mt_glossary_vi_en.tsv đảo chiều (plan-pair-en-vi.md §4): src = câu tiếng Anh đã duyệt, ref = câu tiếng Việt gốc,
+# expect = tên tiếng Việt trong glossary_en_vi.tsv. Hai phía đã được TÁC GIẢ DUYỆT ngày 2026-11-16 (reviewed=yes).
+# Câu loại *_lower: tên riêng trong src được viết thường (chỉ đổi chữ hoa/thường so với bản đã duyệt).
+# g09: ref giữ tên cũ "Viện ..." của câu gốc; expect là tên trong bảng ("Trường ...").
+# Câu mới (HUST, SoICT, "hustle") do Claude soạn; TÁC GIẢ DUYỆT ngày 2026-12-06 (reviewed=yes), n05: ref sửa thành "… trong giới sinh viên."
+# Cột: id <TAB> category <TAB> reviewed <TAB> src <TAB> ref <TAB> expect <TAB> check
+id	category	reviewed	src	ref	expect	check
+g01	term_start	yes	Hanoi University of Science and Technology is the largest technical university in Vietnam.	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	Đại học Bách khoa Hà Nội
+g02	term_end	yes	I am a final-year student at Hanoi University of Science and Technology.	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	Đại học Bách khoa Hà Nội
+g03	term_lower	yes	I am a final-year student at hanoi university of science and technology.	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	Đại học Bách khoa Hà Nội
+g04	term_mid	yes	Last year Hanoi University of Science and Technology opened three new programs.	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	Đại học Bách khoa Hà Nội
+g05	term_short	yes	My friend also studies at Hanoi University of Science and Technology.	Bạn tôi cũng học ở Bách khoa Hà Nội.	Đại học Bách khoa Hà Nội
+g06	term_lower	yes	I study at hanoi university of science and technology, in the electronics department.	Em đang học ở bách khoa hà nội, khoa điện tử.	Đại học Bách khoa Hà Nội
+g07	term_mid	yes	I belong to the School of Information and Communication Technology, cohort sixty-six.	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	Trường Công nghệ Thông tin và Truyền thông
+g08	term_lower	yes	The school of information and communication technology has many laboratories.	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	Trường Công nghệ Thông tin và Truyền thông
+g09	term_old	yes	The School of Information and Communication Technology used to have three departments.	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	Trường Công nghệ Thông tin và Truyền thông
+g10	term_two	yes	The School of Information and Communication Technology belongs to Hanoi University of Science and Technology.	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+g11	name	yes	My lecturer is Mr. Tran Hai Anh.	Giảng viên của tôi là thầy Trần Hải Anh.	Trần Hải Anh
+g12	name_start	yes	Tran Hai Anh will grade the group's project next week.	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	Trần Hải Anh
+g13	name_lower	yes	I have already sent the report to Mr. tran hai anh.	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	Trần Hải Anh
+g14	name	yes	Hello, my name is Tran Trung Nghia.	Xin chào, tôi tên là Trần Trung Nghĩa.	Trần Trung Nghĩa
+g15	name_lower	yes	You can call me tran trung nghia.	Bạn có thể gọi tôi là trần trung nghĩa.	Trần Trung Nghĩa
+g16	name_two	yes	Tran Trung Nghia is doing his project under the supervision of Mr. Tran Hai Anh.	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	Trần Trung Nghĩa;Trần Hải Anh
+g17	term_vnu	yes	Vietnam National University, Hanoi and Hanoi University of Science and Technology are both in the capital.	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	Đại học Quốc gia;Đại học Bách khoa Hà Nội
+g18	term_vnu	yes	My sister graduated from Vietnam National University, Hanoi last year.	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	Đại học Quốc gia
+g19	name_term	yes	I am Tran Trung Nghia, a student of the School of Information and Communication Technology.	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+g20	name_term	yes	Mr. Tran Hai Anh has taught at Hanoi University of Science and Technology for many years.	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	Trần Hải Anh;Đại học Bách khoa Hà Nội
+n01	generic	yes	An encyclopedia is a very useful reference.	Bách khoa toàn thư là nguồn tham khảo rất hữu ích.
+n02	generic	yes	I study at Bach Khoa because I like engineering.	Em học bách khoa vì thích kỹ thuật.
+n03	generic	yes	Hanoi has many large universities.	Hà Nội có nhiều trường đại học lớn.
+p01	phrase	yes	I am working on my graduation project about speech translation.	Tôi đang làm đồ án tốt nghiệp về dịch giọng nói.		đồ án tốt nghiệp
+p02	phrase	yes	The graduation project must be submitted before December twentieth.	Đồ án tốt nghiệp phải nộp trước ngày hai mươi tháng Mười Hai.		đồ án tốt nghiệp
+p03	phrase	yes	My supervisor is very enthusiastic.	Giảng viên hướng dẫn của tôi rất nhiệt tình.		giảng viên hướng dẫn
+p04	phrase	yes	I will send the draft to my supervisor tonight.	Em sẽ gửi bản nháp cho giảng viên hướng dẫn tối nay.		giảng viên hướng dẫn
+h01	abbrev	yes	I study at HUST.	Tôi học ở Đại học Bách khoa Hà Nội.	Đại học Bách khoa Hà Nội
+h02	abbrev	yes	SoICT has many laboratories.	Trường Công nghệ Thông tin và Truyền thông có nhiều phòng thí nghiệm.	Trường Công nghệ Thông tin và Truyền thông
+h03	abbrev_two	yes	SoICT is part of HUST.	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+n04	generic	yes	I love the hustle and bustle of the city.	Tôi yêu sự nhộn nhịp của thành phố.
+n05	generic	yes	Hustle culture is common among students.	Lối sống cày cuốc rất phổ biến trong giới sinh viên.

@@ -1,9 +1,11 @@
 """Glossary of proper names for MT: protect terms with placeholders, fall back safely.
 
-* ``glossary_<src>_<tgt>.tsv`` (shipped) + an optional user file (``--glossary PATH``): one entry per
-  line ``source<TAB>target[<TAB>flags]``; ``#`` comments. A source term needs >= 3 syllables
-  (Vietnamese is written syllable by syllable) unless flagged ``short_ok``. The user file adds to
-  the shipped one and overrides an identical source term.
+* ``glossary_<src>_<tgt>.tsv`` (shipped) + optional user files (``--glossary PATH``, repeatable): one
+  entry per line ``source<TAB>target[<TAB>flags]``; ``#`` comments. A source term needs >= 3 syllables
+  (Vietnamese is written syllable by syllable) unless flagged ``short_ok``. A user file adds to
+  the shipped one and overrides an identical source term. Its first line may be ``# pair: en-vi``:
+  the file is then used for that pair only (``read_pair_header``); without it, for the pair the app
+  was launched with (plan-pair-en-vi.md §6.3).
 * Matching (``Glossary.find``): Unicode NFC, case-insensitive, tone marks kept, whole words,
   longest term first, never across punctuation.
 * ``GlossaryTranslator`` wraps a translator: a sentence without a term goes to it unchanged; one
@@ -32,6 +34,27 @@ def glossary_path(source: str, target: str) -> Path:
 
 def nfc(text: str) -> str:
     return unicodedata.normalize("NFC", text)
+
+
+_PAIR_HEADER = re.compile(r"#\s*pair\s*:\s*(.*?)\s*$", re.IGNORECASE)
+_PAIR_VALUE = re.compile(r"([a-z]{2,3})\s*[-→>]+\s*([a-z]{2,3})", re.IGNORECASE)
+
+
+def read_pair_header(path: Path) -> tuple[str, str] | None:
+    """The pair of a user glossary file's ``# pair: en-vi`` header (its first non-blank line), or None
+    without one. A header that names no pair raises ``GlossaryError`` (the file is then skipped)."""
+    for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.strip()
+        if not line:
+            continue
+        m = _PAIR_HEADER.fullmatch(line)
+        if m is None:
+            return None
+        v = _PAIR_VALUE.fullmatch(m.group(1))
+        if v is None or v.group(1).lower() == v.group(2).lower():
+            raise GlossaryError(f"{path}:{n}: '# pair:' needs two language codes, e.g. '# pair: en-vi'")
+        return v.group(1).lower(), v.group(2).lower()
+    return None
 
 
 @dataclass(frozen=True)
@@ -90,23 +113,28 @@ class Glossary:
             self._re = None
 
     @classmethod
-    def load(cls, source: str, target: str, user_path: str | Path | None = None, *,
+    def load(cls, source: str, target: str, user_path=None, *,
              shipped: Path | None | str = "auto") -> tuple["Glossary", list[str]]:
-        """Shipped file (strict) + user file (lenient). A missing user path raises ``FileNotFoundError``.
+        """Shipped file (strict) + user files (lenient), later files overriding earlier ones. A missing
+        user path raises ``FileNotFoundError``.
 
-        ``shipped``: the pair's file (``languages.PairProfile.glossary``; None = no shipped glossary);
-        "auto" = ``glossary_<source>_<target>.tsv``. The user file is added to whatever pair runs
-        (tying it to one pair is a later step, plan-lang-pairs.md §8)."""
+        ``user_path``: one path or a list of paths, added as given (the caller picks the files of the
+        pair, ``read_pair_header``). ``shipped``: the pair's file (``languages.PairProfile.glossary``;
+        None = no shipped glossary); "auto" = ``glossary_<source>_<target>.tsv``."""
         if isinstance(shipped, str):
             shipped = glossary_path(source, target)
         entries = parse(shipped, strict=True)[0] if shipped is not None and shipped.is_file() else []
         problems: list[str] = []
-        if user_path:
-            p = Path(user_path).expanduser()
+        paths = [user_path] if isinstance(user_path, (str, Path)) else list(user_path or ())
+        for raw in paths:
+            if not raw:
+                continue
+            p = Path(raw).expanduser()
             if not p.is_file():
                 raise FileNotFoundError(f"Glossary file not found: {p}")
-            user, problems = parse(p, strict=False)
+            user, found = parse(p, strict=False)
             entries += user
+            problems += found
         return cls(entries), problems
 
     def __len__(self) -> int:

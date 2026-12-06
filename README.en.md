@@ -1,8 +1,10 @@
-# Audio Translator (VI → EN virtual microphone, macOS)
+# Audio Translator (VI ⇄ EN virtual microphone, macOS)
 
 > Vietnamese README with architecture, measurements, known issues and roadmap: [README.md](README.md).
 
-Speak Vietnamese into your mic; the other side of a voice chat hears English.
+Speak Vietnamese into your mic; the other side of a voice chat hears English. Since 2026-12-06 the
+other direction works too: speak English, the other side hears Vietnamese (pick the pair in the
+dropdown, even while running).
 Pipeline: mic capture → VAD segmentation → faster-whisper ASR → offline
 translation (Argos vi→en model on CTranslate2; Google Translate as fallback) → Edge TTS → resample/ordered playout → **BlackHole 2ch** (virtual mic).
 
@@ -164,10 +166,10 @@ Press **▶ Bắt đầu** (Start), speak Vietnamese, then press **■ Dừng** 
 **Full mode**, from top to bottom:
 - a red error banner: a Vietnamese headline plus a hint. The English original is in the tooltip; **Chi tiết** (Details) opens the technical log.
 - a yellow banner when translation fell back to Google;
-- the control row: the language-pair dropdown (only ready pairs, today only "Tiếng Việt → Tiếng Anh"; locked while running), Start/Stop, the status, Compact;
+- the control row: the language-pair dropdown, Start/Stop, the status, Compact. The dropdown lists only ready pairs: "Tiếng Việt → Tiếng Anh" and "Tiếng Anh → Tiếng Việt". **The pair can change while running:** the session stops (the translation playing is cut, nothing more of the old session comes out) and a new one starts with the new pair on the same devices. The dropdown is locked while a session starts or stops; the first switch to a pair whose model is not loaded shows "Đang tải model…" and a grey light; later switches reload nothing (two ASR models and the Argos packages stay in memory). The translation pane gets a divider line such as "— Anh → Việt —";
 - a large speaker light;
 - the translation pane: one block per sentence (VI small grey, EN large, latency on the right). It auto-scrolls unless you scrolled up, keeps the last 200 sentences, and has copy-all / clear buttons and a line with the last / session-median latency and the sentence count;
-- **Cài đặt** (Settings, collapsed): microphone, output (virtual mic), ASR model, translator, noise suppression. They are locked while running and apply from the next Start. VAD, restore, ASR filter and the token cap are CLI-only.
+- **Cài đặt** (Settings, collapsed): microphone, output (virtual mic), ASR model, translator, noise suppression, **Giọng đọc** (voice: "Giọng máy tính (offline, nhanh)" = the built-in macOS voice, "Giọng cloud (tự nhiên hơn, cần mạng)" = Edge TTS; it starts at the selected pair's default and follows the pair until you pick one, then your pick holds for every pair, like `--tts-engine`). They are locked while running and apply from the next Start. The model list shows only the models that recognise the source language of the pair (PhoWhisper: Vietnamese only; `small.en`: English only), and the choice is remembered per source language. VAD, restore, ASR filter and the token cap are CLI-only.
 - **Nhật ký kỹ thuật** (Technical log, hidden).
 
 **Thu gọn** (Compact) switches to a small always-on-top window (about 360×120):
@@ -185,6 +187,13 @@ uv run audio-translator --cli --list-pairs
 
 `--source/--target` default to `vi`/`en`; a pair that is not ready is refused, and `--list-pairs` prints every pair with its status. Without `--model` the pair's model runs (vi→en: `phowhisper-small`).
 
+Other flags (CLI and GUI launch):
+- `--tts-voice NAME`: the Edge voice, of the form `xx-YY-…Neural` (e.g. `en-US-GuyNeural`); used for the pair whose target language it speaks, other pairs keep their own voice (default: `en-US-AriaNeural` for English, `vi-VN-HoaiMyNeural` for Vietnamese).
+- `--tts-engine {edge,macos}`: default: the pair's (en→vi `macos`, vi→en `edge`). `macos` = every sentence is read by the macOS voice of the target language (Linh, Samantha), no request to Edge (with Argos the pair then runs fully offline); `--tts-voice/--tts-policy/--tts-call-timeout/--tts-fallback` do nothing then. A Mac without that voice warns once and Edge reads instead.
+- `--tts-policy {off,retry,hedge}` and `--tts-call-timeout S` (`0` = no cap): default: the pair's (`hedge`, 5 s). What to do when the speech service is slow or sends no audio (at most two requests per sentence); the timeout caps **each request**, not the sentence as a whole. A sentence whose requests all fail (and that no backup voice reads) is dropped at once, in order, with the yellow light "Không tạo được giọng đọc". Measurements and the trade-offs: README.md (Vietnamese), "Độ tin cậy của giọng đọc".
+- `--tts-fallback {off,macos}`: default: the pair's (`macos`). `macos` = a sentence Edge cannot read is read by the built-in macOS voice of the target language (the `say` command, offline: Linh for Vietnamese, Samantha for English), at once after the first "no audio" answer; the latency log and an INFO line say "backup voice". `off` = such a sentence is dropped. `--tts-engine edge --tts-policy off --tts-call-timeout 0 --tts-fallback off` is the old one-request speech.
+- `--glossary [PATH]`: repeatable; a file whose first line is `# pair: en-vi` is used for that pair only, a file without it for the pair the app starts with.
+
 **Language pairs** (`languages.py`, `plan-lang-pairs.md`): `LANGUAGES` has one row per language
 (backend codes, Whisper language, ASR model and fallback, voice, script, restore on/off, the
 ghost-sentence and junk-token lists), `PAIRS` one entry per pair (ready or not, glossary file,
@@ -196,7 +205,26 @@ warning. Precedence: the user's choice (CLI flag or GUI control) > the pair > th
 pair never overrides a user choice. PhoWhisper only knows Vietnamese: a model the user chose that
 cannot recognise the source is an error; a default or leftover one is replaced by the pair's model
 with a warning naming both. Sources written without spaces between words (Chinese, Japanese,
-Korean) are not supported yet. Only vi→en exists, and it is ready.
+Korean) are not supported yet. Both vi→en and en→vi are ready (en→vi since stop 2 of
+`plan-pair-en-vi.md` was approved on 2026-12-06): `small.en`, no restore, its own ghost list
+`hallucinations_en.txt` and glossary `glossary_en_vi.tsv`, direct Argos en→vi 1.9. NLLB-600M is
+4.6 BLEU better on ASR text and about 0.45 s slower per sentence: `--translator nllb-600m`.
+
+**Speech per pair** (in `languages.PAIRS`; the user's choice comes first):
+
+| Pair | Default | The other voice |
+|---|---|---|
+| en→vi | **Linh** (macOS, offline; 0.49 s p50, none lost) | cloud: HoaiMy with hedge 2.5 s + 5 s cap + Linh as backup |
+| vi→en | **Aria** (Edge) with hedge 2.5 s + 5 s cap + Samantha as backup | computer: Samantha (macOS, offline) |
+
+With a backup voice, the first "no audio" answer from Edge hands the sentence to the backup at once
+(a second request saved none of HoaiMy's failures); a slow request still gets the hedge at 2.5 s.
+Measured again with HoaiMy: 0 lost, 29/30 read by Linh, 3.5 s p50 (6.0 s before the change).
+Network lost mid-call: vi→en reads the sentences Edge cannot with Samantha; en→vi with Linh needs
+no network for speech. A Mac without Linh: warned once, en→vi reads with HoaiMy (hedge + cap, no
+backup); without Samantha: warned once, vi→en runs Aria without a backup. Each session logs one
+`Speech: …` INFO line. Why: on 2026-12-06 Edge's HoaiMy lost 81.8 % of new sentences (45/55). Numbers:
+README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng cặp" and "Độ tin cậy của giọng đọc".
 
 Ctrl+C stops the session (press twice to abort while the model is loading).
 
@@ -281,4 +309,4 @@ segment was played (none dropped). Milliseconds, p50 / p95:
 uv run --group eval pytest -q
 ```
 
-Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-05): 522 passed when `phowhisper-small` is converted and the VIVOS data is in `~/data/vivos`; without them (e.g. a fresh clone) one test is skipped: 521 passed, 1 skipped.
+Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-06): 620 passed when `phowhisper-small` is converted and the VIVOS data is in `~/data/vivos`; without them (e.g. a fresh clone) one test is skipped: 619 passed, 1 skipped. No test runs the real `say` command (`tests/conftest.py` fakes it, with Linh and Samantha).

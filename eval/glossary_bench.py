@@ -15,9 +15,17 @@ translation, BLEU/chrF before/after per set, and mean / P95 translation ms befor
 A backend that fails (Google blocked, model not converted) is reported as not measurable.
 Never downloads anything.
 
+``--src``/``--tgt`` (default vi/en) choose the pair: the glossary (``Glossary.load``), the sets
+``eval/data/mt_glossary_<src>_<tgt>.tsv`` and ``mt_custom_<src>_<tgt>.tsv`` (when only the reverse
+custom set exists, it is read with its two sides swapped), the Argos package and the BLEU
+tokenisation of the target (plan-pair-en-vi.md §4).
+
     uv run --group eval python eval/glossary_bench.py --fleurs-src-dir ~/data/fleurs_vi \\
         --fleurs-tgt-tsv ~/data/fleurs_en/test.tsv --limit 100 --out results/mt_glossary_vi_en.csv \\
         --samples results/mt_glossary_vi_en_samples.tsv
+    uv run --group eval python eval/glossary_bench.py --src en --tgt vi --fleurs-src-dir ~/data/fleurs_en \\
+        --fleurs-tgt-tsv ~/data/fleurs_vi/test.tsv --limit 100 --out results/mt_glossary_en_vi.csv \\
+        --samples results/mt_glossary_en_vi_samples.tsv
 """
 
 from __future__ import annotations
@@ -150,10 +158,29 @@ def bench_backend(name, translator, sets, gl, forms, scorer, pause, emit, sample
                                     "glossary": used.get(i, "")})
 
 
+def load_custom_for(path: Path | None, src: str, tgt: str):
+    """The custom set of ``src``->``tgt``: ``path``, else ``mt_custom_<src>_<tgt>.tsv``, else the
+    reverse pair's file with source and reference swapped. ([] when there is none.)"""
+    data = ROOT / "eval/data"
+    if path is None:
+        path = data / f"mt_custom_{src}_{tgt}.tsv"
+        if not path.is_file():
+            rev = data / f"mt_custom_{tgt}_{src}.tsv"
+            if not rev.is_file():
+                return []
+            pairs, _reviewed = mb.load_custom(rev)
+            return [mb.Pair(x.id, x.ref, x.src, category=x.category) for x in pairs]
+    return mb.load_custom(path)[0]
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--glossary-set", type=Path, default=ROOT / "eval/data/mt_glossary_vi_en.tsv")
-    p.add_argument("--custom-tsv", type=Path, default=ROOT / "eval/data/mt_custom_vi_en.tsv")
+    p.add_argument("--src", default="vi", help="source language (default vi)")
+    p.add_argument("--tgt", default="en", help="target language (default en)")
+    p.add_argument("--glossary-set", type=Path, default=None,
+                   help="default eval/data/mt_glossary_<src>_<tgt>.tsv")
+    p.add_argument("--custom-tsv", type=Path, default=None,
+                   help="default eval/data/mt_custom_<src>_<tgt>.tsv (or the reverse pair's, swapped)")
     p.add_argument("--fleurs-src-dir", type=Path)
     p.add_argument("--fleurs-tgt-tsv", type=Path)
     p.add_argument("--limit", type=int, default=100)
@@ -166,28 +193,32 @@ def main(argv=None) -> int:
     p.add_argument("--samples", type=Path, default=None)
     args = p.parse_args(argv)
 
-    gl, problems = Glossary.load("vi", "en", args.user_glossary)
+    src, tgt = args.src, args.tgt
+    gl, problems = Glossary.load(src, tgt, args.user_glossary)
     for x in problems:
         print("glossary:", x, flush=True)
-    gset = load_glossary_set(args.glossary_set)
+    gset = load_glossary_set(args.glossary_set or ROOT / f"eval/data/mt_glossary_{src}_{tgt}.tsv")
     sets = [("glossary", [r["src"] for r in gset], [r["ref"] for r in gset], [r["expect"] for r in gset])]
-    custom, _reviewed = mb.load_custom(args.custom_tsv)
-    sets.append(("custom", [x.src for x in custom], [x.ref for x in custom], [[] for _ in custom]))
+    custom = load_custom_for(args.custom_tsv, src, tgt)
+    if custom:
+        sets.append(("custom", [x.src for x in custom], [x.ref for x in custom], [[] for _ in custom]))
     if args.fleurs_src_dir and args.fleurs_tgt_tsv:
         fl = mb.subset(mb.load_fleurs_pairs(args.fleurs_src_dir.expanduser(), args.fleurs_tgt_tsv.expanduser()),
                        args.limit, args.seed)
         sets.append(("fleurs", [x.src for x in fl], [x.ref for x in fl], [[] for _ in fl]))
-    for corpus, src, *_ in sets:
-        print(f"{corpus}: {len(src)} sentences, {sum(bool(gl.find(s)) for s in src)} with a glossary term", flush=True)
+    for corpus, texts, *_ in sets:  # not ``src``: that is the source language
+        print(f"{corpus}: {len(texts)} sentences, {sum(bool(gl.find(t)) for t in texts)} with a glossary term",
+              flush=True)
     generic = [r["src"] for r in gset if r["category"] == "generic"]
     assert all(not gl.find(s) for s in generic), "a generic sentence matched a glossary term"
 
-    makers = {"argos": lambda: mb.argos_backend([mb.default_argos_package()]),
+    makers = {"argos": lambda: mb.argos_backend([mb.default_argos_package(src, tgt)]),
               "google": mb.google_backend}
     forms = [f for f in args.forms.split(",") if f]
-    scorer = mb.Scorer("en")
+    scorer = mb.Scorer(tgt)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     samples = [] if args.samples else None
+    measured = 0
     with open(args.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS)
         w.writeheader()
@@ -200,26 +231,28 @@ def main(argv=None) -> int:
         for name in [b for b in args.backends.split(",") if b]:
             try:
                 backend = makers[name]() if name in makers else mb.ct2_model_backend(name)
-                tr = backend.make("vi", "en")
+                tr = backend.make(src, tgt)
                 if tr is None:
-                    raise RuntimeError("no vi->en model installed")
+                    raise RuntimeError(f"no {src}->{tgt} model installed")
                 load = getattr(tr, "load", None)
                 if load is not None:
                     load()
-                tr.translate("Xin chào.")  # warm-up, untimed
+                tr.translate({"vi": "Xin chào.", "en": "Hello."}.get(src, gset[0]["src"]))  # warm-up, untimed
             except Exception as exc:
                 print(f"{name}: not measurable ({exc})", flush=True)
                 continue
             bench_backend(name, tr, sets, gl, forms, scorer, args.google_pause if name == "google" else 0.0,
                           emit, samples, lambda m: print(m, flush=True),
                           checks=[(i, r["check"]) for i, r in enumerate(gset) if (r.get("check") or "").strip()])
+            measured += 1
     if samples is not None:
         with open(args.samples, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=["backend", "form", "corpus", "src", "before", "after", "glossary"],
                                delimiter="\t")
             w.writeheader()
             w.writerows(samples)
-    print(scorer.signatures())
+    if measured:  # sacrebleu has a signature only once it has scored something
+        print(scorer.signatures())
     return 0
 
 

@@ -1,0 +1,377 @@
+model	count	n_files	words	normalised	example	no_speech_prob	avg_logprob	compression_ratio	no_speech_min	no_speech_max
+small	165	88	1	you	You	0.66	-1.03	0.27	0.26	0.91
+small.en	121	73	3	thanks for watching	Thanks for watching!	0.47	-0.99	0.73	0.14	0.88
+small	54	41	1	i	I	0.52	-1.16	0.11	0.26	0.72
+small	52	24	1	music	Music	0.46	-1.15	0.99	0.22	0.58
+small.en	35	24	2	thank you	Thank you.	0.51	-1.03	0.58	0.05	0.82
+small.en	31	26	1	you	you	0.67	-1.02	0.27	0.27	0.92
+small	30	16	3	thanks for watching	THANKS FOR WATCHING!	0.73	-0.99	0.74	0.50	0.83
+small.en	29	22	1	the	the	0.34	-1.35	0.58	0.20	0.52
+small	24	13	2	thank you	Thank you.	0.41	-0.88	0.82	0.08	0.83
+small.en	24	8	3	beep beep beep	BEEP BEEP BEEP	0.55	-0.86	0.94	0.21	0.79
+small.en	24	2	1	bye	Bye!	0.45	-0.62	1.77	0.37	0.46
+small.en	24	16	1	music	MUSIC	0.27	-1.30	0.40	0.07	0.52
+small	23	1	1	no	No.	0.60	-0.34	2.32	0.60	0.60
+small.en	23	5	1	beep	Beep.	0.66	-0.88	0.36	0.30	0.84
+small.en	21	5	2	phone rings	phone rings	0.27	-1.02	0.58	0.14	0.52
+small	20	18	4	thank you for watching	Thank you for watching.	0.53	-1.13	0.74	0.32	0.70
+small	16	8	1	oh	Oh	0.55	-1.06	0.20	0.32	0.76
+small.en	16	10	2	the end	The End	0.34	-1.45	0.47	0.21	0.58
+small	15	2	1	the	the	0.54	-1.18	2.08	0.51	0.56
+small	13	4	1	bye	BYE!	0.50	-0.91	1.13	0.39	0.83
+small.en	13	2	1	a	a	0.31	-0.82	2.24	0.24	0.52
+small	12	1	1	o	O	0.55	-0.77	1.92	0.55	0.55
+small.en	12	6	2	beep beep	Beep Beep	0.54	-0.95	0.62	0.25	0.72
+small.en	12	2	1	meow	meow	0.26	-0.73	0.84	0.13	0.48
+small	11	2	1	meow	Meow!	0.46	-0.82	1.10	0.36	0.58
+small.en	11	2	1	bang	BANG!	0.68	-0.93	0.38	0.57	0.74
+small.en	11	9	1	beeping	Beeping	0.46	-0.95	0.47	0.20	0.70
+small.en	9	9	6	i ll see you next time	I'll see you next time.	0.42	-1.23	0.74	0.17	0.57
+small.en	9	8	4	thank you very much	Thank you very much.	0.40	-1.11	0.71	0.21	0.56
+small	8	6	4	thank you very much	Thank you very much.	0.53	-0.91	1.08	0.13	0.84
+small.en	8	1	1	shh	Shh.	0.35	-0.52	1.27	0.22	0.48
+small.en	8	8	7	this is the end of the video	This is the end of the video.	0.31	-1.39	0.91	0.24	0.48
+small	7	1	1	d	d	0.53	-0.89	1.08	0.53	0.53
+small	7	1	1	shhh	Shhh!	0.46	-0.66	1.28	0.35	0.62
+small.en	7	6	4	beep beep beep beep	beep beep beep beep	0.46	-0.81	1.31	0.27	0.64
+small.en	7	5	5	beep beep beep beep beep	beep beep beep beep beep	0.59	-0.72	1.69	0.30	0.75
+small.en	7	5	1	oh	Oh	0.50	-1.14	0.20	0.34	0.59
+small.en	7	1	1	place	place.	0.24	-0.86	2.29	0.24	0.24
+small.en	7	7	4	thank you for watching	Thank you for watching!	0.43	-1.16	0.74	0.20	0.74
+small.en	6	2	1	ahh	Ahh!	0.46	-1.37	1.39	0.44	0.46
+small.en	6	1	3	place in a	place in a	0.24	-0.86	2.29	0.24	0.24
+small.en	6	5	3	www mooji org	www.mooji.org	0.35	-1.00	0.62	0.12	0.46
+small	5	3	1	buzzing	**Buzzing**	0.38	-1.29	0.64	0.18	0.55
+small	5	2	1	hmm	Hmm.	0.43	-0.89	0.28	0.39	0.46
+small	5	4	6	thank you very much for watching	Thank you very much for watching.	0.49	-1.25	0.80	0.34	0.57
+small.en	5	2	1	ahhh	AHHH!	0.27	-0.80	1.09	0.21	0.28
+small.en	5	1	1	day	day	0.56	-0.93	1.36	0.56	0.56
+small.en	5	4	7	f f f f f f f	F F F F F F F	0.50	-1.15	1.08	0.34	0.60
+small.en	5	4	8	i ll see you in the next video	I'll see you in the next video.	0.51	-1.19	0.79	0.36	0.60
+small.en	5	1	1	ok	ok	0.53	-0.91	1.08	0.53	0.53
+small.en	5	2	1	sigh	Sigh	0.41	-1.11	0.33	0.34	0.57
+small.en	5	1	1	through	through	0.40	-2.61	2.05	0.40	0.40
+small.en	5	1	1	water	water	0.20	-0.56	1.71	0.20	0.20
+small	4	2	1	ah	Ah	0.49	-1.05	0.20	0.32	0.55
+small	4	1	1	beef	BEEF	0.38	-0.75	1.27	0.38	0.38
+small	4	1	1	haah	HAAH!	0.52	-0.69	1.44	0.52	0.52
+small	4	1	1	silence	SILENCE	0.47	-1.14	1.63	0.47	0.47
+small	4	1	1	yeah	Yeah!	0.40	-0.67	1.44	0.40	0.40
+small.en	4	2	1	applause	Applause	0.05	-0.95	0.50	0.03	0.07
+small.en	4	4	6	beep beep beep beep beep beep	Beep, beep beep, beep beep beep.	0.47	-0.73	1.92	0.22	0.73
+small.en	4	1	3	cheering and applause	CHEERING AND APPLAUSE	0.07	-0.71	0.72	0.04	0.09
+small.en	4	2	13	f f f f f f f f f f f f f	F-F-F-F-F-F-F-F-F-F-F-F-F	0.51	-0.70	2.08	0.33	0.75
+small.en	4	1	1	hmm	Hmm	0.28	-0.65	0.27	0.25	0.31
+small.en	4	1	1	moved	moved	0.22	-2.85	1.44	0.22	0.22
+small.en	4	4	13	this video is made possible by the u s department of homeland security	This video is made possible by the U.S. Department of Homeland Security.	0.24	-1.17	0.95	0.19	0.27
+small.en	4	1	1	v	V	0.24	-0.87	0.58	0.24	0.24
+small.en	4	1	1	woah	WOAH!	0.28	-0.53	1.44	0.28	0.28
+small.en	4	1	1	yay	Yay!	0.40	-0.69	0.78	0.27	0.45
+small	3	3	4	beep beep beep beep	Beep, beep, beep, beep.	0.62	-1.03	1.32	0.51	0.77
+small	3	2	5	beep beep beep beep beep	Beep, beep, beep, beep, beep.	0.71	-0.84	1.60	0.62	0.79
+small	3	2	7	beep beep beep beep beep beep beep	Beep, beep, beep, beep, beep, beep, beep.	0.61	-0.73	2.23	0.54	0.65
+small	3	1	1	ha	ha	0.56	-0.85	0.62	0.56	0.56
+small	3	1	12	i don t know if i ll be able to do that	I don't know if I'll be able to do that.	0.67	-0.50	2.39	0.67	0.67
+small	3	3	11	thank you for watching please subscribe and hit that like button	Thank you for watching, please subscribe and hit that like button!	0.43	-0.97	0.97	0.31	0.52
+small	3	3	15	thank you very much for watching and i ll see you in the next video	Thank you very much for watching, and I'll see you in the next video!	0.70	-0.91	0.95	0.62	0.80
+small	3	3	3	www mooji org	www.mooji.org	0.49	-1.14	0.62	0.45	0.56
+small.en	3	3	7	beep beep beep beep beep beep beep	beep beep beep beep beep beep beep	0.53	-0.58	2.20	0.37	0.70
+small.en	3	2	2	birds chirping	BIRDS CHIRPING	0.31	-1.06	0.64	0.24	0.38
+small.en	3	1	1	buzz	BUZZ	0.56	-1.25	1.28	0.56	0.56
+small.en	3	2	1	cheering	CHEERING	0.29	-1.12	0.50	0.21	0.35
+small.en	3	1	2	lot of	lot of	0.52	-0.72	2.08	0.52	0.52
+small.en	3	1	1	oooooooh	Oooooooh	0.36	-0.91	0.67	0.33	0.39
+small.en	3	1	1	p	P	0.51	-0.87	0.38	0.51	0.51
+small.en	3	1	1	people	people	0.52	-0.72	2.08	0.52	0.52
+small.en	3	3	6	thank you so much for watching	Thank you so much for watching!	0.55	-0.89	0.79	0.41	0.71
+small.en	3	1	1	yeah	Yeah	0.32	-0.88	0.33	0.23	0.38
+small	2	1	1	beep	BEEP	0.38	-1.12	0.33	0.34	0.41
+small	2	1	2	beep beep	Beep Beep	0.71	-0.93	0.60	0.69	0.72
+small	2	2	3	beep beep beep	BEEP BEEP BEEP	0.54	-1.06	0.97	0.50	0.58
+small	2	1	1	ffff	ffff	0.51	-1.65	0.60	0.51	0.51
+small	2	1	2	help help	Help! Help!	0.28	-0.70	1.71	0.28	0.28
+small	2	1	1	hhhhhhhhhh	HHHHHHHHHH	0.56	-1.09	2.24	0.56	0.56
+small	2	1	9	i don t know what i m talking about	I don't know what I'm talking about.	0.56	-0.95	1.52	0.56	0.56
+small	2	2	5	i hope you enjoyed it	I hope you enjoyed it.	0.52	-0.99	0.97	0.50	0.54
+small	2	2	8	i ll see you in the next video	I'll see you in the next video.	0.43	-1.10	0.79	0.35	0.51
+small	2	1	7	i m going to check it out	I'm going to check it out.	0.59	-1.22	1.39	0.59	0.59
+small	2	1	7	i m going to check the weather	I'm going to check the weather.	0.47	-1.17	1.39	0.47	0.47
+small	2	1	8	i ve never heard of anything like that	I've never heard of anything like that.	0.46	-1.02	1.79	0.46	0.46
+small	2	2	1	mmmmmmmmmmmmmmmmmmmmmmmmmm	MMMMMMMMMMMMMMMMMMMMMMMMMM	0.37	-0.81	2.36	0.37	0.38
+small	2	1	1	rrrrrrrrrr	Rrrrrrrrrr	0.49	-1.23	2.00	0.49	0.49
+small	2	1	7	thank you so much for joining us	Thank you so much for joining us.	0.30	-1.06	0.96	0.28	0.32
+small	2	1	3	www painterheat com	www.painterheat.com	0.51	-1.12	1.26	0.51	0.51
+small.en	2	2	1	aaaaaaaaaaaaaaa	AAAAAAAAAAAAAAA	0.14	-1.15	1.36	0.13	0.15
+small.en	2	1	1	am	am	0.52	-0.72	2.08	0.52	0.52
+small.en	2	1	1	and	and	0.52	-0.72	2.08	0.52	0.52
+small.en	2	2	7	and that s it for this video	And that's it for this video.	0.29	-1.15	0.89	0.21	0.37
+small.en	2	1	1	are	are	0.52	-0.72	2.08	0.52	0.52
+small.en	2	1	2	bang bang	BANG! BANG!	0.72	-0.86	0.69	0.71	0.72
+small.en	2	1	3	click click click	Click, click, click.	0.53	-1.04	1.11	0.48	0.58
+small.en	2	2	8	f f f f f f f f	F F F F F F F F	0.52	-1.19	1.25	0.50	0.55
+small.en	2	1	12	f f f f f f f f f f f f	F F F F F F F F F F F F	0.55	-0.81	1.92	0.54	0.55
+small.en	2	1	1	i	I	0.52	-0.72	2.08	0.52	0.52
+small.en	2	2	2	i m	I'm	0.52	-1.09	1.17	0.52	0.52
+small.en	2	1	1	important	important	0.52	-0.72	2.08	0.52	0.52
+small.en	2	1	1	most	most	0.52	-0.72	2.08	0.52	0.52
+small.en	2	2	1	okay	Okay.	0.73	-0.94	0.38	0.71	0.76
+small.en	2	1	1	pop	Pop!	0.71	-0.85	0.60	0.71	0.71
+small.en	2	1	1	shhhhhhhhhhhhhhhhhh	Shhhhhhhhhhhhhhhhhh	0.39	-1.42	1.73	0.36	0.42
+small.en	2	2	2	sirens wail	SIRENS WAIL	0.22	-1.28	0.58	0.19	0.25
+small.en	2	1	10	so i m just going to tell you about this	So, I'm just going to tell you about this.	0.35	-0.61	1.94	0.35	0.35
+small.en	2	2	1	t	T	0.26	-1.99	0.11	0.25	0.27
+small.en	2	1	2	the president	The President	0.25	-1.21	0.62	0.21	0.29
+small.en	2	2	7	this is the end of this video	This is the end of this video.	0.31	-1.39	0.88	0.25	0.36
+small.en	2	2	2	ticking sounds	Ticking sounds	0.27	-1.45	0.64	0.16	0.37
+small.en	2	2	5	we ll be right back	We'll be right back.	0.31	-1.23	0.71	0.19	0.43
+small.en	2	2	6	we ll see you next time	We'll see you next time.	0.49	-1.19	0.75	0.42	0.56
+small.en	2	1	1	who	who	0.52	-0.72	2.08	0.52	0.52
+small.en	2	1	1	wooooooop	Wooooooop!	0.28	-0.84	1.24	0.28	0.28
+small	1	1	1	aaaaaaaaaaaaaa	Aaaaaaaaaaaaaa	0.58	-1.29	1.27	0.58	0.58
+small	1	1	1	aaaaaaaaaaaaaaa	AAAAAAAAAAAAAAA	0.56	-2.23	1.36	0.56	0.56
+small	1	1	1	ahhhhhhhhh	AHHHHHHHHH	0.50	-1.39	0.91	0.50	0.50
+small	1	1	10	and after a little liquor i gave them a nibble	And after a little liquor, I gave them a nibble.	0.68	-0.40	1.30	0.68	0.68
+small	1	1	7	and take it to be with you	And take it to be with you.	0.57	-0.77	1.09	0.57	0.57
+small	1	1	1	baaaaa	Baaaaa	0.47	-2.12	0.55	0.47	0.47
+small	1	1	15	be sure to subscribe to the channel and like the video if you enjoyed it	Be sure to subscribe to the channel and like the video if you enjoyed it.	0.58	-1.19	1.03	0.58	0.58
+small	1	1	6	beep beep beep beep beep beep	BEEP BEEP BEEP BEEP BEEP BEEP	0.57	-0.86	1.81	0.57	0.57
+small	1	1	2	bells ringing	BELLS RINGING	0.38	-1.39	0.68	0.38	0.38
+small	1	1	2	birds chirping	**Birds chirping**	0.54	-1.45	0.88	0.54	0.54
+small	1	1	1	boom	BOOM!	0.33	-1.11	0.38	0.33	0.33
+small	1	1	22	but if you don t buy a lot of stuff if you don t what are you then i ask you what	But if you don't buy a lot of stuff, if you don't, what are you then I ask you, what?	0.32	-0.26	1.40	0.32	0.32
+small	1	1	2	bye now	Bye now.	0.55	-1.08	1.60	0.55	0.55
+small	1	1	23	ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch	Ch-ch-ch-ch-ch-ch-ch, ch-ch-ch-ch-ch-ch-ch-ch, ch-ch-ch-ch-ch-ch-ch-ch	0.53	-0.75	1.76	0.53	0.53
+small	1	1	112	ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch ch	Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch-Ch	0.49	-0.05	22.33	0.49	0.49
+small	1	1	5	chug chug chug chug chug	Chug chug chug chug chug	0.54	-0.83	1.60	0.54	0.54
+small	1	1	13	consumers okay okay buy a lot of stuff you re a good citizen	Consumers. Okay, okay, buy a lot of stuff, you're a good citizen.	0.32	-0.26	1.40	0.32	0.32
+small	1	1	2	crickets chirping	**crickets chirping**	0.50	-1.20	0.72	0.50	0.50
+small	1	1	7	d m e r e a t	D-M-E-R-E-A-T	0.36	-1.41	0.68	0.36	0.36
+small	1	1	3	ding ding ding	DING DING DING	0.48	-1.09	0.93	0.48	0.48
+small	1	1	24	dip drive on a lipstick slide how you gonna cold smile make the bits quick rise misfit eyes match multiply slide joke to make	Dip drive on a lipstick slide, how you gonna cold smile, make the bits quick rise, misfit eyes, match, multiply, slide, joke to make...	0.67	-0.60	1.26	0.67	0.67
+small	1	1	5	do i get a dollar	Do I get a dollar?	0.60	-0.34	2.32	0.60	0.60
+small	1	1	1	eeeeeeee	EEEEEEEE	0.50	-1.82	0.73	0.50	0.50
+small	1	1	5	get wrecked in the streets	Get wrecked in the streets	0.58	-0.54	1.18	0.58	0.58
+small	1	1	1	haaaaaa	HAAAAAA	0.37	-1.10	0.64	0.37	0.37
+small	1	1	3	happy new york	Happy New York!	0.26	-0.82	0.65	0.26	0.26
+small	1	1	4	have a great day	Have a great day!	0.41	-1.76	0.68	0.41	0.41
+small	1	1	1	help	Help!	0.28	-0.70	1.71	0.28	0.28
+small	1	1	1	hhhhhhh	HHHHHHH	0.56	-1.09	2.24	0.56	0.56
+small	1	1	1	hhhhhhhh	HHHHHHHH	0.56	-1.09	2.24	0.56	0.56
+small	1	1	1	hmmmmmm	Hmmmmmm.	0.40	-1.72	0.67	0.40	0.40
+small	1	1	1	hmmmmmmmmmmm	HMMMMMMMMMMM	0.48	-1.38	1.09	0.48	0.48
+small	1	1	9	hoh oh oh oh oh oh oh oh oh	Hoh, oh, oh, oh, oh, oh, oh, oh, oh.	0.42	-1.03	2.40	0.42	0.42
+small	1	1	5	hope you enjoyed the video	Hope you enjoyed the video!	0.38	-1.06	1.23	0.38	0.38
+small	1	1	12	how they would render me helpless by the way that they dressed	How they would render me helpless by the way that they dressed.	0.52	-0.76	1.03	0.52	0.52
+small	1	1	8	i got kicked up please put me down	I got kicked up, please put me down.	0.44	-0.56	1.16	0.44	0.44
+small	1	1	7	i ll see you in a bit	I'll see you in a bit.	0.47	-1.32	0.73	0.47	0.47
+small	1	1	7	i ll see you in a minute	I'll see you in a minute.	0.54	-1.22	0.76	0.54	0.54
+small	1	1	9	i ll see you in the next video bye	I'll see you in the next video, bye!	0.48	-1.18	0.82	0.48	0.48
+small	1	1	15	i love the way she tastes i couldn t flip the waist and witness disintegrate	I love the way she tastes I couldn't flip the waist and witness disintegrate	0.61	-0.57	1.19	0.61	0.61
+small	1	1	16	i m a savage oasis bringing it back to the basics and cracking the case like	I'm a savage oasis bringing it back to the basics and cracking the case like	0.63	-0.36	1.36	0.63	0.63
+small	1	1	15	i m going to go ahead and do a little bit of the same thing	I'm going to go ahead and do a little bit of the same thing.	0.53	-1.58	0.97	0.53	0.53
+small	1	1	13	i m going to show you what i m going to show you	I'm going to show you what I'm going to show you.	0.58	-1.28	1.26	0.58	0.58
+small	1	1	12	if you enjoyed this video please subscribe and give it a like	If you enjoyed this video, please subscribe and give it a like.	0.57	-1.25	0.95	0.57	0.57
+small	1	1	9	if you like this video please like and subscribe	If you like this video, please like and subscribe!	0.55	-1.18	0.93	0.55	0.55
+small	1	1	9	if you liked this video please like and subscribe	If you liked this video, please like and subscribe.	0.54	-1.18	0.91	0.54	0.54
+small	1	1	13	if you say they was fine there s nothing really left to say	If you say they was fine, there's nothing really left to say.	0.57	-0.77	1.09	0.57	0.57
+small	1	1	12	it s all right there all right there look listen neil pray	It's all right there. All right there. Look, listen, Neil, pray.	0.24	-0.42	1.10	0.24	0.24
+small	1	1	5	it s very windy today	It's very windy today.	0.47	-1.17	1.39	0.47	0.47
+small	1	1	9	let me know if i manage to get one	Let me know if I manage to get one.	0.60	-0.34	2.32	0.60	0.60
+small	1	1	8	let s see what we ve got here	Let's see what we've got here.	0.53	-1.36	0.79	0.53	0.53
+small	1	1	1	march	March.	0.46	-1.00	0.43	0.46	0.46
+small	1	1	4	meow meow meow meow	Meow, meow, meow, meow.	0.48	-0.83	1.35	0.48	0.48
+small	1	1	6	meow meow meow meow meow meow	Meow, meow, meow, meow, meow, meow	0.58	-0.75	2.00	0.58	0.58
+small	1	1	1	mmmmmmmm	MMMMMMMM	0.32	-0.85	0.73	0.32	0.32
+small	1	1	1	mmmmmmmmmmmmmm	MMMMMMMMMMMMMM	0.55	-0.92	1.27	0.55	0.55
+small	1	1	1	mmmmmmmmmmmmmmmmmmmm	MMMMMMMMMMMMMMMMMMMM	0.51	-1.07	1.82	0.51	0.51
+small	1	1	11	my bass listen to your heartbeat how bout you follow that	My bass listen to your heartbeat, how bout you follow that?	0.26	-0.47	1.12	0.26	0.26
+small	1	1	1	nnnnnnnnnnnn	Nnnnnnnnnnnn	0.49	-2.60	1.00	0.49	0.49
+small	1	1	1	nnn論	Nnn論	0.49	-2.60	1.00	0.49	0.49
+small	1	1	13	o er the land of the free and the home of the brave	O'er the land of the free and the home of the brave?	0.33	-0.80	1.13	0.33	0.33
+small	1	1	5	oh it s my turn	Oh, it's my turn.	0.55	-1.02	0.84	0.55	0.55
+small	1	1	17	one day the flyover dropped in but that probably won t happen till i m supplied exhausted	One day the flyover dropped in, but that probably won't happen till I'm supplied exhausted.	0.44	-0.56	1.16	0.44	0.44
+small	1	1	1	oooh	OOOH!	0.37	-1.72	0.72	0.37	0.37
+small	1	1	1	oooooh	OOOOOH!	0.37	-1.72	0.72	0.37	0.37
+small	1	1	2	phone rings	**Phone rings**	0.45	-1.38	0.65	0.45	0.45
+small	1	1	1	rrrrrrrrrrrr	Rrrrrrrrrrrr	0.49	-1.23	2.00	0.49	0.49
+small	1	1	6	see you in the next video	See you in the next video!	0.38	-1.06	1.23	0.38	0.38
+small	1	1	10	she saved me from the riddles the tests and the	She saved me from the riddles, the tests, and the...	0.68	-0.40	1.30	0.68	0.68
+small	1	1	4	short sack long strobe	"[""Short Sack Long Strobe""]"	0.56	-1.14	0.76	0.56	0.56
+small	1	1	1	sigh	Sigh.	0.50	-1.11	0.38	0.50	0.50
+small	1	1	6	so i ll take my time	So, I'll take my time.	0.43	-0.78	1.59	0.43	0.43
+small	1	1	5	so thank you very much	So, thank you very much.	0.55	-1.08	1.60	0.55	0.55
+small	1	1	15	so that s it for this video i ll see you in the next one	So, that's it for this video, I'll see you in the next one.	0.73	-0.99	0.94	0.73	0.73
+small	1	1	1	sound	sound	0.53	-1.17	2.21	0.53	0.53
+small	1	1	12	sound salvation in an hour glass maiden took a 7 20 quiz	Sound Salvation in an hour glass maiden took a 7-20 quiz	0.61	-0.57	1.19	0.61	0.61
+small	1	1	1	ssssssssssssssssssssssss	Ssssssssssssssssssssssss	0.57	-0.86	2.18	0.57	0.57
+small	1	1	7	tap tap tap tap tap tap tap	TAP TAP TAP TAP TAP TAP TAP	0.63	-0.74	1.93	0.63	0.63
+small	1	1	12	thank you for watching and i hope you enjoyed watching this video	Thank you for watching and I hope you enjoyed watching this video!	0.43	-1.05	1.06	0.43	0.43
+small	1	1	19	thank you for watching please subscribe and hit the bell icon to get notified when i post new videos	Thank you for watching, please subscribe and hit the bell icon to get notified when I post new videos.	0.35	-0.84	1.12	0.35	0.35
+small	1	1	4	thank you so much	Thank you so much!	0.51	-1.13	0.69	0.51	0.51
+small	1	1	8	thank you so much for joining us today	Thank you so much for joining us today.	0.54	-1.26	0.83	0.54	0.54
+small	1	1	6	thank you so much for watching	Thank you so much for watching 💛	0.28	-0.91	0.81	0.28	0.28
+small	1	1	14	thank you so much for watching and i ll see you guys next time	Thank you so much for watching, and I'll see you guys next time!	0.39	-0.81	0.93	0.39	0.39
+small	1	1	10	thank you so much for watching see you next time	Thank you so much for watching, see you next time!	0.45	-0.92	0.91	0.45	0.45
+small	1	1	1	thanks	Thanks.	0.43	-0.78	1.59	0.43	0.43
+small	1	1	7	thanks for watching please like and subscribe	Thanks for watching, please like and subscribe!	0.53	-0.75	1.76	0.53	0.53
+small	1	1	6	that s all for this video	That's all for this video.	0.54	-1.07	0.90	0.54	0.54
+small	1	1	7	that s the end of this video	That's the end of this video.	0.54	-0.98	0.96	0.54	0.54
+small	1	1	11	that s the first thing that i ve ever heard of	That's the first thing that I've ever heard of.	0.46	-1.02	1.79	0.46	0.46
+small	1	1	4	the star spangled banner	"[""The Star-Spangled Banner""]"	0.55	-1.32	0.78	0.55	0.55
+small	1	1	10	they glowed in the dark and were thicker than thimbles	They glowed in the dark and were thicker than thimbles.	0.68	-0.40	1.30	0.68	0.68
+small	1	1	15	this is a rough sex in cages locked down like storm doors protecting the basement	This is a rough sex in cages locked down like storm doors protecting the basement	0.63	-0.36	1.36	0.63	0.63
+small	1	1	25	this is life now a great new world the human race to move into some apes in a barrel a game show apparel where god	This is life now a great new world the human race to move into some apes in a barrel a game show apparel where God	0.66	-0.62	1.21	0.66	0.66
+small	1	1	7	this is the end of the video	This is the end of the video.	0.50	-0.99	0.97	0.50	0.50
+small	1	1	21	this is the end of the video i hope you enjoyed it and i will see you in the next video	This is the end of the video, I hope you enjoyed it and I will see you in the next video!	0.43	-1.09	1.14	0.43	0.43
+small	1	1	11	this is the end of the video thank you for watching	This is the end of the video, thank you for watching!	0.58	-1.25	0.96	0.58	0.58
+small	1	1	7	this is the end of this video	This is the end of this video.	0.38	-1.06	1.23	0.38	0.38
+small	1	1	9	we build it up just to break it down	We build it up just to break it down	0.26	-0.47	1.12	0.26	0.26
+small	1	1	3	we fire up	We fire up	0.58	-0.54	1.18	0.58	0.58
+small	1	1	8	we ll see you in the next video	We'll see you in the next video.	0.58	-1.20	0.80	0.58	0.58
+small	1	1	8	we need to rest please let s leave	We need to rest please, let's leave	0.58	-0.54	1.18	0.58	0.58
+small	1	1	6	we re about to go home	We're about to go home.	0.55	-1.02	0.84	0.55	0.55
+small	1	1	7	we re booming in the doom days	We're booming in the doom days	0.58	-0.54	1.18	0.58	0.58
+small	1	1	27	we re going to have to wait for the next one so we re going to see if we re going to be able to do that	We're going to have to wait for the next one, so we're going to see if we're going to be able to do that.	0.50	-1.34	1.35	0.50	0.50
+small	1	1	1	well	Well	0.47	-0.93	0.33	0.47	0.47
+small	1	1	4	your signs and states	your signs and states.	0.34	-1.22	0.73	0.34	0.34
+small	1	1	1	zzzzzzzzzzzz	Zzzzzzzzzzzz	0.41	-1.38	1.09	0.41	0.41
+small.en	1	1	14	a a a a a a a a a a a a a a	A-A-A-A-A-A-A-A-A-A-A-A-A-A-	0.09	-0.76	2.33	0.09	0.09
+small.en	1	1	8	a game show will peril where god loses	A game show will peril where God loses...	0.39	-0.58	1.21	0.39	0.39
+small.en	1	1	14	a link to available in the description below for free at power bi 4	A link to available in the description below for free at Power BI 4.	0.25	-2.80	1.19	0.25	0.25
+small.en	1	1	1	aaaaaaaaaa	Aaaaaaaaaa	0.55	-1.76	0.91	0.55	0.55
+small.en	1	1	1	aaaaaaaaaaaaaaaaaaa	AAAAAAAAAAAAAAAAAAA	0.21	-1.81	1.73	0.21	0.21
+small.en	1	1	1	aaaaaaaaaaaaaaaaaaaaaa	AAAAAAAAAAAAAAAAAAAAAA	0.53	-1.45	2.00	0.53	0.53
+small.en	1	1	1	ahhhhhhhhhh	AHHHHHHHHHH	0.26	-1.65	1.00	0.26	0.26
+small.en	1	1	1	ahhhhhhhhhhhhhhhhhh	AHHHHHHHHHHHHHHHHHH	0.12	-1.29	1.73	0.12	0.12
+small.en	1	1	2	all right	All right.	0.66	-0.86	1.07	0.66	0.66
+small.en	1	1	8	alright i ll see you guys next time	Alright, I'll see you guys next time.	0.46	-0.57	1.87	0.46	0.46
+small.en	1	1	10	and after a little liquor i gave them a nibble	And after a little liquor, I gave them a nibble	0.37	-0.39	1.30	0.37	0.37
+small.en	1	1	6	and that s it for now	And that's it for now.	0.37	-1.01	1.05	0.37	0.37
+small.en	1	1	1	aum	Aum	0.21	-1.38	0.27	0.21	0.21
+small.en	1	1	3	bark bark bark	BARK BARK BARK	0.26	-1.10	0.93	0.26	0.26
+small.en	1	1	1	bleeeeeeerrrr	BLEEEEEEERRRR	0.26	-1.61	0.87	0.26	0.26
+small.en	1	1	4	bleep bleep bleep bleep	BLEEP BLEEP BLEEP BLEEP	0.22	-0.87	1.44	0.22	0.22
+small.en	1	1	1	brrrrrrrrrrrrrr	Brrrrrrrrrrrrrr	0.20	-1.06	1.36	0.20	0.20
+small.en	1	1	1	bzzz	Bzzz!	0.43	-1.45	0.38	0.43	0.43
+small.en	1	1	1	bzzzzz	Bzzzzz	0.50	-1.46	0.55	0.50	0.50
+small.en	1	1	1	bzzzzzzzzzzzzz	Bzzzzzzzzzzzzz	0.42	-1.14	1.27	0.42	0.42
+small.en	1	1	2	bzzzzzzzzzzzzzzzzzzzzzz fourth	Bzzzzzzzzzzzzzzzzzzzzzz fourth	0.46	-1.65	1.67	0.46	0.46
+small.en	1	1	3	clap clap clap	Clap, clap, clap.	0.57	-0.86	1.00	0.57	0.57
+small.en	1	1	1	clapping	clapping	0.31	-0.86	0.50	0.31	0.31
+small.en	1	1	2	completely different	completely different	0.24	-0.86	2.29	0.24	0.24
+small.en	1	1	5	d d d d d	D-d-d-d-d.	0.52	-1.55	0.77	0.52	0.52
+small.en	1	1	8	de g g g g g g g	de-g-g-g-g-g-g-g	0.35	-1.08	1.23	0.35	0.35
+small.en	1	1	5	de urrrr rrrrr rrrrr rrr	De-urrrr-rrrrr-rrrrr-rrr.	0.35	-1.74	1.32	0.35	0.35
+small.en	1	1	6	dip drive on a lipstick slide	DIP DRIVE ON A LIPSTICK SLIDE	0.71	-0.64	1.27	0.71	0.71
+small.en	1	1	16	do do do do do do do do do do do do do do do do	Do-do-do-do-do-do do-do-do-do-do-do-do-do-do-do	0.12	-0.82	2.26	0.12	0.12
+small.en	1	1	1	done	Done.	0.64	-0.93	0.38	0.64	0.64
+small.en	1	1	6	doo doo doo doo doo doo	Doo doo doo doo doo doo.	0.11	-1.13	2.27	0.11	0.11
+small.en	1	1	8	doo doo doo doo dooo doo doo doo	Doo doo doo doo, dooo doo doo doo.	0.11	-1.13	2.27	0.11	0.11
+small.en	1	1	1	environment	environment.	0.24	-0.86	2.29	0.24	0.24
+small.en	1	1	1	errrrrrrrrrrrrrrrrr	errrrrrrrrrrrrrrrrr	0.30	-1.14	1.73	0.30	0.30
+small.en	1	1	1	f	F***	0.49	-1.43	0.33	0.49	0.49
+small.en	1	1	5	f f f f f	F-f-f-f-f...	0.46	-1.02	0.80	0.46	0.46
+small.en	1	1	6	f f f f f f	F F F F F F	0.24	-1.06	0.92	0.24	0.24
+small.en	1	1	9	f f f f f f f f f	F F F F F F F F F	0.51	-1.06	1.42	0.51	0.51
+small.en	1	1	15	f f f f f f f f f f f f f f f	F-F-F-F-F-F-F-F-F-F-F-F-F-F-F...	0.59	-0.47	2.13	0.59	0.59
+small.en	1	1	1	fanfare	FANFARE	0.51	-1.25	0.47	0.51	0.51
+small.en	1	1	3	fizz fizz fizz	Fizz, fizz, fizz!	0.21	-1.04	1.00	0.21	0.21
+small.en	1	1	1	for	for	0.40	-2.61	2.05	0.40	0.40
+small.en	1	1	7	for more information visit www fema gov	For more information, visit www.fema.gov	0.57	-1.24	0.83	0.57	0.57
+small.en	1	1	2	good luck	Good luck.	0.46	-0.57	1.87	0.46	0.46
+small.en	1	1	7	ha ha ha ha ha ha ha	Ha-ha-ha-ha-ha-ha-ha.	0.39	-0.68	1.50	0.39	0.39
+small.en	1	1	3	happy new year	Happy New Year!	0.33	-0.77	0.65	0.33	0.33
+small.en	1	1	30	hey every damn day trapped in a vat of the manager dismay on the street in the sun i ride the beat in the drums while the people speed on	Hey, every damn day, trapped in a vat of the manager dismay. On the street in the sun, I ride the beat in the drums while the people speed on.	0.47	-0.42	1.30	0.47	0.47
+small.en	1	1	12	how they would render me helpless by the way that they dress	How they would render me helpless by the way that they dress	0.34	-0.72	1.03	0.34	0.34
+small.en	1	1	11	how ya s gonna cold smiles main a bit sprick rise	HOW YA'S GONNA COLD, SMILES, MAIN A BIT, SPRICK RISE	0.71	-0.64	1.27	0.71	0.71
+small.en	1	1	1	hrrrrrrrrrrrrr	Hrrrrrrrrrrrrr	0.38	-1.05	1.27	0.38	0.38
+small.en	1	1	8	i got kicked up please put me down	I got kicked up, please put me down.	0.20	-0.46	1.20	0.20	0.20
+small.en	1	1	14	i hope you enjoyed this video and i hope you have a great day	I hope you enjoyed this video, and I hope you have a great day.	0.53	-1.21	1.00	0.53	0.53
+small.en	1	1	9	i ll see you in the next video bye	I'll see you in the next video, bye!	0.54	-1.21	0.82	0.54	0.54
+small.en	1	1	15	i love the way she tastes i couldn t flip the waist and witness disintegrate	I love the way she tastes, I couldn't flip the waist and witness disintegrate.	0.41	-0.63	1.24	0.41	0.41
+small.en	1	1	7	i m going to have a minute	I'm going to have a minute.	0.31	-1.19	1.31	0.31	0.31
+small.en	1	1	11	i m going to have a minute to make it stop	I'm going to have a minute to make it stop.	0.31	-1.19	1.31	0.31	0.31
+small.en	1	1	17	i m going to make a video about how to do this and how to do it	I'm going to make a video about how to do this, and how to do it.	0.60	-1.59	1.05	0.60	0.60
+small.en	1	1	10	i m going to see you in the next video	I'm going to see you in the next video.	0.37	-1.01	1.05	0.37	0.37
+small.en	1	1	10	i m going to show you how to do it	I'm going to show you how to do it.	0.59	-1.39	0.90	0.59	0.59
+small.en	1	1	30	i m not going to be able to do that i m not going to be able to do that i m not going to be able to do that	I'm not going to be able to do that, I'm not going to be able to do that, I'm not going to be able to do that.	0.18	-0.99	2.34	0.18	0.18
+small.en	1	1	7	i m not going to do it	I'm not going to do it.	0.35	-1.67	0.74	0.35	0.35
+small.en	1	1	12	i m sorry i m sorry i m sorry i m sorry	I'm sorry, I'm sorry, I'm sorry, I'm sorry.	0.41	-1.02	1.87	0.41	0.41
+small.en	1	1	8	i will see you in the next video	I will see you in the next video.	0.43	-1.31	0.80	0.43	0.43
+small.en	1	1	15	it s all right there it s all right there look listen to your prayer	It's all right there, it's all right there, look, listen to your prayer.	0.08	-0.58	1.22	0.08	0.08
+small.en	1	1	3	joked to make	JOKED TO MAKE	0.71	-0.64	1.27	0.71	0.71
+small.en	1	1	22	lockdown like storm doors protecting the basement i m a savage oasis bringing it back to the basics and cracking the case	Lockdown like storm doors protecting the basement. I'm a savage oasis bringing it back to the basics and cracking the case	0.47	-0.38	1.27	0.47	0.47
+small.en	1	1	2	manifesting area	manifesting area.	0.24	-0.86	2.29	0.24	0.24
+small.en	1	1	1	marshes	Marshes.	0.20	-1.03	0.50	0.20	0.20
+small.en	1	1	1	me	me	0.52	-0.72	2.08	0.52	0.52
+small.en	1	1	2	meow meow	Meow! Meow!	0.18	-1.14	0.69	0.18	0.18
+small.en	1	1	4	meow meow meow meow	Meow, meow, meow, meow.	0.17	-0.77	1.35	0.17	0.17
+small.en	1	1	6	meow meow meow meow meow meow	meow meow meow meow meow meow	0.17	-0.52	1.81	0.17	0.17
+small.en	1	1	5	misfit eyes match multiplas slide	MISFIT EYES, MATCH, MULTIPLAS, SLIDE	0.71	-0.64	1.27	0.71	0.71
+small.en	1	1	1	mmm	Mmm.	0.60	-1.32	0.33	0.60	0.60
+small.en	1	1	1	mmmmm	Mmmmm	0.12	-0.96	0.45	0.12	0.12
+small.en	1	1	1	mmmmmmmmmmmm	MMMMMMMMMMMM	0.42	-1.15	1.09	0.42	0.42
+small.en	1	1	1	mwah	Mwah!	0.70	-0.92	0.38	0.70	0.70
+small.en	1	1	11	my bats listen to your heartbeat how about you follow that	My bats listen to your heartbeat, how about you follow that?	0.08	-0.57	1.11	0.08	0.08
+small.en	1	1	6	my outro for my 20th birthday	My Outro For My 20th Birthday	0.29	-1.09	0.78	0.29	0.29
+small.en	1	1	8	nasa jet propulsion laboratory california institute of technology	NASA Jet Propulsion Laboratory, California Institute of Technology	0.39	-0.80	0.89	0.39	0.39
+small.en	1	1	20	oh and one day the flame will drop in but that probably won t happen till our supply s exhausted	Oh, and one day the flame will drop in, but that probably won't happen till our supply's exhausted.	0.20	-0.46	1.20	0.20	0.20
+small.en	1	1	12	okay okay buy a lot of stuff you re a good citizen	Okay, okay, buy a lot of stuff, you're a good citizen.	0.01	-0.18	0.95	0.01	0.01
+small.en	1	1	12	out salvation in an hourglass made and took us in the quiz	Out salvation in an hourglass made and took us in the quiz.	0.41	-0.63	1.24	0.41	0.41
+small.en	1	1	10	p p p p p p p p p p	P-P-P-P-P-P-P-P-P-P.	0.58	-0.83	1.54	0.58	0.58
+small.en	1	1	12	p p p p p p p p p p p p	P-P-P-P-P-P-P-P-P-P-P-P.	0.77	-0.55	1.85	0.77	0.77
+small.en	1	1	13	p p p p p p p p p p p p p	P-P-P-P-P-P-P-P-P-P-P-P-P	0.74	-0.55	2.08	0.74	0.74
+small.en	1	1	2	phone ringing	Phone ringing	0.29	-1.36	0.68	0.29	0.29
+small.en	1	1	10	please hit the thumbs up button and subscribe for more	Please hit the thumbs up button and subscribe for more.	0.46	-0.57	1.87	0.46	0.46
+small.en	1	1	10	right now i m going to tell you about this	Right now, I'm going to tell you about this.	0.35	-0.61	1.94	0.35	0.35
+small.en	1	1	2	ring ring	RING RING	0.20	-1.46	0.60	0.20	0.20
+small.en	1	1	1	room	room.	0.24	-0.86	2.29	0.24	0.24
+small.en	1	1	1	rrrrrrrr	RRRRRRRR	0.55	-1.49	0.73	0.55	0.55
+small.en	1	1	1	rrrrrrrrrrrrrr	RRRRRRRRRRRRRR!	0.46	-1.08	1.25	0.46	0.46
+small.en	1	1	1	rrrrrrrrrrrrrrrrrrrrrr	Rrrrrrrrrrrrrrrrrrrrrr	0.44	-0.97	2.00	0.44	0.44
+small.en	1	1	3	satsang with mooji	Satsang with Mooji	0.26	-1.26	0.69	0.26	0.26
+small.en	1	1	10	save me from the riddles the tests and the cri	Save me from the riddles, the tests, and the cri-	0.37	-0.39	1.30	0.37	0.37
+small.en	1	1	4	see you next time	See you next time.	0.73	-0.91	0.83	0.73	0.73
+small.en	1	1	4	shh shh shh shh	Shh, shh, shh, shh.	0.32	-0.79	1.19	0.32	0.32
+small.en	1	1	2	sirens blaring	SIRENS BLARING	0.28	-1.29	0.64	0.28	0.28
+small.en	1	1	2	sleep slurp	SLEEP SLURP	0.56	-1.25	1.28	0.56	0.56
+small.en	1	1	1	slurp	SLURP	0.56	-1.25	1.28	0.56	0.56
+small.en	1	1	1	so	So,	0.46	-1.42	0.27	0.46	0.46
+small.en	1	1	11	so i m going to show you how to do it	So, I'm going to show you how to do it.	0.49	-1.26	0.91	0.49	0.49
+small.en	1	1	5	so let s get started	So, let's get started.	0.44	-1.41	0.73	0.44	0.44
+small.en	1	1	19	so that s it for this video thanks for watching and i ll see you in the next video	So, that's it for this video, thanks for watching, and I'll see you in the next video.	0.40	-0.94	1.07	0.40	0.40
+small.en	1	1	1	sound	Sound	0.34	-3.40	0.70	0.34	0.34
+small.en	1	1	1	spss	spss	0.12	-0.82	2.26	0.12	0.12
+small.en	1	1	1	ssssssssssssssss	Ssssssssssssssss	0.42	-0.93	1.45	0.42	0.42
+small.en	1	1	16	t t t t t t t t t t t t t t t t	T-t-t-t-t-t-t-t-t, t-t-t-t-t-t-t.	0.69	-0.50	1.94	0.69	0.69
+small.en	1	1	4	thank you so much	Thank you so much.	0.21	-1.07	0.69	0.21	0.21
+small.en	1	1	10	thanks for watching and i ll see you next time	Thanks for watching, and I'll see you next time.	0.67	-0.96	0.86	0.67	0.67
+small.en	1	1	10	thanks to the spines if you say they was fine	Thanks to the spines, if you say they was fine	0.37	-0.57	1.19	0.37	0.37
+small.en	1	1	9	that s it for this video thanks for watching	That's it for this video, thanks for watching.	0.39	-1.11	0.94	0.39	0.39
+small.en	1	1	10	the human race demoted to some apes in a barrel	The human race demoted to some apes in a barrel.	0.39	-0.58	1.21	0.39	0.39
+small.en	1	1	4	the star spangled banner	"[""The Star-Spangled Banner""]"	0.18	-1.16	0.78	0.18	0.18
+small.en	1	1	7	there s nothing really left to say	There's nothing really left to say	0.37	-0.57	1.19	0.37	0.37
+small.en	1	1	10	they glow in the dark and were thicker than thimbles	They glow in the dark and were thicker than thimbles	0.37	-0.39	1.30	0.37	0.37
+small.en	1	1	1	things	things.	0.24	-0.86	2.29	0.24	0.24
+small.en	1	1	8	this is life now a brand new world	This is life now, a brand new world.	0.39	-0.58	1.21	0.39	0.39
+small.en	1	1	14	this video is for you and i will see you in the next video	This video is for you, and I will see you in the next video.	0.43	-1.15	1.00	0.43	0.43
+small.en	1	1	7	this video is for you to watch	This video is for you to watch.	0.28	-1.64	0.84	0.28	0.28
+small.en	1	1	22	this video is made possible by the federal government the federal government of the united states and the united states of america	This video is made possible by the Federal Government, the Federal Government of the United States, and the United States of America.	0.45	-1.25	1.43	0.45	0.45
+small.en	1	1	3	ticking ticking ticking	Ticking Ticking Ticking	0.41	-1.39	1.28	0.41	0.41
+small.en	1	1	4	ting ting ting ting	Ting, ting, ting, ting!	0.26	-0.99	1.35	0.26	0.26
+small.en	1	1	1	to	to	0.52	-0.72	2.08	0.52	0.52
+small.en	1	1	2	to me	to me	0.52	-0.72	2.08	0.52	0.52
+small.en	1	1	10	to watch another video was recorded on power bi 4	To watch another video was recorded on Power BI 4.	0.25	-2.80	1.19	0.25	0.25
+small.en	1	1	6	toe toe toe toe toe toe	Toe-toe, toe-toe, toe-toe	0.56	-1.10	1.25	0.56	0.56
+small.en	1	1	1	traffic	traffic	0.34	-3.40	0.70	0.34	0.34
+small.en	1	1	1	uuuuuuuuuuuuuuuuuuup	uuuuuuuuuuuuuuuuuuup	0.09	-1.02	1.67	0.09	0.09
+small.en	1	1	1	vrooooooooom	Vrooooooooom	0.32	-1.25	0.92	0.32	0.32
+small.en	1	1	9	we build it up just to break it down	We build it up, just to break it down.	0.08	-0.57	1.11	0.08	0.08
+small.en	1	1	14	we need a fresh squeeze let s leave and get wrecked in the streets	We need a fresh squeeze, let's leave, and get wrecked in the streets.	0.32	-0.69	1.20	0.32	0.32
+small.en	1	1	10	we re booming in the dune days with our roof	We're booming in the dune days with our roof.	0.32	-0.69	1.20	0.32	0.32
+small.en	1	1	1	whew	Whew.	0.46	-1.10	0.38	0.46	0.46
+small.en	1	1	3	woo hoo hoo	Woo-hoo-hoo!	0.44	-0.72	0.80	0.44	0.44
+small.en	1	1	3	woop woop woop	Woop woop woop	0.61	-0.94	0.93	0.61	0.61
+small.en	1	1	3	woot woot woot	Woot woot woot!	0.42	-1.08	0.94	0.42	0.42
+small.en	1	1	4	woot woot woot woot	Woot woot woot woot!	0.14	-1.18	1.25	0.14	0.14
+small.en	1	1	6	you d take a tough feeling	You'd take a tough feeling	0.37	-0.57	1.19	0.37	0.37

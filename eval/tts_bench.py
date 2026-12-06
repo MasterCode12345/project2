@@ -13,7 +13,14 @@ chunk) and ``decode_ms`` (MP3 -> PCM).
 
 Network service: numbers depend on the network, its DNS servers and the TTS server at the time.
 
+``--voice`` takes several voices separated by commas: sessions alternate between them, so they
+share the network conditions (``voice`` column; the summary is per voice). ``--sentences-tsv``
+reads the sentences from a FLEURS ``test.tsv`` (raw column, one per id, at most 25 words) instead
+of the built-in English ones, e.g. Vietnamese sentences for a ``vi-VN`` voice (plan-pair-en-vi.md §5).
+
     uv run python eval/tts_bench.py --sessions 5 --calls 6 --gap-s 5 --session-gap-s 75 --out results/tts_edge_m6.csv
+    uv run python eval/tts_bench.py --voice vi-VN-HoaiMyNeural,vi-VN-NamMinhNeural --sessions 10 \\
+        --sentences-tsv ~/data/fleurs_vi/test.tsv --out results/tts_edge_vi_m6.csv
     uv run python eval/tts_bench.py --summary results/tts_edge_m6.csv
 """
 
@@ -47,7 +54,38 @@ SENTENCES = [
     "Let's take a short break and continue in ten minutes.",
 ]
 COLUMNS = ["wall_time", "session", "call", "first", "chars", "total_ms", "import_ms", "connect_ms", "dns_ms",
-           "first_audio_ms", "stream_ms", "decode_ms", "audio_s", "error"]
+           "first_audio_ms", "stream_ms", "decode_ms", "audio_s", "error", "voice"]
+
+
+def fleurs_sentences(tsv: Path, max_words: int = 25, limit: int = 60) -> list[str]:
+    """Raw sentences of a FLEURS ``test.tsv``, one per sentence id (id order), short enough to speak."""
+    seen, out = set(), []
+    for line in tsv.read_text(encoding="utf-8").splitlines():
+        cols = line.split("\t")
+        if len(cols) >= 3 and cols[0] not in seen and len(cols[2].split()) <= max_words:
+            seen.add(cols[0])
+            out.append(cols[2])
+            if len(out) >= limit:
+                break
+    if not out:
+        raise ValueError(f"no sentence in {tsv}")
+    return out
+
+
+def vivos_sentences(prompts: Path, min_words: int = 6, max_words: int = 25) -> list[str]:
+    """VIVOS prompts (``ID TEXT``, upper case, no punctuation) as sentences the service has never
+    been sent: lower case, first letter capital, final period; file order, duplicates dropped."""
+    seen, out = set(), []
+    for line in prompts.read_text(encoding="utf-8").splitlines():
+        text = line.split(" ", 1)[1].strip().lower() if " " in line else ""
+        if min_words <= len(text.split()) <= max_words and text not in seen:
+            seen.add(text)
+            out.append(text[0].upper() + text[1:] + ".")
+    if not out:
+        raise ValueError(f"no sentence in {prompts}")
+    return out
+
+
 SLOW_MS = 3000.0  # a call this slow shows in e2e (normal calls ~0.7-1.6 s in the real logs)
 
 
@@ -112,7 +150,7 @@ def _timed_tts(voice: str):
 
 
 def run_session(*, session: int, calls: int, gap_s: float, voice: str, offset: int = 0,
-                probe: _Probe | None = None) -> list[dict]:
+                probe: _Probe | None = None, sentences: list[str] | None = None) -> list[dict]:
     """``calls`` synthesize calls as ``EdgeTTS.synthesize`` makes them; one dict per call (``COLUMNS``)."""
     first_in_process = "edge_tts" not in sys.modules
     t_imp = time.perf_counter()
@@ -124,11 +162,12 @@ def run_session(*, session: int, calls: int, gap_s: float, voice: str, offset: i
         probe = _Probe()
         probe.install()
     tts, decode = _timed_tts(voice)
+    sentences = sentences or SENTENCES
     rows = []
     for k in range(calls):
         if k:
             time.sleep(gap_s)
-        text = SENTENCES[(offset + k) % len(SENTENCES)]
+        text = sentences[(offset + k) % len(sentences)]
         n_dns, n_conn = len(probe.dns), len(probe.connect)
         err, audio_s = "", 0.0
         t0 = time.perf_counter()
@@ -152,7 +191,7 @@ def run_session(*, session: int, calls: int, gap_s: float, voice: str, offset: i
             if tts.first_chunk and probe.connected_at else "",
             "stream_ms": round((tts.last_chunk - tts.first_chunk) * 1000.0, 1) if tts.first_chunk else "",
             "decode_ms": round((t1 - t_fetch) * 1000.0, 1) if not err else "",
-            "audio_s": round(audio_s, 2), "error": err,
+            "audio_s": round(audio_s, 2), "error": err, "voice": voice,
         })
     return rows
 
@@ -208,7 +247,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--gap-s", type=float, default=5.0, help="pause between calls of a session")
     p.add_argument("--session-gap-s", type=float, default=75.0,
                    help="pause between sessions (default 75 s: longer than the 60 s TTL of the TTS host's address)")
-    p.add_argument("--voice", default="en-US-AriaNeural")
+    p.add_argument("--voice", default="en-US-AriaNeural", help="voice, or voices separated by commas (alternated)")
+    p.add_argument("--sentences-tsv", type=Path, default=None,
+                   help="FLEURS test.tsv to take the sentences from (default: built-in English sentences)")
     p.add_argument("--out", type=Path, default=None, help="CSV (rows appended)")
     p.add_argument("--summary", type=Path, nargs="*", default=None, help="only summarise these CSVs")
     p.add_argument("--worker", type=int, default=None, help=argparse.SUPPRESS)  # one session, JSON rows on stdout
@@ -229,19 +270,24 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.summary is not None:
         rows = [r for p in args.summary for r in csv.DictReader(open(p, newline="", encoding="utf-8"))]
-        print(summarize(rows))
+        print(summarize_voices(rows))
         return 0
+    sentences = fleurs_sentences(args.sentences_tsv.expanduser()) if args.sentences_tsv else None
     if args.worker is not None:
         for r in run_session(session=args.worker, calls=args.calls, gap_s=args.gap_s, voice=args.voice,
-                             offset=args.worker * args.calls):
+                             offset=args.worker * args.calls, sentences=sentences):
             print(json.dumps(r), flush=True)
         return 0
+    voices = [v.strip() for v in args.voice.split(",") if v.strip()]
     rows: list[dict] = []
     for s in range(args.sessions):
         if s:
             time.sleep(args.session_gap_s)
+        voice = voices[s % len(voices)]
         cmd = [sys.executable, str(Path(__file__).resolve()), "--worker", str(s), "--calls", str(args.calls),
-               "--gap-s", str(args.gap_s), "--voice", args.voice]
+               "--gap-s", str(args.gap_s), "--voice", voice]
+        if args.sentences_tsv:
+            cmd += ["--sentences-tsv", str(args.sentences_tsv.expanduser())]
         out = subprocess.run(cmd, capture_output=True, text=True, check=False)
         got = [json.loads(line) for line in out.stdout.splitlines() if line.startswith("{")]
         if out.returncode or not got:
@@ -254,8 +300,17 @@ def main(argv: list[str] | None = None) -> int:
             _append(args.out, got)
         rows += got
     print()
-    print(summarize(rows))
+    print(summarize_voices(rows))
     return 0
+
+
+def summarize_voices(rows: list[dict]) -> str:
+    """``summarize`` per voice (rows written before the voice column count as one unnamed voice)."""
+    voices = sorted({r.get("voice") or "" for r in rows})
+    if len(voices) == 1:
+        return summarize(rows)
+    return "\n".join(f"== {v or '(no voice column)'}\n" + summarize([r for r in rows if (r.get("voice") or "") == v])
+                     for v in voices)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,49 @@
+voice,phrase,snr_db,text,max_no_speech_prob,segments,lost_nolist,lost_list,list_reason,seg_no_speech,phrase_no_speech
+en-US-AriaNeural,Thank you.,clean,Thank you.,0.028,1,0,0,,0.028,0.028
+en-US-AriaNeural,Thank you.,10,Thank you.,0.028,1,0,0,,0.028,0.028
+en-US-AriaNeural,Thank you.,5,Thank you.,0.015,1,0,0,,0.015,0.015
+en-US-AriaNeural,Okay.,clean,Okay,0.005,1,0,0,,0.005,0.005
+en-US-AriaNeural,Okay.,10,Okay.,0.006,1,0,0,,0.006,0.006
+en-US-AriaNeural,Okay.,5,Okay,0.008,1,0,0,,0.008,0.008
+en-US-AriaNeural,Yes.,clean,Yes.,0.072,1,0,0,,0.072,0.072
+en-US-AriaNeural,Yes.,10,Yes.,0.105,1,0,0,,0.105,0.105
+en-US-AriaNeural,Yes.,5,Yes.,0.079,1,0,0,,0.079,0.079
+en-US-AriaNeural,No.,clean,No,0.021,1,0,0,,0.021,0.021
+en-US-AriaNeural,No.,10,No,0.044,1,0,0,,0.044,0.044
+en-US-AriaNeural,No.,5,No.,0.032,1,0,0,,0.032,0.032
+en-US-AriaNeural,Bye.,clean,Bye!,0.010,1,0,0,,0.010,0.010
+en-US-AriaNeural,Bye.,10,Bye!,0.007,1,0,0,,0.007,0.007
+en-US-AriaNeural,Bye.,5,Bye!,0.009,1,0,0,,0.009,0.009
+en-US-AriaNeural,Sorry?,clean,Sorry.,0.066,1,0,0,,0.066,0.066
+en-US-AriaNeural,Sorry?,10,Sorry.,0.083,1,0,0,,0.083,0.083
+en-US-AriaNeural,Sorry?,5,Sorry.,0.071,1,0,0,,0.071,0.071
+en-US-AriaNeural,Really?,clean,Really?,0.015,1,0,0,,0.015,0.015
+en-US-AriaNeural,Really?,10,Really?,0.019,1,0,0,,0.019,0.019
+en-US-AriaNeural,Really?,5,Really?,0.019,1,0,0,,0.019,0.019
+en-US-AriaNeural,Good morning.,clean,Good morning.,0.007,1,0,0,,0.007,0.007
+en-US-AriaNeural,Good morning.,10,Good morning.,0.007,1,0,0,,0.007,0.007
+en-US-AriaNeural,Good morning.,5,Good morning.,0.005,1,0,0,,0.005,0.005
+en-US-GuyNeural,Thank you.,clean,Thank you.,0.020,1,0,0,,0.020,0.020
+en-US-GuyNeural,Thank you.,10,Thank you.,0.035,1,0,0,,0.035,0.035
+en-US-GuyNeural,Thank you.,5,Thank you.,0.035,1,0,0,,0.035,0.035
+en-US-GuyNeural,Okay.,clean,Okay,0.004,1,0,0,,0.004,0.004
+en-US-GuyNeural,Okay.,10,Okay,0.009,1,0,0,,0.009,0.009
+en-US-GuyNeural,Okay.,5,Okay,0.011,1,0,0,,0.011,0.011
+en-US-GuyNeural,Yes.,clean,Yes.,0.021,1,0,0,,0.021,0.021
+en-US-GuyNeural,Yes.,10,Yes.,0.051,1,0,0,,0.051,0.051
+en-US-GuyNeural,Yes.,5,Yes.,0.056,1,0,0,,0.056,0.056
+en-US-GuyNeural,No.,clean,No.,0.048,1,0,0,,0.048,0.048
+en-US-GuyNeural,No.,10,No.,0.046,1,0,0,,0.046,0.046
+en-US-GuyNeural,No.,5,No.,0.035,1,0,0,,0.035,0.035
+en-US-GuyNeural,Bye.,clean,Bye!,0.019,1,0,0,,0.019,0.019
+en-US-GuyNeural,Bye.,10,Bye!,0.005,1,0,0,,0.005,0.005
+en-US-GuyNeural,Bye.,5,Bye!,0.012,1,0,0,,0.012,0.012
+en-US-GuyNeural,Sorry?,clean,Sorry?,0.032,1,0,0,,0.032,0.032
+en-US-GuyNeural,Sorry?,10,Sorry?,0.037,1,0,0,,0.037,0.037
+en-US-GuyNeural,Sorry?,5,Sorry?,0.030,1,0,0,,0.030,0.030
+en-US-GuyNeural,Really?,clean,Really?,0.017,1,0,0,,0.017,0.017
+en-US-GuyNeural,Really?,10,Really?,0.032,1,0,0,,0.032,0.032
+en-US-GuyNeural,Really?,5,Really?,0.029,1,0,0,,0.029,0.029
+en-US-GuyNeural,Good morning.,clean,Good morning.,0.018,1,0,0,,0.018,0.018
+en-US-GuyNeural,Good morning.,10,Good morning.,0.029,1,0,0,,0.029,0.029
+en-US-GuyNeural,Good morning.,5,Good morning.,0.018,1,0,0,,0.018,0.018
