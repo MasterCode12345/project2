@@ -2,7 +2,7 @@
 title: 'English → Vietnamese pair: measure, configure, mark ready; switch pairs while running'
 type: 'feature + measurement'
 created: '2026-12-05'
-status: 'approved 2026-12-05 (decisions in §11); stop 2 pending'
+status: 'approved 2026-12-05 (decisions in §11); stop 2 approved 2026-12-06 (§12), en→vi ready'
 baseline_revision: 'd6c82b9'
 branch: 'feat/pair-en-vi'
 route: 'full'
@@ -23,7 +23,8 @@ The work has **two stops**:
    en→vi is marked ready.
 
 Until stop 2 is approved, `PAIRS[("en","vi")]` exists with `ready=False`. The orchestrator can run
-it (for the benches), but neither the GUI nor the CLI offers it.
+it (for the benches), but neither the GUI nor the CLI offers it. **Stop 2 was approved on
+2026-12-06; en→vi is ready (§12).**
 
 vi→en must not change: the golden comparison against `main` is rerun (§8).
 
@@ -539,7 +540,7 @@ with terms, 29 terms; form `zqx` (the app's):
 
 | Backend | term accuracy before → after | placeholders back | fallbacks | leaks | no-term identical | BLEU glossary set |
 |---|---|---|---|---|---|---|
-| **Argos** | 0.207 → **1.000** | 23/23 | 0 | 0 | 9/9, custom 24/24, FLEURS 100/100 | 30.25 → 52.12 |
+| **Argos** | 0.207 → **1.000** | 23/23 | 0 | 0 | 9/9, custom 24/24, FLEURS 100/100 | 30.25 → 52.12 (reviewed set, §12: 31.10 → 52.87) |
 | NLLB-600M | 0.241 → 1.000 | 23/23 | 0 | 0 | same | 35.25 → 47.57 |
 | M2M100-418M | 0.241 → 0.931 | 21/23 | 2 | 0 | same | 29.87 → 47.29 |
 | Google | not measurable (blocked) | | | | | |
@@ -603,7 +604,7 @@ recordings with (d) and with (e); processing = e2e − playout wait; 2026-12-06 
 this branch): **SAME** — transcripts, translations and configs identical, latency logs with the
 same columns and no non-timing difference.
 
-**10. Proposals (waiting for approval; nothing is on by default, en→vi stays `ready=False`):**
+**10. Proposals (as shown at stop 2; approved with changes on 2026-12-06, see §12):**
 - **en→vi default voice: Linh (`tts_engine = "macos"` for this pair)**, HoaiMy optional; when
   HoaiMy is chosen, way (d) (hedge, 5 s cap per request, Linh as backup) so that no sentence is
   lost. Rule 7 asked for (d) as the en→vi default since HoaiMy loses 81.8 % > 5 %; (e) beats (d)
@@ -675,3 +676,64 @@ same columns and no non-timing difference.
 8. **The three downloads approved** (done: FLEURS en 647 test recordings, `small.en`, Argos en→vi 1.9).
 
 Stop 2 (§9) comes before `ready=True` and the default model. Push the branch, no merge.
+
+## 12. Stop 2 decisions (approved 2026-12-06) and what was done
+
+1. **ASR English: `small.en`** (the `en` row's `asr_model`). The English ghost list is kept. No
+   restore for English sources. Pre-roll 600 ms.
+2. **MT en→vi: Argos by default.** NLLB hơn 4,6 BLEU trên chữ ASR, chậm thêm khoảng 0,45 s, chọn
+   được bằng `--translator nllb-600m` (NLLB is 4.6 BLEU better on ASR text, about 0.45 s slower,
+   available with `--translator nllb-600m`). Checked for en→vi through the app's own path
+   (CLI args → Settings → `Orchestrator._prepare_translator`): the CT2 model loads, no Google
+   fallback, 240–320 ms per sentence.
+3. **Glossary form `zqx` kept.** The user reviewed h01–h03, n04, n05 of
+   `eval/data/mt_glossary_en_vi.tsv`; n05's reference became "Lối sống cày cuốc rất phổ biến trong
+   giới sinh viên."; all five are `reviewed=yes`. The glossary bench was rerun on the reviewed set
+   (`results/mt_glossary_en_vi.csv`): only the reference-based scores of the glossary set moved (Argos `zqx` BLEU 30.25 → 52.12 became 31.10 → 52.87; chrF by 0.1–0.3 for every backend); term accuracy, placeholders kept and leaks are unchanged.
+4. **Speech:**
+   - en→vi: the macOS engine, voice Linh, way (e). When the user chooses HoaiMy (the cloud voice),
+     way (d).
+   - vi→en: Aria with way (d), Samantha as the backup.
+   - In (d), the backup reads right after the first `NoAudioReceived` (`tts.run_policy(no_audio_ends=True)`,
+     on whenever a backup voice is set); the hedge stays at 2.5 s for slow requests, and the cap
+     at 5 s per request. Measured again with HoaiMy (`eval/tts_retry_bench.py --arms d`, 30 fresh
+     VIVOS sentences, 2026-12-06 21:11, `results/tts_d_first_noaudio_m6.csv`): 0 lost, 29/30 read
+     by Linh, TTS p50 / p95 / max **3486 / 6333 / 6843 ms** (before: 6005 / 8046 / 8198). That day
+     HoaiMy's `NoAudioReceived` came at ~2.9 s, after the 2.5 s hedge deadline, so the hedge was
+     still sent and then cancelled at once; in 8/30 the first request hung to the 5 s cap and the
+     sentence took 5.8–6.8 s. (e) stays far faster (0.49 s), hence the en→vi default.
+5. **Done after approval:**
+   - Engine and policy per pair in `languages.PAIRS` (`Pair.tts_engine`, `tts_policy`,
+     `tts_call_timeout_s`, `tts_fallback`; `EDGE_WITH_BACKUP`), the macOS voice per language
+     (`Language.macos_voice`: vi Linh, en Samantha; `tts.MACOS_VOICES` removed). `check_tables`
+     checks them. The `Settings` speech fields are now `None` = the pair's value (cap `0` = no
+     cap); the user's choice (CLI flag, GUI control) still comes first.
+   - `Orchestrator._components` resolves a `SpeechPlan` once per session (engine, voice, policy,
+     first-audio deadline, cap, backup), used by the TTS worker, and logs it as one INFO line
+     `Speech: …`.
+   - GUI: "Giọng đọc" in Cài đặt, with "Giọng máy tính (offline, nhanh)" (`macos`) and "Giọng
+     cloud (tự nhiên hơn, cần mạng)" (`edge`). It starts at the selected pair's default (or at
+     `--tts-engine`), follows the pair until the user picks one, and the pick then holds for
+     every pair; locked while running.
+   - A Mac without Linh: one warning per run, then HoaiMy with (d) minus the backup (the backup
+     is Linh too). Without Samantha: one warning, Aria without a backup. The GUI shows both in the
+     yellow banner. (Before: a missing macOS engine voice stopped the session.)
+   - en→vi `ready=True`, with its evidence files.
+6. **Tests:** 620 passed (fresh clone 619 + 1 skipped); 16 new (`test_tts_retry.py`: the first `NoAudioReceived` ends the requests under each policy, the hedge still at 2.5 s, per-pair defaults, the user's choice first, missing Linh, missing Samantha, the `Speech:` line, vi→en reading with Samantha at once, en→vi with Linh and no Edge; `test_pair_en_vi.py`: the speech checks of the pair table and four GUI voice-selector tests). Existing tests changed by this step (beyond the six listed in §9.1-10):
+   - `tests/test_tts_retry.py`: the old default test (one plain call) now sets `off` / no cap / no
+     backup explicitly; the CLI test expects `--tts-call-timeout 0` → `0.0` (not `None`); the
+     backup test expects one request then the backup (no hedge after `NoAudioReceived`); the app
+     backup test expects requests `[EN<một>, EN<hai>]`; "off by default" / "edge by default"
+     became "the pair's by default"; the engine test expects a warning and Edge (not a
+     `RuntimeError`) for a missing voice; "the macos engine without its voice does not start"
+     became "warns once and speaks with Edge"; the pair-bench test expects cap `0.0`.
+   - `tests/test_lang_pairs.py`: `ready_pairs()` now lists en→vi; the `zh` test language copies the
+     en row with `asr_model="small"` (`small.en` cannot recognise zh); the English fallback model
+     is `small.en`; the "not ready" CLI test uses vi→fr; the dropdown tests count the en→vi item.
+   - `tests/test_languages.py`: the en row's model is `small.en` (plus a check of the macOS voices).
+   - `tests/test_pair_en_vi.py`: the `en_vi_ready` fixture is gone (en→vi is ready);
+     `test_en_vi_profile` checks `small.en` and the speech fields.
+   - `tests/conftest.py`: an autouse fake `say` (Linh and Samantha; no test runs the real one), and
+     the harness keeps the old one-request speech (`off`, no cap, no backup) unless a test sets
+     them.
+7. **Golden comparison vs `main`** (`eval/session_replay.py`, modes mt and asr, main at d6c82b9 vs this branch with the new defaults, 2026-12-06 21:04–21:11): **SAME**. Transcripts (51 + 25 lines), translations and configs identical; latency logs with the same columns and no non-timing difference. vi→en now speaks with way (d) (hedge 2.5 s, cap 5 s, Samantha as backup); the replay's voice never fails, so the backup never ran and nothing else changed.
