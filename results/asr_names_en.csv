@@ -1,0 +1,11 @@
+condition,hint,model,n_clips,names_expected,names_found,found_rate,false_names,false_names_traps,hint_words_traps,vi_right,vi_rate,hanoi_vi,ha_noi_split,wer_wn,asr_ms_p50,asr_ms_max,cap_hits,cap_same
+clean,off,small.en,44,36,16,0.444,0,0,0,16,0.444,2/2,0,0.2171,979,5136,0,
+10,off,small.en,44,36,10,0.278,0,0,0,10,0.278,2/2,0,0.3086,985,6094,0,
+clean,hotwords,small.en,44,36,28,0.778,1,0,2,28,0.778,2/2,0,0.1114,1022,2126,0,
+10,hotwords,small.en,44,36,27,0.750,1,0,1,27,0.750,2/2,0,0.1143,1031,4353,0,
+clean,hotwords_nocap,small.en,44,36,28,0.778,1,0,2,28,0.778,2/2,0,0.1114,1019,2117,0,44/44
+10,hotwords_nocap,small.en,44,36,27,0.750,1,0,1,27,0.750,2/2,0,0.1143,1029,4328,0,44/44
+clean,prompt,small.en,44,36,30,0.833,2,0,2,30,0.833,2/2,0,0.0971,1024,2122,0,
+10,prompt,small.en,44,36,29,0.806,2,0,1,29,0.806,2/2,0,0.1171,1027,3020,0,
+clean,prompt_nocap,small.en,44,36,30,0.833,2,0,2,30,0.833,2/2,0,0.0971,1029,2132,0,44/44
+10,prompt_nocap,small.en,44,36,29,0.806,2,0,1,29,0.806,2/2,0,0.1171,1041,3040,0,44/44

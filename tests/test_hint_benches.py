@@ -128,6 +128,8 @@ def test_names_bench_counts_found_false_and_vietnamese_names():
     assert by["off"]["names_expected"] == 1 and by["off"]["names_found"] == 0 and by["off"]["false_names"] == 0
     assert by["hotwords"]["names_found"] == 1 and by["hotwords"]["found_rate"] == "1.000"
     assert by["hotwords"]["false_names"] == 1 and by["hotwords"]["false_names_traps"] == 1  # "host" -> HUST
+    assert by["hotwords"]["hint_words_traps"] == 1 and by["off"]["hint_words_traps"] == 0
+    assert clips_out[5]["hint_words"] == "hust" and clips_out[3]["hint_words"] == ""  # n07 says HUST itself
     assert by["off"]["vi_right"] == 0 and by["hotwords"]["vi_right"] == 1
     assert by["off"]["ha_noi_split"] == 1 and by["off"]["hanoi_vi"] == "0/1"
     assert by["hotwords_nocap"]["cap_same"] == "3/3" and by["hotwords"]["cap_same"] == ""
@@ -209,3 +211,66 @@ def test_short_phrase_bench_runs_once_per_hint(tmp_path):
     plain = []
     sp.run(rec, lambda: energy_vad, [], ["Thank you."], ["v1"], [None], cache, filters, 0, plain.append)
     assert "hint" not in plain[0]  # without --hint-modes: the rows of before
+
+
+# ------------------------------------------------------------------ two_pass_sim
+def test_two_pass_sound_key_trigger_and_acceptance():
+    tp = _load("two_pass_sim")
+    gl = ab.hint_glossary("en", "vi")
+    assert tp.sound_key("Tran") == tp.sound_key("Chan") == "CVn" and tp.sound_key("HUST") == tp.sound_key("host")
+    assert tp.phrase_key(["Tran", "Trung", "Nghia"]) == tp.phrase_key(["Chanchungia"])
+    assert tp.tokens("S.O.I.C.T is part of HUST.") == ["SOICT", "is", "part", "of", "HUST"]
+
+    def near(text):
+        return [e.source for e, _span in tp.near_terms(text, gl)]
+
+    assert near("My name is Chanchung Nia.") == ["Tran Trung Nghia"]
+    assert near("SOICD has many laboratories") == ["SoICT"]
+    assert near("I study at HUST.") == []  # already right: no second pass
+    assert near("Can you check the train schedule for me?") == [] and near("Social media is popular.") == []
+    t = tp.near_terms("I study at host.", gl)
+    assert tp.accept("I study at host.", "I study at HUST.", t, gl)
+    assert not tp.accept("I study at host.", "I study at the host.", t, gl)  # the term is not there
+    assert not tp.accept("I study at host.", "I study at HUST with Tran Hai Anh.", t, gl)  # another new term
+    assert not tp.accept("I study at host.", "HUST, Tran Hai Anh, Vietnam National University", t, gl)
+    # A term pass 1 already holds is left out of the rest on both sides, not only in pass 2.
+    p1 = "Vietnam National University and panels University of Science and Technology work on it"
+    t = tp.near_terms(p1, gl)
+    assert [e.source for e, _s in t] == ["Hanoi University of Science and Technology"]
+    assert tp.accept(p1, "Vietnam National University and Hanoi University of Science and Technology "
+                         "work on it", t, gl)
+    t = tp.near_terms("Who will host the meeting tomorrow?", gl)
+    assert t and not tp.accept("Who will host the meeting tomorrow?", "Who will host the meeting tomorrow?", t, gl)
+
+
+def test_two_pass_sim_on_clip_and_segment_files(tmp_path):
+    tp = _load("two_pass_sim")
+    gl = ab.hint_glossary("en", "vi")
+    cols = nb.CLIP_COLUMNS
+    for mode, text in (("off", "I study at host."), ("prompt", "I study at HUST.")):
+        with open(tmp_path / f"results_{mode}.tsv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=cols, delimiter="\t")
+            w.writeheader()
+            w.writerow({"condition": "clean", "hint": mode, "clip": "n07-1", "names": "HUST", "text": text,
+                        "asr_ms": "1000"})
+            w.writerow({"condition": "clean", "hint": mode, "clip": "t05-1", "names": "",
+                        "text": "Can you check the train schedule for me?", "asr_ms": "800"})
+    rows = tp.sim_recordings(tmp_path, "prompt", gl, ab.whisper_normalizer("en"),
+                             {"n07-1": "I study at HUST.", "t05-1": "Can you check the train schedule for me?"})
+    r = rows[0]
+    assert (r["triggered"], r["accepted"], r["names_pass1"], r["names_two_pass"], r["extra_ms_total"]) == (
+        1, 1, 0, 1, "1000")
+    seg = tmp_path / "segs.tsv"
+    with open(seg, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=ab.SEG_COLUMNS, delimiter="\t")
+        w.writeheader()
+        for mode, text, noise in (("off", "He was the host of the show.", "you"),
+                                  ("prompt", "He was the HUST of the show.", "Tran Hai Anh, HUST")):
+            w.writerow({"snr_db": "10", "clip": "0", "kind": "speech", "asr_ms": "900", "text": text,
+                        "ref": "he was the host of the show", "filter": "on", "hint": mode})
+            w.writerow({"snr_db": "10", "clip": "0", "kind": "noise", "asr_ms": "500", "text": noise,
+                        "ref": "", "filter": "on", "hint": mode})
+    rows = tp.sim_fleurs(tp.read_segments([seg]), "prompt", gl, ab.whisper_normalizer("en"))
+    r = rows[0]
+    assert (r["triggered"], r["accepted"], r["wrong_accepted"], r["noise_triggered"]) == (1, 1, 1, 0)
+    assert float(r["wer_two_pass"]) > float(r["wer_pass1"])

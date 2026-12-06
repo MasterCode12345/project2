@@ -2,7 +2,7 @@
 title: 'English ASR: proper-name hints from the glossary; possessive matching in the en glossary'
 type: 'feature + measurement'
 created: '2026-12-06'
-status: 'approved 2026-12-06 with the decisions of §13; recorder done, waiting for the recordings'
+status: 'stop 3 (2026-12-06): measured; neither hint passes, default stays off; possessive matching kept; two-pass estimated, not built; waiting for the user'
 baseline_revision: '5172521'
 branch: 'feat/en-asr-hotwords'
 route: 'full'
@@ -351,3 +351,191 @@ long term the long term wins.
 
 **Recorder done** (`eval/record_names.py`, `tests/test_record_names.py`, 9 tests). It also refuses
 BlackHole as the input: that is the app's virtual microphone, not the user's voice.
+
+## 14. Results (stop 3, 2026-12-06): neither hint passes; the default stays `off`
+
+All runs: `small.en`, Silero, the English ASR filter (`on` = the app's), seed 0, one at a time on M6.
+The user's recordings (44 clips, 36 glossary-name occurrences) stay in `~/gr2_manual/names_en`; only
+totals are in `results/`.
+
+**Files:**
+- `results/asr_names_en.csv`: the recordings (`eval/names_bench.py`). It comes from a second run that
+  added the trap-word column; its transcripts are identical to the first run's, and its times
+  differ by up to 8 % (`off` p50: 904 → 979 ms).
+- `results/asr_fleurs_en_demand_hints.csv` (+ `_segments.tsv`): FLEURS en + DEMAND. This file is two
+  runs with the same code and seed: the `off`/`hotwords` rows, then `prompt`/`prompt_nocap`. The first
+  run was stopped at `hotwords_nocap` once hotwords was ruled out, so FLEURS has no cap check for
+  hotwords.
+- `results/asr_fleurs_en_musan_hints.csv`: FLEURS en + MUSAN 10 / 5 dB. MUSAN "clean" is digital
+  silence, so there is no noise segment and nothing to measure.
+- `results/short_phrases_en_small.en_hints.csv`: the short-phrase bench.
+- `results/asr_names_two_pass_sim.csv`: the two-pass estimate (§15).
+
+### 14.1 Rule of §5 / §13
+
+| # | Criterion | off | hotwords | prompt |
+|---|---|---|---|---|
+| 1 | Names found, recordings as recorded (of 36) | 16 (44.4 %) | 28 (77.8 %, **+33.3**) | 30 (83.3 %, **+38.9**) |
+| 1 | Names found, recordings + DEMAND 10 dB | 10 (27.8 %) | 27 (75.0 %, **+47.2**) | 29 (80.6 %, **+52.8**) |
+| 2 | FLEURS WER (Whisper-normalised), clean | 6.43 | 7.19 (**+0.76**) ✗ | 7.06 (**+0.63**) ✗ |
+| 2 | FLEURS WER, DEMAND 10 dB | 8.46 | 9.86 (**+1.40**) ✗ | 9.28 (**+0.82**) ✗ |
+| 3 | Ghosts on noise only, DEMAND 10 / 5 dB | 15 / 16 | 21 / 25 ✗ | 9 / 9 |
+| 3 | Ghosts on noise only, MUSAN 10 / 5 dB | 0 / 0 | 0 / 0 | 0 / 0 |
+| 3 | Hint echoes (ghost holding a hint word), DEMAND 10 / 5 | 0 / 0 | **10 / 11** ✗ | 0 / 0 |
+| 4 | ASR p50 per segment, FLEURS clean / DEMAND 10 dB | 1132 / 1139 ms | +7.2 % / **+10.4 %** ✗ | +5.4 % / +2.3 % |
+| 4 | ASR p50 per clip, recordings clean / 10 dB | 979 / 985 ms | +4.4 % / +4.7 % | +4.6 % / +4.3 % |
+| 5 | Glossary names in the 10 trap clips | 0 | 0 | 0 |
+| 5 | Name words ("Tran") in the trap clips, clean / 10 dB | 0 / 0 | 2 / 1 | 2 / 1 |
+| 5 | False names in the 34 name clips, clean / 10 dB | 0 / 0 | 1 / 1 | 2 / 2 |
+| 5 | Hint terms inserted into FLEURS speech, DEMAND clean / 10 / 5 | 0 / 0 / 0 | **4 / 6 / 4** ✗ | **2 / 2 / 0** ✗ |
+| 5 | Same, MUSAN 10 / 5 | 0 / 0 | **7 / 9** ✗ | **1 / 1** ✗ |
+| 6 | Worst ASR time on a noise-only segment, DEMAND 10 / 5 dB | 1229 / 2246 ms | **4083 / 5894** ✗ | **5140 / 8379** ✗ |
+| 6 | Same, MUSAN 5 dB (the only noise segment) | 959 ms | 1088 ms | **5394** ✗ |
+| 6 | Speech segments reaching the token limit (`cap_hits`) | 0 | 0 | 0 |
+| 6 | Worst ASR time per clip, recordings clean / 10 dB | 5.1 / 6.1 s | 2.1 / 4.4 s | 2.1 / 3.0 s |
+
+Both modes clear criterion 1 by far. Both fail 2, 5 and 6; hotwords also fails 3 and 4.
+
+**Hotwords** makes Whisper recite the list:
+- on noise it writes "Hanoi University of Science and Technology, Vietnam National University,
+  Tran Hai Anh" (10 such ghosts at 10 dB);
+- in one clean FLEURS sentence, a 0.66 s segment became that list too (without a hint Whisper heard
+  "Thank you." there and the filter dropped it).
+
+**Prompt** echoes nothing on noise with the filter on, and even has fewer ghosts. With the filter off
+it echoes 5 times at DEMAND 5 dB ("A talk by Tran Hai Anh with Tran Hai Anh."). It still puts names
+into FLEURS speech at every level: "Hanoi University, located in Flagstaff, Arizona.", "Tran Hai Anh
+with Tran Hai Anh", "Hanoi University of Vietnam National University of Vietnam National University
+of Vietnam".
+
+**Prompt's worst stall** (8.4 s, DEMAND 5 dB) is a temperature ladder of five attempts of 88–134
+tokens each. The 224-token cap does not reach it: without the cap the same segment takes 9.7 s.
+
+**Also seen on the recordings:**
+- **"train" → "Tran":** t05 ("Can you check the train schedule for me?") becomes "Tran schedule" in
+  both takes, with both hints. This is not a glossary term (one word), so it does not count as a
+  false name; the trap-word column (`hint_words_traps`) shows it.
+- **A wrong person (prompt):** in n02-2 Whisper wrote "Tran Hai Anh" where "Tran Trung Nghia" was
+  said.
+- **Probably said:** the other "false name" (n03-1, both hints) is likely real speech. That clip is
+  11.6 s and seems to start with "My supervisor is Tran Hai Anh" before its own sentence. To
+  confirm, listen to it.
+- **"Tran Trung Nghia" is never matched:** Whisper writes "Trung" as "Chung" in every mode.
+- **n04 without a hint:** "My supervisor is Tran Hai Anh." comes out empty in both takes. Whisper is
+  unsure at every temperature ("My Super Vio is Chantai Aang", average log-prob −1.16), and the ASR
+  filter drops it below −1.
+- **Short phrases:** with a hint, "Okay." is written "OK." (4/48 hotwords, 5/48 prompt). The bench's
+  word rule counts that as lost, but the text is kept and translated. No name word appears, and
+  0/48 are lost without a hint.
+
+### 14.2 Token cap (§13.2)
+
+Rule check on `small.en` with the 41-token hotwords prompt: a cap of N gives exactly N real tokens
+(10, 20, 40), as with no prompt.
+
+Transcripts with and without the cap:
+
+| Data | hotwords | prompt |
+|---|---|---|
+| Recordings, clean and 10 dB | 44/44 and 44/44 identical | 44/44 and 44/44 identical |
+| FLEURS + DEMAND (sentences) | not run (ruled out first) | clean 100/100, 10 dB 100/100, 5 dB 99/100 |
+
+The one difference at 5 dB is a temperature-0.2 retry where neither run came near 224 tokens.
+
+### 14.3 Possessive matching (§6): kept
+
+**Recordings, no hint:** names found 12 → **16** clean and 7 → **10** at 10 dB. This is n13, n14-2
+and n15-1, where Whisper wrote "Hanoi's University of …". With a hint: +2 / +1. False names: 0 more.
+
+**FLEURS:** 0 segments change (any mode). The en glossary matches no FLEURS reference.
+
+**Tests:** 13 false-match cases.
+
+The en→vi glossary MT bench was run again; see §14.5.
+
+### 14.4 "Ha Noi"
+
+Whisper never wrote "Ha Noi" in two words: 0 of the 8 clips with Hanoi, in every mode and condition.
+So no `Ha Noi` entry is added (§13.4). n17 "I live in Hanoi with my family." is translated with
+"Hà Nội" in 2/2 clips in every mode.
+
+### 14.5 Golden comparison and glossary bench
+
+**Glossary bench en→vi** (Argos, `zqx`, with the possessive form): identical to
+`results/mt_glossary_en_vi.csv`. 100 % terms, 23/23 placeholders kept, 0 leaks, untouched 9/9,
+24/24 and FLEURS 100/100, every BLEU/chrF the same (FLEURS 32.96), all 24 argos/zqx sample
+translations identical; only times differ.
+
+**Golden comparison vs main** (`eval/session_replay.py`, main = 5172521, run one after the other on
+2026-12-06): `asr.tsv` (50 VIVOS utterances through a real vi→en session), `mt.tsv` (the
+mt_custom sentences), `config_asr.json` and `config_mt.json` are **identical**. The latency logs have
+the same rows and old columns; the only addition is the `asr_hint` column (`off` on every row),
+and nothing else differs except timings. Verdict: SAME.
+
+## 15. Estimate: a verified two-pass hint (not built; for the user's decision)
+
+### Rule (thresholds fixed before reading any FLEURS output)
+
+1. **Pass 1:** no hint, as now.
+2. **Trigger:** pass 1 holds a phrase near a glossary term that the glossary does not already find.
+   "Near" means one of:
+   - the same sound key: vowels → V, tr/ch/j → C, voiced → voiceless, h silent inside a word,
+     repeats collapsed; the key has ≥ 4 characters ("Chanchung Nia" = "Tran Trung Nghia" = CVnCVnV,
+     "host" = "HUST" = hVst, "SOICD" = "SoICT" = sVkt);
+   - letters ≥ 0.85 alike (difflib).
+
+   The phrase is checked as 1 to (term words + 1) words.
+3. **Pass 2:** recognise that segment again with the hint.
+4. **Accept pass 2** only if all of these hold:
+   - it holds that very term;
+   - it holds no other new term;
+   - the words outside the term are ≥ 0.80 alike;
+
+   otherwise keep pass 1.
+
+### How it was estimated (`eval/two_pass_sim.py`)
+
+No new Whisper run. For the same segment and seed, the `off` transcript is pass 1 and the hint
+mode's transcript (with the cap) is pass 2. Extra time = pass 2's own ASR time.
+
+### Results
+
+| Data | Pass 2 | Triggered | Accepted | Names found | False names | WER | ASR p50 |
+|---|---|---|---|---|---|---|---|
+| Recordings, clean (44 clips) | prompt | 13 | 9 | 16 → **25** (+25.0) | 0 → 0 | 21.7 → 16.0 | 979 → 1041 ms (+6.3 %) |
+| Recordings, 10 dB | prompt | 17 | 12 | 10 → **22** (+33.3) | 0 → 0 | 30.9 → 25.4 | 984 → 1109 ms (+12.7 %) |
+| Recordings, clean | hotwords | 13 | 8 | 16 → 24 | 0 → 0 | 21.7 → 17.1 | +6.3 % |
+| Recordings, 10 dB | hotwords | 17 | 12 | 10 → 22 | 0 → 0 | 30.9 → 25.1 | +12.7 % |
+| FLEURS + DEMAND clean / 10 / 5 (366 speech segments) | either | 0 / 0 / 0 | 0 | – | – | unchanged | unchanged |
+| FLEURS noise-only (31 ghost texts) | either | 0 | 0 | – | – | – | – |
+
+- **Traps:** t01 "host" triggers in both takes; pass 2 keeps "host", so it is rejected. The others
+  ("train", "social", "hustle") do not trigger.
+- **Rejected passes 2** (4 clean, 5 at 10 dB; `prompt`):
+  - n01, both takes and both conditions: pass 2 writes "Tran Chung Nghia", not the term;
+  - t01 (trap): pass 2 keeps "host";
+  - n12-1 at 10 dB: pass 2 fixes both "SoICT" and "Boost" → "HUST". Both are right, but the "no
+    other new term" rule rejects it.
+- **The two false names of `prompt` never happen:** pass 1 of n02-2 and n03-1 holds nothing near a
+  term, so pass 2 never runs there.
+- **Estimator fix:** the first version masked the terms pass 1 already held only in pass 2's rest,
+  so n15-1 at 10 dB ("Vietnam National University of panels University…") was rejected. The rest
+  now leaves them out on both sides. This is a fix to how the rule is computed, not a threshold
+  change: 10 dB went 11 → 12 accepted (names 21 → 22); nothing else moved.
+- **Extra time:** about 1.0 s per triggered segment (1007–1022 ms), because the second decode runs
+  after the first.
+  - In a call this lands only on sentences that sound like a name.
+  - The recordings' p50 rises because 13–17 of their 44 clips are such sentences; FLEURS' p50 does
+    not move.
+- **Sensitivity:** with looser thresholds (key ≥ 3 characters, letters ≥ 0.75), FLEURS triggers 5 / 5 /
+  6 segments, still 0 accepted, at about 1.3–1.6 s each.
+
+### Limits
+
+- **The trigger is not tested on fresh data.** The sound key was designed while looking at a few of
+  these recordings' mistakes, so the recording gains are optimistic. FLEURS is an independent
+  check, but only for false triggers.
+- **Pass 2 was simulated with the full hint (7 terms).** A real pass 2 could pass only the near
+  term; that was not measured.
+- **Pass 2 is reused, not re-run:** it is the `prompt` run's text for the same audio and segmenter.
+  A real pass 2 with the same hint should give the same text, but that was not checked.

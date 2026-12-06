@@ -16,7 +16,9 @@ and once per hint mode (``asr_bench.HINT_BENCH_MODES``; ``_nocap`` = the same hi
   English glossary, possessive form included) finds in what Whisper wrote: the name reaches the
   glossary. Counted by the Vietnamese name, so "HUST" for the full name also counts.
 * ``false_names``: glossary names found that were not said (``false_names_traps``: in the 5 trap
-  sentences t01-t05 alone).
+  sentences t01-t05 alone); ``hint_words_traps``: trap clips whose transcript holds a name word of
+  the hint that the sentence does not ("train" written "Tran"): not a glossary term, but a name
+  where none was said.
 * ``vi_right``: names whose Vietnamese form is in the translation (Argos en->vi + the glossary, the
   pair's placeholder form), as the listener hears it; ``hanoi_vi``: sentences with "Hanoi" (n17)
   whose translation holds "Hà Nội".
@@ -51,10 +53,10 @@ import denoise_bench as db  # noqa: E402
 import record_names as rn  # noqa: E402
 
 COLUMNS = ["condition", "hint", "model", "n_clips", "names_expected", "names_found", "found_rate", "false_names",
-           "false_names_traps", "vi_right", "vi_rate", "hanoi_vi", "ha_noi_split", "wer_wn", "asr_ms_p50",
+           "false_names_traps", "hint_words_traps", "vi_right", "vi_rate", "hanoi_vi", "ha_noi_split", "wer_wn", "asr_ms_p50",
            "asr_ms_max", "cap_hits", "cap_same"]
 CLIP_COLUMNS = ["condition", "hint", "clip", "names", "text", "found", "missed", "false", "translation",
-                "vi_missed", "asr_ms", "segments", "cap_hit"]
+                "vi_missed", "asr_ms", "segments", "cap_hit", "hint_words"]
 _HA_NOI = re.compile(r"\bha\s+noi\b", re.IGNORECASE)
 HANOI_VI = "Hà Nội"
 
@@ -148,6 +150,7 @@ def transcribe_clip(asr, audio: np.ndarray, make_vad, seed: int, segment) -> tup
 def run(clips, asr, make_vad, segment, noises, snrs, hints, glossary, translate, *, model: str, seed: int,
         emit, emit_clip, wnorm) -> list[dict]:
     terms = glossary.terms()
+    words = ab.hint_words(terms)
     texts: dict = {}
     rows = []
     for hint in hints:
@@ -162,12 +165,14 @@ def run(clips, asr, make_vad, segment, noises, snrs, hints, glossary, translate,
                 found, missed, false = score(text, c["names"], glossary)
                 tr = translate(text) if translate is not None and text else ""
                 vmiss = vi_missed(tr, c["names"], glossary) if translate is not None else []
+                extra_words = sorted((ab._words(text) & words) - ab._words(c["text"]))
                 per.append({"clip": c, "text": text, "secs": secs, "found": found, "missed": missed, "false": false,
-                            "translation": tr, "vi_missed": vmiss, "capped": capped})
+                            "translation": tr, "vi_missed": vmiss, "capped": capped, "hint_words": extra_words})
                 emit_clip(hint, {"condition": cond, "hint": hint, "clip": c["clip"], "names": ";".join(c["names"]),
                                  "text": text, "found": ";".join(found), "missed": ";".join(missed),
                                  "false": ";".join(false), "translation": tr, "vi_missed": ";".join(vmiss),
-                                 "asr_ms": f"{secs * 1000:.0f}", "segments": nseg, "cap_hit": int(capped)})
+                                 "asr_ms": f"{secs * 1000:.0f}", "segments": nseg, "cap_hit": int(capped),
+                                 "hint_words": ";".join(extra_words)})
             texts[(hint, cond)] = [p["text"] for p in per]
             capped_texts = texts.get((hint.removesuffix("_nocap"), cond)) if hint.endswith("_nocap") else None
             n_exp = sum(len(p["found"]) + len(p["missed"]) for p in per)
@@ -180,6 +185,7 @@ def run(clips, asr, make_vad, segment, noises, snrs, hints, glossary, translate,
                    "names_found": n_found, "found_rate": f"{n_found / n_exp:.3f}" if n_exp else "",
                    "false_names": sum(len(p["false"]) for p in per),
                    "false_names_traps": sum(len(p["false"]) for p in per if p["clip"]["sentence"].startswith("t")),
+                   "hint_words_traps": sum(bool(p["hint_words"]) for p in per if p["clip"]["sentence"].startswith("t")),
                    "vi_right": vi_right,
                    "vi_rate": f"{vi_right / n_exp:.3f}" if translate is not None and n_exp else "",
                    "hanoi_vi": (f"{sum(HANOI_VI.casefold() in p['translation'].casefold() for p in hanoi)}/{len(hanoi)}"

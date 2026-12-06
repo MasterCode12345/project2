@@ -1,0 +1,11 @@
+data,condition,pass2,units,triggered,accepted,names_expected,names_pass1,names_two_pass,names_pass2_alone,false_pass1,false_two_pass,traps_triggered,traps_accepted,wrong_accepted,wer_pass1,wer_two_pass,extra_ms_total,extra_ms_per_trigger,ms_p50_pass1,ms_p50_two_pass,noise_triggered,noise_accepted
+recordings,clean,prompt,44,13,9,36,16,25,30,0,0,2,0,0,0.2171,0.1600,13131,1010,979,1041,,
+recordings,10,prompt,44,17,12,36,10,22,29,0,0,2,0,0,0.3086,0.2543,17367,1022,984,1109,,
+fleurs+demand,clean,prompt,119,0,0,,,,,,,,,0,0.0643,0.0643,0,0,1132,1132,0,0
+fleurs+demand,10,prompt,122,0,0,,,,,,,,,0,0.0846,0.0846,0,0,1137,1137,0,0
+fleurs+demand,5,prompt,125,0,0,,,,,,,,,0,0.1158,0.1158,0,0,1182,1182,0,0
+recordings,clean,hotwords,44,13,8,36,16,24,28,0,0,2,0,0,0.2171,0.1714,13090,1007,979,1041,,
+recordings,10,hotwords,44,17,12,36,10,22,27,0,0,2,0,0,0.3086,0.2514,17276,1016,984,1109,,
+fleurs+demand,clean,hotwords,119,0,0,,,,,,,,,0,0.0643,0.0643,0,0,1132,1132,0,0
+fleurs+demand,10,hotwords,122,0,0,,,,,,,,,0,0.0846,0.0846,0,0,1137,1137,0,0
+fleurs+demand,5,hotwords,125,0,0,,,,,,,,,0,0.1158,0.1158,0,0,1182,1182,0,0

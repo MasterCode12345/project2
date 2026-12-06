@@ -192,7 +192,8 @@ Other flags (CLI and GUI launch):
 - `--tts-engine {edge,macos}`: default: the pair's (en→vi `macos`, vi→en `edge`). `macos` = every sentence is read by the macOS voice of the target language (Linh, Samantha), no request to Edge (with Argos the pair then runs fully offline); `--tts-voice/--tts-policy/--tts-call-timeout/--tts-fallback` do nothing then. A Mac without that voice warns once and Edge reads instead.
 - `--tts-policy {off,retry,hedge}` and `--tts-call-timeout S` (`0` = no cap): default: the pair's (`hedge`, 5 s). What to do when the speech service is slow or sends no audio (at most two requests per sentence); the timeout caps **each request**, not the sentence as a whole. A sentence whose requests all fail (and that no backup voice reads) is dropped at once, in order, with the yellow light "Không tạo được giọng đọc". Measurements and the trade-offs: README.md (Vietnamese), "Độ tin cậy của giọng đọc".
 - `--tts-fallback {off,macos}`: default: the pair's (`macos`). `macos` = a sentence Edge cannot read is read by the built-in macOS voice of the target language (the `say` command, offline: Linh for Vietnamese, Samantha for English), at once after the first "no audio" answer; the latency log and an INFO line say "backup voice". `off` = such a sentence is dropped. `--tts-engine edge --tts-policy off --tts-call-timeout 0 --tts-fallback off` is the old one-request speech.
-- `--glossary [PATH]`: repeatable; a file whose first line is `# pair: en-vi` is used for that pair only, a file without it for the pair the app starts with.
+- `--glossary [PATH]`: repeatable; a file whose first line is `# pair: en-vi` is used for that pair only, a file without it for the pair the app starts with. An English-source glossary also matches the possessive inside a term ("Hanoi's University of Science and Technology"); after the last word nothing changes ("HUST's" matches "HUST").
+- `--asr-hints {off,hotwords,prompt}`: default: the pair's (`off`). English sources only: the glossary's English terms are given to Whisper, as a comma-separated list through faster-whisper's `hotwords` (`hotwords`) or as one sentence through `initial_prompt` (`prompt`); with a hint every decoding attempt keeps the usual 224-token limit. See "Proper names in English ASR" below.
 
 **Language pairs** (`languages.py`, `plan-lang-pairs.md`): `LANGUAGES` has one row per language
 (backend codes, Whisper language, ASR model and fallback, voice, script, restore on/off, the
@@ -225,6 +226,24 @@ no network for speech. A Mac without Linh: warned once, en→vi reads with HoaiM
 backup); without Samantha: warned once, vi→en runs Aria without a backup. Each session logs one
 `Speech: …` INFO line. Why: on 2026-12-06 Edge's HoaiMy lost 81.8 % of new sentences (45/55). Numbers:
 README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng cặp" and "Độ tin cậy của giọng đọc".
+
+**Proper names in English ASR** (`plan-en-asr-hotwords.md`). `small.en` writes the Vietnamese names of the glossary by sound ("Chanchung Nia", "host" for HUST, "SOICD"), so the glossary cannot replace them. On 44 recordings of the author's voice (22 sentences × 2, 36 name occurrences; kept outside the repo, totals in `results/asr_names_en.csv`), it finds 16/36 without a hint.
+- **Possessive matching (kept).** The English glossary now also matches "Hanoi's University of Science and Technology", the way Whisper often writes it. Names found: 12 → 16 clean, 7 → 10 with DEMAND 10 dB; 0 new false names; 0 FLEURS segments changed. The en→vi glossary bench (Argos, `zqx`) is unchanged: 100 % terms, 23/23 placeholders kept, 0 leaks, FLEURS BLEU 32.96, all 24 sample translations identical.
+- **Name hints (`--asr-hints`, experimental, default `off`): neither mode passes.** Names found rise to 28 (`hotwords`) and 30 (`prompt`) of 36 clean, and 27 and 29 at 10 dB. But both fail the other criteria:
+  - FLEURS WER (normalised) gets worse: clean 6.43 → 7.19 / 7.06, DEMAND 10 dB 8.46 → 9.86 / 9.28 (allowed: +0.2).
+  - Names are inserted into real FLEURS sentences: clean / 10 / 5 dB, `hotwords` 4 / 6 / 4, `prompt` 2 / 2 / 0 (allowed: 0).
+  - The worst ASR time on noise-only segments gets longer: DEMAND 5 dB 2.2 s → 5.9 / 8.4 s.
+  - `hotwords` also writes the hint list on noise (10 / 11 ghosts at DEMAND 10 / 5 dB) and is ruled out.
+  - `prompt` writes it on noise only when the ghost filter is off (5 at DEMAND 5 dB), but it inserts names into real speech at every noise level ("Hanoi University, located in Flagstaff, Arizona.").
+  - The cap does not change anything: capped and uncapped transcripts are identical on 44/44 recordings, and on 299/300 FLEURS sentences for `prompt`.
+  - "Trung" always comes out as "Chung", and the trap "train schedule" becomes "Tran schedule" with either hint.
+  - No "Ha Noi" entry: Whisper never wrote it as two words.
+- **Not built: a verified two-pass hint**, estimated from these transcripts (`eval/two_pass_sim.py`, `results/asr_names_two_pass_sim.csv`).
+  - How it works: pass 2 (with the hint) runs only when pass 1 holds a phrase whose sound key or spelling is close to a term. Pass 2 is kept only if it holds that term and the rest is ≥ 0.80 alike.
+  - Results: names 16 → 25 clean and 10 → 22 at 10 dB, with 0 false names (the two false names of `prompt` never trigger). Traps are triggered 2 + 2 times and never accepted. FLEURS has 0 triggers. Each triggered segment costs about 1.0 s more.
+  - Caveat: the sound key was designed on these recordings, so the gains are optimistic.
+
+Numbers and the full criteria table: README.md, "Tên riêng khi nhận dạng tiếng Anh".
 
 Ctrl+C stops the session (press twice to abort while the model is loading).
 
