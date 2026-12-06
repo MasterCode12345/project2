@@ -2,7 +2,7 @@
 title: 'English ASR: proper-name hints from the glossary; possessive matching in the en glossary'
 type: 'feature + measurement'
 created: '2026-12-06'
-status: 'draft, waiting for approval (stop 1)'
+status: 'approved 2026-12-06 with the decisions of §13; recorder done, waiting for the recordings'
 baseline_revision: '5172521'
 branch: 'feat/en-asr-hotwords'
 route: 'full'
@@ -329,3 +329,25 @@ long term the long term wins.
    Argos gets wrong ("Ha Noi")?
 4. **Sentences of §3:** keep them as they are, or change some (e.g. other people or places you name
    in real calls)?
+
+## 13. Decisions (approved 2026-12-06)
+
+1. **Rule of §5** with both added criteria (0 hint insertions on FLEURS, no new false name on the
+   trap sentences; the worst case not worse). "Clearly better" = names found **+20 points** on the
+   36 occurrences, **on both** the clips as recorded **and** the DEMAND 10 dB mix (not only "not
+   lower" at 10 dB).
+2. **Token cap with a hint, always on:** when a hint is on, every attempt keeps the same real-token
+   limit as without a hint (224 real tokens), through the existing `DecodeLimiter` of the
+   anti-stall work. This is not left as a "maybe" in §1. Check: on FLEURS and on the recordings,
+   the transcripts with and without the cap are **identical** (no normal sentence reaches it). The
+   worst ASR time on noise-only clips is reported for all three modes.
+3. **Stop 3 = stop:** when the rule passes, show the tables first. The default is **not** turned
+   on until approved.
+4. **"Hanoi" not added.** "Ha Noi" → "Hà Nội" (`short_ok`) only if Whisper writes it as two words
+   on the recordings.
+5. **The 22 sentences** of §3 as they are.
+6. **Order:** the recorder first (`eval/record_names.py`, pushed), then the user records. **No heavy
+   bench runs while the user records.**
+
+**Recorder done** (`eval/record_names.py`, `tests/test_record_names.py`, 9 tests). It also refuses
+BlackHole as the input: that is the app's virtual microphone, not the user's voice.

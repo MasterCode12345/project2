@@ -1,6 +1,6 @@
 # Kịch bản thử thật: Việt → Anh và Anh → Việt
 
-Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
+Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng, (m) ghi âm tên riêng cho bench. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
 
 > ⚠️ **Luôn đeo tai nghe.** Nếu loa Mac phát ra tiếng (của Meet hay của bất kỳ ứng dụng nào), micro sẽ thu lại và app sẽ dịch chính tiếng đó. Đây là vòng lặp âm thanh đã gặp trước đây (README mục 8). Trong kịch bản (b), điện thoại nghe cũng phải để xa Mac hoặc đeo tai nghe.
 
@@ -368,6 +368,33 @@ uv run audio-translator --latency-log "$LOG"
 3. Vẫn tắt mạng, đổi cặp sang **Tiếng Anh → Tiếng Việt** (đang chạy cũng được). Nói 4 câu tiếng Anh: Linh đọc như thường, không có cảnh báo về giọng, độ trễ như khi có mạng.
 4. **Bật lại Wi-Fi**, đổi về **Tiếng Việt → Tiếng Anh**, nói 2 câu: Aria đọc lại (không còn dòng "backup voice").
 5. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `detail` của các câu lúc mất mạng có `backup voice Samantha (macOS)`.
+
+---
+
+## (m) Ghi âm tên riêng cho bench nhận dạng tiếng Anh
+
+Mục đích: ghi giọng bạn đọc 22 câu tiếng Anh, 17 câu có tên riêng và 5 câu bẫy không có tên, mỗi câu 2 lần (44 file). Bench dùng các file này để đo việc gợi ý tên riêng cho Whisper (`plan-en-asr-hotwords.md`). File **không vào repo**: chúng nằm ở `~/gr2_manual/names_en/`, và script từ chối mọi thư mục nằm trong repo. Mất khoảng 10–15 phút.
+
+```sh
+cd ~/GR2 && git switch feat/en-asr-hotwords && git pull
+uv run python eval/record_names.py --list-devices
+uv run python eval/record_names.py --input "Micrô MacBook Pro"
+```
+
+1. **Chọn micro bạn dùng khi gọi thật** (tên lấy từ `--list-devices`, ghi một phần tên cũng được). Không chọn BlackHole: đó là micro ảo chứa giọng dịch của app, script sẽ từ chối.
+2. **Ngồi phòng yên tĩnh.** Tắt quạt và nhạc.
+3. **Nói như khi gọi thật:** tiếng Anh như bình thường, tốc độ bình thường, không đánh vần, không cố phát âm chuẩn. "HUST", "SoICT" đọc đúng như khi bạn nói với người khác.
+4. **Với mỗi câu:**
+   - script in câu ra;
+   - bấm **Enter** để bắt đầu, chờ khoảng nửa giây rồi đọc;
+   - đọc xong bấm **Enter** để dừng;
+   - script in độ dài và độ lớn, kèm cảnh báo nếu quá ngắn, quá nhỏ hay bị vỡ tiếng;
+   - bấm **Enter** để giữ, `p` để nghe lại, `r` để ghi lại, `s` để bỏ qua câu đó.
+5. **Lượt 2** đọc cùng các câu theo thứ tự xáo trộn.
+6. **Dừng giữa chừng:** dừng lúc nào cũng được (Ctrl+C hoặc `q`). Chạy lại đúng lệnh trên thì script chỉ ghi các file còn thiếu.
+7. **Ghi lại một file:** `uv run python eval/record_names.py --input "…" --redo n07-2`.
+8. **Kiểm tra:** `uv run python eval/record_names.py --check` phải ghi `44/44 file đã ghi`, không có dòng ⚠.
+9. Báo cho tôi khi xong. Không cần gửi file: bench đọc thẳng thư mục đó.
 
 ---
 
