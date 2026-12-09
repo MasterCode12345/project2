@@ -43,6 +43,8 @@ import asr_bench as ab  # noqa: E402
 import names_bench as nb  # noqa: E402
 import record_names as rn  # noqa: E402
 
+from audio_translator import name_verify as nv  # noqa: E402
+
 # Strict thresholds, fixed before looking at the outcome.
 MIN_KEY = 4  # a sound key shorter than this ("CVn" = "Tran", "John", "chain") never triggers
 LETTER_RATIO = 0.85  # letters of the phrase vs the term (difflib), when the keys differ
@@ -52,50 +54,9 @@ COLUMNS = ["data", "condition", "pass2", "units", "triggered", "accepted", "name
            "traps_accepted", "wrong_accepted", "wer_pass1", "wer_two_pass", "extra_ms_total", "extra_ms_per_trigger",
            "ms_p50_pass1", "ms_p50_two_pass", "noise_triggered", "noise_accepted"]
 
-_DIGRAPHS = (("ngh", "n"), ("ng", "n"), ("gh", "g"), ("ph", "f"), ("th", "t"), ("tr", "C"), ("ch", "C"),
-             ("zh", "C"), ("sh", "s"), ("ck", "k"))
-_ONE = str.maketrans({"j": "C", "c": "k", "q": "k", "z": "s", "x": "s", "d": "t", "b": "p", "g": "k", "v": "f"})
-
-
-def sound_key(word: str) -> str:
-    """A rough sound key for English letters spelling Vietnamese names and abbreviations: vowels -> V,
-    "tr"/"ch"/"j" -> C, voiced -> voiceless, h silent after the first letter, repeats collapsed.
-    "Tran" and "Chan" -> CVn, "Nghia" and "nia" -> nV, "HUST" and "host" -> hVst, "SoICT" and "SOICD" -> sVkt."""
-    w = re.sub(r"[^a-z]", "", word.lower())
-    for a, b in _DIGRAPHS:
-        w = w.replace(a, b)
-    w = w.translate(_ONE)
-    out: list[str] = []
-    for i, ch in enumerate(w):
-        c = "V" if ch in "aeiouy" else ch
-        if c == "h" and i > 0:
-            continue
-        if c == "w" and i > 0:
-            c = "V"
-        if not out or out[-1] != c:
-            out.append(c)
-    return "".join(out)
-
-
-def phrase_key(words: list[str]) -> str:
-    """Sound key of the words written together ("Tran Hai Anh" = "Chanhayang" = CVnVn)."""
-    return sound_key("".join(words))
-
-
-def tokens(text: str) -> list[str]:
-    """Words of ``text``, spelled-out capitals joined ("S.O.I.C.T" -> "SOICT")."""
-    out: list[str] = []
-    run: list[str] = []
-    for w in re.findall(r"[A-Za-z0-9']+", text.replace(".", " ")) + [""]:
-        if len(w) == 1 and w.isalpha() and w.isupper():
-            run.append(w)
-            continue
-        if run:
-            out.append("".join(run))
-            run = []
-        if w:
-            out.append(w)
-    return out
+# The sound key and word split are the app's (name_verify.py); the trigger and acceptance below are
+# §15's, kept as they were measured (the app's judge adds §16's rule for another near term).
+sound_key, phrase_key, tokens = nv.sound_key, nv.phrase_key, nv.tokens
 
 
 def near_terms(text: str, glossary) -> list[tuple[object, tuple[int, int]]]:
@@ -266,6 +227,14 @@ def sim_fleurs(segs: dict, pass2: str, glossary, wnorm) -> list[dict]:
     return rows
 
 
+def design_glossary():
+    """The en->vi glossary as §15 measured it: the shipped one without the aliases added in §16."""
+    from audio_translator.glossary import Glossary
+
+    gl = ab.hint_glossary("en", "vi")
+    return Glossary([e for e in gl.entries if not e.alias], possessive=gl.possessive)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--names-dir", type=Path, default=rn.DEFAULT_OUT)
@@ -273,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--pass2", default="prompt,hotwords", help="hint modes used as pass 2")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args(argv)
-    glossary = ab.hint_glossary("en", "vi")
+    glossary = design_glossary()
     wnorm = ab.whisper_normalizer("en")
     names_dir = args.names_dir.expanduser()
     sentences = {c["clip"]: c["text"] for c in rn.read_manifest(names_dir).values()} if names_dir.is_dir() else {}

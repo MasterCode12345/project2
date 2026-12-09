@@ -12,6 +12,10 @@
   Science and Technology", how Whisper often writes it), and the whole span is the term
   (plan-en-asr-hotwords.md §6). After the last word nothing changes: "HUST's" matches "HUST" and
   leaves "'s" to MT, as before.
+* Several source spellings may point to one target. One flagged ``alias`` in column 3 (e.g. "Tran
+  Chung Nghia", how Whisper writes "Tran Trung Nghia") is matched and translated like any entry but
+  is never given to Whisper as a name hint (``terms``); ``canonical`` gives the spelling to hint
+  instead (plan-en-asr-hotwords.md §16).
 * ``GlossaryTranslator`` wraps a translator: a sentence without a term goes to it unchanged; one
   with terms is translated with placeholders, which must each come back exactly once, and are
   then replaced by the target terms. Otherwise the sentence is translated again without the
@@ -30,6 +34,7 @@ from pathlib import Path
 GLOSSARY_DIR = Path(__file__).parent
 MIN_SYLLABLES = 3
 SHORT_OK = "short_ok"
+ALIAS = "alias"  # another spelling of a term: matched, never a name hint
 
 
 def glossary_path(source: str, target: str) -> Path:
@@ -66,6 +71,7 @@ class Entry:
     source: str  # NFC
     target: str
     origin: str  # "file:line"
+    alias: bool = False  # another spelling of a term (column 3 ``alias``): never a name hint
 
 
 class GlossaryError(ValueError):
@@ -97,7 +103,7 @@ def parse(path: Path, *, strict: bool) -> tuple[list[Entry], list[str]]:
                 raise GlossaryError(f"{where}: {why}")
             problems.append(f"{where}: {why}")
             continue
-        entries.append(Entry(" ".join(cols[0].split()), cols[1], where))
+        entries.append(Entry(" ".join(cols[0].split()), cols[1], where, alias=ALIAS in flags))
     return entries, problems
 
 
@@ -160,9 +166,16 @@ class Glossary:
         return len(self.entries)
 
     def terms(self) -> list[str]:
-        """The source terms in file order (shipped file first, then the user's new ones), each once:
-        the ASR name hint (plan-en-asr-hotwords.md §2)."""
-        return [e.source for e in self.entries]
+        """The source terms in file order (shipped file first, then the user's new ones), each once,
+        aliases left out: the ASR name hint (plan-en-asr-hotwords.md §2)."""
+        return [e.source for e in self.entries if not e.alias]
+
+    def canonical(self, entry: Entry) -> str:
+        """The spelling to give Whisper for ``entry``: its own, or for an alias the first non-alias
+        spelling of the same target (the alias itself when it has none)."""
+        if not entry.alias:
+            return entry.source
+        return next((e.source for e in self.entries if e.target == entry.target and not e.alias), entry.source)
 
     def find(self, text: str) -> list[tuple[int, int, Entry]]:
         """(start, end, entry) of each term in ``text`` (NFC), left to right, longest first, no overlap."""

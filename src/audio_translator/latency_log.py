@@ -26,6 +26,12 @@ SESSION_FIELDS = ["asr_model", "asr_decode", "asr_anti_stall", "vad", "asr_filte
 # session's language pair ("vi-en", languages.PairProfile.key); asr_hint: the Whisper name hint of
 # the session (off / hotwords / prompt; plan-en-asr-hotwords.md).
 LATE_SESSION_FIELDS = ["asr_threads", "pair", "asr_hint"]
+# Per-segment fields added later, after every other column. The name check of ``--asr-hints verify``
+# (name_verify.py, plan-en-asr-hotwords.md §16): asr_verify = accepted / rejected / skipped, or empty
+# when pass 1 held nothing near a term; asr_verify_reason = why rejected or skipped; asr_verify_terms
+# = the triggers ("term<-phrase"); asr_verify_ms = pass 2's ASR time (also inside asr_ms);
+# asr_verify_other = the text of the pass not used.
+VERIFY_FIELDS = ["asr_verify", "asr_verify_reason", "asr_verify_terms", "asr_verify_ms", "asr_verify_other"]
 # (column, end stamp, start stamps: the first present one is used)
 DURATIONS = [
     ("segment_ms", "segmented", ("speech_end",)),
@@ -49,7 +55,7 @@ COLUMNS = (["wall_time", "session_id", "segment_id", "status", "reason", "detail
             "health_reasons", "glossary",
             *SESSION_FIELDS,
             "forced_cut", "audio_s", "n_words_vi", "n_words_en", *STAMPS, *(d[0] for d in DURATIONS),
-            "text_vi", "text_en", *LATE_SESSION_FIELDS])
+            "text_vi", "text_en", *LATE_SESSION_FIELDS, *VERIFY_FIELDS])
 
 
 def durations(ts: dict[str, float]) -> dict[str, float]:
@@ -79,7 +85,8 @@ class LatencyLog:
     def write(self, *, session_id: int, segment_id: int, status: str, timestamps: dict[str, float],
               session: dict, reason: str = "", detail: str = "", text_vi: str = "", text_en: str = "",
               audio_s: float | None = None, forced_cut: bool | None = None, health_max: str = "",
-              health_reason: str = "", health_reasons: str = "", glossary: str = "") -> None:
+              health_reason: str = "", health_reasons: str = "", glossary: str = "",
+              verify: dict | None = None) -> None:
         ts = timestamps or {}
         row = {"wall_time": datetime.now().isoformat(timespec="milliseconds"), "session_id": session_id,
                "segment_id": segment_id, "status": status, "reason": reason, "detail": detail,
@@ -91,7 +98,8 @@ class LatencyLog:
                "n_words_en": len(text_en.split()) if text_en else 0,
                **{k: f"{ts[k]:.6f}" for k in STAMPS if k in ts},
                **{k: f"{v:.1f}" for k, v in durations(ts).items()},
-               "text_vi": text_vi, "text_en": text_en}
+               "text_vi": text_vi, "text_en": text_en,
+               **{k: v for k, v in (verify or {}).items() if k in VERIFY_FIELDS}}
         with self._lock:
             if self._f.closed:
                 return

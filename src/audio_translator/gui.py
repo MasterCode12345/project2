@@ -562,7 +562,7 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
                    help="initial translation backend (can be changed in Cài đặt while stopped)")
     p.add_argument("--ns", default=d.ns_mode, choices=list(NS_MODES),
                    help="initial noise suppression (can be changed in Cài đặt while stopped)")
-    from .asr import HINT_MODES
+    from .asr import ASR_HINT_CHOICES
     from .cli import (ASR_HINTS_HELP, ASR_THREADS_HELP, GLOSSARY_HELP, TTS_CALL_TIMEOUT_HELP, TTS_ENGINE_HELP, TTS_FALLBACK_HELP,
                       TTS_POLICY_HELP, TTS_VOICE_HELP, asr_threads_arg, build_parser, tts_call_timeout_arg)
     from .tts import TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES
@@ -583,7 +583,7 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
 
     p.add_argument("--asr-threads", type=asr_threads_arg, default=d.asr_threads, metavar="N",
                    help=ASR_THREADS_HELP)
-    p.add_argument("--asr-hints", default=None, choices=list(HINT_MODES), help=ASR_HINTS_HELP)
+    p.add_argument("--asr-hints", default=None, choices=list(ASR_HINT_CHOICES), help=ASR_HINTS_HELP)
     args, rest = p.parse_known_args(list(argv or []))
 
     cli_opts = {o for a in build_parser()._actions for o in a.option_strings}

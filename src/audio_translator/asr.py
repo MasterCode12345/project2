@@ -569,6 +569,10 @@ def anti_stall_label(decoding: Decoding, limiter_attached: bool) -> str:
 # "prompt" = one sentence using the terms through ``initial_prompt`` (the first window). For a
 # segment under 30 s both put ``<|startofprev|>`` + the text's tokens before the transcript.
 HINT_MODES = ("off", "hotwords", "prompt")
+# --asr-hints: the hint modes, and "verify" = no hint, then a second pass with one only when the text
+# holds a phrase near a glossary term, kept only when it passes a check (name_verify.py, plan §16).
+VERIFY = "verify"
+ASR_HINT_CHOICES = (*HINT_MODES, VERIFY)
 HINT_MAX_TOKENS = 120  # longest hint; the terms after that are left out (one INFO line says so)
 # A prompt raises CTranslate2's real-token limit of one attempt from 224 (448 // 2) to
 # 448 - prompt + 1 (``real_token_limit``): a decoding looping on noise could then run about twice as
@@ -862,14 +866,15 @@ class WhisperASR:
         d = decoding if decoding is not None else self._decoding
         return {"temperature": list(d.temperatures)} if d.temperatures else {}
 
-    def transcribe_segments(self, audio: np.ndarray, sample_rate: int) -> list:
-        """Raw faster-whisper segments (text, no_speech_prob, avg_logprob, compression_ratio, …)."""
+    def transcribe_segments(self, audio: np.ndarray, sample_rate: int, prompting: Prompting | None = None) -> list:
+        """Raw faster-whisper segments (text, no_speech_prob, avg_logprob, compression_ratio, …).
+        ``prompting``: this call's decoder context instead of the session's (the name check's pass 2)."""
         if sample_rate != 16000:
             raise ValueError("WhisperASR expects 16 kHz audio")
         self.load()
         with self._state_lock:
             decoding = self._decoding
-            prompting = self._prompting
+            prompting = self._prompting if prompting is None else prompting
             # This call's own view of the model: faster-whisper reads ``.model`` again for every
             # attempt, so a limiter swapped by set_decoding meanwhile must not reach this call. The
             # copy is shallow (the weights are shared); WhisperModel keeps no state of its own per call.
@@ -923,9 +928,13 @@ class WhisperASR:
                     pass
         return segments
 
-    def transcribe(self, audio: np.ndarray, sample_rate: int) -> str:
+    def transcribe(self, audio: np.ndarray, sample_rate: int, prompting: Prompting | None = None) -> str:
+        """The kept text of ``audio`` (the ASR filter applied; ``dropped`` = what it removed and why).
+        ``prompting``: this call's decoder context instead of the session's (the name check's pass 2)."""
         kept, self.dropped = [], []
-        for seg in self.transcribe_segments(audio, sample_rate):
+        segs = (self.transcribe_segments(audio, sample_rate) if prompting is None
+                else self.transcribe_segments(audio, sample_rate, prompting=prompting))
+        for seg in segs:
             why = self.segment_filter.reason(seg) if self.segment_filter is not None else None
             text = seg.text.strip()
             if why is None:

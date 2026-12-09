@@ -216,7 +216,8 @@ def test_short_phrase_bench_runs_once_per_hint(tmp_path):
 # ------------------------------------------------------------------ two_pass_sim
 def test_two_pass_sound_key_trigger_and_acceptance():
     tp = _load("two_pass_sim")
-    gl = ab.hint_glossary("en", "vi")
+    gl = tp.design_glossary()  # §15's glossary: no alias (an alias would trigger next to its term)
+    assert not any(e.alias for e in gl.entries) and len(gl) == len(ab.hint_glossary("en", "vi")) - 1
     assert tp.sound_key("Tran") == tp.sound_key("Chan") == "CVn" and tp.sound_key("HUST") == tp.sound_key("host")
     assert tp.phrase_key(["Tran", "Trung", "Nghia"]) == tp.phrase_key(["Chanchungia"])
     assert tp.tokens("S.O.I.C.T is part of HUST.") == ["SOICT", "is", "part", "of", "HUST"]
@@ -245,7 +246,7 @@ def test_two_pass_sound_key_trigger_and_acceptance():
 
 def test_two_pass_sim_on_clip_and_segment_files(tmp_path):
     tp = _load("two_pass_sim")
-    gl = ab.hint_glossary("en", "vi")
+    gl = tp.design_glossary()
     cols = nb.CLIP_COLUMNS
     for mode, text in (("off", "I study at host."), ("prompt", "I study at HUST.")):
         with open(tmp_path / f"results_{mode}.tsv", "w", newline="", encoding="utf-8") as f:
@@ -274,3 +275,136 @@ def test_two_pass_sim_on_clip_and_segment_files(tmp_path):
     r = rows[0]
     assert (r["triggered"], r["accepted"], r["wrong_accepted"], r["noise_triggered"]) == (1, 1, 1, 0)
     assert float(r["wer_two_pass"]) > float(r["wer_pass1"])
+
+
+# ------------------------------------------------------------------ the name check (plan §16)
+class VerifyRec(HintRec):
+    """HintRec whose transcribe also takes a per-call prompt (pass 2); ``dropped`` = the filter's notes."""
+
+    def __init__(self, said, dropped=None):
+        super().__init__(said)
+        self.dropped_for = dropped or (lambda hinted, audio: [])
+
+    def transcribe(self, audio, rate, prompting=None):
+        if prompting is None:
+            return super().transcribe(audio, rate)
+        self.calls.append(prompting)
+        self.dropped = self.dropped_for(True, audio)
+        return self.said(True, audio)
+
+
+def _said_dropping(hinted, audio):
+    return [] if hinted or int(np.abs(audio).max()) < 2500 else [("avg_logprob", "Who will host?")]
+
+
+def test_names_bench_verify_rows_count_pass_2_and_the_filter():
+    rec = VerifyRec(_said)
+    base = rec.transcribe
+
+    def transcribe(audio, rate, prompting=None):
+        out = base(audio, rate, prompting)
+        if prompting is None:
+            rec.dropped = _said_dropping(False, audio)
+        return out
+
+    rec.transcribe = transcribe
+    rows, clips_out = [], []
+    gl = ab.hint_glossary("en", "vi")
+    nb.run(CLIPS, rec, lambda: None, lambda audio, vad: [(0, audio.size, audio)], [np.zeros(16000)], [None],
+           ("off", "verify", "verify_all"), gl, None, model="fake", seed=0, emit=rows.append,
+           emit_clip=lambda h, r: clips_out.append(r), wnorm=ab.whisper_normalizer("en"))
+    by = {r["hint"]: r for r in rows}
+    assert by["off"]["names_found"] == 0 and "verify_triggered" not in by["off"]  # written empty
+    v = by["verify"]
+    assert (v["names_found"], v["verify_triggered"], v["verify_accepted"]) == (1, 2, 2)
+    # the trap "Who will host …" is written "Who will HUST …" by pass 2: kept, a false name (what the fresh set checks)
+    assert (v["verify_traps_triggered"], v["verify_traps_accepted"], v["false_names_traps"]) == (1, 1, 1)
+    assert by["off"]["filter_clips"] == 1 and by["off"]["filter_empty"] == 0  # the trap's pass-1 note
+    assert by["verify"]["filter_clips"] == 0  # the trap kept pass 2, which dropped nothing
+    from audio_translator.asr import Prompting, fit_hint
+
+    shipped_prompt = fit_hint(gl.terms(), "prompt", rec.count_tokens)[0]
+    pass2 = [c.initial_prompt for c in rec.calls if isinstance(c, Prompting)]
+    assert pass2 == ["A talk about HUST."] * 2 + [shipped_prompt] * 2  # verify: the near term; verify_all: all
+    verify_clip = [c for c in clips_out if c["hint"] == "verify" and c["clip"] == "n07-1"][0]
+    assert verify_clip["verify"] == "accepted: -; HUST<-host; other: I study at host."
+    off_trap = [c for c in clips_out if c["hint"] == "off" and c["clip"] == "t01-1"][0]
+    assert off_trap["dropped"] == "avg_logprob: Who will host?"
+    line = nb.format_row(by["off"])  # a row without the name check's columns prints them empty
+    assert "verify_triggered=  " in line and line.startswith("condition=clean  hint=off")
+
+
+def test_verify_asr_sums_both_passes_and_keeps_pass_1_notes():
+    class Timed:
+        def __init__(self):
+            self.last_call_s, self.last_decode, self.last_limiter_stats, self.dropped = None, None, None, []
+
+        def transcribe(self, audio, rate, prompting=None):
+            hinted = prompting is not None
+            self.last_call_s = 0.5 if hinted else 1.0
+            self.last_decode = [(self.last_call_s, 0.0, 3, 224)]
+            self.last_limiter_stats = (0, "", 0, False)
+            self.dropped = [] if hinted else [("no_speech", "uh")]
+            return "I study at HUST." if hinted else "I study at host."
+
+    from audio_translator.name_verify import NameVerifier
+
+    v = ab.VerifyASR(Timed(), NameVerifier(ab.hint_glossary("en")))
+    assert v.transcribe(np.zeros(16000, np.int16), 16000) == "I study at HUST."
+    assert v.last_call_s == 1.5 and len(v.last_decode) == 2 and v.last_verify.ms == 500.0
+    assert v.dropped1 == [("no_speech", "uh")] and v.results[0].outcome == "accepted"
+
+
+def test_memo_and_probe_pass_the_call_prompt_through():
+    from audio_translator.asr import Prompting
+
+    calls = []
+
+    class Rec:
+        initial_prompt, prompting = None, Prompting()
+
+        def transcribe_segments(self, audio, rate, prompting=None):
+            calls.append(prompting)
+            return [types.SimpleNamespace(text="x")]
+
+    r = Rec()
+    ab.memoize_segments(r)
+    a = np.zeros(10, np.int16)
+    p = Prompting(initial_prompt="A talk about HUST.", token_cap=224)
+    r.transcribe_segments(a, 16000)
+    r.transcribe_segments(a, 16000, prompting=p)
+    r.transcribe_segments(a, 16000, prompting=p)
+    r.transcribe_segments(a, 16000)
+    assert calls == [None, p]  # one real call per (audio, prompt)
+
+
+def test_asr_bench_smoke_with_verify_modes(tmp_path):
+    out = tmp_path / "verify.csv"
+    assert ab.main(["--smoke", "--hint-modes", "off,verify,verify_all", "--language", "en", "--vads", "webrtc",
+                    "--snrs", "clean", "--out", str(out)]) == 0
+    rows = list(csv.DictReader(open(out, encoding="utf-8")))
+    toy = [r for r in rows if r["model"] == "toy-a"]
+    assert [r["hint"] for r in toy] == ["off", "verify", "verify_all"]
+    assert toy[0]["verify_triggered"] == "" and toy[1]["verify_triggered"] == "0" and toy[1]["noise_verify_accepted"] == "0"
+
+
+def test_record_names_has_a_fresh_verify_set(tmp_path):
+    rn = _load("record_names")
+    plan = rn.clip_plan(sentences=rn.VERIFY_SENTENCES)
+    assert len(plan) == 24 and {p["sentence"] for p in plan} == {f"v0{i}" for i in range(1, 9)} | {"t06", "t07", "t08",
+                                                                                                    "t09"}
+    assert all(not p["names"] for p in plan if p["sentence"].startswith("t"))
+    design = {t for _i, t, _n in rn.SENTENCES}
+    assert not design & {t for _i, t, _n in rn.VERIFY_SENTENCES}  # no sentence of the design set again
+    gl = ab.hint_glossary("en", "vi")
+    for _i, text, names in rn.VERIFY_SENTENCES:  # each said name is a glossary term, written right
+        assert sorted(e.source for _a, _b, e in gl.find(text)) == sorted(names)
+    assert rn.SETS["verify"][1] == rn.VERIFY_OUT and str(rn.VERIFY_OUT).endswith("names_en_verify")
+    out = tmp_path / "set"
+    assert rn.main(["--set", "verify", "--check", "--out", str(out)]) == 1  # all 24 missing
+
+
+def test_short_phrase_bench_refuses_the_name_check():
+    sp = _load("short_phrase_bench")
+    with pytest.raises(ValueError):
+        sp.run(None, None, [], [], [], [None], None, {}, 0, print, hints=("verify",), language="en")

@@ -22,7 +22,7 @@ from .capture import AudioCapture
 from .config import Settings
 from .denoise import NoiseSuppressor, from_settings as noise_suppressor_from_settings
 from .devices import DeviceInfo, resolve_device
-from .health import GREEN, HealthTracker, Metrics, format_reasons, unclear_reason
+from .health import GREEN, HealthTracker, Metrics, backlog_level, format_reasons, unclear_reason
 from .languages import ASR_MODEL_LANGUAGES, PairProfile, asr_model_supports, mt_code, pair_profile
 from .latency_log import DROPPED, PLAYED, LatencyLog
 from .model_manager import ModelInfo, ModelManager
@@ -194,6 +194,8 @@ class Orchestrator:
         self._mt = None  # the session's translator, wrapped by the glossary when it is on
         self._glossary = None  # the session's Glossary (None: off or empty): MT and the ASR name hint
         self._asr_hint = "off"  # the session's ASR name hint as applied (latency log)
+        self._verifier = None  # the session's name check (--asr-hints verify), else None
+        self._lat_verify: dict[tuple[int, int], dict] = {}  # name-check columns per segment (log)
         # Speaker indicator (health.py): the tracker lives on the monitor thread; the ASR
         # worker only stamps _asr_busy = (session, asr_start) and posts "unclear" notes.
         self._health = HealthTracker(s)
@@ -844,11 +846,14 @@ class Orchestrator:
         uses, also a cached one: the glossary's source terms, for an English source, when the user
         (``--asr-hints``) or the pair asks for it. ``--asr-prompt`` takes the same way. Set at every
         session start, so a model never keeps the hint of an earlier session (a vi→en session after an
-        en→vi one gets none). With a hint, every decoding attempt keeps 224 real tokens."""
-        from .asr import HINT_MAX_TOKENS, HINT_TOKEN_CAP, fit_hint
+        en→vi one gets none). With a hint, every decoding attempt keeps 224 real tokens. ``verify``: no
+        hint; a second pass with one only for a segment whose text is near a term (name_verify.py)."""
+        from .asr import HINT_MAX_TOKENS, HINT_TOKEN_CAP, VERIFY, fit_hint
         from .languages import HINT_SOURCES
+        from .name_verify import NameVerifier
 
         s = self.settings
+        self._verifier = None
         mode = s.asr_hints or prof.asr_hints
         user_prompt = s.asr_initial_prompt or None
         english = prof.source in HINT_SOURCES
@@ -863,15 +868,18 @@ class Orchestrator:
         if mode != "off" and not terms:
             self._emit(Event(INFO, "ASR hint: off (no glossary terms)", data={"asr_hint": "off"}))
             mode = "off"
-        if mode == "prompt" and user_prompt:
-            self._emit(Event(WARNING, "ASR hint 'prompt' not used: --asr-prompt gives Whisper its own prompt",
-                             data={"asr_hint": "off", "asr_hint_skipped": "prompt"}))
+        if mode in ("prompt", VERIFY) and user_prompt:
+            self._emit(Event(WARNING, f"ASR hint '{mode}' not used: --asr-prompt gives Whisper its own prompt",
+                             data={"asr_hint": "off", "asr_hint_skipped": mode}))
             mode = "off"
         set_hints = getattr(rec, "set_hints", None)
         if mode != "off" and set_hints is None:
             mode = "off"  # a recognizer that takes no hint (an injected one)
-        if mode != "off":
-            count = getattr(rec, "count_tokens", None) or (lambda text: -(-len(text or "") // 3))
+        count = getattr(rec, "count_tokens", None) or (lambda text: -(-len(text or "") // 3))
+        if mode == VERIFY:
+            self._verifier = NameVerifier(gl, scope=s.asr_verify_scope, count_tokens=count)
+            used = len(terms)
+        elif mode != "off":
             text, used = fit_hint(terms, mode, count)
             if used < len(terms):
                 self._emit(Event(INFO, f"ASR hint: first {used} of {len(terms)} terms (at most {HINT_MAX_TOKENS} "
@@ -884,8 +892,8 @@ class Orchestrator:
                 prompt = text
         if mode != "prompt":
             prompt = user_prompt
-        if set_hints is not None:
-            set_hints(hotwords, prompt, HINT_TOKEN_CAP if mode != "off" else None)
+        if set_hints is not None:  # verify: pass 1 has no hint (pass 2 brings its own, with the cap)
+            set_hints(hotwords, prompt, HINT_TOKEN_CAP if mode not in ("off", VERIFY) else None)
         self._asr_hint = mode
         if english:
             self._emit(Event(INFO, f"ASR hint: {mode}" + (f", {used} terms" if mode != "off" else ""),
@@ -1053,6 +1061,7 @@ class Orchestrator:
             self._lat_done.add((sid, seg_id))
             audio_s, forced = self._lat_seg.pop((sid, seg_id), (None, None))
             gloss = self._lat_gloss.pop((sid, seg_id), "")
+            verify = self._lat_verify.pop((sid, seg_id), None)
             detail = detail or self._lat_tts.pop((sid, seg_id), "")
         start = ts.get("speech_start", ts.get("segmented"))
         if start is None or sid != self._health_sid:
@@ -1065,7 +1074,7 @@ class Orchestrator:
             log.write(session_id=sid, segment_id=seg_id, status=status, timestamps=ts,
                       session=self._lat_session, reason=reason, detail=detail, text_vi=text_vi,
                       text_en=text_en, audio_s=audio_s, forced_cut=forced, health_max=hmax,
-                      health_reason=hwhy, health_reasons=hall, glossary=gloss)
+                      health_reason=hwhy, health_reasons=hall, glossary=gloss, verify=verify)
         except (OSError, ValueError) as exc:  # disk full, closed file: never stop the session
             self._latlog = None
             log.close()
@@ -1228,11 +1237,16 @@ class Orchestrator:
                 self._skip_report(seg, WARNING, f"Segment {seg.segment_id}: ASR failed: {exc}",
                                   reason="asr_error", detail=str(exc))
                 continue
+            pass1_s = self.clock() - ts["asr_start"]
+            verifier = self._verifier
+            if verifier is not None and text and self._is_current(seg):
+                text = self._verify(seg, asr, text, verifier, pass1_s).text.strip()
             ts["asr_end"] = self.clock()
             self._asr_busy = None
             # ASR filter reasons (one ASR worker: read right after transcribe), e.g. a ghost sentence.
+            # The "unclear" check times pass 1 only: the name check never makes the light yellow by itself.
             filtered = [d for d in getattr(asr, "dropped", None) or [] if d[0] not in ("repetition", "junk")]
-            why = unclear_reason(self.settings, filtered=bool(filtered), asr_s=ts["asr_end"] - ts["asr_start"],
+            why = unclear_reason(self.settings, filtered=bool(filtered), asr_s=pass1_s,
                                  audio_s=len(seg.audio) / seg.sample_rate if seg.sample_rate else 0.0,
                                  fallback=(getattr(asr, "last_temperature", 0.0) or 0.0) > 0)
             if why:
@@ -1246,6 +1260,50 @@ class Orchestrator:
             if not self._is_current(seg):
                 continue
             self._put(self._tr_q, Transcript(seg.session_id, seg.segment_id, text, ts))
+
+    def _verify(self, seg: Segment, asr, text1: str, verifier, pass1_s: float):
+        """ASR worker: the name check of one segment (``--asr-hints verify``, name_verify.py). Pass 2 is
+        skipped while the backlog light would be yellow or red (another segment waits, or pass 1 took
+        long); the recognizer keeps the filter notes and temperature of the pass that is used."""
+        from .name_verify import VerifyResult
+
+        s = self.settings
+        dropped, temperature = getattr(asr, "dropped", None), getattr(asr, "last_temperature", None)
+
+        def busy() -> str:
+            waiting = self._seg_q.qsize()
+            if backlog_level(waiting, pass1_s, s) == GREEN:
+                return ""
+            parts = [f"{waiting} queued"] if waiting else []
+            if pass1_s > s.indicator_asr_warn_s:
+                parts.append(f"pass 1 {pass1_s:.1f} s")
+            return ", ".join(parts) or "backlog"
+
+        def recognize(prompting) -> str:
+            return asr.transcribe(seg.audio, seg.sample_rate, prompting=prompting)
+
+        try:
+            res = verifier.run(text1, recognize, busy)
+        except Exception as exc:  # never lose a segment to the check: pass 1 stays
+            res = VerifyResult(text1, "rejected", f"error: {exc}")
+        if res.outcome != "accepted" and dropped is not None:
+            try:
+                asr.dropped, asr.last_temperature = dropped, temperature
+            except AttributeError:
+                pass
+        if not res.outcome:
+            return res
+        if self._latlog is not None:
+            self._lat_verify[(seg.session_id, seg.segment_id)] = {
+                "asr_verify": res.outcome, "asr_verify_reason": res.reason, "asr_verify_terms": res.terms,
+                "asr_verify_ms": f"{res.ms:.1f}" if res.outcome != "skipped" else "", "asr_verify_other": res.other}
+        if self._is_current(seg):
+            self._emit(Event(INFO, f"Segment {seg.segment_id}: name check {res.outcome}"
+                                   + (f" ({res.reason})" if res.reason else "") + f": {res.terms}",
+                             seg.session_id, seg.segment_id,
+                             data={"asr_verify": res.outcome, "asr_verify_reason": res.reason,
+                                   "asr_verify_terms": res.terms}))
+        return res
 
     def _mt_worker(self) -> None:
         while not self._shutdown.is_set():

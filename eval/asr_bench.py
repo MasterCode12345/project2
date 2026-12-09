@@ -55,6 +55,13 @@ hold them; ``hint_word_insertions`` = the same for the name words of the terms (
 writing the hint when nobody speaks; ``cap_same`` (``_nocap`` rows) = transcripts identical to the
 capped mode's, "k/n".
 
+The name check (``--hint-modes verify,verify_all``, plan §16): no hint, then the app's
+``NameVerifier`` (pass 2 hints the near terms, or every term). Meant with ``--filters on`` (the app's:
+the check reads the filtered pass-1 text). ``verify_triggered`` / ``verify_accepted`` = segments of the
+speech clips that ran pass 2 / kept it; ``verify_ms`` = pass 2's mean time; ``noise_verify_*`` = the
+same on the noise-only clips; the segments TSV says per segment (column ``verify``). The ASR times
+include pass 2.
+
     caffeinate -i uv run --group eval python eval/asr_bench.py --corpus fleurs --fleurs-dir ~/data/fleurs_en \\
         --language en --models small.en --vads silero --filters off,on --noise-dir ~/data/demand_ch01 \\
         --snrs clean,10,5 --hint-modes off,hotwords,hotwords_nocap,prompt,prompt_nocap \\
@@ -70,6 +77,7 @@ import hashlib
 import sys
 import time
 import wave
+from dataclasses import replace
 from pathlib import Path
 from typing import Callable
 
@@ -92,8 +100,12 @@ COLUMNS = ["corpus", "noise", "model", "prompt", "vad", "filter", "decode", "snr
            "asr_ms_p50", "noise_asr_ms_p50", "redecodes", "budget_skips", "noise_budget_skips",
            "t0_rejected", "noise_t0_rejected", "trunc_rejected", "all_truncated", "noise_all_truncated",
            "asr_threads", "language", "wer_wn", "cer_wn",
-           "hint", "hint_insertions", "hint_word_insertions", "hint_echoes", "cap_same"]
-HINT_BENCH_MODES = ("off", "hotwords", "prompt", "hotwords_nocap", "prompt_nocap")
+           "hint", "hint_insertions", "hint_word_insertions", "hint_echoes", "cap_same",
+           "verify_triggered", "verify_accepted", "verify_ms", "noise_verify_triggered", "noise_verify_accepted"]
+# verify / verify_all: no hint, then the app's name check (name_verify.NameVerifier) with pass 2 hinting
+# the near terms only (the app's scope) or every term (plan-en-asr-hotwords.md §16).
+VERIFY_BENCH_MODES = {"verify": "near", "verify_all": "all"}
+HINT_BENCH_MODES = ("off", "hotwords", "prompt", "hotwords_nocap", "prompt_nocap", *VERIFY_BENCH_MODES)
 # Words of the glossary terms too common to show an echo of the hint (FLEURS says "university").
 HINT_COMMON_WORDS = frozenset({"of", "and", "the", "for", "in", "university", "school", "science", "technology",
                                "information", "communication", "national", "institute", "college"})
@@ -186,10 +198,69 @@ def apply_hint(asr, mode: str, terms) -> str | None:
     base, nocap = mode.removesuffix("_nocap"), mode.endswith("_nocap")
     if mode not in HINT_BENCH_MODES:
         raise ValueError(f"unknown hint mode {mode!r}")
+    if mode in VERIFY_BENCH_MODES:  # pass 1 has no hint; pass 2 brings its own (VerifyASR)
+        base = "off"
     text = fit_hint(terms, base, asr.count_tokens)[0] if base != "off" else None
     asr.set_hints(text if base == "hotwords" else None, text if base == "prompt" else None,
                   HINT_TOKEN_CAP if text and not nocap else None)
     return text
+
+
+class VerifyASR:
+    """A recognizer running the app's name check (``--asr-hints verify``): pass 1 = ``asr.transcribe`` as
+    set up, then ``NameVerifier.run`` with pass 2 = ``asr.transcribe(…, prompting=…)``. For ``TimedASR``:
+    ``last_call_s`` = both passes, ``last_decode`` = both passes' attempts, the limiter stats of pass 1;
+    ``last_verify`` = the ``VerifyResult``, also appended to ``results``."""
+
+    def __init__(self, asr, verifier) -> None:
+        self.asr = asr
+        self.verifier = verifier
+        self.last_call_s = self.last_decode = self.last_limiter_stats = self.last_verify = None
+        self.dropped1: list = []
+        self.results: list = []
+
+    def _take(self, t0: float) -> tuple[float, list, object]:
+        secs = getattr(self.asr, "last_call_s", None)
+        return (time.perf_counter() - t0 if secs is None else secs, list(getattr(self.asr, "last_decode", None) or []),
+                getattr(self.asr, "last_limiter_stats", None))
+
+    def _reset(self) -> None:
+        for name in ("last_call_s", "last_decode", "last_limiter_stats"):
+            if hasattr(self.asr, name):
+                setattr(self.asr, name, None)
+
+    def transcribe(self, audio: np.ndarray, sample_rate: int) -> str:
+        self._reset()
+        t0 = time.perf_counter()
+        text1 = self.asr.transcribe(audio, sample_rate).strip()
+        secs, decode, stats = self._take(t0)
+        self.dropped1 = list(getattr(self.asr, "dropped", None) or [])  # the ASR filter's notes of pass 1
+        extra: list = []
+
+        def recognize(prompting) -> str:
+            self._reset()
+            t1 = time.perf_counter()
+            text = self.asr.transcribe(audio, sample_rate, prompting=prompting)
+            extra.append(self._take(t1))
+            return text
+
+        res = self.verifier.run(text1, recognize)
+        if extra:  # the bench's own time for pass 2 (a memoized replay keeps the real call's)
+            res = replace(res, ms=extra[0][0] * 1000.0)
+        self.last_call_s = secs + sum(e[0] for e in extra)
+        self.last_decode = decode + [a for e in extra for a in e[1]]
+        self.last_limiter_stats = stats
+        self.last_verify = res
+        self.results.append(res)
+        return res.text
+
+
+def make_verifier(asr, mode: str, language: str = "en"):
+    """The name check of a ``VERIFY_BENCH_MODES`` mode for ``asr``, on the pair's shipped glossary."""
+    from audio_translator.name_verify import NameVerifier
+
+    return NameVerifier(hint_glossary(language), scope=VERIFY_BENCH_MODES[mode],
+                        count_tokens=getattr(asr, "count_tokens", None))
 
 
 def hint_words(terms) -> frozenset[str]:
@@ -256,9 +327,9 @@ def install_decode_probe(asr) -> DecodeProbe | None:
         asr._model.model = probe
     real = asr.transcribe_segments
 
-    def probed(audio, sample_rate):
+    def probed(audio, sample_rate, prompting=None):
         probe.calls.clear()
-        segs = real(audio, sample_rate)
+        segs = real(audio, sample_rate) if prompting is None else real(audio, sample_rate, prompting=prompting)
         asr.last_decode = list(probe.calls)
         return segs
 
@@ -314,12 +385,13 @@ def memoize_segments(asr) -> dict | None:
         return None
     memo: dict = {}
 
-    def cached(audio: np.ndarray, sample_rate: int):
-        key = (hashlib.sha1(np.ascontiguousarray(audio).tobytes()).digest(), sample_rate, asr.initial_prompt,
-               getattr(asr, "prompting", None))  # the name hint and its cap too
+    def cached(audio: np.ndarray, sample_rate: int, prompting=None):
+        # the name hint and its cap too; a call's own prompting (the name check's pass 2) replaces both
+        context = (asr.initial_prompt, getattr(asr, "prompting", None)) if prompting is None else (None, prompting)
+        key = (hashlib.sha1(np.ascontiguousarray(audio).tobytes()).digest(), sample_rate, *context)
         if key not in memo:
             t0 = time.perf_counter()
-            segs = real(audio, sample_rate)
+            segs = real(audio, sample_rate) if prompting is None else real(audio, sample_rate, prompting=prompting)
             lim = getattr(asr, "limiter", None)
             memo[key] = (segs, time.perf_counter() - t0, getattr(asr, "last_decode", None),
                          (lim.budget_skips, lim.t0_rejected, lim.rejected,
@@ -355,7 +427,7 @@ def latency_stats(calls: list[tuple[float, float]]) -> tuple[float, float, float
 
 
 SEG_COLUMNS = ["decode", "snr_db", "clip", "kind", "audio_s", "asr_ms", "attempts", "text", "ref", "t0_rejected",
-               "all_truncated", "model", "filter", "hint"]
+               "all_truncated", "model", "filter", "hint", "verify"]
 
 
 def _seg_row(snr, k: int, kind: str, call: tuple, text: str, ref: str) -> dict:
@@ -411,39 +483,56 @@ def bench_model(utts, noises, asr, make_vad: Callable, *, corpus: str, noise_nam
     hint (``HINT_BENCH_MODES``) of ``hint_terms``; ``texts`` keeps every row's transcripts so a
     ``_nocap`` row is compared with its capped mode (``cap_same``)."""
     asr.initial_prompt = prompt
+    verifier = None
     if hint_terms is not None:
         apply_hint(asr, hint, hint_terms)
         gl, words = hint_glossary(language), hint_words(hint_terms)
+        if hint in VERIFY_BENCH_MODES:
+            verifier = make_verifier(asr, hint, language)
     asr.segment_filter = segment_filter
     filter_name = filter_name or ("on" if segment_filter is not None else "off")
+
+    def recognizer():  # the name check wraps the recognizer for verify rows (one per pipeline run)
+        return VerifyASR(asr, verifier) if verifier is not None else asr
+
+    def verify_cell(rec, j: int) -> str:
+        res = rec.results[j] if verifier is not None and j < len(rec.results) else None
+        return "" if res is None or not res.outcome else f"{res.outcome}: {res.reason or res.terms}"
+
     for snr in snrs:
         rng = np.random.default_rng(seed)  # identical clips for every model and prompt
         refs, hyps, raw_hyps, scored, noise_calls = [], [], [], [], []
         extra = false_triggers = ghosts = ins_terms = ins_words = echoes = 0
+        v_speech, v_noise = [], []  # VerifyResults of the speech clips' and noise-only clips' segments
         for k, (speech, ref) in enumerate(utts):
             clip = db.build_clip(speech, noises[k % len(noises)], snr, rng)
-            timed = TimedASR(asr)
+            rec = recognizer()
+            timed = TimedASR(rec)
             seed_decoder(seed + k)  # per clip, so a row does not depend on the rows before it
             r = db.run_pipeline(clip.noisy, None, make_vad(), timed)
             refs.append(normalize(ref))
             raw_hyps.append(r.text_in(clip.speech_s))
             hyps.append(normalize(raw_hyps[-1]))
-            for (a, b, text), call in zip(r.segments, timed.calls):
+            v_speech += getattr(rec, "results", [])
+            for j, ((a, b, text), call) in enumerate(zip(r.segments, timed.calls)):
                 if db.overlaps((a, b), clip.speech_s):
                     scored.append(call)
                 else:
                     extra += 1
                 if seg_log is not None:
                     seg_log({**_seg_row(snr, k, "speech" if db.overlaps((a, b), clip.speech_s) else "extra",
-                                        call, text, ref), "model": model, "filter": filter_name, "hint": hint})
+                                        call, text, ref), "model": model, "filter": filter_name, "hint": hint,
+                             "verify": verify_cell(rec, j)})
             seed_decoder(seed + k)
-            timed_noise = TimedASR(asr)
+            rec_noise = recognizer()
+            timed_noise = TimedASR(rec_noise)
             noise_run = db.run_pipeline(clip.noise_only, None, make_vad(), timed_noise)
             noise_calls += timed_noise.calls
+            v_noise += getattr(rec_noise, "results", [])
             if seg_log is not None:
-                for (_a, _b, text), call in zip(noise_run.segments, timed_noise.calls):
+                for j, ((_a, _b, text), call) in enumerate(zip(noise_run.segments, timed_noise.calls)):
                     seg_log({**_seg_row(snr, k, "noise", call, text, ""), "model": model, "filter": filter_name,
-                             "hint": hint})
+                             "hint": hint, "verify": verify_cell(rec_noise, j)})
             for a, b, text in noise_run.segments:
                 if db.overlaps((a, b), clip.noise_window_s):
                     false_triggers += 1
@@ -468,8 +557,16 @@ def bench_model(utts, noises, asr, make_vad: Callable, *, corpus: str, noise_nam
                 capped = texts.get((hint.removesuffix("_nocap"), *cell)) if hint.endswith("_nocap") else None
                 if capped is not None:
                     cap_same = f"{sum(x == y for x, y in zip(capped, raw_hyps))}/{len(raw_hyps)}"
+            ran = [v for v in v_speech if v.outcome in ("accepted", "rejected")]
             hint_cols = {"hint": hint, "hint_insertions": ins_terms, "hint_word_insertions": ins_words,
                          "hint_echoes": echoes, "cap_same": cap_same}
+            if verifier is not None:
+                hint_cols.update({
+                    "verify_triggered": sum(bool(v.outcome) for v in v_speech),
+                    "verify_accepted": sum(v.outcome == "accepted" for v in v_speech),
+                    "verify_ms": f"{np.mean([v.ms for v in ran]):.0f}" if ran else "",
+                    "noise_verify_triggered": sum(bool(v.outcome) for v in v_noise),
+                    "noise_verify_accepted": sum(v.outcome == "accepted" for v in v_noise)})
         emit({"corpus": corpus, "noise": noise_name if snr is not None else "-", "model": model,
               "prompt": "on" if prompt else "off", "vad": vad_name,
               "filter": filter_name, "decode": decode, "snr_db": "clean" if snr is None else f"{snr:g}",

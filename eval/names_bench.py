@@ -26,12 +26,24 @@ and once per hint mode (``asr_bench.HINT_BENCH_MODES``; ``_nocap`` = the same hi
 * ``wer_wn``: WER after Whisper's English normaliser; ``asr_ms_p50`` / ``asr_ms_max``: ASR time per
   clip; ``cap_hits``: clips with an attempt that reached its token limit; ``cap_same`` (``_nocap``
   rows): transcripts identical to the capped mode's.
+* The name check (``verify`` = pass 2 hints the near terms, the app's; ``verify_all`` = every term;
+  plan §16): ``verify_triggered`` / ``verify_accepted`` = segments that ran pass 2 / kept it
+  (``verify_traps_*``: in the trap clips); ``verify_ms`` = pass 2's mean ASR time (inside
+  ``asr_ms_*``).
+* ``filter_clips``: clips where the ASR filter dropped a segment of the pass used (no_speech,
+  avg_logprob, …; plan §16.1 item 6); ``filter_empty``: of those, clips left with no text at all.
 
-The transcripts of every clip go to ``<clips dir>/results_<hint>.tsv`` (outside the repo).
+The transcripts of every clip go to ``<clips dir>/results_<hint>.tsv`` (outside the repo), with the
+name check's decisions and the filter's drops. ``--clips-dir`` reads either set of
+``record_names.py`` (``--set design``: ``~/gr2_manual/names_en``; ``--set verify``:
+``~/gr2_manual/names_en_verify``); trap clips are the sentences whose id starts with "t".
 
     caffeinate -i uv run --group eval python eval/names_bench.py --noise-dir ~/data/demand_ch01 \\
         --snrs clean,10 --hint-modes off,hotwords,hotwords_nocap,prompt,prompt_nocap \\
         --out results/asr_names_en.csv
+    caffeinate -i uv run --group eval python eval/names_bench.py --noise-dir ~/data/demand_ch01 \\
+        --clips-dir ~/gr2_manual/names_en_verify --hint-modes off,verify,verify_all \\
+        --out results/asr_names_en_verify_set.csv
 """
 
 from __future__ import annotations
@@ -54,9 +66,12 @@ import record_names as rn  # noqa: E402
 
 COLUMNS = ["condition", "hint", "model", "n_clips", "names_expected", "names_found", "found_rate", "false_names",
            "false_names_traps", "hint_words_traps", "vi_right", "vi_rate", "hanoi_vi", "ha_noi_split", "wer_wn", "asr_ms_p50",
-           "asr_ms_max", "cap_hits", "cap_same"]
+           "asr_ms_max", "cap_hits", "cap_same", "verify_triggered", "verify_accepted", "verify_traps_triggered",
+           "verify_traps_accepted", "verify_ms", "filter_clips", "filter_empty"]
 CLIP_COLUMNS = ["condition", "hint", "clip", "names", "text", "found", "missed", "false", "translation",
-                "vi_missed", "asr_ms", "segments", "cap_hit", "hint_words"]
+                "vi_missed", "asr_ms", "segments", "cap_hit", "hint_words", "verify", "dropped"]
+# ASR filter reasons that drop a whole segment (repetition / junk only clean a text)
+FILTER_DROPS = ("repetition", "junk")
 _HA_NOI = re.compile(r"\bha\s+noi\b", re.IGNORECASE)
 HANOI_VI = "Hà Nội"
 
@@ -131,20 +146,38 @@ def vi_missed(translation: str, names: list[str], glossary) -> list[str]:
 
 
 # ------------------------------------------------------------------ bench
-def transcribe_clip(asr, audio: np.ndarray, make_vad, seed: int, segment) -> tuple[str, float, int, bool]:
-    """(text, ASR seconds, segments, a capped attempt) of one clip through the app's front end."""
-    texts, secs, capped = [], 0.0, False
+def transcribe_clip(asr, audio: np.ndarray, make_vad, seed: int, segment, verifier=None) -> dict:
+    """One clip through the app's front end: ``text``, ASR ``secs`` (both passes of the name check),
+    kept ``segments``, ``capped`` (an attempt reached its token limit), ``verify`` (the name check's
+    ``VerifyResult`` of each segment that triggered it), ``dropped`` ((reason, text) the ASR filter
+    removed from the pass used; pass 1 when the check kept it)."""
+    rec = ab.VerifyASR(asr, verifier) if verifier is not None else asr
+    texts, secs, capped, verified, dropped = [], 0.0, False, [], []
     ab.seed_decoder(seed)
     for _a, _b, utt in segment(audio, make_vad()):
-        if hasattr(asr, "last_decode"):
-            asr.last_decode = None
+        for who in {id(rec): rec, id(asr): asr}.values():
+            if hasattr(who, "last_decode"):
+                who.last_decode = None
         t0 = time.perf_counter()
-        text = asr.transcribe(utt, db.RATE)
+        text = rec.transcribe(utt, db.RATE)
         secs += time.perf_counter() - t0
-        capped |= any(n >= lim for _s, _t, n, lim in (getattr(asr, "last_decode", None) or []))
+        capped |= any(n >= lim for _s, _t, n, lim in (getattr(rec, "last_decode", None) or []))
+        res = getattr(rec, "last_verify", None)
+        if res is not None and res.outcome:
+            verified.append(res)
+        if rec is asr or (res is not None and res.outcome == "accepted"):
+            drops = getattr(asr, "dropped", None)  # the last pass is the one used
+        else:
+            drops = rec.dropped1  # pass 1 (pass 2, if it ran, was not kept)
+        dropped += [(why, t) for why, t in drops or [] if why not in FILTER_DROPS]
         if text.strip():
             texts.append(text.strip())
-    return " ".join(texts), secs, len(texts), capped
+    return {"text": " ".join(texts), "secs": secs, "segments": len(texts), "capped": capped, "verify": verified,
+            "dropped": dropped}
+
+
+def _is_trap(clip: dict) -> bool:
+    return clip["sentence"].startswith("t")
 
 
 def run(clips, asr, make_vad, segment, noises, snrs, hints, glossary, translate, *, model: str, seed: int,
@@ -155,24 +188,30 @@ def run(clips, asr, make_vad, segment, noises, snrs, hints, glossary, translate,
     rows = []
     for hint in hints:
         ab.apply_hint(asr, hint, terms)
+        verifier = ab.make_verifier(asr, hint) if hint in ab.VERIFY_BENCH_MODES else None
         for snr in snrs:
             cond = "clean" if snr is None else f"{snr:g}"
             rng = np.random.default_rng(seed)
             per = []
             for k, c in enumerate(clips):
                 audio = condition_audio(c["audio"], snr, noises[k % len(noises)] if noises else np.zeros(1), rng)
-                text, secs, nseg, capped = transcribe_clip(asr, audio, make_vad, seed + k, segment)
+                got = transcribe_clip(asr, audio, make_vad, seed + k, segment, verifier)
+                text, secs = got["text"], got["secs"]
                 found, missed, false = score(text, c["names"], glossary)
                 tr = translate(text) if translate is not None and text else ""
                 vmiss = vi_missed(tr, c["names"], glossary) if translate is not None else []
                 extra_words = sorted((ab._words(text) & words) - ab._words(c["text"]))
                 per.append({"clip": c, "text": text, "secs": secs, "found": found, "missed": missed, "false": false,
-                            "translation": tr, "vi_missed": vmiss, "capped": capped, "hint_words": extra_words})
+                            "translation": tr, "vi_missed": vmiss, "capped": got["capped"], "hint_words": extra_words,
+                            "verify": got["verify"], "dropped": got["dropped"], "segments": got["segments"]})
                 emit_clip(hint, {"condition": cond, "hint": hint, "clip": c["clip"], "names": ";".join(c["names"]),
                                  "text": text, "found": ";".join(found), "missed": ";".join(missed),
                                  "false": ";".join(false), "translation": tr, "vi_missed": ";".join(vmiss),
-                                 "asr_ms": f"{secs * 1000:.0f}", "segments": nseg, "cap_hit": int(capped),
-                                 "hint_words": ";".join(extra_words)})
+                                 "asr_ms": f"{secs * 1000:.0f}", "segments": got["segments"],
+                                 "cap_hit": int(got["capped"]), "hint_words": ";".join(extra_words),
+                                 "verify": " | ".join(f"{v.outcome}: {v.reason or '-'}; {v.terms}; other: {v.other}"
+                                                      for v in got["verify"]),
+                                 "dropped": " | ".join(f"{why}: {t}" for why, t in got["dropped"])})
             texts[(hint, cond)] = [p["text"] for p in per]
             capped_texts = texts.get((hint.removesuffix("_nocap"), cond)) if hint.endswith("_nocap") else None
             n_exp = sum(len(p["found"]) + len(p["missed"]) for p in per)
@@ -184,8 +223,8 @@ def run(clips, asr, make_vad, segment, noises, snrs, hints, glossary, translate,
             row = {"condition": cond, "hint": hint, "model": model, "n_clips": len(per), "names_expected": n_exp,
                    "names_found": n_found, "found_rate": f"{n_found / n_exp:.3f}" if n_exp else "",
                    "false_names": sum(len(p["false"]) for p in per),
-                   "false_names_traps": sum(len(p["false"]) for p in per if p["clip"]["sentence"].startswith("t")),
-                   "hint_words_traps": sum(bool(p["hint_words"]) for p in per if p["clip"]["sentence"].startswith("t")),
+                   "false_names_traps": sum(len(p["false"]) for p in per if _is_trap(p["clip"])),
+                   "hint_words_traps": sum(bool(p["hint_words"]) for p in per if _is_trap(p["clip"])),
                    "vi_right": vi_right,
                    "vi_rate": f"{vi_right / n_exp:.3f}" if translate is not None and n_exp else "",
                    "hanoi_vi": (f"{sum(HANOI_VI.casefold() in p['translation'].casefold() for p in hanoi)}/{len(hanoi)}"
@@ -194,13 +233,30 @@ def run(clips, asr, make_vad, segment, noises, snrs, hints, glossary, translate,
                    "wer_wn": f"{wer:.4f}", "asr_ms_p50": f"{np.percentile(ms, 50):.0f}",
                    "asr_ms_max": f"{max(ms):.0f}", "cap_hits": sum(p["capped"] for p in per),
                    "cap_same": (f"{sum(x == y for x, y in zip(capped_texts, texts[(hint, cond)]))}/{len(per)}"
-                                if capped_texts is not None else "")}
+                                if capped_texts is not None else ""),
+                   "filter_clips": sum(bool(p["dropped"]) for p in per),
+                   "filter_empty": sum(bool(p["dropped"]) and not p["text"] for p in per)}
+            if verifier is not None:
+                ran = [v for p in per for v in p["verify"] if v.outcome in ("accepted", "rejected")]
+                row.update({
+                    "verify_triggered": sum(len(p["verify"]) for p in per),
+                    "verify_accepted": sum(v.outcome == "accepted" for p in per for v in p["verify"]),
+                    "verify_traps_triggered": sum(len(p["verify"]) for p in per if _is_trap(p["clip"])),
+                    "verify_traps_accepted": sum(v.outcome == "accepted" for p in per if _is_trap(p["clip"])
+                                                 for v in p["verify"]),
+                    "verify_ms": f"{np.mean([v.ms for v in ran]):.0f}" if ran else ""})
             emit(row)
             rows.append(row)
     return rows
 
 
 # ------------------------------------------------------------------ main
+def format_row(row: dict) -> str:
+    """One row of totals for the console; a column the row does not have (the name check's columns
+    of a row without it) is shown empty."""
+    return "  ".join(f"{c}={row.get(c, '')}" for c in COLUMNS)
+
+
 def make_translator(glossary, form: str):
     """Argos en->vi from the app's cache wrapped with the glossary (None when it is not installed)."""
     from mt_bench import default_argos_package
@@ -282,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
             def emit(row):
                 w.writerow(row)
                 f.flush()
-                print("  ".join(f"{c}={row[c]}" for c in COLUMNS), flush=True)
+                print(format_row(row), flush=True)
 
             def emit_clip(hint, row):
                 if hint not in clip_files:

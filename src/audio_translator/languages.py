@@ -145,8 +145,8 @@ class Pair:
     tts_policy: str = "off"
     tts_call_timeout_s: float | None = None
     tts_fallback: str = "off"
-    # Proper-name hint for Whisper from the glossary's source terms (asr.HINT_MODES: off, hotwords,
-    # prompt; plan-en-asr-hotwords.md). English sources only; Settings.asr_hints overrides it.
+    # Proper-name hint for Whisper from the glossary's source terms (asr.ASR_HINT_CHOICES: off, hotwords,
+    # prompt, verify; plan-en-asr-hotwords.md). English sources only; Settings.asr_hints overrides it.
     asr_hints: str = "off"
 
 
@@ -303,9 +303,9 @@ def check_tables(languages: Mapping[str, Language] | None = None, pairs: Mapping
                              f"{pair.tts_call_timeout_s}, {pair.tts_fallback})")
         if "macos" in (pair.tts_engine, pair.tts_fallback) and languages[t].macos_voice is None:
             raise ValueError(f"PAIRS: {s}→{t}: speech uses the macOS voice but '{t}' has none")
-        from .asr import HINT_MODES
+        from .asr import ASR_HINT_CHOICES
 
-        if pair.asr_hints not in HINT_MODES:
+        if pair.asr_hints not in ASR_HINT_CHOICES:
             raise ValueError(f"PAIRS: {s}→{t}: unknown ASR hint mode '{pair.asr_hints}'")
         if pair.asr_hints != "off" and s not in HINT_SOURCES:
             raise ValueError(f"PAIRS: {s}→{t}: ASR name hints are for {', '.join(sorted(HINT_SOURCES))} sources only")

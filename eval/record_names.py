@@ -1,18 +1,25 @@
-"""Record your own voice reading English sentences with proper names (plan-en-asr-hotwords.md §3).
+"""Record your own voice reading English sentences with proper names (plan-en-asr-hotwords.md §3, §16).
 
-17 sentences with names (n01-n17) and 5 trap sentences without names (t01-t05), two takes each
-(take 1 in list order, take 2 shuffled with a fixed seed): 44 clips. The microphone is opened the
-way the app opens it (``sounddevice.InputStream``, 16 kHz, mono, 16-bit), so the clips sound like
-what the app hears in a call.
+Two sets, two takes each (take 1 in list order, take 2 shuffled with a fixed seed):
 
-Files go to ``~/gr2_manual/names_en/`` (``n07-1.wav`` …) with ``manifest.tsv``; an output folder
-inside the repo is refused (your voice never goes into git). A run records only the clips still
-missing, so Ctrl+C at any time and run again to go on.
+* ``--set design`` (default; §3): 17 sentences with names (n01-n17) and 5 traps without names
+  (t01-t05), 44 clips in ``~/gr2_manual/names_en/``. The name check (``--asr-hints verify``) was
+  designed on these.
+* ``--set verify`` (§16): fresh sentences to check it, written before any run on them: 8 with names in
+  other contexts (v01-v08) and 4 traps (t06-t09) with words a check could take for a name ("heist",
+  "train in", "a national university", "University of Science and Technology"), 24 clips in
+  ``~/gr2_manual/names_en_verify/``.
+
+The microphone is opened the way the app opens it (``sounddevice.InputStream``, 16 kHz, mono,
+16-bit), so the clips sound like what the app hears in a call. Each folder gets ``manifest.tsv``; an
+output folder inside the repo is refused (your voice never goes into git). A run records only the
+clips still missing, so Ctrl+C at any time and run again to go on.
 
     uv run python eval/record_names.py --list-devices
     uv run python eval/record_names.py --input "MacBook Pro Microphone"
+    uv run python eval/record_names.py --set verify --input "MacBook Pro Microphone"
     uv run python eval/record_names.py --input "..." --redo n07-2     # record one clip again
-    uv run python eval/record_names.py --check                       # what is recorded / missing
+    uv run python eval/record_names.py --set verify --check          # what is recorded / missing
 
 For each clip: Enter starts, say the sentence (wait about half a second first), Enter stops; then
 Enter keeps it, p plays it back, r records it again.
@@ -33,6 +40,7 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = Path("~/gr2_manual/names_en")
+VERIFY_OUT = Path("~/gr2_manual/names_en_verify")
 RATE = 16000
 TAKES = 2
 SEED = 0
@@ -68,16 +76,36 @@ SENTENCES: list[tuple[str, str, tuple[str, ...]]] = [
     ("t04", "The science and technology museum opens at nine.", ()),
     ("t05", "Can you check the train schedule for me?", ()),
 ]
+# The fresh set of §16, written before any run on it: names in other contexts, and traps whose words
+# the name check finds near a term when Whisper writes them right (so they test pass 2 itself).
+VERIFY_SENTENCES: list[tuple[str, str, tuple[str, ...]]] = [
+    ("v01", "Tran Trung Nghia will present the demo on Monday.", ("Tran Trung Nghia",)),
+    ("v02", "Could you forward this email to Tran Trung Nghia?", ("Tran Trung Nghia",)),
+    ("v03", "Professor Tran Hai Anh approved our proposal yesterday.", ("Tran Hai Anh",)),
+    ("v04", "I asked Tran Hai Anh about the deadline.", ("Tran Hai Anh",)),
+    ("v05", "Our team from HUST won the robotics contest.", ("HUST",)),
+    ("v06", "Tran Hai Anh teaches several courses at SoICT.", ("Tran Hai Anh", "SoICT")),
+    ("v07", "Hanoi University of Science and Technology was founded in 1956.",
+     ("Hanoi University of Science and Technology",)),
+    ("v08", "Her brother works at Vietnam National University.", ("Vietnam National University",)),
+    # traps: no name
+    ("t06", "They watched a film about a bank heist.", ()),  # heist ~ HUST (sound key)
+    ("t07", "I fell asleep on the train in the morning.", ()),  # train in ~ Tran Hai Anh
+    ("t08", "She studies at a national university in Japan.", ()),  # ~ Vietnam National University
+    ("t09", "I visited the University of Science and Technology in Hong Kong.", ()),  # ~ Hanoi University of …
+]
+SETS = {"design": (SENTENCES, DEFAULT_OUT), "verify": (VERIFY_SENTENCES, VERIFY_OUT)}
 NOT_GLOSSARY = {"Hanoi"}  # names said that are not glossary terms
 MANIFEST_COLUMNS = ["clip", "sentence", "take", "text", "names", "device", "recorded_at", "seconds",
                     "peak_dbfs", "rms_dbfs"]
 
 
-def clip_plan(takes: int = TAKES, seed: int = SEED) -> list[dict]:
-    """The clips in recording order: take 1 in list order, later takes shuffled (fixed seed)."""
+def clip_plan(takes: int = TAKES, seed: int = SEED, sentences=None) -> list[dict]:
+    """The clips in recording order: take 1 in list order, later takes shuffled (fixed seed).
+    ``sentences``: a set's list (default: the design set)."""
     out = []
     for take in range(1, takes + 1):
-        order = list(SENTENCES)
+        order = list(SENTENCES if sentences is None else sentences)
         if take > 1:
             random.Random(seed + take).shuffle(order)
         for sid, text, names in order:
@@ -229,10 +257,11 @@ def record_one(item: dict, rec: Recorder, ask, show, player) -> np.ndarray | Non
 
 
 def run(out: Path, rec: Recorder, device_name: str, *, redo: set[str] = frozenset(), takes: int = TAKES,
-        ask=input, show=print, player=play, now=lambda: datetime.now().isoformat(timespec="seconds")) -> int:
+        ask=input, show=print, player=play, now=lambda: datetime.now().isoformat(timespec="seconds"),
+        sentences=None) -> int:
     """Record every missing clip (and the ``redo`` ones). Returns the number of clips saved."""
     out.mkdir(parents=True, exist_ok=True)
-    plan = clip_plan(takes)
+    plan = clip_plan(takes, sentences=sentences)
     known = {p["clip"] for p in plan}
     unknown = set(redo) - known
     if unknown:
@@ -266,11 +295,12 @@ def run(out: Path, rec: Recorder, device_name: str, *, redo: set[str] = frozense
     return saved
 
 
-def check(out: Path, takes: int = TAKES, show=print) -> int:
+def check(out: Path, takes: int = TAKES, show=print, sentences=None) -> int:
     """List what is recorded and what is missing; returns the number missing."""
     manifest = read_manifest(out)
     missing = 0
-    for p in clip_plan(takes):
+    plan = clip_plan(takes, sentences=sentences)
+    for p in plan:
         row = manifest.get(p["clip"])
         if recorded(out, p["clip"], manifest):
             warn = levels(read_wav(out / f"{p['clip']}.wav"))["warnings"]
@@ -279,7 +309,7 @@ def check(out: Path, takes: int = TAKES, show=print) -> int:
         else:
             missing += 1
             show(f"  THIẾU   {p['clip']:6s} {p['text']}")
-    show(f"{len(clip_plan(takes)) - missing}/{len(clip_plan(takes))} file đã ghi trong {out}")
+    show(f"{len(plan) - missing}/{len(plan)} file đã ghi trong {out}")
     return missing
 
 
@@ -287,7 +317,10 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--list-devices", action="store_true", help="list the input devices and exit")
     p.add_argument("--input", default=None, help="input device (name or part of it; default: the system's)")
-    p.add_argument("--out", type=Path, default=DEFAULT_OUT, help=f"output folder (default {DEFAULT_OUT})")
+    p.add_argument("--set", dest="set_name", choices=list(SETS), default="design",
+                   help="design = the 44 clips of §3 (default); verify = the 24 fresh clips of §16")
+    p.add_argument("--out", type=Path, default=None,
+                   help=f"output folder (default {DEFAULT_OUT}, or {VERIFY_OUT} with --set verify)")
     p.add_argument("--redo", action="append", default=[], metavar="CLIP", help="record a clip again, e.g. n07-2")
     p.add_argument("--check", action="store_true", help="list recorded and missing clips")
     args = p.parse_args(argv)
@@ -299,16 +332,17 @@ def main(argv: list[str] | None = None) -> int:
         for d in list_devices("input"):
             print(f"  {d.name}  ({d.max_channels} kênh, {d.samplerate:.0f} Hz)")
         return 0
-    out = check_out_dir(args.out)
+    sentences, default_out = SETS[args.set_name]
+    out = check_out_dir(args.out or default_out)
     if args.check:
-        return 1 if check(out) else 0
+        return 1 if check(out, sentences=sentences) else 0
     from audio_translator.devices import resolve_device
 
     dev = resolve_device(args.input, "input")
     if "blackhole" in dev.name.lower():
         raise SystemExit(f"'{dev.name}' is the app's virtual microphone, not yours: choose your real "
                          "microphone with --input (see --list-devices)")
-    run(out, Recorder(dev.index), dev.name, redo=set(args.redo))
+    run(out, Recorder(dev.index), dev.name, redo=set(args.redo), sentences=sentences)
     return 0
 
 

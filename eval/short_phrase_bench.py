@@ -123,7 +123,10 @@ def judge(raw_calls: list[list], filt, phrase: str) -> tuple[bool, str]:
 
 def run(asr, make_vad, noises, phrases, voices, snrs, cache: Path, filters: dict, seed: int, emit,
         hints: tuple[str, ...] = (), language: str = "en") -> list[dict]:
-    """Every clip once per hint mode of ``hints`` (none: no hint set, as before)."""
+    """Every clip once per hint mode of ``hints`` (none: no hint set, as before). The name check
+    (``verify``) is not measured here: a short phrase holds no name (names_bench / asr_bench do)."""
+    if any(h in ab.VERIFY_BENCH_MODES for h in hints):
+        raise ValueError("the name check (verify) is measured by names_bench.py and asr_bench.py")
     rows = []
     terms = ab.hint_glossary(language).terms() if hints else None
     words = ab.hint_words(terms) if terms else frozenset()

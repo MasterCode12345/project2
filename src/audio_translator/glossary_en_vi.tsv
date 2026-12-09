@@ -9,5 +9,8 @@ School of Information and Communication Technology	Trường Công nghệ Thông
 Vietnam National University	Đại học Quốc gia
 Tran Hai Anh	Trần Hải Anh
 Tran Trung Nghia	Trần Trung Nghĩa
+# alias = another spelling of the term above, matched and translated like it but never given to Whisper
+# as a name hint: Whisper writes "Trung" as "Chung" in every recording (plan-en-asr-hotwords.md §16).
+Tran Chung Nghia	Trần Trung Nghĩa	alias
 HUST	Đại học Bách khoa Hà Nội	short_ok
 SoICT	Trường Công nghệ Thông tin và Truyền thông	short_ok
