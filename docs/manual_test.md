@@ -325,7 +325,8 @@ uv run audio-translator --latency-log "$LOG"
       Kỳ vọng:
       - Bản dịch có tên tiếng Việt: "Trần Trung Nghĩa", "Trần Hải Anh", "Đại học Bách khoa Hà Nội", "Trường Công nghệ Thông tin và Truyền thông", "Đại học Quốc gia".
       - Câu nào lượt 1 nghe sai tên thì có thêm một dòng `Segment N: name check accepted: Tran Hai Anh<-Chen Hayang` (hoặc `rejected (lý do): …`). Câu nghe đúng ngay từ lượt 1 thì không có dòng này.
-      - Ghi lại tên nào vẫn sai. Bench cho thấy "Chen Chung here" hay "Christian Hang" không đủ gần để kích hoạt.
+      - Ghi lại tên nào vẫn sai. Bench và lượt thử 09/12 cho thấy "Chen Chung here", "Christian Hang", "Janshun Gia", "Shanghai Ain" không đủ gần để kích hoạt.
+      - Whisper có thể viết "S.O.I.C.T." hay "H.U.S.T.": bảng vẫn khớp (cột `glossary` của log có `SoICT` / `HUST`), và dấu chấm cuối câu còn nguyên.
 
    c. **Câu bẫy** (không có tên riêng nào). Bản dịch **không** được có tên trường hay tên người:
       - "Who will host the meeting tomorrow?" ("host" không được thành HUST)

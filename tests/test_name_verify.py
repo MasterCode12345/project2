@@ -108,6 +108,15 @@ def test_judge_counts_an_alias_as_the_term():
     assert judge(p1, "My name is Tran Chung Nghia.", _t(p1), _gl()).accepted
 
 
+def test_a_dotted_abbreviation_counts_as_the_term():
+    g = _gl()
+    assert near_terms("Tran Hai Anh teaches us S.O.I.C.T.", g) == []  # found: nothing to check
+    p1 = "SOICD is part of the lab."
+    assert [t.label for t in _t(p1)] == ["SoICT<-SOICD"]
+    v = judge(p1, "S.O.I.C.T. is part of the lab.", _t(p1), g)
+    assert (v.accepted, v.reason) == (True, "")
+
+
 # ------------------------------------------------------------------ NameVerifier
 class Recog:
     def __init__(self, text):

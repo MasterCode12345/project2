@@ -457,6 +457,72 @@ def test_a_term_with_its_own_apostrophe_still_matches():
     assert [e.target for _, _, e in g.find("at Saint's John's College today")] == ["Trường Thánh Gioan"]
 
 
+# ------------------------------------------------------------------ dotted abbreviations (plan §17)
+def test_a_dotted_abbreviation_matches_like_the_plain_one():
+    g = _en()
+    soict, hust = "Trường Công nghệ Thông tin và Truyền thông", "Đại học Bách khoa Hà Nội"
+    assert _found(g, "Tran Hai Anh teaches us S.O.I.C.T.") == [("Tran Hai Anh", "Trần Hải Anh"), ("S.O.I.C.T", soict)]
+    assert _found(g, "S.O.I.C.T is part of H.U.S.T.") == [("S.O.I.C.T", soict), ("H.U.S.T", hust)]
+    assert _found(g, "I study at H.U.S.T, in s.o.i.c.t!") == [("H.U.S.T", hust), ("s.o.i.c.t", soict)]
+    assert _found(g, "(H.U.S.T.)") == [("H.U.S.T", hust)]
+    assert _found(g, "H.U.S.T.'s lab") == [("H.U.S.T", hust)]
+    # the span ends at the last letter: the final dot stays in the sentence
+    assert _found(g, "I study at H.U.S.T.")[0][0] == "H.U.S.T"
+
+
+@pytest.mark.parametrize("text", [
+    "She moved to the U.S. last year.",  # two letters: never read as a term
+    "The meeting starts at 9 a.m. and ends at 5 p.m.",
+    "Bring a pen, e.g. a blue one, i.e. not red.",
+    "He lives in Washington, D.C. now.",
+    "The U.S.A. team won.",
+    "S.O.I.C is not finished.",  # a part of the letters
+    "H.U.S.T.S",  # a longer dotted run
+    "X.H.U.S.T",
+    "A.H.U.S.T.B",
+    "H.U.S.Tx",
+    "H. U. S. T.",  # spaces: not read as the abbreviation
+    "H..U.S.T",
+    "HU.ST",
+    "I love the hustle and bustle of the city.",
+    "Who will host the meeting tomorrow?",
+    "S.O.I.C.T.S.",
+])
+def test_dotted_forms_never_make_a_false_match(text):
+    assert _found(_en(), text) == []
+
+
+def test_dotted_matching_takes_only_abbreviations_of_three_letters_or_more():
+    from audio_translator.glossary import dotted
+
+    assert dotted("HUST") and dotted("SoICT") and dotted("VNU")
+    assert dotted("US") is None and dotted("AM") is None  # two letters
+    assert dotted("Hanoi") is None and dotted("Minh") is None  # one capital: a name, not an abbreviation
+    assert dotted("Tran Hai Anh") is None and dotted("H2O") is None and dotted("CO-OP") is None
+    g = Glossary([Entry("US", "Mỹ", "t:1"), Entry("AM", "AM", "t:2"), Entry("Minh", "Minh", "t:3")], possessive=True)
+    assert g.find("the U.S. at 9 a.m., M.I.N.H") == []
+    assert [e.target for _a, _b, e in g.find("the US and Minh")] == ["Mỹ", "Minh"]  # plain forms unchanged
+
+
+def test_a_vietnamese_glossary_takes_no_dotted_form():
+    vi, _ = Glossary.load("vi", "en")
+    assert not vi.possessive and _found(vi, "Tôi học ở H.U.S.T.") == []
+    plain = Glossary([Entry("HUST", "Bách khoa", "t:1")])  # built directly: off
+    assert plain.find("H.U.S.T") == [] and plain.find("HUST")
+
+
+def test_the_glossary_translator_replaces_a_dotted_abbreviation():
+    from audio_translator.glossary import GlossaryTranslator
+
+    class Echo:
+        def translate(self, text):
+            return f"<{text}>"
+
+    tr = GlossaryTranslator(Echo(), _en(), "zqx")
+    assert tr.translate("I study at H.U.S.T.") == "<I study at Đại học Bách khoa Hà Nội.>"
+    assert tr.last == "HUST"
+
+
 def test_the_glossary_translator_replaces_the_possessive_span():
     from audio_translator.glossary import GlossaryTranslator
 

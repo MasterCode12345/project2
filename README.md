@@ -432,6 +432,7 @@ Kịch bản thử thật (CLI, Google Meet, môi trường ồn; mỗi kịch b
 - Khớp không phân biệt hoa thường, có tính dấu, chỉ khớp nguyên từ, cụm dài nhất được ưu tiên.
 - **Cách viết thay thế:** nhiều tên nguồn có thể trỏ về cùng một tên đích. Ghi `alias` ở cột thứ 3 cho cách viết sai mà Whisper hay dùng: dòng đó vẫn được khớp và dịch như thuật ngữ, nhưng không bao giờ được đưa cho Whisper làm gợi ý. Bảng Anh → Việt có sẵn `Tran Chung Nghia → Trần Trung Nghĩa` (alias), vì Whisper nghe "Trung" thành "Chung" ở mọi bản ghi (mục [Tên riêng khi nhận dạng tiếng Anh](#tên-riêng-khi-nhận-dạng-tiếng-anh)).
 - **Dạng sở hữu (chỉ bảng có nguồn tiếng Anh):** một từ đứng trước từ cuối của thuật ngữ được phép mang `'s` hoặc `’s`. Ví dụ "Hanoi's University of Science and Technology" (cách Whisper hay viết) khớp "Hanoi University of Science and Technology", và cả cụm được thay. Sau từ cuối thì như trước: "HUST's lab" khớp "HUST", phần "'s lab" để bộ dịch lo. Không khớp nhầm: "Hanoi's universities…" (số nhiều), "the university's science…", "Hanois…", "Hanoi' …", "hustle", "host's". Bảng Việt → Anh không đổi.
+- **Viết tắt có dấu chấm (chỉ bảng có nguồn tiếng Anh, từ 10/12):** thuật ngữ viết tắt trong bảng (một từ, từ 3 chữ cái, có ít nhất 2 chữ hoa, như `HUST`, `SoICT`) cũng khớp khi Whisper viết có dấu chấm giữa các chữ cái: "S.O.I.C.T.", "H.U.S.T". Phần được thay dừng ở chữ cái cuối, nên dấu chấm cuối câu vẫn giữ. Dạng hai chữ cái như "U.S.", "a.m.", "e.g." không bao giờ được xét. Kiểm tra: 0 thay đổi trên 647 câu tham chiếu FLEURS và 11.429 chữ FLEURS do Whisper viết (có "U.S.", "A.D.", "A.I.", "A.S.U.S."), 0 trên 33 câu bench dịch; chỉ đổi ở 3 chỗ "S.O.I.C.T" thật trong bản ghi và log của tác giả.
 - Dòng lỗi trong file riêng sẽ bị bỏ qua, kèm cảnh báo vàng ghi file:dòng. Đường dẫn không tồn tại thì app không cho bắt đầu phiên.
 - Tắt bảng bằng `--no-glossary`.
 - Cột `glossary` của `--latency-log` ghi các thuật ngữ đã dùng cho từng đoạn, hoặc `fallback`.
@@ -645,11 +646,28 @@ caffeinate -i uv run --group eval python eval/names_bench.py --clips-dir ~/gr2_m
 - Việt → Anh không bao giờ chạy lượt 2. So với main, phiên Việt → Anh giống hệt: chữ nhận dạng, bản dịch và cấu hình không đổi; log chỉ thêm cột `asr_hint` = `off` và 5 cột `asr_verify*` để trống.
 - Cách viết thay thế "Tran Chung Nghia" vẫn nằm trong bảng mặc định, làm lớp dự phòng khi lượt 2 không chạy: hàng chờ đang dồn, lượt 2 bị từ chối, hoặc chính lượt 1 đã viết "Chung".
 
+**Thử thật trong app (09/12, giọng tác giả, micro thật, `~/gr2_manual/latency_en_vi_20261209_2325.csv`):** 15 đoạn Anh → Việt, gồm 9 câu có tên (11 lần nhắc tên) và 6 đoạn câu bẫy.
+- **Lượt 2 chạy 6 lần, không lần nào bị bỏ qua vì dồn việc:**
+  - 3 lần được nhận, cả 3 sửa đúng: "SOICD" → SoICT, "Chun-Hai Aang" và "Zhenhai Aang" → Tran Hai Anh;
+  - 3 lần bị từ chối, đều ở câu bẫy (`term_missing`).
+- **Câu bẫy:** không có tên nào bị chèn.
+- **Tên tìm được:** lượt 1 tìm được 3/11, sau lượt 2 là 5/11. Tính lại với cách khớp chữ viết tắt có dấu chấm thì 6/11.
+- **Bỏ sót:** 5 lần nhắc tên không kích hoạt, vì Whisper nghe sai quá xa (xem hạn chế ở dưới).
+- **Độ trễ:**
+  - lượt 2 mất trung vị 925 ms (837–1464 ms);
+  - nhận dạng một câu có chạy lượt 2: trung vị 1,87 s, so với 0,87 s ở câu không chạy;
+  - e2e trung vị 3,0 s so với 2,0 s; e2e p50 cả phiên là 2,1 s.
+- **Đèn đỏ ở đoạn 12** là vì câu dài 15 s (bị cắt), không phải vì hàng chờ, nên lượt 2 vẫn chạy, đúng như luật.
+- **Bước 7 (câu "My supervisor is Tran Hai Anh."):** 0/3 lần bị mất hết chữ.
+- **Một lượt 2 được nhận đã đổi "SOICT" thành "S.O.I.C.T."** Trước khi khớp được dạng có dấu chấm, thay đổi này làm câu dịch mất tên SoICT. Luật kiểm chứng chưa bắt lượt 2 phải giữ thuật ngữ lượt 1 đã tìm được. Trong 76 lần lượt 2 được nhận ở bench, chưa lần nào làm mất thuật ngữ như vậy.
+
 **Hạn chế của `verify`:**
 - **Câu bị kích hoạt chậm thêm khoảng 1 s** (thời gian của lượt 2), kể cả câu thường nghe giống tên mà lượt 2 không giúp gì ("the train in", "a national university"). Câu không kích hoạt chỉ tốn thêm khoảng 4 ms.
 - **Khi đang dồn việc thì không sửa tên:** đèn đã vàng hoặc đỏ vì hàng chờ nhận dạng (có câu đang chờ, hoặc lượt 1 mất hơn 3 s), nên lượt 2 bị bỏ qua (`asr_verify` = `skipped`, lý do `busy: …`). Câu vẫn được dịch từ chữ của lượt 1.
 - **Bộ lọc ASR có thể bỏ hết chữ của câu**, và khi đó `verify` không có gì để sửa: 2/68 bản ghi của tác giả, ở cả bản sạch lẫn 10 dB, đều là câu có tên "Tran Hai Anh" mà Whisper không chắc (avg_logprob < −1). Câu đó không được dịch.
-- **Tên chỉ được sửa khi lượt 1 viết đủ gần:** "Chen Chung here", "Christian Hang", "from whose" không kích hoạt, nên vẫn sai.
+- **Tên chỉ được sửa khi lượt 1 viết đủ gần.** Đây là hạn chế của `small.en` với giọng người Việt. Luật không được nới.
+  - Trong bench: "Chen Chung here", "Christian Hang", "from whose" không kích hoạt, nên vẫn sai.
+  - Trong lượt thử thật: 5/11 lần nhắc tên không kích hoạt: "Janshun Gia" (Trần Trung Nghĩa), "a post" (HUST), "Chantai Aang", "Shanghai Ain", "Chennai AIM" (Trần Hải Anh).
 - **Luật "phần còn lại gần như không đổi" khá chặt:** ở 10 dB, nó từ chối 3 trong 7 bản ghi có tên đã chạy lượt 2, dù lượt 2 có đúng tên.
 
 **Chạy lại:**

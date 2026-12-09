@@ -192,7 +192,7 @@ Other flags (CLI and GUI launch):
 - `--tts-engine {edge,macos}`: default: the pair's (en→vi `macos`, vi→en `edge`). `macos` = every sentence is read by the macOS voice of the target language (Linh, Samantha), no request to Edge (with Argos the pair then runs fully offline); `--tts-voice/--tts-policy/--tts-call-timeout/--tts-fallback` do nothing then. A Mac without that voice warns once and Edge reads instead.
 - `--tts-policy {off,retry,hedge}` and `--tts-call-timeout S` (`0` = no cap): default: the pair's (`hedge`, 5 s). What to do when the speech service is slow or sends no audio (at most two requests per sentence); the timeout caps **each request**, not the sentence as a whole. A sentence whose requests all fail (and that no backup voice reads) is dropped at once, in order, with the yellow light "Không tạo được giọng đọc". Measurements and the trade-offs: README.md (Vietnamese), "Độ tin cậy của giọng đọc".
 - `--tts-fallback {off,macos}`: default: the pair's (`macos`). `macos` = a sentence Edge cannot read is read by the built-in macOS voice of the target language (the `say` command, offline: Linh for Vietnamese, Samantha for English), at once after the first "no audio" answer; the latency log and an INFO line say "backup voice". `off` = such a sentence is dropped. `--tts-engine edge --tts-policy off --tts-call-timeout 0 --tts-fallback off` is the old one-request speech.
-- `--glossary [PATH]`: repeatable; a file whose first line is `# pair: en-vi` is used for that pair only, a file without it for the pair the app starts with. Column 3 `alias` marks another spelling of a term (matched and translated, never a Whisper hint); the en→vi table ships `Tran Chung Nghia` as an alias of `Tran Trung Nghia`. An English-source glossary also matches the possessive inside a term ("Hanoi's University of Science and Technology"); after the last word nothing changes ("HUST's" matches "HUST").
+- `--glossary [PATH]`: repeatable; a file whose first line is `# pair: en-vi` is used for that pair only, a file without it for the pair the app starts with. Column 3 `alias` marks another spelling of a term (matched and translated, never a Whisper hint); the en→vi table ships `Tran Chung Nghia` as an alias of `Tran Trung Nghia`. An English-source glossary also matches the possessive inside a term ("Hanoi's University of Science and Technology"); after the last word nothing changes ("HUST's" matches "HUST"). It also matches an abbreviation of the table (one word, 3+ letters, 2+ capitals: HUST, SoICT) written with dots, "S.O.I.C.T." or "H.U.S.T". The final dot stays in the sentence; two-letter forms ("U.S.", "a.m.") are never read as a term.
 - `--asr-hints {off,hotwords,prompt,verify,verify_all}`: default: the pair's (en→vi `verify` since 2026-12-09, vi→en `off`). English sources only.
   - `verify`: pass 1 runs with no hint. A segment whose text is near a glossary name is recognised again with only that name as a hint, and the second text is kept only when it passes a check. There is no second pass while the ASR queue is backed up.
   - `verify_all`: the same, with every name in the hint (to try).
@@ -265,10 +265,15 @@ README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng c�
   - **The default.** `verify` is the en→vi default since 2026-12-09.
     - vi→en never runs pass 2. Its golden comparison with main is identical; the latency log only gains `asr_hint` = `off` and five empty `asr_verify*` columns.
     - The alias stays in the shipped table as the fallback when pass 2 does not run or is rejected.
+  - **Live test** (2026-12-09, the author's voice and microphone; 15 en→vi segments, 11 name mentions, 6 trap segments).
+    - Pass 2 ran 6 times: 3 kept, all right ("SOICD" → SoICT, two "Tran Hai Anh"); 3 rejected, all traps. It was never skipped.
+    - No name was inserted into a trap.
+    - Names found: 3/11 after pass 1, 5/11 after pass 2, 6/11 with the dotted-abbreviation matching.
+    - Pass 2 takes 925 ms at the median. The e2e median is 3.0 s on triggered sentences vs 2.0 s on the others.
   - **Limits.**
     - About 1 s more on each triggered sentence, including ordinary ones that sound like a name ("the train in", "a national university").
     - No name fix while the queue is backed up.
-    - A name is fixed only when pass 1 is close enough ("Chen Chung here", "Christian Hang" do not trigger).
+    - A name is fixed only when pass 1 is close enough, a limit of `small.en` with Vietnamese speakers; the rule is not loosened. In the author's live test, 5 of 11 name mentions did not trigger: "Janshun Gia", "a post", "Chantai Aang", "Shanghai Ain", "Chennai AIM".
     - The rest-unchanged rule is strict: at 10 dB it rejected 3 of the 7 name clips that ran pass 2.
 - **ASR filter on Vietnamese speakers' English (a limit, measured only).** Over the author's 68 recordings, the filter empties 2 clean and 2 at 10 dB. Those sentences are not translated, and `verify` has nothing to fix. Every drop is avg_logprob < −1, always a sentence with "Tran Hai Anh".
 - **The two-pass estimate made before building it** (`eval/two_pass_sim.py`, `results/asr_names_two_pass_sim.csv`), from these transcripts:

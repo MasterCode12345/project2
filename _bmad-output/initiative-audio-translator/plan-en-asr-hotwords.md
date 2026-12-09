@@ -2,7 +2,7 @@
 title: 'English ASR: proper-name hints from the glossary; possessive matching in the en glossary'
 type: 'feature + measurement'
 created: '2026-12-06'
-status: 'done (2026-12-09): verify is the en→vi default (§16.7); verify_all, hotwords, prompt to try; vi→en unchanged'
+status: 'done (2026-12-09): verify is the en→vi default (§16.7); live test and dotted abbreviations (§17); term_lost rule proposed, not built'
 baseline_revision: '5172521'
 branch: 'feat/en-asr-hotwords'
 route: 'full'
@@ -851,3 +851,94 @@ sources, or keep it `off`. Answered in 16.7.
   `Settings.asr_verify_scope` is gone. The fake model's `transcribe` calls the `during` hook.
 
 Both files were added on this branch.
+
+## 17. Live test of the default (2026-12-09) and dotted abbreviations in the en glossary
+
+### 17.1 Live test (the user, `~/gr2_manual/latency_en_vi_20261209_2325.csv`)
+
+`docs/manual_test.md` (i) step 9, with the default `verify`, the author's voice and microphone. The
+session has 15 en→vi segments:
+- 9 sentences with names, 11 name mentions;
+- 6 trap segments (segment 12 holds two traps).
+
+| | count |
+|---|---|
+| pass 2 ran / kept / rejected / skipped (busy) | 6 / 3 / 3 / 0 |
+| kept, all right | "SOICD" → SoICT, "Chun-Hai Aang" → Tran Hai Anh, "Zhenhai Aang" → Tran Hai Anh |
+| rejected, all traps (`term_missing`) | "host" (×2, one with "train in"), "University of Science and Technology" (Hong Kong) |
+| names inserted into traps | 0 |
+| names found: pass 1 / after pass 2 / re-scored with 17.2 | 3 / 5 / 6 of 11 |
+| name mentions that never trigger | 5 of 11: "Janshun Gia", "a post", "Chantai Aang", "Shanghai Ain", "Chennai AIM" |
+| pass 2 ASR time, median (range) | 925 ms (837–1464) |
+| ASR per segment, median: triggered / not | 1.87 s / 0.87 s |
+| e2e, median: triggered / not / all | 3.0 s / 2.0 s / 2.1 s (the user read 2.2 s) |
+| step 7, "My supervisor is Tran Hai Anh." emptied by the ASR filter | 0 / 3 |
+
+**Segment 12** is red because the sentence was long: 15 s, forced cut. It was not red for backlog, so
+pass 2 ran there, as designed.
+
+**Limit (decision: not loosened).** A name is fixed only when pass 1 writes it close enough. With
+`small.en` and a Vietnamese speaker, 5 of 11 live mentions are too far from the term to trigger:
+- the sound key differs;
+- the letters are under 0.85 alike.
+
+The bench showed the same ("Chen Chung here", "Christian Hang", "from whose").
+
+**Finding: a kept pass 2 lost a term.** Segment 5:
+- pass 1: "Chun-Hai Aang teaches us SOICT" (SoICT found);
+- pass 2: "Tran Hai Anh teaches us S.O.I.C.T." Before 17.2 the glossary did not match "S.O.I.C.T.",
+  so the translation lost SoICT while gaining Tran Hai Anh.
+
+The judge checks the triggered terms and new terms, not that pass 2 keeps the terms pass 1 already
+had. 17.2 fixes this case. In the benches, 0 of the 76 kept pass-2 texts lose a pass-1 term, with or
+without 17.2. A rule `term_lost` (reject a pass 2 that drops a pass-1 term) is proposed, not built:
+the user decides.
+
+### 17.2 Dotted abbreviations (the user, 2026-12-09)
+
+**Rule.** An English-source glossary matches an abbreviation of the table written with a dot between
+its letters as the plain form: "S.O.I.C.T." = SOICT = SoICT, "H.U.S.T" = HUST. It is built as one more
+alternative inside the term's group in `Glossary` (`glossary.dotted`).
+- **Abbreviation:** one word, letters only, at least 3 letters (`ABBREV_MIN_LETTERS`), at least 2
+  capitals (`ABBREV_MIN_CAPITALS`). This covers HUST and SoICT; names like "Minh" and two-letter forms
+  like "US" are left out.
+- **No longer run:** no letter-dot just before the match, no dot-letter just after it. "X.H.U.S.T" and
+  "H.U.S.T.S" do not match.
+- **Span:** the match ends at the last letter. A final dot stays in the sentence, where it may be its
+  full stop: "I study at H.U.S.T." → "… Đại học Bách khoa Hà Nội.".
+- **Not read as a term:** "U.S.", "a.m.", "e.g.", "D.C.", "U.S.A.", "H. U. S. T." (spaces).
+- **Scope:** Vietnamese glossaries do not get the rule.
+
+**Checks.** Glossary matches with and without the rule, over every English text at hand:
+
+| source | texts | changed |
+|---|---|---|
+| FLEURS en references | 647 | 0 (dotted runs present: "A.D." ×4, "U.S." ×2) |
+| FLEURS en transcripts, every segment file | 11,429 | 0 ("U.S." ×3, "A.I." ×2, "A.S.U.S.") |
+| glossary bench en→vi sentences | 33 | 0, so the MT glossary bench cannot change |
+| design recordings, every mode | 607 | 2: n12-2 `off`, clean and 10 dB, "S.O.I.C.T is part of HUST." |
+| fresh recordings, every mode | 141 | 0 |
+| en→vi app logs (source text and the other pass) | 34 | 1: live segment 5 |
+
+**Re-scored stored transcripts** (no new Whisper run):
+- design set `off`: 16 → 17 clean, 10 → 11 at 10 dB;
+- `verify` / `verify_all` unchanged, because n12-2's pass 2 already wrote SoICT;
+- fresh set and FLEURS unchanged.
+
+So the decision of 16.6–16.7 holds: it was made on the fresh set.
+
+**Tests** (new):
+- `tests/test_asr_hints.py`:
+  - `test_a_dotted_abbreviation_matches_like_the_plain_one`;
+  - `test_dotted_forms_never_make_a_false_match` (16 cases);
+  - `test_dotted_matching_takes_only_abbreviations_of_three_letters_or_more`;
+  - `test_a_vietnamese_glossary_takes_no_dotted_form`;
+  - `test_the_glossary_translator_replaces_a_dotted_abbreviation`.
+- `tests/test_name_verify.py`: `test_a_dotted_abbreviation_counts_as_the_term`.
+
+No existing test changed.
+
+**Results.**
+- Full pytest: 744 passed.
+- Golden comparison vs main (5172521), vi→en replay: `asr.tsv`, `mt.tsv` and both configs are
+  identical. The latency logs only add `asr_hint` = `off` and empty `asr_verify*`. Verdict: SAME.

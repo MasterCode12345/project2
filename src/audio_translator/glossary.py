@@ -11,7 +11,11 @@
   possessive form inside a term: a word before the last may carry 's or ’s ("Hanoi's University of
   Science and Technology", how Whisper often writes it), and the whole span is the term
   (plan-en-asr-hotwords.md §6). After the last word nothing changes: "HUST's" matches "HUST" and
-  leaves "'s" to MT, as before.
+  leaves "'s" to MT, as before. It also matches an abbreviation of the table (one word of 3 or more
+  letters with 2 or more capitals: HUST, SoICT) written with a dot after each letter, "H.U.S.T." or
+  "S.O.I.C.T", as Whisper sometimes writes them. The span ends at the last letter, so a final dot
+  stays in the sentence. Two-letter forms ("U.S.", "a.m.") are never read this way
+  (plan-en-asr-hotwords.md §17).
 * Several source spellings may point to one target. One flagged ``alias`` in column 3 (e.g. "Tran
   Chung Nghia", how Whisper writes "Tran Trung Nghia") is matched and translated like any entry but
   is never given to Whisper as a name hint (``terms``); ``canonical`` gives the spelling to hint
@@ -109,8 +113,22 @@ def parse(path: Path, *, strict: bool) -> tuple[list[Entry], list[str]]:
 
 # Possessive ending a word inside an English term: ' or ’ then s, before the next word.
 _POSSESSIVE = r"(?:['’]s)?"
-# Glossaries whose terms are written in these languages also match the possessive form.
+# Glossaries whose terms are written in these languages also match the possessive form and the
+# dotted form of an abbreviation.
 POSSESSIVE_LANGUAGES = frozenset({"en"})
+ABBREV_MIN_LETTERS = 3  # "U.S.", "a.m.", "e.g." are never read as a term
+ABBREV_MIN_CAPITALS = 2
+
+
+def dotted(word: str) -> str | None:
+    """Regex of ``word`` written with a dot between its letters ("H.U.S.T", a final dot not included),
+    for an abbreviation of the table: one word of letters only, at least ``ABBREV_MIN_LETTERS``
+    letters and ``ABBREV_MIN_CAPITALS`` capitals (HUST, SoICT); None for any other word. Not inside a
+    longer dotted run: no letter-dot before it, no dot-letter after it ("X.H.U.S.T", "H.U.S.T.S")."""
+    if (len(word) < ABBREV_MIN_LETTERS or not word.isalpha()
+            or sum(c.isupper() for c in word) < ABBREV_MIN_CAPITALS):
+        return None
+    return r"(?<!\w\.)" + r"\.".join(map(re.escape, word)) + r"(?!\.\w)"
 
 
 class Glossary:
@@ -128,7 +146,8 @@ class Glossary:
             # one named group per term: the match says which term it is, also when a possessive was
             # skipped ("Hanoi's University of …") or the term has an apostrophe of its own
             gap = _POSSESSIVE + r"[ \t]+"
-            alts = "|".join(f"(?P<t{i}>" + gap.join(map(re.escape, e.source.split())) + ")"
+            alts = "|".join(f"(?P<t{i}>" + gap.join(map(re.escape, e.source.split()))
+                            + (f"|{d}" if (d := dotted(e.source)) else "") + ")"
                             for i, e in enumerate(ordered))
             self._re = re.compile(rf"(?<!\w)(?:{alts})(?!\w)", re.IGNORECASE)
         elif ordered:
