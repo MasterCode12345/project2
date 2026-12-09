@@ -2,7 +2,7 @@
 title: 'English ASR: proper-name hints from the glossary; possessive matching in the en glossary'
 type: 'feature + measurement'
 created: '2026-12-06'
-status: 'stop 4 (2026-12-09): --asr-hints verify built (default off), alias added, design + FLEURS measured; waiting for the user to record the fresh set (§16.5)'
+status: 'stop 5 (2026-12-09): fresh-set check done, verify and verify_all pass every criterion (§16.6); default still off, waiting for the user'
 baseline_revision: '5172521'
 branch: 'feat/en-asr-hotwords'
 route: 'full'
@@ -738,3 +738,67 @@ Verdict: SAME.
 
   and the FLEURS criteria above still hold. The scope the app uses is the better of `near` and `all`.
   Otherwise it stays `off`, the conclusion goes here, and this direction stops.
+
+### 16.6 Results on the fresh recordings (2026-12-09): every criterion passes; the default waits for the user
+
+The user recorded 24/24 clips (`--check` clean). The bench was run once, as written in 16.5
+(`results/asr_names_en_verify.csv`). The 18 name occurrences are 8 sentences, v06 with two names.
+
+| clean / DEMAND 10 dB | off | `verify` (near) | `verify_all` |
+|---|---|---|---|
+| Names found (of 18) | 5 / 5 | **13 / 9** (+44 / +22 points) | **12 / 10** (+39 / +28 points) |
+| False names (16 name clips + 8 traps) | 0 / 0 | 0 / 0 | 0 / 0 |
+| Name clips with pass 2 / kept | – | 8 / 8, 7 / 4 | 8 / 7, 7 / 5 |
+| Trap clips with pass 2 / kept | – | 6 / 0, 6 / 0 | 6 / 0, 6 / 0 |
+| Pass 2 mean ASR time | – | 968 / 992 ms | 1036 / 1023 ms |
+| ASR p50 per clip | 873 / 900 ms | 1843 / 1867 ms | 1956 / 1908 ms |
+| WER (normalised) | 30.1 / 33.0 | 18.9 / 28.2 | 20.9 / 27.7 |
+| ASR filter: clips with a drop / emptied | 0 / 0, 1 / 1 | same | same |
+
+**Criteria (16.1 (5)):**
+
+| criterion | `verify` | `verify_all` |
+|---|---|---|
+| names found +15 points or more | +44 / +22 ✓ | +39 / +28 ✓ |
+| 0 new false names | 0 ✓ | 0 ✓ |
+| FLEURS: 0 segments with pass 2 kept | 0 ✓ | 0 ✓ |
+| ghost sentences not increased | same ✓ | same ✓ |
+| FLEURS ASR p50 at most +10 % | DEMAND +3.8 / +9.0 / +3.5 %, MUSAN +0.2 / +0.8 % ✓ | +6.1 / +7.8 / +3.7 %, +2.2 / +2.3 % ✓ |
+
+- **Traps.** 6 of 8 trap clips run pass 2 in each condition, and all are rejected with
+  `term_missing`:
+  - t07 "the train in" → Tran Hai Anh;
+  - t08 "a national university" → Vietnam National University;
+  - t09 "University of Science and Technology" → the HUST full name.
+
+  Pass 2 kept the sentence as said, except t09-2 at 10 dB with `verify`: "…in Holland." became
+  "…in Hanoi.". It was rejected because the full term is missing. t06 ("bank heist") never
+  triggers.
+- **Name clips rejected** (10 dB; v06-2 clean with `verify_all`), all `rest_changed`:
+  - `verify`: v03-1 (0.50), v03-2 (0.36), v04-1 (0.55);
+  - `verify_all`: v03-1 (0.67), v04-1 (0.73);
+  - `verify_all`, v06-2 clean (0.60).
+
+  Pass 2 had the right name each time. Twice it also fixed other words ("that's the day" →
+  "yesterday", "dead lie" → "delay"), and once it made them worse ("our proper sources today"). The
+  rest rule is conservative.
+- **Still missed, no trigger:**
+  - "Shanchungya", "Chen Xunghia", "Tanchoonya" (v01-2, v02);
+  - "Christian Haying / Hang" (v04-2);
+  - "his / whose" for HUST (v05-2).
+- **ASR filter (16.4).** v06-2 at 10 dB is emptied (`avg_logprob`: "Chinaang teaches several course at
+  adult ICT"). Over the two sets that makes clean 3/68 clips with a drop and 2/68 emptied; at 10 dB
+  3/68 and 2/68.
+- **Latency of a triggered sentence.** Pass 2 adds about 1 s to each triggered segment, so the per-clip
+  p50 doubles on this set: 14 of 24 clips trigger, by design. FLEURS triggers nothing. In a call the
+  cost falls on sentences that sound like a glossary name, including ordinary ones ("the train in",
+  "a national university"), where it buys nothing.
+- **Near or all.** It is a tie: 22 names each over both conditions, and 74 vs 75 over both sets.
+  - `near` writes "Tran Trung Nghia" itself; `all` relies on the alias.
+  - `near` has the shorter prompt and a slightly faster pass 2.
+  - `near` gives Whisper fewer other names to insert.
+
+  The recommendation is `near`, the app's current scope.
+
+**Decision pending (the user):** make `verify` (scope `near`) the default `--asr-hints` for English
+sources, or keep it `off`.

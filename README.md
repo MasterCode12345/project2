@@ -606,6 +606,39 @@ caffeinate -i uv run --group eval python eval/names_bench.py --clips-dir ~/gr2_m
     --out results/asr_names_en_verify.csv
 ```
 
+**Kết quả trên bộ mới (09/12): cả hai cách đều đạt năm tiêu chí; mặc định vẫn `off`, chờ quyết định** (`results/asr_names_en_verify.csv`; 18 lần nhắc tên, v06 có hai tên):
+
+| Sạch / DEMAND 10 dB | Tắt | `verify` (gần giống) | `verify_all` (đủ 7) |
+|---|---|---|---|
+| Tên tìm được (trên 18) | 5 / 5 | **13 / 9** (+44 / +22 điểm) ✓ | **12 / 10** (+39 / +28 điểm) ✓ |
+| Tên sai (16 bản ghi có tên + 8 câu bẫy) | 0 / 0 | 0 / 0 ✓ | 0 / 0 ✓ |
+| Bản ghi có tên chạy lượt 2 / được nhận | – | 8 / 8 và 7 / 4 | 8 / 7 và 7 / 5 |
+| Câu bẫy chạy lượt 2 / được nhận | – | 6 / 0 và 6 / 0 | 6 / 0 và 6 / 0 |
+| Thời gian lượt 2 (trung bình) | – | 968 / 992 ms | 1036 / 1023 ms |
+| ASR P50 mỗi bản ghi | 873 / 900 ms | 1843 / 1867 ms | 1956 / 1908 ms |
+| WER chuẩn hóa | 30,1 / 33,0 | 18,9 / 28,2 | 20,9 / 27,7 |
+| FLEURS: đoạn được nhận lượt 2 / câu ma | 0 / – | 0 / không đổi ✓ | 0 / không đổi ✓ |
+| ASR P50 FLEURS, DEMAND sạch / 10 / 5 dB và MUSAN 10 / 5 dB (tối đa +10 %) | – | +3,8 / +9,0 / +3,5 % và +0,2 / +0,8 % ✓ | +6,1 / +7,8 / +3,7 % và +2,2 / +2,3 % ✓ |
+
+- **Câu bẫy:** 6/8 bản ghi chạy lượt 2, và cả 6 đều bị từ chối (`term_missing`):
+  - "the train in" (t07) gần "Tran Hai Anh";
+  - "a national university" (t08) gần "Vietnam National University";
+  - "University of Science and Technology" (t09) gần tên đầy đủ của HUST.
+
+  Lượt 2 giữ nguyên câu, trừ t09-2 ở 10 dB với `verify`: "…in Holland." thành "…in Hanoi.". Lượt này bị từ chối vì thiếu thuật ngữ, nên câu cuối cùng không bị đổi. Câu t06 ("bank heist") không kích hoạt.
+- **Bản ghi có tên bị từ chối** (`rest_changed`):
+  - `verify`, 10 dB: v03-1, v03-2, v04-1;
+  - `verify_all`, 10 dB: v03-1, v04-1;
+  - `verify_all`, bản sạch: v06-2.
+
+  Lượt 2 luôn có đúng tên. Hai lần nó còn sửa thêm từ khác cho đúng ("that's the day" → "yesterday", "dead lie" → "delay"), một lần làm sai đi ("our proper sources today"). Luật "phần còn lại gần như không đổi" khá chặt.
+- **Bộ lọc ASR:** bỏ hết chữ của v06-2 ở 10 dB (avg_logprob). Tính cả hai bộ: có đoạn bị bỏ ở 3/68 bản ghi, mất hết chữ 2/68, ở cả bản sạch lẫn 10 dB.
+- **Độ trễ:** mỗi câu chạy lượt 2 chậm thêm khoảng 1 s. Bộ này cố ý có nhiều tên và cụm gần giống tên, nên P50 mỗi bản ghi tăng gấp đôi. FLEURS không kích hoạt lần nào. Trong cuộc gọi, phần chậm thêm rơi vào câu nghe giống tên, kể cả câu thường như "the train in", nơi lượt 2 không đem lại gì.
+- **`verify` hay `verify_all`:** bằng nhau, cùng 22 tên trên bộ mới, và 74 so với 75 trên cả hai bộ. Đề xuất `verify` (gợi ý gần giống, cách app đang dùng), vì:
+  - viết đúng "Tran Trung Nghia" mà không cần cách viết thay thế;
+  - gợi ý ngắn hơn, lượt 2 nhanh hơn một chút;
+  - ít tên khác để Whisper chèn vào.
+
 **Chạy lại:**
 
 ```sh

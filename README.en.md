@@ -252,7 +252,12 @@ README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng c�
     - The transcripts match `off`, except one segment where Whisper's sampling fallback differed between runs.
     - Finding near phrases costs 4 ms per segment at the median, under 1 % of the ASR time.
   - **Alias.** The glossary now takes alternative spellings (flag `alias`). "Tran Chung Nghia" → "Trần Trung Nghĩa" is in the shipped table, because Whisper writes "Trung" as "Chung". It matched nothing in FLEURS (references and about 9,500 transcripts) and nothing in the trap clips. The en→vi glossary bench is unchanged.
-  - **Whether the default changes** depends on 24 fresh recordings (`record_names.py --set verify`).
+  - **Fresh recordings** (24 clips recorded after the rule was fixed, `results/asr_names_en_verify.csv`): every criterion passes.
+    - Names found: 5 → 13 of 18 clean (+44 points) and 5 → 9 at 10 dB (+22).
+    - 0 false names.
+    - 6 of 8 trap clips run pass 2, and all are rejected.
+    - Each triggered sentence takes about 1 s longer.
+    - The default is still `off` until the author decides.
 - **ASR filter on Vietnamese speakers' English (measured only).** The filter drops text from 3 of the 44 recordings clean (2 of 44 at 10 dB), and nothing is left of 2 (1). Every drop is avg_logprob < −1, always in "My supervisor is Tran Hai Anh".
 - **Not built: a verified two-pass hint**, estimated from these transcripts (`eval/two_pass_sim.py`, `results/asr_names_two_pass_sim.csv`).
   - How it works: pass 2 (with the hint) runs only when pass 1 holds a phrase whose sound key or spelling is close to a term. Pass 2 is kept only if it holds that term and the rest is ≥ 0.80 alike.
