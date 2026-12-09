@@ -316,6 +316,7 @@ uv run audio-translator --latency-log "$LOG"
    uv run audio-translator --asr-hints off --latency-log "$LOG"
    uv run audio-translator --asr-hints hotwords --latency-log "$LOG"
    uv run audio-translator --asr-hints prompt --latency-log "$LOG"
+   uv run audio-translator --asr-hints verify --latency-log "$LOG"
    ```
 
    - Nhật ký kỹ thuật phải có một dòng `ASR hint: hotwords, 7 terms` (hoặc `prompt, 7 terms`, hoặc `off`). Cột `asr_hint` của log ghi cách đang chạy.
@@ -327,6 +328,8 @@ uv run audio-translator --latency-log "$LOG"
      - "Can you check the train schedule for me?" ("train" không thành Tran)
    - Im lặng 30 giây (có quạt hoặc nhạc nhỏ): không được đọc ra tên nào.
    - Sang Việt → Anh (ô cặp): dòng `ASR hint` không xuất hiện, hoặc ghi "name hints are for English sources only" nếu đã bật cờ.
+   - Với `verify`: nhật ký kỹ thuật có dòng `ASR hint: verify, 7 terms`. Mỗi câu có tên bị nghe sai sẽ có thêm một dòng `Segment N: name check accepted: …` hoặc `… rejected (lý do): …`. Câu nghe đúng ngay từ lượt 1 thì không có dòng này.
+   - Log có 5 cột `asr_verify*`: kết quả, lý do, cụm đã kích hoạt, thời gian lượt 2, và chữ của lượt không dùng. Nói liền 3–4 câu có tên, không nghỉ: khi câu sau đang chờ, lượt 2 phải bị bỏ qua (`asr_verify` = `skipped`, lý do `busy: …`).
 
 Sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
 
@@ -490,6 +493,7 @@ Nguồn nhiễu ở (c): <...>
 | off | | | | |
 | hotwords | | | | |
 | prompt | | | | |
+| verify | | | | |
 
 ## (j) Đổi cặp
 | Bước | Kỳ vọng | Thực tế | Đúng? |

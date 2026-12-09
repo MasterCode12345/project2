@@ -219,7 +219,7 @@ uv run audio-translator --cli --list-pairs
 | `--tts-call-timeout S` | Hủy một yêu cầu giọng đọc chưa xong sau S giây, kể cả khi âm thanh đã bắt đầu về. Giới hạn tính cho **từng yêu cầu**, không phải cho cả câu (`0` = không giới hạn) | của cặp: 5 s |
 | `--tts-fallback {off,macos}` | `macos`: câu Edge không đọc được thì giọng có sẵn của macOS (Linh cho tiếng Việt, Samantha cho tiếng Anh) đọc thay, ngay sau lần "không có âm thanh" đầu tiên; log ghi "backup voice". `off`: câu đó bị bỏ | của cặp: `macos` |
 | `--glossary [PATH]` | thêm file thuật ngữ riêng, ghi được nhiều lần. Xem mục Bảng thuật ngữ | bảng của cặp |
-| `--asr-hints {off,hotwords,prompt}` | đưa tên riêng trong bảng thuật ngữ cho Whisper làm gợi ý, **chỉ khi nguồn là tiếng Anh**: `hotwords` = danh sách tên, `prompt` = một câu có các tên. Khi bật, mỗi lần giải mã vẫn giữ trần 224 token như khi không gợi ý. Xem mục [Tên riêng khi nhận dạng tiếng Anh](#tên-riêng-khi-nhận-dạng-tiếng-anh) | của cặp: `off` |
+| `--asr-hints {off,hotwords,prompt,verify}` | đưa tên riêng trong bảng thuật ngữ cho Whisper làm gợi ý, **chỉ khi nguồn là tiếng Anh**: `hotwords` = danh sách tên, `prompt` = một câu có các tên. Khi bật, mỗi lần giải mã vẫn giữ trần 224 token như khi không gợi ý. `verify` = không gợi ý; chỉ đoạn nào có cụm gần giống một tên mới được nhận dạng lại với tên đó, và chỉ nhận khi qua kiểm chứng (thử nghiệm). Xem mục [Tên riêng khi nhận dạng tiếng Anh](#tên-riêng-khi-nhận-dạng-tiếng-anh) | của cặp: `off` |
 
 ### Cặp Anh → Việt
 
@@ -429,6 +429,7 @@ Kịch bản thử thật (CLI, Google Meet, môi trường ồn; mỗi kịch b
 - **File riêng dùng cho cặp nào:** nếu dòng đầu là `# pair: en-vi` thì file chỉ dùng cho cặp đó; với cặp khác, file bị bỏ qua kèm một dòng INFO. File không có dòng này dùng cho cặp mà app được mở với (`--source/--target` trong CLI; Việt → Anh trong giao diện), đúng như trước đây. `--glossary` ghi được nhiều lần, ví dụ mỗi cặp một file.
 - Bảng chỉ dành cho **tên riêng** (người, trường, tổ chức), và mỗi tên phải có **ít nhất 3 âm tiết**. Muốn nhận tên ngắn hơn thì ghi `short_ok` ở cột thứ 3. Quy tắc này chặn các từ chung chung như "bách khoa" hay "Hà Nội".
 - Khớp không phân biệt hoa thường, có tính dấu, chỉ khớp nguyên từ, cụm dài nhất được ưu tiên.
+- **Cách viết thay thế:** nhiều tên nguồn có thể trỏ về cùng một tên đích. Ghi `alias` ở cột thứ 3 cho cách viết sai mà Whisper hay dùng: dòng đó vẫn được khớp và dịch như thuật ngữ, nhưng không bao giờ được đưa cho Whisper làm gợi ý. Bảng Anh → Việt có sẵn `Tran Chung Nghia → Trần Trung Nghĩa` (alias), vì Whisper nghe "Trung" thành "Chung" ở mọi bản ghi (mục [Tên riêng khi nhận dạng tiếng Anh](#tên-riêng-khi-nhận-dạng-tiếng-anh)).
 - **Dạng sở hữu (chỉ bảng có nguồn tiếng Anh):** một từ đứng trước từ cuối của thuật ngữ được phép mang `'s` hoặc `’s`. Ví dụ "Hanoi's University of Science and Technology" (cách Whisper hay viết) khớp "Hanoi University of Science and Technology", và cả cụm được thay. Sau từ cuối thì như trước: "HUST's lab" khớp "HUST", phần "'s lab" để bộ dịch lo. Không khớp nhầm: "Hanoi's universities…" (số nhiều), "the university's science…", "Hanois…", "Hanoi' …", "hustle", "host's". Bảng Việt → Anh không đổi.
 - Dòng lỗi trong file riêng sẽ bị bỏ qua, kèm cảnh báo vàng ghi file:dòng. Đường dẫn không tồn tại thì app không cho bắt đầu phiên.
 - Tắt bảng bằng `--no-glossary`.
@@ -497,7 +498,7 @@ Số đo: `small.en`, Silero, bộ lọc câu ma của app, seed 0, chạy lần
 
 **"Ha Noi":** Whisper chưa lần nào viết "Ha Noi" tách hai chữ: 0/8 bản ghi có Hà Nội, ở mọi chế độ. Vì vậy không thêm mục "Ha Noi" vào bảng. Câu "I live in Hanoi with my family." được dịch có "Hà Nội" ở 2/2 bản ghi.
 
-**Đánh giá: hai lượt có kiểm chứng (chưa làm, cần quyết định).**
+**Ước lượng hai lượt có kiểm chứng (06/12, trước khi làm; quyết định làm ngày 09/12).**
 
 Cách làm:
 1. **Lượt 1:** nhận dạng không gợi ý, như hiện nay.
@@ -529,6 +530,82 @@ Cách làm:
   - Lượt 2 trong ước lượng dùng gợi ý đủ 7 thuật ngữ. Bản thật có thể chỉ gợi ý thuật ngữ gần giống; trường hợp này chưa đo.
   - Lượt 2 lấy lại chữ của lần chạy `prompt` sẵn có trên cùng âm thanh, không chạy lại riêng. Bản thật dùng cùng gợi ý thì lẽ ra cho cùng chữ, nhưng chưa kiểm.
 
+**Kiểm chứng hai lượt trong app (`--asr-hints verify`, thử nghiệm, mặc định `off`; plan §16).** Luật giống phần ước lượng ở trên, với bốn thay đổi theo quyết định ngày 09/12:
+- **Lượt 2 chỉ gợi ý thuật ngữ gần giống** (`A talk about HUST.`). Bench đo thêm cách gợi ý đủ 7 thuật ngữ (`verify_all`).
+- **Cho phép thêm một thuật ngữ khác** nếu nó thay đúng chỗ một cụm của lượt 1 có khóa âm giống ≥ 0,75, ví dụ "SOICD is part of Boost." → "SoICT is part of HUST." (n12). Thuật ngữ chèn vào chỗ không có gì ở lượt 1 vẫn bị từ chối.
+- **Bỏ qua lượt 2 khi đang dồn việc:** khi đèn báo đã vàng hoặc đỏ vì hàng chờ nhận dạng, tức có câu khác đang chờ hoặc lượt 1 đã mất hơn 3 s. Luật này dùng chung ngưỡng với đèn.
+- **Ghi log:** 5 cột `asr_verify` (`accepted` / `rejected` / `skipped`), `asr_verify_reason`, `asr_verify_terms` (`thuật ngữ<-cụm`), `asr_verify_ms` và `asr_verify_other` (chữ của lượt không dùng). Nhật ký kỹ thuật cũng có một dòng `name check …` cho mỗi đoạn được kiểm.
+
+Đèn "nghe không rõ" chỉ tính thời gian lượt 1, nên lượt 2 không tự làm đèn vàng.
+
+**Kết quả trên bộ thiết kế** (09/12; 44 bản ghi đã dùng để chọn luật, nên số này chỉ để kiểm tra code; quyết định dựa trên bộ mới ở dưới. File `results/asr_names_en_verify_design.csv`):
+
+| Bản ghi, sạch / DEMAND 10 dB | Tắt | `verify` (chỉ thuật ngữ gần giống) | `verify_all` (đủ 7 thuật ngữ) |
+|---|---|---|---|
+| Tên tìm được (trên 36) | 16 / 10 | **27 / 25** (+31 / +42 điểm) | **27 / 26** (+31 / +44 điểm) |
+| Tên sai (34 bản ghi có tên + 10 câu bẫy) | 0 / 0 | 0 / 0 | 0 / 0 |
+| Bản ghi chạy lượt 2 / được nhận | – | 13 / 11 và 17 / 15 | 13 / 11 và 17 / 15 |
+| Câu bẫy chạy lượt 2 / được nhận | – | 2 / 0 và 2 / 0 | 2 / 0 và 2 / 0 |
+| Thời gian lượt 2 (trung bình mỗi bản ghi được kiểm) | – | 964 / 969 ms | 977 / 986 ms |
+| ASR P50 mỗi bản ghi | 927 / 956 ms | 1021 / 1085 ms | 1006 / 1065 ms |
+| WER chuẩn hóa | 21,7 / 30,9 | 15,4 / 23,1 | 14,9 / 23,7 |
+
+- **Mọi lần từ chối là câu bẫy t01** ("Who will host the meeting tomorrow?"): lượt 2 vẫn viết "host", lý do `term_missing: HUST`. Mọi bản ghi có tên đã chạy lượt 2 đều được nhận.
+- **Gợi ý gần giống giúp Whisper viết đúng "Trung":** với `A talk about Tran Trung Nghia.`, n01 ra "My name is Tran Trung Nghia." ở cả 4 bản ghi. Gợi ý đủ 7 thuật ngữ vẫn ra "Tran Chung Nghia", và chỉ được nhận nhờ cách viết thay thế mới trong bảng thuật ngữ.
+- **Hai cách chỉ khác nhau ở n12-1 (10 dB):** "SOICD is part of Boost." Chỉ "SOICD" kích hoạt, vì "Boost" không đủ gần HUST. Gợi ý gần giống nên chỉ có SoICT, kết quả "SoICT is part of Boost.". Gợi ý đủ 7 thì ra "SoICT is part of HUST": HUST là thuật ngữ thêm, thay đúng chỗ "Boost", và được nhận theo luật mới.
+- **Tên vẫn trượt (9 / 11 lần nhắc tên):** lượt 1 không có cụm nào đủ gần, nên lượt 2 không chạy.
+  - "Chen Chung here/near" (n02, n03);
+  - "MitoChanHang", "Little China", "Shanghai Aang" (n06);
+  - "from whose" cho HUST (n09);
+  - n04 bị bộ lọc ASR bỏ hết chữ (xem dưới).
+- **Dao động giữa hai lần chạy:** ở n03-1 sạch, lượt 1 của lần chạy `verify` khác lần chạy tắt. Phần đầu mà Whisper không chắc ra "My spovio is 정하안" chứ không bị bộ lọc bỏ. Lượt 2 không chạy ở bản ghi này. Whisper giải mã lại bằng lấy mẫu (temperature > 0), và kết quả có lúc khác dù đã cố định seed.
+
+**FLEURS** (100 câu tiếng Anh mỗi điều kiện, bộ lọc bật; `results/asr_fleurs_en_{demand,musan}_verify.csv`):
+
+| Nhiễu | Chế độ | WER chuẩn hóa | ASR P50 (ms) | Chạy lượt 2: có lời / chỉ nhiễu | Nhận lượt 2 | Câu ma |
+|---|---|---|---|---|---|---|
+| DEMAND sạch / 10 / 5 dB | tắt | 6,43 / 8,46 / 11,58 | 1145 / 1122 / 1147 | – | – | 0 / 15 / 16 |
+| | `verify` | giống tắt | 1189 / 1223 / 1187 | 0 / 0 | 0 | giống tắt |
+| | `verify_all` | giống tắt | 1215 / 1209 / 1189 | 0 / 0 | 0 | giống tắt |
+| MUSAN 10 / 5 dB | tắt | 8,78 / 12,49 | 1160 / 1171 | – | – | 0 / 0 |
+| | `verify` | 8,78 / 12,67 | 1162 / 1180 | 0 / 0 | 0 | 0 / 0 |
+| | `verify_all` | 8,78 / 12,49 | 1185 / 1198 | 0 / 0 | 0 | 0 / 0 |
+
+- Không đoạn FLEURS nào kích hoạt lượt 2. Ở DEMAND, chữ giống hệt chế độ tắt ở từng đoạn, mọi mức nhiễu.
+- MUSAN 5 dB, `verify`: WER khác vì đúng một đoạn (đoạn 64), cũng do lấy mẫu khi giải mã lại, lượt 2 không chạy. Lần chạy tắt ra chữ rỗng sau 6 lần thử; lần chạy `verify` ra "F-T-I-O-L." sau 3 lần thử.
+- P50 tăng 0,2–9 % dù lượt 2 không chạy lần nào. Phần việc thêm thật sự chỉ là bước tìm cụm gần giống: p50 4,4 ms, tối đa 14 ms mỗi đoạn (đo trên 1873 chữ FLEURS), chưa tới 1 % thời gian ASR. Phần chênh còn lại là dao động thời gian giữa các lần chạy.
+
+**Cách viết thay thế "Tran Chung Nghia" → "Trần Trung Nghĩa".** Đề xuất đặt trong bảng có sẵn (`glossary_en_vi.tsv`), không phải file `--glossary` riêng:
+- tên này đã có trong bảng;
+- cách viết thay thế là một tên ba chữ mà câu tiếng Anh thường không có;
+- để ở file riêng thì cấu hình mặc định sẽ không có nó.
+
+Kiểm tra khớp nhầm:
+- 0 lần trong 647 câu tham chiếu FLEURS tiếng Anh và trong khoảng 9.500 chữ FLEURS do Whisper viết (mọi file đoạn của các bench gợi ý).
+- Trong chữ của các bản ghi, mục này chỉ khớp ở câu có nói tên này (n01–n03), không khớp ở câu bẫy nào.
+- Bench thuật ngữ Anh → Việt (Argos, `zqx`) có mục mới: **giống hệt trước** (thuật ngữ đúng 100 %, 23/23 giữ chỗ, 0 rò rỉ, BLEU FLEURS 32,96).
+
+**Bộ lọc ASR bỏ lời người Việt nói tiếng Anh (chỉ đo, chưa đổi gì).**
+- **Bản ghi tên** (44 bản ghi, chế độ tắt): bộ lọc bỏ chữ ở 3 bản ghi sạch và 2 bản ghi 10 dB. Trong đó 2 / 1 bản ghi mất hết chữ, câu không được dịch.
+  - Mọi lần bỏ đều vì avg_logprob < −1: Whisper không chắc.
+  - Mọi lần đều rơi vào câu "My supervisor is Tran Hai Anh" (n04-1, n04-2, và phần đầu n03-1). Whisper nghe thành "My superior is Chantai Ain.", "My spovio is chun hai aan", …
+- **Log các phiên app Anh → Việt thật** (06/12, 13 đoạn): 0 đoạn bị bỏ hết. Log chỉ ghi đoạn mất hết chữ, không ghi khi bộ lọc bỏ một phần.
+- `verify` không cứu được các câu này: lượt 1 rỗng thì không có gì để so.
+
+**Bộ mới để quyết định** (`record_names.py --set verify`, `~/gr2_manual/names_en_verify/`, 12 câu × 2 lần ghi):
+- 8 câu có tên trong ngữ cảnh mới (v01–v08);
+- 4 câu bẫy mới (t06–t09).
+
+Các câu được viết trước khi chạy bất kỳ phép đo nào trên chúng. `verify` chỉ được bật mặc định nếu đạt cả năm tiêu chí: tên tìm được +15 điểm trở lên trên bộ mới; 0 tên sai mới; FLEURS 0 đoạn được nhận lượt 2; câu ma không tăng; ASR P50 trên FLEURS tăng tối đa 10 %. Trên FLEURS hiện đã đạt ba tiêu chí cuối.
+
+```sh
+uv run python eval/record_names.py --set verify --input "<micro>"
+uv run python eval/record_names.py --set verify --check
+caffeinate -i uv run --group eval python eval/names_bench.py --clips-dir ~/gr2_manual/names_en_verify \
+    --noise-dir ~/data/demand_ch01 --snrs clean,10 --hint-modes off,verify,verify_all \
+    --out results/asr_names_en_verify.csv
+```
+
 **Chạy lại:**
 
 ```sh
@@ -540,6 +617,16 @@ caffeinate -i uv run --group eval python eval/asr_bench.py --corpus fleurs --fle
     --segments-out results/asr_fleurs_en_demand_hints_segments.tsv --out results/asr_fleurs_en_demand_hints.csv
 uv run --group eval python eval/two_pass_sim.py --segments results/asr_fleurs_en_demand_hints_segments.tsv \
     --out results/asr_names_two_pass_sim.csv
+caffeinate -i uv run --group eval python eval/names_bench.py --noise-dir ~/data/demand_ch01 --snrs clean,10 \
+    --hint-modes off,verify,verify_all --out results/asr_names_en_verify_design.csv
+caffeinate -i uv run --group eval python eval/asr_bench.py --corpus fleurs --fleurs-dir ~/data/fleurs_en \
+    --language en --models small.en --vads silero --filters on --noise-dir ~/data/demand_ch01 \
+    --snrs clean,10,5 --hint-modes off,verify,verify_all \
+    --segments-out results/asr_fleurs_en_demand_verify_segments.tsv --out results/asr_fleurs_en_demand_verify.csv
+caffeinate -i uv run --group eval python eval/asr_bench.py --corpus fleurs --fleurs-dir ~/data/fleurs_en \
+    --language en --models small.en --vads silero --filters on --noise-dir ~/data/musan/noise \
+    --snrs 10,5 --hint-modes off,verify,verify_all \
+    --segments-out results/asr_fleurs_en_musan_verify_segments.tsv --out results/asr_fleurs_en_musan_verify.csv
 ```
 
 ### Đèn báo cho người nói

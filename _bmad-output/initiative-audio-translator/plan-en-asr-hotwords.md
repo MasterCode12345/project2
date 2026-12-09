@@ -2,7 +2,7 @@
 title: 'English ASR: proper-name hints from the glossary; possessive matching in the en glossary'
 type: 'feature + measurement'
 created: '2026-12-06'
-status: 'stop 3 (2026-12-06): measured; neither hint passes, default stays off; possessive matching kept; two-pass estimated, not built; waiting for the user'
+status: 'stop 4 (2026-12-09): --asr-hints verify built (default off), alias added, design + FLEURS measured; waiting for the user to record the fresh set (§16.5)'
 baseline_revision: '5172521'
 branch: 'feat/en-asr-hotwords'
 route: 'full'
@@ -539,3 +539,202 @@ mode's transcript (with the cap) is pass 2. Extra time = pass 2's own ASR time.
   term; that was not measured.
 - **Pass 2 is reused, not re-run:** it is the `prompt` run's text for the same audio and segmenter.
   A real pass 2 with the same hint should give the same text, but that was not checked.
+
+## 16. Decisions of 2026-12-09 and the verified two-pass hint (`--asr-hints verify`)
+
+### 16.1 Decisions (the user, 2026-12-09)
+
+1. Direct hints (`hotwords`, `prompt`): the default stays `off`; the flag is for trials only (§14).
+2. Possessive matching: kept.
+3. **Build the verified two-pass hint** as `--asr-hints verify`, default `off` until it passes the
+   check of 16.5:
+   - pass 2 gives Whisper only the terms near pass 1's text; also measure pass 2 with all terms;
+   - pass 2 is kept when it holds the triggered term(s) and the rest is nearly unchanged; another
+     new term is allowed when it is also near a phrase of pass 1 (n12: SoICT and HUST);
+   - no pass 2 while the ASR queue is backed up (the light is already yellow or red for backlog);
+   - the latency log says which segment ran pass 2, whether it was kept, and why.
+4. **Alternative spellings in the glossary:** several English spellings may point to one Vietnamese
+   term. Add "Tran Chung Nghia" → "Trần Trung Nghĩa" (Whisper writes "Trung" as "Chung" in every
+   recording). Propose the shipped table or a user `--glossary` file; check for false matches.
+5. **Check on fresh data** not used for the design: about 12 new sentences in `record_names.py`
+   (about 8 with names in other contexts, 4 new traps), saved to another folder, recorded by the user.
+   Criteria to turn `verify` on by default, on the new set:
+   - names found +15 points or more;
+   - 0 new false names;
+   - FLEURS: 0 segments where pass 2 is kept;
+   - ghost sentences do not increase;
+   - FLEURS ASR p50 +10 % at most.
+
+   Otherwise it stays `off`, the conclusion goes into this plan, and this direction stops.
+6. **Measure only:** how many of the user's real recordings the ASR filter drops (n04:
+   avg_logprob < −1), as a limit of Vietnamese speakers speaking English.
+
+### 16.2 Design
+
+**`name_verify.py`** (new) holds the rules; the app and the benches share it:
+- `near_terms`: §15's trigger, unchanged thresholds (sound key ≥ 4 characters equal, or letters ≥ 0.85).
+  - Phrases of 1 to (term words + 1) words.
+  - A term the glossary already finds in pass 1 does not trigger.
+  - One trigger per Vietnamese term.
+- **Pass 2 hint:** a `prompt` sentence (the better of the two direct modes), with a scope:
+  - `near` (the app's): only the triggered terms, each in its first non-alias spelling;
+  - `all` (bench only): the shipped `prompt` hint with every term.
+
+  Whichever wins on the new set is what the app uses.
+- **Pass 2 decoding:** a per-call prompt (`WhisperASR.transcribe(…, prompting=…)`), with the 224-token
+  cap. Pass 1 has no hint, so `off` and `verify` decode pass 1 identically.
+- **Judge.** Pass 2 is kept only when:
+  1. it is not empty;
+  2. every triggered term (by its Vietnamese form) is in it;
+  3. every other term new in pass 2 is "near a phrase of pass 1". This means its words replace a
+     pass-1 phrase at the same place (word alignment, difflib opcode `replace`), and the sound keys
+     are ≥ 0.75 alike ("Boost" pVst vs "HUST" hVst = 0.75). This threshold comes from n12-1 (design
+     data); the new set tests it;
+  4. the rest (words outside every term, masked on both sides) is ≥ 0.80 alike.
+
+  Reasons: `empty`, `term_missing`, `other_term`, `rest_changed`.
+- **Busy:** pass 2 is skipped while the indicator's backlog rule would be yellow or red, using the same
+  thresholds (`health.backlog_level`):
+  - another segment waits for ASR (≥ `indicator_queue_warn`), or
+  - pass 1 took longer than `indicator_asr_warn_s` (3 s).
+- **ASR filter and indicator:** the dropped list and temperature of the pass that is used. The "unclear"
+  check uses pass 1's time only, so pass 2 never makes the light yellow by itself.
+- **Latency log:** five per-segment columns after every other column:
+  - `asr_verify` = `accepted` / `rejected` / `skipped` / empty;
+  - `asr_verify_reason`;
+  - `asr_verify_terms` (`term<-phrase`);
+  - `asr_verify_ms` (pass 2);
+  - `asr_verify_other` (the text of the pass not used).
+- **Session:**
+  - `verify` with `--asr-prompt` is refused like `prompt` (one WARNING);
+  - non-English sources: off;
+  - INFO `ASR hint: verify, N terms`; one INFO per pass 2 (kept / rejected and why).
+
+**Glossary aliases.** Column 3 takes the flag `alias`. An alias:
+- is matched like any entry (and translated to its Vietnamese term);
+- is never given to Whisper as a hint (`Glossary.terms()` leaves it out, so the shipped hint texts do
+  not change);
+- maps to its target's first non-alias spelling in a pass-2 hint.
+
+Proposal: put `Tran Chung Nghia` in the **shipped** `glossary_en_vi.tsv`, next to `Tran Trung
+Nghia`:
+- the name is already in the shipped table;
+- the alias is a three-word name that ordinary English never contains;
+- a user file would leave the default setup without it.
+
+False matches are checked on FLEURS (references and every hint-mode transcript), the trap clips and
+the glossary MT bench.
+
+**Benches:**
+- `HINT_BENCH_MODES` gains `verify` (near) and `verify_all`.
+- `asr_bench` / `names_bench` run pass 1 and pass 2 through `asr_bench.VerifyASR`, which wraps the
+  same `NameVerifier`.
+- New columns: triggered, kept, extra ms; on noise-only clips, triggered and kept.
+- `names_bench` also counts clips the ASR filter cut (`filter_clips`: a segment dropped;
+  `filter_empty`: nothing left), with the reasons in the per-clip TSV (outside the repo).
+
+**Fresh set:** `record_names.py --set verify` → `~/gr2_manual/names_en_verify/`:
+- `v01`–`v08`: names in new contexts;
+- `t06`–`t09`: new traps;
+- two takes each, 24 clips.
+
+The sentences are written before any run on them. `names_bench --clips-dir` reads either set.
+
+### 16.3 Results on the design recordings and FLEURS (2026-12-09)
+
+Same setup as §14: `small.en`, Silero, the app's filter, seed 0, one bench at a time on M6.
+
+**Design recordings** (`results/asr_names_en_verify_design.csv`). They were used to choose the rule,
+so this is a code check, not the decision:
+
+| clean / DEMAND 10 dB | off | `verify` (near terms) | `verify_all` (7 terms) |
+|---|---|---|---|
+| Names found (of 36) | 16 / 10 | 27 / 25 (+31 / +42 points) | 27 / 26 (+31 / +44 points) |
+| False names (34 name clips + 10 traps) | 0 / 0 | 0 / 0 | 0 / 0 |
+| Clips with pass 2 / kept | – | 13 / 11, 17 / 15 | 13 / 11, 17 / 15 |
+| Trap clips with pass 2 / kept | – | 2 / 0, 2 / 0 | 2 / 0, 2 / 0 |
+| Pass 2 mean ASR time | – | 964 / 969 ms | 977 / 986 ms |
+| ASR p50 per clip | 927 / 956 ms | 1021 / 1085 ms | 1006 / 1065 ms |
+| WER (normalised) | 21.7 / 30.9 | 15.4 / 23.1 | 14.9 / 23.7 |
+
+- **Rejections.** Every rejection is the trap t01 ("Who will host the meeting tomorrow?"), with
+  `term_missing: HUST`. Every name clip that ran pass 2 was kept.
+- **The near hint fixes "Trung".** `A talk about Tran Trung Nghia.` gives "My name is Tran Trung
+  Nghia." on all 4 n01 clips. With all 7 terms, Whisper still writes "Tran Chung Nghia", which is kept
+  only because of the alias.
+- **The two scopes differ on one clip, n12-1 at 10 dB:**
+  - pass 1: "SOICD is part of Boost.";
+  - only "SOICD" triggers, because "Boost" is not near HUST;
+  - `near`: "SoICT is part of Boost.";
+  - `all`: "SoICT is part of HUST". The extra term replaces "Boost" in place, so the n12 rule keeps it.
+- **Still missed (9 clean / 11 at 10 dB).** Pass 1 has no phrase near enough, so pass 2 never runs:
+  - "Chen Chung here/near" (n02, n03);
+  - "MitoChanHang", "Little China", "Shanghai Aang" (n06);
+  - "from whose" for HUST (n09);
+  - n04 emptied by the ASR filter (16.4).
+- **Run-to-run variation.** On n03-1 (clean), pass 1 of the `verify` run differs from the `off` run:
+  the unsure opening came out "My spovio is 정하안" instead of being dropped by the filter. Pass 2 did
+  not run on it. This is the sampling fallback (temperature > 0), which varies now and then despite the
+  seed.
+
+**FLEURS** (100 sentences per condition, filter on; `results/asr_fleurs_en_{demand,musan}_verify.csv`):
+
+| noise | mode | WER wn | ASR p50 (ms) | pass 2 (speech / noise-only) | kept | ghosts |
+|---|---|---|---|---|---|---|
+| DEMAND clean / 10 / 5 dB | off | 6.43 / 8.46 / 11.58 | 1145 / 1122 / 1147 | – | – | 0 / 15 / 16 |
+| | `verify` | same | 1189 / 1223 / 1187 | 0 / 0 | 0 | same |
+| | `verify_all` | same | 1215 / 1209 / 1189 | 0 / 0 | 0 | same |
+| MUSAN 10 / 5 dB | off | 8.78 / 12.49 | 1160 / 1171 | – | – | 0 / 0 |
+| | `verify` | 8.78 / 12.67 | 1162 / 1180 | 0 / 0 | 0 | 0 / 0 |
+| | `verify_all` | 8.78 / 12.49 | 1185 / 1198 | 0 / 0 | 0 | 0 / 0 |
+
+- **No trigger.** No FLEURS segment triggers pass 2. On DEMAND every segment's text equals `off`, at
+  every SNR.
+- **MUSAN 5 dB, `verify`.** The WER differs by one segment (clip 64), from the same sampling variation;
+  pass 2 did not run there. `off` returned empty text after 6 attempts, `verify` "F-T-I-O-L." after 3.
+- **p50.** It rises by 0.2–9 % although pass 2 never ran. The only extra work is `near_terms`: median
+  4.4 ms, at most 14 ms per segment over the 1873 FLEURS transcripts, under 1 % of the ASR time. The
+  rest is run-to-run timing variation.
+
+**Criteria of 16.1(5) that FLEURS can already answer:**
+- 0 segments with pass 2 kept: yes;
+- ghosts not increased: yes, same at every SNR;
+- p50 at most +10 %: yes (worst +9.0 %, DEMAND 10 dB `verify`, mostly timing noise).
+
+**Alias false-match check** (decision 4; the entry is in the shipped table, rationale in 16.2):
+- 0 matches in the 647 FLEURS en references and in about 9,500 FLEURS transcripts (every segment file
+  of the hint benches);
+- in the recordings it matches only clips that say the name (n01–n03), never a trap;
+- glossary bench en→vi (Argos, `zqx`) with the alias: identical (100 % terms, 23/23 placeholders,
+  0 leaks, FLEURS BLEU 32.96).
+
+**Golden comparison vs main** (5172521, after the verify code): `asr.tsv`, `mt.tsv` and both configs
+are identical. The latency logs only add `asr_hint` = `off` and the five empty `asr_verify*` columns.
+Verdict: SAME.
+
+### 16.4 Limit: the ASR filter drops Vietnamese speakers' English (decision 6, measured only)
+
+- **Name recordings** (44 clips, `off`):
+  - the filter drops text from 3 clips clean and 2 at 10 dB;
+  - nothing is left of 2 and 1 of them, so those sentences are not translated;
+  - every drop is `avg_logprob` < −1;
+  - every drop is the sentence "My supervisor is Tran Hai Anh" (n04-1, n04-2, and the spoken opening
+    of n03-1). Whisper hears "My superior is Chantai Ain.", "My spovio is chun hai aan", …
+- **The user's real en→vi app sessions** (latency logs of 2026-12-06, 13 segments): 0 segments
+  emptied. The log records only segments with nothing left, not a partial drop.
+- **`verify` cannot help here:** an empty pass 1 has nothing to check.
+- **Nothing changed.** Lowering the threshold for English sources would keep these sentences, but it
+  is the same rule that removes ghost sentences on noise. It needs its own measurement.
+
+### 16.5 The check on fresh recordings (pending: the user records)
+
+- **Set:** `record_names.py --set verify` → `~/gr2_manual/names_en_verify/`, 12 sentences × 2 takes
+  (v01–v08 names in new contexts, t06–t09 new traps), written before any run on them.
+- **Bench:**
+  `names_bench.py --clips-dir ~/gr2_manual/names_en_verify --noise-dir ~/data/demand_ch01 --snrs clean,10 --hint-modes off,verify,verify_all --out results/asr_names_en_verify.csv`
+- **Decision.** `verify` becomes the default only if the new set gives:
+  - names found +15 points or more;
+  - 0 new false names;
+
+  and the FLEURS criteria above still hold. The scope the app uses is the better of `near` and `all`.
+  Otherwise it stays `off`, the conclusion goes here, and this direction stops.
