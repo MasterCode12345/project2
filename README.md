@@ -532,11 +532,12 @@ Cách làm:
   - Lượt 2 trong ước lượng dùng gợi ý đủ 7 thuật ngữ. Bản thật có thể chỉ gợi ý thuật ngữ gần giống; trường hợp này chưa đo.
   - Lượt 2 lấy lại chữ của lần chạy `prompt` sẵn có trên cùng âm thanh, không chạy lại riêng. Bản thật dùng cùng gợi ý thì lẽ ra cho cùng chữ, nhưng chưa kiểm.
 
-**Kiểm chứng hai lượt trong app (`--asr-hints verify`, mặc định của Anh → Việt từ 09/12; plan §16).** Luật giống phần ước lượng ở trên, với bốn thay đổi theo quyết định ngày 09/12:
+**Kiểm chứng hai lượt trong app (`--asr-hints verify`, mặc định của Anh → Việt từ 09/12; plan §16).** Luật giống phần ước lượng ở trên, với các thay đổi theo quyết định ngày 09/12 và 10/12:
 - **Lượt 2 chỉ gợi ý thuật ngữ gần giống** (`A talk about HUST.`). Bench đo thêm cách gợi ý đủ 7 thuật ngữ (`verify_all`).
 - **Cho phép thêm một thuật ngữ khác** nếu nó thay đúng chỗ một cụm của lượt 1 có khóa âm giống ≥ 0,75, ví dụ "SOICD is part of Boost." → "SoICT is part of HUST." (n12). Thuật ngữ chèn vào chỗ không có gì ở lượt 1 vẫn bị từ chối.
 - **Bỏ qua lượt 2 khi đang dồn việc:** khi đèn báo đã vàng hoặc đỏ vì hàng chờ nhận dạng, tức có câu khác đang chờ hoặc lượt 1 đã mất hơn 3 s. Luật này dùng chung ngưỡng với đèn.
-- **Ghi log:** 5 cột `asr_verify` (`accepted` / `rejected` / `skipped`), `asr_verify_reason`, `asr_verify_terms` (`thuật ngữ<-cụm`), `asr_verify_ms` và `asr_verify_other` (chữ của lượt không dùng). Nhật ký kỹ thuật cũng có một dòng `name check …` cho mỗi đoạn được kiểm.
+- **Không được làm mất thuật ngữ lượt 1 đã có** (thêm ngày 10/12, sau lượt thử thật): lượt 2 phải giữ mọi thuật ngữ mà lượt 1 đã tìm được, đủ số lần, so theo tên tiếng Việt (cách viết thay thế vẫn tính). Nếu không, lượt 2 bị từ chối với lý do `term_lost: …`. Ca gốc là đoạn 5 của lượt thử: lượt 1 "Chun-Hai Aang teaches us SOICT", lượt 2 "Tran Hai Anh teaches us S.O.I.C.T.". Khi bảng chưa khớp dạng có dấu chấm, bản dịch được tên Trần Hải Anh nhưng mất SoICT.
+- **Ghi log:** 5 cột `asr_verify` (`accepted` / `rejected` / `skipped`), `asr_verify_reason`, `asr_verify_terms` (`thuật ngữ<-cụm`), `asr_verify_ms` và `asr_verify_other` (chữ của lượt không dùng). Lý do từ chối theo thứ tự kiểm: `empty`, `term_missing: …`, `term_lost: …`, `other_term: …`, `rest_changed: 0,xx`; lý do bỏ qua: `busy: …`. Nhật ký kỹ thuật cũng có một dòng `name check …` cho mỗi đoạn được kiểm.
 
 Đèn "nghe không rõ" chỉ tính thời gian lượt 1, nên lượt 2 không tự làm đèn vàng.
 
@@ -659,7 +660,19 @@ caffeinate -i uv run --group eval python eval/names_bench.py --clips-dir ~/gr2_m
   - e2e trung vị 3,0 s so với 2,0 s; e2e p50 cả phiên là 2,1 s.
 - **Đèn đỏ ở đoạn 12** là vì câu dài 15 s (bị cắt), không phải vì hàng chờ, nên lượt 2 vẫn chạy, đúng như luật.
 - **Bước 7 (câu "My supervisor is Tran Hai Anh."):** 0/3 lần bị mất hết chữ.
-- **Một lượt 2 được nhận đã đổi "SOICT" thành "S.O.I.C.T."** Trước khi khớp được dạng có dấu chấm, thay đổi này làm câu dịch mất tên SoICT. Luật kiểm chứng chưa bắt lượt 2 phải giữ thuật ngữ lượt 1 đã tìm được. Trong 76 lần lượt 2 được nhận ở bench, chưa lần nào làm mất thuật ngữ như vậy.
+- **Một lượt 2 được nhận đã đổi "SOICT" thành "S.O.I.C.T."** Lúc đó bảng chưa khớp dạng có dấu chấm, nên câu dịch mất tên SoICT. Hai thay đổi xử lý ca này:
+  - bảng khớp dạng có dấu chấm (10/12);
+  - luật `term_lost` (10/12).
+
+**Tính lại khi thêm luật `term_lost`** (trên chữ đã lưu, không chạy lại Whisper, cùng cách khớp của bảng):
+- **Bộ thiết kế và bộ mới** (`verify`, `verify_all`, sạch và 10 dB): không bản ghi nào đổi.
+  - Lượt 2 được nhận: thiết kế 10 / 14 (`verify`) và 10 / 14 (`verify_all`); bộ mới 8 / 4 và 7 / 5.
+  - Tên tìm được: thiết kế 27 / 25 và 27 / 26 trên 36; bộ mới 13 / 9 và 12 / 10 trên 18.
+  - Không có số nào thay đổi khi thêm luật.
+  - Bộ thiết kế giờ có 10 / 14 lần nhận, thay vì 11 / 15 như lúc đo, vì n12-2 viết "S.O.I.C.T": bảng đã tìm thấy tên ngay ở lượt 1 nên lượt 2 không chạy.
+- **Lượt thử thật:**
+  - Với cách khớp hiện tại (có dạng dấu chấm), luật không đổi gì: 3 lượt 2 được nhận, 6/11 tên.
+  - Với cách khớp như ngày thử, luật từ chối đoạn 5 (`term_lost: SoICT`): được nhận 3 → 2, tên tìm được vẫn 5/11. Câu giữ SoICT nhưng không có Trần Hải Anh.
 
 **Hạn chế của `verify`:**
 - **Câu bị kích hoạt chậm thêm khoảng 1 s** (thời gian của lượt 2), kể cả câu thường nghe giống tên mà lượt 2 không giúp gì ("the train in", "a national university"). Câu không kích hoạt chỉ tốn thêm khoảng 4 ms.

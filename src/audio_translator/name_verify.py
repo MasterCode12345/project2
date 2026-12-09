@@ -8,9 +8,11 @@ Pass 2 is kept only when (``judge``):
 
 1. it is not empty;
 2. it holds every triggered term (compared by the target, so an alias counts);
-3. any other term new in pass 2 replaces, at the same place, a pass-1 phrase whose sound key is close
+3. it keeps every term pass 1 already had, as often (``lost_terms``; plan §18): live test, segment 5,
+   "Chun-Hai Aang teaches us SOICT" -> "Tran Hai Anh teaches us S.O.I.C.T." lost SoICT;
+4. any other term new in pass 2 replaces, at the same place, a pass-1 phrase whose sound key is close
    (``EXTRA_KEY_RATIO``): "SOICD is part of Boost." -> "SoICT is part of HUST.";
-4. the words outside every term are nearly unchanged (``REST_RATIO``).
+5. the words outside every term are nearly unchanged (``REST_RATIO``).
 
 Otherwise pass 1 stays. The thresholds were set on the design recordings (§15); the fresh recordings
 of §16 check them.
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 import re
 import time
+from collections import Counter
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
@@ -154,8 +157,22 @@ def _replaced_near(w1: list[str], w2: list[str], span2: tuple[int, int], term: s
     return None
 
 
+def lost_terms(found1, found2) -> list[str]:
+    """Terms of pass 1 (glossary matches ``found1``) that pass 2 (``found2``) no longer has, compared by
+    target and counted: each lost occurrence once, in pass-1 order, by its pass-1 spelling."""
+    left = Counter(e.target for _a, _b, e in found2)
+    lost = []
+    for _a, _b, e in found1:
+        if left[e.target] > 0:
+            left[e.target] -= 1
+        else:
+            lost.append(e.source)
+    return lost
+
+
 def judge(pass1: str, pass2: str, triggers: list[Trigger], glossary) -> Verdict:
-    """Keep pass 2? See the module docstring for the four rules, checked in order."""
+    """Keep pass 2? See the module docstring for the five rules, checked in order. Reasons: ``empty``,
+    ``term_missing: …``, ``term_lost: …``, ``other_term: …``, ``rest_changed: 0.xx``."""
     if not pass2.strip():
         return Verdict(False, "empty")
     found1, found2 = glossary.find(pass1), glossary.find(pass2)
@@ -164,6 +181,9 @@ def judge(pass1: str, pass2: str, triggers: list[Trigger], glossary) -> Verdict:
     missing = [t.entry.source for t in triggers if t.entry.target not in have2]
     if missing:
         return Verdict(False, "term_missing: " + "; ".join(missing))
+    lost = lost_terms(found1, found2)
+    if lost:
+        return Verdict(False, "term_lost: " + "; ".join(lost))
     w1, w2 = tokens(pass1), tokens(pass2)
     spans1 = [t.span for t in triggers] + _term_spans(pass1, found1)
     spans2 = _term_spans(pass2, found2)

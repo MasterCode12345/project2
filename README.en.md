@@ -245,8 +245,10 @@ README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng c�
 - **Verified two-pass hint (`--asr-hints verify`, the en→vi default since 2026-12-09).**
   - **How it works.** Pass 1 runs with no hint. When pass 1 has a phrase that sounds like a glossary term the glossary did not find, that segment is recognised again with a `prompt` hint of the near terms only. Pass 2 is kept only when:
     - it holds the term;
+    - it keeps every term pass 1 already had (since 2026-12-10, reason `term_lost`);
     - the rest of the sentence is nearly unchanged;
     - any other new term replaces a similar-sounding phrase of pass 1.
+  - **Reasons in `asr_verify_reason`.** A rejection gives, in the order checked: `empty`, `term_missing`, `term_lost`, `other_term`, `rest_changed`. A skip gives `busy`.
   - **When pass 2 is skipped.** It never runs while the ASR queue is backed up, i.e. while the indicator is yellow or red for backlog: a segment waits, or pass 1 took over 3 s. The segment keeps pass 1's text.
   - **Latency log.** It records which segments ran pass 2, kept or rejected, and why.
   - **Design recordings** (the 44 above, used to choose the rule, so a code check only):
@@ -269,6 +271,8 @@ README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng c�
     - Pass 2 ran 6 times: 3 kept, all right ("SOICD" → SoICT, two "Tran Hai Anh"); 3 rejected, all traps. It was never skipped.
     - No name was inserted into a trap.
     - Names found: 3/11 after pass 1, 5/11 after pass 2, 6/11 with the dotted-abbreviation matching.
+    - One kept pass 2 turned "SOICT" into "S.O.I.C.T.". The glossary then lost SoICT, which the dotted matching and the `term_lost` rule now prevent.
+    - Re-judged on the stored texts, `term_lost` changes nothing in either recording set. In the live test, with the matching of that day, it rejects that one segment.
     - Pass 2 takes 925 ms at the median. The e2e median is 3.0 s on triggered sentences vs 2.0 s on the others.
   - **Limits.**
     - About 1 s more on each triggered sentence, including ordinary ones that sound like a name ("the train in", "a national university").

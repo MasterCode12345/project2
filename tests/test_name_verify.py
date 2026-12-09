@@ -103,6 +103,40 @@ def test_judge(p1, p2, ok, reason):
     assert (v.accepted, v.reason) == (ok, reason)
 
 
+@pytest.mark.parametrize("p1, p2, reason", [
+    # live test, segment 5 (plan §18), rebuilt without the dotted form: pass 2 writes SoICT so the
+    # glossary cannot match it ("S O I C T"), so the name is lost
+    ("Chun-Hai Aang teaches us SOICT", "Tran Hai Anh teaches us S O I C T.", "term_lost: SoICT"),
+    ("Chun-Hai Aang teaches us SOICT", "Tran Hai Anh teaches us so ICT.", "term_lost: SoICT"),
+    # counted: one of two occurrences lost
+    ("Chen Hayang studies at HUST, not at HUST.", "Tran Hai Anh studies at HUST, not at host.", "term_lost: HUST"),
+    # two lost, in pass-1 order, by their pass-1 spelling (an alias too)
+    ("Tran Chung Nghia met Chen Hayang at HUST.", "Chen Chung met Tran Hai Anh at host.", "term_lost: Tran Chung Nghia; HUST"),
+])
+def test_judge_rejects_a_pass_2_that_loses_a_term_of_pass_1(p1, p2, reason):
+    g = _gl()
+    assert _t(p1, g)  # a trigger: pass 2 runs
+    v = judge(p1, p2, _t(p1, g), g)
+    assert (v.accepted, v.reason) == (False, reason)
+
+
+def test_judge_keeps_a_term_written_another_way_for_the_same_target():
+    p1 = "Tran Chung Nghia met Chen Hayang."  # alias -> Trần Trung Nghĩa
+    v = judge(p1, "Tran Trung Nghia met Tran Hai Anh.", _t(p1), _gl())
+    assert (v.accepted, v.reason) == (True, "")
+    p1 = "Chun-Hai Aang teaches us SOICT"
+    assert judge(p1, "Tran Hai Anh teaches us S.O.I.C.T.", _t(p1), _gl()).accepted  # the dotted form keeps it
+
+
+def test_lost_terms_counts_by_target():
+    from audio_translator.name_verify import lost_terms
+
+    g = _gl()
+    assert lost_terms(g.find("HUST and HUST and SoICT"), g.find("HUST and SoICT")) == ["HUST"]
+    assert lost_terms(g.find("Tran Chung Nghia"), g.find("Tran Trung Nghia")) == []
+    assert lost_terms(g.find("nothing here"), g.find("HUST")) == [] and lost_terms([], []) == []
+
+
 def test_judge_counts_an_alias_as_the_term():
     p1 = "My name is Chanchung Nia."
     assert judge(p1, "My name is Tran Chung Nghia.", _t(p1), _gl()).accepted
@@ -255,6 +289,34 @@ def test_the_backlog_skips_pass_2_and_the_recognizer_keeps_pass_1_notes(harness)
     res = o._verify(seg, r, "I study at host.", v, pass1_s=0.5)
     assert (res.outcome, res.reason) == ("rejected", "term_missing: HUST")
     assert (r.dropped, r.last_temperature) == ([("avg_logprob", "x")], 0.0)  # pass 1's, the pass used
+
+
+class LosingWhisperModel(HintWhisperModel):
+    """Live segment 5 without the dotted form: pass 1 has SoICT, pass 2 fixes the name but loses SoICT."""
+
+    def transcribe(self, audio, **kw):
+        self.calls.append(kw)
+        text = " Tran Hai Anh teaches us S O I C T. " if kw.get("initial_prompt") else " Chun-Hai Aang teaches us SOICT. "
+        return iter([types.SimpleNamespace(text=text, no_speech_prob=0.1, avg_logprob=-0.2,
+                                           compression_ratio=1.0, temperature=0.0)]), None
+
+
+def test_a_session_rejects_a_pass_2_that_loses_a_term_and_logs_why(harness, hint_fw, monkeypatch, tmp_path):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=LosingWhisperModel))
+    p = tmp_path / "lat.csv"
+    h = _harness(harness, Settings(source_lang="en", target_lang="vi", model_size="small.en", latency_log=str(p)))
+    n, _rec = _session(h)
+    res = next(e for e in h.log.events[n:] if e.kind == RESULT)
+    assert "Chun-Hai Aang teaches us SOICT." in res.message  # pass 1 stays
+    info = [e.message for e in h.log.events[n:] if e.kind == INFO and "name check" in e.message]
+    assert len(info) == 1 and info[0].startswith("Segment 1: name check rejected (term_lost: SoICT): Tran Hai Anh<-")
+    _stop(h)
+    row = _rows(p)[-1]
+    assert (row["asr_verify"], row["asr_verify_reason"], row["asr_verify_other"], row["text_vi"]) == (
+        "rejected", "term_lost: SoICT", "Tran Hai Anh teaches us S O I C T.", "Chun-Hai Aang teaches us SOICT.")
+    assert row["glossary"].startswith("SoICT")
 
 
 def test_an_error_in_pass_2_keeps_pass_1(harness):

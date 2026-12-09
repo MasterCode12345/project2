@@ -2,7 +2,7 @@
 title: 'English ASR: proper-name hints from the glossary; possessive matching in the en glossary'
 type: 'feature + measurement'
 created: '2026-12-06'
-status: 'done (2026-12-09): verify is the en→vi default (§16.7); live test and dotted abbreviations (§17); term_lost rule proposed, not built'
+status: 'done (2026-12-10): verify is the en→vi default (§16.7); live test and dotted abbreviations (§17); term_lost rule (§18)'
 baseline_revision: '5172521'
 branch: 'feat/en-asr-hotwords'
 route: 'full'
@@ -891,8 +891,8 @@ The bench showed the same ("Chen Chung here", "Christian Hang", "from whose").
 
 The judge checks the triggered terms and new terms, not that pass 2 keeps the terms pass 1 already
 had. 17.2 fixes this case. In the benches, 0 of the 76 kept pass-2 texts lose a pass-1 term, with or
-without 17.2. A rule `term_lost` (reject a pass 2 that drops a pass-1 term) is proposed, not built:
-the user decides.
+without 17.2. A rule `term_lost` (reject a pass 2 that drops a pass-1 term) was proposed; the user approved it
+on 2026-12-10 (§18).
 
 ### 17.2 Dotted abbreviations (the user, 2026-12-09)
 
@@ -940,5 +940,51 @@ No existing test changed.
 
 **Results.**
 - Full pytest: 744 passed.
+- Golden comparison vs main (5172521), vi→en replay: `asr.tsv`, `mt.tsv` and both configs are
+  identical. The latency logs only add `asr_hint` = `off` and empty `asr_verify*`. Verdict: SAME.
+
+## 18. Rule `term_lost` (the user, 2026-12-10)
+
+**Rule.** Pass 2 must keep every term pass 1 already had, as often, compared by target (an alias
+counts as its term). Otherwise it is rejected with `term_lost: <pass-1 spelling>; …`.
+- `name_verify.lost_terms` does the check.
+- It is checked third, after `empty` and `term_missing`, before `other_term` and `rest_changed`.
+- The reason goes to `asr_verify_reason` in the latency log and to the `name check rejected (…)` INFO
+  line.
+- It tightens the judge; nothing else changes.
+
+**Tests (new, `tests/test_name_verify.py`):**
+- `test_judge_rejects_a_pass_2_that_loses_a_term_of_pass_1`, 4 cases. Live segment 5 is rebuilt
+  without the dotted form: pass 2 writes SoICT as "S O I C T" or "so ICT", which the glossary cannot
+  match. One case counts occurrences (one of two HUST lost); one loses two terms, one of them an
+  alias.
+- `test_judge_keeps_a_term_written_another_way_for_the_same_target`: an alias in pass 1 with the
+  canonical spelling in pass 2, and the dotted form, are both kept.
+- `test_lost_terms_counts_by_target`.
+- `test_a_session_rejects_a_pass_2_that_loses_a_term_and_logs_why`: a running en→vi session with a
+  fake Whisper that does segment 5 without dots. Pass 1 stays. The INFO line and the latency log
+  (`asr_verify` = `rejected`, `asr_verify_reason` = `term_lost: SoICT`, the other pass's text) say
+  why.
+
+No existing test changed.
+
+**Re-judged stored texts** (no Whisper run). Every stored pass 2 is judged with and without the rule,
+using the current glossary (dotted form on):
+
+| set, mode | pass 2 kept, clean / 10 dB: without → with | names found, clean / 10 dB: without → with |
+|---|---|---|
+| design, `verify` | 10 / 14 → 10 / 14 | 27 / 25 → 27 / 25 (of 36) |
+| design, `verify_all` | 10 / 14 → 10 / 14 | 27 / 26 → 27 / 26 (of 36) |
+| fresh, `verify` | 8 / 4 → 8 / 4 | 13 / 9 → 13 / 9 (of 18) |
+| fresh, `verify_all` | 7 / 5 → 7 / 5 | 12 / 10 → 12 / 10 (of 18) |
+| live test (current matching) | 3 → 3 | 6 → 6 (of 11) |
+| live test (matching of that day, no dotted form) | 3 → 2 (segment 5: `term_lost: SoICT`) | 5 → 5 (of 11): SoICT kept, Trần Hải Anh not |
+
+- **No recording changes.** The design set keeps 10 / 14 pass-2 texts, not 11 / 15 as measured in
+  16.3. The difference is n12-2: it now finds "S.O.I.C.T" in pass 1, so pass 2 does not run.
+- **FLEURS** never ran pass 2, so nothing changes there.
+
+**Checks.**
+- Full pytest: 751 passed.
 - Golden comparison vs main (5172521), vi→en replay: `asr.tsv`, `mt.tsv` and both configs are
   identical. The latency logs only add `asr_hint` = `off` and empty `asr_verify*`. Verdict: SAME.
