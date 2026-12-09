@@ -7,7 +7,19 @@
   the file is then used for that pair only (``read_pair_header``); without it, for the pair the app
   was launched with (plan-pair-en-vi.md §6.3).
 * Matching (``Glossary.find``): Unicode NFC, case-insensitive, tone marks kept, whole words,
-  longest term first, never across punctuation.
+  longest term first, never across punctuation. An English-source glossary also matches the
+  possessive form inside a term: a word before the last may carry 's or ’s ("Hanoi's University of
+  Science and Technology", how Whisper often writes it), and the whole span is the term
+  (plan-en-asr-hotwords.md §6). After the last word nothing changes: "HUST's" matches "HUST" and
+  leaves "'s" to MT, as before. It also matches an abbreviation of the table (one word of 3 or more
+  letters with 2 or more capitals: HUST, SoICT) written with a dot after each letter, "H.U.S.T." or
+  "S.O.I.C.T", as Whisper sometimes writes them. The span ends at the last letter, so a final dot
+  stays in the sentence. Two-letter forms ("U.S.", "a.m.") are never read this way
+  (plan-en-asr-hotwords.md §17).
+* Several source spellings may point to one target. One flagged ``alias`` in column 3 (e.g. "Tran
+  Chung Nghia", how Whisper writes "Tran Trung Nghia") is matched and translated like any entry but
+  is never given to Whisper as a name hint (``terms``); ``canonical`` gives the spelling to hint
+  instead (plan-en-asr-hotwords.md §16).
 * ``GlossaryTranslator`` wraps a translator: a sentence without a term goes to it unchanged; one
   with terms is translated with placeholders, which must each come back exactly once, and are
   then replaced by the target terms. Otherwise the sentence is translated again without the
@@ -26,6 +38,7 @@ from pathlib import Path
 GLOSSARY_DIR = Path(__file__).parent
 MIN_SYLLABLES = 3
 SHORT_OK = "short_ok"
+ALIAS = "alias"  # another spelling of a term: matched, never a name hint
 
 
 def glossary_path(source: str, target: str) -> Path:
@@ -62,6 +75,7 @@ class Entry:
     source: str  # NFC
     target: str
     origin: str  # "file:line"
+    alias: bool = False  # another spelling of a term (column 3 ``alias``): never a name hint
 
 
 class GlossaryError(ValueError):
@@ -93,20 +107,50 @@ def parse(path: Path, *, strict: bool) -> tuple[list[Entry], list[str]]:
                 raise GlossaryError(f"{where}: {why}")
             problems.append(f"{where}: {why}")
             continue
-        entries.append(Entry(" ".join(cols[0].split()), cols[1], where))
+        entries.append(Entry(" ".join(cols[0].split()), cols[1], where, alias=ALIAS in flags))
     return entries, problems
 
 
+# Possessive ending a word inside an English term: ' or ’ then s, before the next word.
+_POSSESSIVE = r"(?:['’]s)?"
+# Glossaries whose terms are written in these languages also match the possessive form and the
+# dotted form of an abbreviation.
+POSSESSIVE_LANGUAGES = frozenset({"en"})
+ABBREV_MIN_LETTERS = 3  # "U.S.", "a.m.", "e.g." are never read as a term
+ABBREV_MIN_CAPITALS = 2
+
+
+def dotted(word: str) -> str | None:
+    """Regex of ``word`` written with a dot between its letters ("H.U.S.T", a final dot not included),
+    for an abbreviation of the table: one word of letters only, at least ``ABBREV_MIN_LETTERS``
+    letters and ``ABBREV_MIN_CAPITALS`` capitals (HUST, SoICT); None for any other word. Not inside a
+    longer dotted run: no letter-dot before it, no dot-letter after it ("X.H.U.S.T", "H.U.S.T.S")."""
+    if (len(word) < ABBREV_MIN_LETTERS or not word.isalpha()
+            or sum(c.isupper() for c in word) < ABBREV_MIN_CAPITALS):
+        return None
+    return r"(?<!\w\.)" + r"\.".join(map(re.escape, word)) + r"(?!\.\w)"
+
+
 class Glossary:
-    def __init__(self, entries: list[Entry]) -> None:
+    def __init__(self, entries: list[Entry], *, possessive: bool = False) -> None:
         by_key: dict[str, Entry] = {}
         for e in entries:  # later entries (the user file) override identical source terms
             by_key[e.source.casefold()] = e
         self.entries = list(by_key.values())
+        self.possessive = possessive
         # longest first (syllables, then characters): the alternation tries them in this order
         ordered = sorted(self.entries, key=lambda e: (-len(e.source.split()), -len(e.source)))
         self._target = {e.source.casefold(): e for e in ordered}
-        if ordered:
+        self._ordered = ordered
+        if ordered and possessive:
+            # one named group per term: the match says which term it is, also when a possessive was
+            # skipped ("Hanoi's University of …") or the term has an apostrophe of its own
+            gap = _POSSESSIVE + r"[ \t]+"
+            alts = "|".join(f"(?P<t{i}>" + gap.join(map(re.escape, e.source.split()))
+                            + (f"|{d}" if (d := dotted(e.source)) else "") + ")"
+                            for i, e in enumerate(ordered))
+            self._re = re.compile(rf"(?<!\w)(?:{alts})(?!\w)", re.IGNORECASE)
+        elif ordered:
             alts = "|".join(r"[ \t]+".join(map(re.escape, e.source.split())) for e in ordered)
             self._re = re.compile(rf"(?<!\w)(?:{alts})(?!\w)", re.IGNORECASE)
         else:
@@ -135,10 +179,22 @@ class Glossary:
             user, found = parse(p, strict=False)
             entries += user
             problems += found
-        return cls(entries), problems
+        return cls(entries, possessive=source in POSSESSIVE_LANGUAGES), problems
 
     def __len__(self) -> int:
         return len(self.entries)
+
+    def terms(self) -> list[str]:
+        """The source terms in file order (shipped file first, then the user's new ones), each once,
+        aliases left out: the ASR name hint (plan-en-asr-hotwords.md §2)."""
+        return [e.source for e in self.entries if not e.alias]
+
+    def canonical(self, entry: Entry) -> str:
+        """The spelling to give Whisper for ``entry``: its own, or for an alias the first non-alias
+        spelling of the same target (the alias itself when it has none)."""
+        if not entry.alias:
+            return entry.source
+        return next((e.source for e in self.entries if e.target == entry.target and not e.alias), entry.source)
 
     def find(self, text: str) -> list[tuple[int, int, Entry]]:
         """(start, end, entry) of each term in ``text`` (NFC), left to right, longest first, no overlap."""
@@ -146,8 +202,11 @@ class Glossary:
             return []
         out = []
         for m in self._re.finditer(nfc(text)):
-            key = " ".join(m.group(0).split()).casefold()
-            out.append((m.start(), m.end(), self._target[key]))
+            if self.possessive:
+                entry = self._ordered[int(m.lastgroup[1:])]
+            else:
+                entry = self._target[" ".join(m.group(0).split()).casefold()]
+            out.append((m.start(), m.end(), entry))
         return out
 
 

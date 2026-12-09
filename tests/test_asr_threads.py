@@ -10,7 +10,7 @@ import pytest
 from audio_translator import cli
 from audio_translator.asr import CT2_DEFAULT_THREADS, WhisperASR, ct2_default_threads, parse_asr_threads
 from audio_translator.config import Settings
-from audio_translator.latency_log import COLUMNS, LatencyLog
+from audio_translator.latency_log import COLUMNS, VERIFY_FIELDS, LatencyLog
 from audio_translator.models import STOPPED
 from conftest import FakeASR, utterance
 from test_latency_log import rows, wait_rows
@@ -115,8 +115,12 @@ def test_orchestrator_recognizer_gets_threads_from_settings():
 
 
 def test_latency_log_puts_asr_threads_last(tmp_path):
-    # asr_threads, then pair (feat/lang-pairs), after every older column, text columns included
-    assert COLUMNS[-2:] == ["asr_threads", "pair"] and COLUMNS[-4:-2] == ["text_vi", "text_en"]
+    # asr_threads, then pair (feat/lang-pairs), then asr_hint (feat/en-asr-hotwords), after every older
+    # column, text columns included
+    # column, text columns included; then the name-check columns (plan-en-asr-hotwords.md §16)
+    n = len(VERIFY_FIELDS)
+    assert COLUMNS[-n - 3:-n] == ["asr_threads", "pair", "asr_hint"] and COLUMNS[-n - 5:-n - 3] == ["text_vi", "text_en"]
+    assert COLUMNS[-n:] == VERIFY_FIELDS
     p = tmp_path / "lat.csv"
     log = LatencyLog(p)
     log.write(session_id=1, segment_id=1, status="played", timestamps={}, session={"asr_threads": 6})
@@ -151,5 +155,10 @@ def test_asr_bench_asr_threads_option():
     assert ab.build_parser().parse_args(["--asr-threads", "6"]).asr_threads == 6
     with pytest.raises(SystemExit):
         ab.build_parser().parse_args(["--asr-threads", "x"])
-    # asr_threads was appended after the older columns; the English scoring columns came after it
-    assert ab.COLUMNS[-4:] == ["asr_threads", "language", "wer_wn", "cer_wn"]
+    # asr_threads was appended after the older columns; the English scoring columns came after it, then
+    # the name-hint columns, then the name check's (feat/en-asr-hotwords)
+    i = ab.COLUMNS.index("asr_threads")
+    assert ab.COLUMNS[i:i + 4] == ["asr_threads", "language", "wer_wn", "cer_wn"]
+    assert ab.COLUMNS[i + 4:i + 9] == ["hint", "hint_insertions", "hint_word_insertions", "hint_echoes", "cap_same"]
+    assert ab.COLUMNS[i + 9:] == ["verify_triggered", "verify_accepted", "verify_ms", "noise_verify_triggered",
+                                  "noise_verify_accepted"]

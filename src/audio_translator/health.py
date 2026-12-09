@@ -68,15 +68,20 @@ def _fmt_s(x: float) -> str:
     return f"{x:.1f}".replace(".", ",") + " s"
 
 
+def backlog_level(asr_waiting: int, asr_busy_s: float, s) -> str:
+    """Level of the backlog signal: segments waiting for ASR and how long the current one has run.
+    Also the rule that skips the name check's second pass (plan-en-asr-hotwords.md §16)."""
+    if asr_waiting >= s.indicator_queue_stop or asr_busy_s > s.indicator_asr_stop_s:
+        return RED
+    if asr_waiting >= s.indicator_queue_warn or asr_busy_s > s.indicator_asr_warn_s:
+        return YELLOW
+    return GREEN
+
+
 def assess(m: Metrics, s) -> list[Reason]:
     """Active (non-green) reasons, most important first: level, then ``PRIORITY``."""
     out: list[Reason] = []
-    if m.asr_waiting >= s.indicator_queue_stop or m.asr_busy_s > s.indicator_asr_stop_s:
-        lvl = RED
-    elif m.asr_waiting >= s.indicator_queue_warn or m.asr_busy_s > s.indicator_asr_warn_s:
-        lvl = YELLOW
-    else:
-        lvl = GREEN
+    lvl = backlog_level(m.asr_waiting, m.asr_busy_s, s)
     if lvl != GREEN:
         parts = []
         if m.asr_waiting:

@@ -45,6 +45,27 @@ long run that stops keeps what it finished.
     uv run --group eval python eval/asr_bench.py --corpus vivos --vivos-dir ~/data/vivos \\
         --noise-dir ~/data/demand_ch01 --out results/asr_vivos_demand.csv
     uv run --group eval python eval/asr_bench.py --smoke --out /tmp/asr_smoke.csv
+
+Name hints (plan-en-asr-hotwords.md): ``--hint-modes off,hotwords,prompt`` gives Whisper the source
+terms of the pair's glossary as the app does (``hint_text``/``fit_hint``, 224-token cap); the
+``_nocap`` variants (``hotwords_nocap``, ``prompt_nocap``) send the same hint without the cap.
+Columns: ``hint``; ``hint_insertions`` = glossary terms in a transcript whose reference does not
+hold them; ``hint_word_insertions`` = the same for the name words of the terms ("Tran", "HUST",
+…); ``hint_echoes`` = ghost texts (noise-only clips) holding a hint term or name word, i.e. Whisper
+writing the hint when nobody speaks; ``cap_same`` (``_nocap`` rows) = transcripts identical to the
+capped mode's, "k/n".
+
+The name check (``--hint-modes verify,verify_all``, plan §16): no hint, then the app's
+``NameVerifier`` (pass 2 hints the near terms, or every term). Meant with ``--filters on`` (the app's:
+the check reads the filtered pass-1 text). ``verify_triggered`` / ``verify_accepted`` = segments of the
+speech clips that ran pass 2 / kept it; ``verify_ms`` = pass 2's mean time; ``noise_verify_*`` = the
+same on the noise-only clips; the segments TSV says per segment (column ``verify``). The ASR times
+include pass 2.
+
+    caffeinate -i uv run --group eval python eval/asr_bench.py --corpus fleurs --fleurs-dir ~/data/fleurs_en \\
+        --language en --models small.en --vads silero --filters off,on --noise-dir ~/data/demand_ch01 \\
+        --snrs clean,10,5 --hint-modes off,hotwords,hotwords_nocap,prompt,prompt_nocap \\
+        --out results/asr_fleurs_en_hints.csv
 """
 
 from __future__ import annotations
@@ -56,6 +77,7 @@ import hashlib
 import sys
 import time
 import wave
+from dataclasses import replace
 from pathlib import Path
 from typing import Callable
 
@@ -77,7 +99,16 @@ COLUMNS = ["corpus", "noise", "model", "prompt", "vad", "filter", "decode", "snr
            "fallback_segs", "noise_fallback_segs", "noise_redecodes", "cap_hits", "max_tok_per_s",
            "asr_ms_p50", "noise_asr_ms_p50", "redecodes", "budget_skips", "noise_budget_skips",
            "t0_rejected", "noise_t0_rejected", "trunc_rejected", "all_truncated", "noise_all_truncated",
-           "asr_threads", "language", "wer_wn", "cer_wn"]
+           "asr_threads", "language", "wer_wn", "cer_wn",
+           "hint", "hint_insertions", "hint_word_insertions", "hint_echoes", "cap_same",
+           "verify_triggered", "verify_accepted", "verify_ms", "noise_verify_triggered", "noise_verify_accepted"]
+# verify / verify_all: no hint, then the app's name check (name_verify.NameVerifier) with pass 2 hinting
+# the near terms only (the app's scope) or every term (plan-en-asr-hotwords.md §16).
+VERIFY_BENCH_MODES = {"verify": "near", "verify_all": "all"}
+HINT_BENCH_MODES = ("off", "hotwords", "prompt", "hotwords_nocap", "prompt_nocap", *VERIFY_BENCH_MODES)
+# Words of the glossary terms too common to show an echo of the hint (FLEURS says "university").
+HINT_COMMON_WORDS = frozenset({"of", "and", "the", "for", "in", "university", "school", "science", "technology",
+                               "information", "communication", "national", "institute", "college"})
 # Decoding columns (bounded decoding, plan-speaker-indicator.md), from DecodeProbe (one entry per
 # CTranslate2 generate call = one decoding attempt): ``decode`` = the variant label;
 # ``asr_ms_max`` over scored speech segments; ``noise_*`` = ASR time over every segment of the
@@ -149,6 +180,111 @@ def segment_filter(mode: str, language: str):
                          junk_tokens=load_junk_tokens(prof.junk_tokens) if prof.junk_tokens else ())
 
 
+# ---------------------------------------------------------------------- name hints
+def hint_glossary(language: str, target: str | None = None):
+    """The shipped glossary of the session pair ``language`` -> ``target`` (English: en->vi)."""
+    from audio_translator.glossary import Glossary
+    from audio_translator.languages import pair_profile
+
+    target = target or ("vi" if language != "vi" else "en")
+    return Glossary.load(language, target, shipped=pair_profile(language, target).glossary)[0]
+
+
+def apply_hint(asr, mode: str, terms) -> str | None:
+    """Set the hint of ``mode`` (``HINT_BENCH_MODES``) on ``asr`` as a session would
+    (orchestrator._prepare_hints, no --asr-prompt); returns the hint text."""
+    from audio_translator.asr import HINT_TOKEN_CAP, fit_hint
+
+    base, nocap = mode.removesuffix("_nocap"), mode.endswith("_nocap")
+    if mode not in HINT_BENCH_MODES:
+        raise ValueError(f"unknown hint mode {mode!r}")
+    if mode in VERIFY_BENCH_MODES:  # pass 1 has no hint; pass 2 brings its own (VerifyASR)
+        base = "off"
+    text = fit_hint(terms, base, asr.count_tokens)[0] if base != "off" else None
+    asr.set_hints(text if base == "hotwords" else None, text if base == "prompt" else None,
+                  HINT_TOKEN_CAP if text and not nocap else None)
+    return text
+
+
+class VerifyASR:
+    """A recognizer running the app's name check (``--asr-hints verify``): pass 1 = ``asr.transcribe`` as
+    set up, then ``NameVerifier.run`` with pass 2 = ``asr.transcribe(…, prompting=…)``. For ``TimedASR``:
+    ``last_call_s`` = both passes, ``last_decode`` = both passes' attempts, the limiter stats of pass 1;
+    ``last_verify`` = the ``VerifyResult``, also appended to ``results``."""
+
+    def __init__(self, asr, verifier) -> None:
+        self.asr = asr
+        self.verifier = verifier
+        self.last_call_s = self.last_decode = self.last_limiter_stats = self.last_verify = None
+        self.dropped1: list = []
+        self.results: list = []
+
+    def _take(self, t0: float) -> tuple[float, list, object]:
+        secs = getattr(self.asr, "last_call_s", None)
+        return (time.perf_counter() - t0 if secs is None else secs, list(getattr(self.asr, "last_decode", None) or []),
+                getattr(self.asr, "last_limiter_stats", None))
+
+    def _reset(self) -> None:
+        for name in ("last_call_s", "last_decode", "last_limiter_stats"):
+            if hasattr(self.asr, name):
+                setattr(self.asr, name, None)
+
+    def transcribe(self, audio: np.ndarray, sample_rate: int) -> str:
+        self._reset()
+        t0 = time.perf_counter()
+        text1 = self.asr.transcribe(audio, sample_rate).strip()
+        secs, decode, stats = self._take(t0)
+        self.dropped1 = list(getattr(self.asr, "dropped", None) or [])  # the ASR filter's notes of pass 1
+        extra: list = []
+
+        def recognize(prompting) -> str:
+            self._reset()
+            t1 = time.perf_counter()
+            text = self.asr.transcribe(audio, sample_rate, prompting=prompting)
+            extra.append(self._take(t1))
+            return text
+
+        res = self.verifier.run(text1, recognize)
+        if extra:  # the bench's own time for pass 2 (a memoized replay keeps the real call's)
+            res = replace(res, ms=extra[0][0] * 1000.0)
+        self.last_call_s = secs + sum(e[0] for e in extra)
+        self.last_decode = decode + [a for e in extra for a in e[1]]
+        self.last_limiter_stats = stats
+        self.last_verify = res
+        self.results.append(res)
+        return res.text
+
+
+def make_verifier(asr, mode: str, language: str = "en"):
+    """The name check of a ``VERIFY_BENCH_MODES`` mode for ``asr``, on the pair's shipped glossary."""
+    from audio_translator.name_verify import NameVerifier
+
+    return NameVerifier(hint_glossary(language), scope=VERIFY_BENCH_MODES[mode],
+                        count_tokens=getattr(asr, "count_tokens", None))
+
+
+def hint_words(terms) -> frozenset[str]:
+    """Name words of the hint terms (casefolded), e.g. tran, nghia, hust, soict, hanoi."""
+    return frozenset(w.casefold() for t in terms for w in t.split() if w.casefold() not in HINT_COMMON_WORDS)
+
+
+def _words(text: str) -> set[str]:
+    import re
+
+    return {w.casefold() for w in re.findall(r"\w+", text)}
+
+
+def inserted(hyp: str, ref: str, glossary, words: frozenset[str]) -> tuple[int, int]:
+    """(glossary terms, name words) in ``hyp`` that ``ref`` does not hold."""
+    terms = {e.source for _a, _b, e in glossary.find(hyp)} - {e.source for _a, _b, e in glossary.find(ref)}
+    return len(terms), len((_words(hyp) & words) - _words(ref))
+
+
+def is_echo(text: str, glossary, words: frozenset[str]) -> bool:
+    """A ghost text holding a hint term or one of its name words."""
+    return bool(text.strip()) and (bool(glossary.find(text)) or bool(_words(text) & words))
+
+
 # --------------------------------------------------------------------- timing
 class DecodeProbe:
     """Stands in for ``WhisperModel.model`` (CTranslate2) and records every ``generate`` call:
@@ -191,9 +327,9 @@ def install_decode_probe(asr) -> DecodeProbe | None:
         asr._model.model = probe
     real = asr.transcribe_segments
 
-    def probed(audio, sample_rate):
+    def probed(audio, sample_rate, prompting=None):
         probe.calls.clear()
-        segs = real(audio, sample_rate)
+        segs = real(audio, sample_rate) if prompting is None else real(audio, sample_rate, prompting=prompting)
         asr.last_decode = list(probe.calls)
         return segs
 
@@ -249,11 +385,13 @@ def memoize_segments(asr) -> dict | None:
         return None
     memo: dict = {}
 
-    def cached(audio: np.ndarray, sample_rate: int):
-        key = (hashlib.sha1(np.ascontiguousarray(audio).tobytes()).digest(), sample_rate, asr.initial_prompt)
+    def cached(audio: np.ndarray, sample_rate: int, prompting=None):
+        # the name hint and its cap too; a call's own prompting (the name check's pass 2) replaces both
+        context = (asr.initial_prompt, getattr(asr, "prompting", None)) if prompting is None else (None, prompting)
+        key = (hashlib.sha1(np.ascontiguousarray(audio).tobytes()).digest(), sample_rate, *context)
         if key not in memo:
             t0 = time.perf_counter()
-            segs = real(audio, sample_rate)
+            segs = real(audio, sample_rate) if prompting is None else real(audio, sample_rate, prompting=prompting)
             lim = getattr(asr, "limiter", None)
             memo[key] = (segs, time.perf_counter() - t0, getattr(asr, "last_decode", None),
                          (lim.budget_skips, lim.t0_rejected, lim.rejected,
@@ -289,7 +427,7 @@ def latency_stats(calls: list[tuple[float, float]]) -> tuple[float, float, float
 
 
 SEG_COLUMNS = ["decode", "snr_db", "clip", "kind", "audio_s", "asr_ms", "attempts", "text", "ref", "t0_rejected",
-               "all_truncated", "model", "filter"]
+               "all_truncated", "model", "filter", "hint", "verify"]
 
 
 def _seg_row(snr, k: int, kind: str, call: tuple, text: str, ref: str) -> dict:
@@ -338,49 +476,97 @@ def bench_model(utts, noises, asr, make_vad: Callable, *, corpus: str, noise_nam
                 vad_name: str = "webrtc", segment_filter=None, decode: str = "base",
                 seg_log: Callable[[dict], None] | None = None, filter_name: str | None = None,
                 language: str = "vi", normalize: Callable[[str], str] = db.normalize_vi,
-                wn_refs: list[str] | None = None, wnorm: Callable[[str], str] | None = None) -> None:
+                wn_refs: list[str] | None = None, wnorm: Callable[[str], str] | None = None,
+                hint: str = "off", hint_terms: list[str] | None = None, texts: dict | None = None) -> None:
     """``normalize`` scores ``wer``/``cer``; with ``wnorm`` (Whisper's English normaliser) and
-    ``wn_refs`` (raw references, one per utterance), ``wer_wn``/``cer_wn`` too."""
+    ``wn_refs`` (raw references, one per utterance), ``wer_wn``/``cer_wn`` too. ``hint``: the name
+    hint (``HINT_BENCH_MODES``) of ``hint_terms``; ``texts`` keeps every row's transcripts so a
+    ``_nocap`` row is compared with its capped mode (``cap_same``)."""
     asr.initial_prompt = prompt
+    verifier = None
+    if hint_terms is not None:
+        apply_hint(asr, hint, hint_terms)
+        gl, words = hint_glossary(language), hint_words(hint_terms)
+        if hint in VERIFY_BENCH_MODES:
+            verifier = make_verifier(asr, hint, language)
     asr.segment_filter = segment_filter
     filter_name = filter_name or ("on" if segment_filter is not None else "off")
+
+    def recognizer():  # the name check wraps the recognizer for verify rows (one per pipeline run)
+        return VerifyASR(asr, verifier) if verifier is not None else asr
+
+    def verify_cell(rec, j: int) -> str:
+        res = rec.results[j] if verifier is not None and j < len(rec.results) else None
+        return "" if res is None or not res.outcome else f"{res.outcome}: {res.reason or res.terms}"
+
     for snr in snrs:
         rng = np.random.default_rng(seed)  # identical clips for every model and prompt
         refs, hyps, raw_hyps, scored, noise_calls = [], [], [], [], []
-        extra = false_triggers = ghosts = 0
+        extra = false_triggers = ghosts = ins_terms = ins_words = echoes = 0
+        v_speech, v_noise = [], []  # VerifyResults of the speech clips' and noise-only clips' segments
         for k, (speech, ref) in enumerate(utts):
             clip = db.build_clip(speech, noises[k % len(noises)], snr, rng)
-            timed = TimedASR(asr)
+            rec = recognizer()
+            timed = TimedASR(rec)
             seed_decoder(seed + k)  # per clip, so a row does not depend on the rows before it
             r = db.run_pipeline(clip.noisy, None, make_vad(), timed)
             refs.append(normalize(ref))
             raw_hyps.append(r.text_in(clip.speech_s))
             hyps.append(normalize(raw_hyps[-1]))
-            for (a, b, text), call in zip(r.segments, timed.calls):
+            v_speech += getattr(rec, "results", [])
+            for j, ((a, b, text), call) in enumerate(zip(r.segments, timed.calls)):
                 if db.overlaps((a, b), clip.speech_s):
                     scored.append(call)
                 else:
                     extra += 1
                 if seg_log is not None:
                     seg_log({**_seg_row(snr, k, "speech" if db.overlaps((a, b), clip.speech_s) else "extra",
-                                        call, text, ref), "model": model, "filter": filter_name})
+                                        call, text, ref), "model": model, "filter": filter_name, "hint": hint,
+                             "verify": verify_cell(rec, j)})
             seed_decoder(seed + k)
-            timed_noise = TimedASR(asr)
+            rec_noise = recognizer()
+            timed_noise = TimedASR(rec_noise)
             noise_run = db.run_pipeline(clip.noise_only, None, make_vad(), timed_noise)
             noise_calls += timed_noise.calls
+            v_noise += getattr(rec_noise, "results", [])
             if seg_log is not None:
-                for (_a, _b, text), call in zip(noise_run.segments, timed_noise.calls):
-                    seg_log({**_seg_row(snr, k, "noise", call, text, ""), "model": model, "filter": filter_name})
+                for j, ((_a, _b, text), call) in enumerate(zip(noise_run.segments, timed_noise.calls)):
+                    seg_log({**_seg_row(snr, k, "noise", call, text, ""), "model": model, "filter": filter_name,
+                             "hint": hint, "verify": verify_cell(rec_noise, j)})
             for a, b, text in noise_run.segments:
                 if db.overlaps((a, b), clip.noise_window_s):
                     false_triggers += 1
                     ghosts += bool(text.strip())
+                    if hint_terms is not None:
+                        echoes += is_echo(text, gl, words)
+            if hint_terms is not None:
+                n_t, n_w = inserted(raw_hyps[-1], ref if wn_refs is None else wn_refs[k], gl, words)
+                ins_terms, ins_words = ins_terms + n_t, ins_words + n_w
         wer, cer = db.error_rates(refs, hyps)
         wn = ("", "")
         if wnorm is not None and wn_refs is not None:
             w2, c2 = db.error_rates([wnorm(t) for t in wn_refs], [wnorm(t) for t in raw_hyps])
             wn = (f"{w2:.4f}", f"{c2:.4f}")
         mean_ms, p95_ms, rtf = latency_stats(scored)
+        hint_cols = {}
+        if hint_terms is not None:
+            cell = (vad_name, filter_name, snr)
+            cap_same = ""
+            if texts is not None:
+                texts[(hint, *cell)] = list(raw_hyps)
+                capped = texts.get((hint.removesuffix("_nocap"), *cell)) if hint.endswith("_nocap") else None
+                if capped is not None:
+                    cap_same = f"{sum(x == y for x, y in zip(capped, raw_hyps))}/{len(raw_hyps)}"
+            ran = [v for v in v_speech if v.outcome in ("accepted", "rejected")]
+            hint_cols = {"hint": hint, "hint_insertions": ins_terms, "hint_word_insertions": ins_words,
+                         "hint_echoes": echoes, "cap_same": cap_same}
+            if verifier is not None:
+                hint_cols.update({
+                    "verify_triggered": sum(bool(v.outcome) for v in v_speech),
+                    "verify_accepted": sum(v.outcome == "accepted" for v in v_speech),
+                    "verify_ms": f"{np.mean([v.ms for v in ran]):.0f}" if ran else "",
+                    "noise_verify_triggered": sum(bool(v.outcome) for v in v_noise),
+                    "noise_verify_accepted": sum(v.outcome == "accepted" for v in v_noise)})
         emit({"corpus": corpus, "noise": noise_name if snr is not None else "-", "model": model,
               "prompt": "on" if prompt else "off", "vad": vad_name,
               "filter": filter_name, "decode": decode, "snr_db": "clean" if snr is None else f"{snr:g}",
@@ -388,18 +574,20 @@ def bench_model(utts, noises, asr, make_vad: Callable, *, corpus: str, noise_nam
               "asr_ms_p95": f"{p95_ms:.0f}", "asr_rtf": f"{rtf:.3f}", "load_s": f"{load_s:.1f}",
               "vad_extra_segs": extra, "vad_false_triggers": false_triggers, "ghost_texts": ghosts,
               "asr_threads": getattr(asr, "threads", ""), "language": language, "wer_wn": wn[0], "cer_wn": wn[1],
-              **decode_stats(scored, noise_calls)})
+              **decode_stats(scored, noise_calls), **hint_cols})
 
 
 def run(utts, noises, models: list[str], make_asr: Callable[[str], object], make_vad: Callable, *,
         corpus: str, noise_name: str, prompts: list[str | None], snrs, seed: int,
         emit: Callable[[dict], None], log=print, vads: tuple[str, ...] = ("webrtc",),
         filters: tuple = (None,), decode: str = "base", seg_log: Callable[[dict], None] | None = None,
-        filter_names: tuple[str, ...] | None = None, **scoring) -> int:
+        filter_names: tuple[str, ...] | None = None, hints: tuple[str, ...] | None = None, **scoring) -> int:
     """``make_vad(name)`` builds a fresh VAD; ``filters`` holds SegmentFilter or None (= off), named by
     ``filter_names`` (default on/off); ``scoring`` = bench_model's language/normalize/wn_refs/wnorm."""
-    """Benchmark each model in turn (one resident at a time); returns the number of models measured."""
+    """Benchmark each model in turn (one resident at a time); returns the number of models measured.
+    ``hints``: name-hint modes (``HINT_BENCH_MODES``), each over every prompt x VAD x filter."""
     done = 0
+    terms = hint_glossary(scoring.get("language", "vi")).terms() if hints else None
     for model in models:
         t0 = time.perf_counter()
         try:
@@ -411,16 +599,19 @@ def run(utts, noises, models: list[str], make_asr: Callable[[str], object], make
         load_s = time.perf_counter() - t0
         install_decode_probe(asr)
         memo = memoize_segments(asr)
-        for prompt in prompts:
-            for vad_name in vads:
-                if memo is not None:
-                    memo.clear()  # shared by the filter modes of one prompt x VAD only
-                for i, seg_filter in enumerate(filters):
-                    bench_model(utts, noises, asr, lambda v=vad_name: make_vad(v), corpus=corpus,
-                                noise_name=noise_name, model=model, prompt=prompt, snrs=snrs, seed=seed,
-                                load_s=load_s, emit=emit, vad_name=vad_name, segment_filter=seg_filter,
-                                decode=decode, seg_log=seg_log,
-                                filter_name=filter_names[i] if filter_names else None, **scoring)
+        texts: dict = {}
+        for hint in hints or ("off",):
+            for prompt in prompts:
+                for vad_name in vads:
+                    if memo is not None:
+                        memo.clear()  # shared by the filter modes of one hint x prompt x VAD only
+                    for i, seg_filter in enumerate(filters):
+                        bench_model(utts, noises, asr, lambda v=vad_name: make_vad(v), corpus=corpus,
+                                    noise_name=noise_name, model=model, prompt=prompt, snrs=snrs, seed=seed,
+                                    load_s=load_s, emit=emit, vad_name=vad_name, segment_filter=seg_filter,
+                                    decode=decode, seg_log=seg_log,
+                                    filter_name=filter_names[i] if filter_names else None,
+                                    hint=hint, hint_terms=terms, texts=texts, **scoring)
         done += 1
         del asr
         gc.collect()  # free the model before loading the next one (8 GB machine)
@@ -431,9 +622,16 @@ def run(utts, noises, models: list[str], make_asr: Callable[[str], object], make
 class _PromptToy(db.ToyASR):
     initial_prompt: str | None = None
     segment_filter = None
+    prompting = None
 
     def load(self) -> None:
         pass
+
+    def set_hints(self, hotwords=None, initial_prompt=None, token_cap=None) -> None:
+        self.prompting = (hotwords, initial_prompt, token_cap)
+
+    def count_tokens(self, text) -> int:
+        return len((text or "").split())
 
 
 def _snrs(text: str) -> list[float | None]:
@@ -474,6 +672,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help=f"comma-separated model names (default: {','.join(DEFAULT_MODELS)})")
     p.add_argument("--prompt", default=DEFAULT_PROMPT, help="initial prompt used for prompt=on")
     p.add_argument("--prompt-modes", default="off,on", help="comma-separated subset of off,on")
+    p.add_argument("--hint-modes", default=None,
+                   help=f"name hints from the pair's glossary, comma-separated subset of {','.join(HINT_BENCH_MODES)} "
+                        "(plan-en-asr-hotwords.md; implies --prompt-modes off)")
     p.add_argument("--vads", default="webrtc", help="comma-separated subset of webrtc,silero")
     p.add_argument("--silero-threshold", type=float, default=0.5)
     p.add_argument("--filters", default="off",
@@ -516,6 +717,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    hints = tuple(m.strip() for m in args.hint_modes.split(",") if m.strip()) if args.hint_modes else None
+    if hints is not None and (not hints or any(m not in HINT_BENCH_MODES for m in hints)):
+        print(f"error: --hint-modes must be a subset of {','.join(HINT_BENCH_MODES)}", file=sys.stderr)
+        return 2
+    if hints is not None:
+        args.prompt_modes = "off"  # a name hint is the prompt
     modes = [m.strip() for m in args.prompt_modes.split(",") if m.strip()]
     if not modes or any(m not in PROMPT_MODES for m in modes):
         print(f"error: --prompt-modes must be a subset of {','.join(PROMPT_MODES)}", file=sys.stderr)
@@ -597,7 +804,7 @@ def main(argv: list[str] | None = None) -> int:
             return webrtc_vad(args.vad_aggressiveness) if name == "webrtc" else silero_vad(args.silero_threshold)
 
     print(f"{corpus}: {len(utts)} utterance(s), {len(noises)} noise source(s), models {models}, "
-          f"language {args.language}, prompts {modes}, VADs {list(vads)}, filters {filter_modes}, SNRs {['clean' if s is None else s for s in args.snrs]}", flush=True)
+          f"language {args.language}, prompts {modes}, hints {list(hints or ['off'])}, VADs {list(vads)}, filters {filter_modes}, SNRs {['clean' if s is None else s for s in args.snrs]}", flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     rows = 0
     with open(args.out, "w", newline="", encoding="utf-8") as f:
@@ -610,7 +817,7 @@ def main(argv: list[str] | None = None) -> int:
             w.writerow(row)
             f.flush()
             rows += 1
-            print("  ".join(f"{c}={row[c]}" for c in COLUMNS), flush=True)
+            print("  ".join(f"{c}={row.get(c, '')}" for c in COLUMNS), flush=True)
 
         seg_f = open(args.segments_out, "w", newline="", encoding="utf-8") if args.segments_out else None
         seg_w = csv.DictWriter(seg_f, fieldnames=SEG_COLUMNS, delimiter="\t") if seg_f else None
@@ -625,7 +832,8 @@ def main(argv: list[str] | None = None) -> int:
             done = run(utts, noises, models, make_asr, make_vad, corpus=corpus, noise_name=noise_name,
                        prompts=prompts, snrs=args.snrs, seed=args.seed, emit=emit,
                        log=lambda s: print(s, flush=True), vads=vads, filters=filters, decode=decode,
-                       seg_log=seg_log if seg_w else None, filter_names=tuple(filter_modes), **scoring)
+                       seg_log=seg_log if seg_w else None, filter_names=tuple(filter_modes), hints=hints,
+                       **scoring)
         finally:
             if seg_f:
                 seg_f.close()

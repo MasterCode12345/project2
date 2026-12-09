@@ -94,6 +94,13 @@ class Settings:
     # Whisper initial_prompt (decoder priming text), e.g. a Vietnamese sentence
     # with full diacritics. None = no prompt; measure with eval/asr_bench.py.
     asr_initial_prompt: str | None = None
+    # Proper-name hint for Whisper from the glossary's source terms (--asr-hints
+    # off|hotwords|prompt|verify|verify_all; plan-en-asr-hotwords.md): None = the pair's value
+    # (languages.Pair.asr_hints: verify for en->vi). English sources only; a hint also keeps every
+    # decoding attempt at 224 real tokens (asr.HINT_TOKEN_CAP). verify = no hint, then a checked second
+    # pass for a segment near a term (name_verify.py, plan §16) whose hint holds the near terms only;
+    # verify_all = the same with every term in that hint.
+    asr_hints: str | None = None
     # Hallucination filter per Whisper segment (on by default since the guard bench):
     # drop it when no_speech_prob > max, OR avg_logprob < min, OR
     # compression_ratio > max (Whisper's own defaults; faster-whisper itself

@@ -1,0 +1,7 @@
+condition,hint,model,n_clips,names_expected,names_found,found_rate,false_names,false_names_traps,hint_words_traps,vi_right,vi_rate,hanoi_vi,ha_noi_split,wer_wn,asr_ms_p50,asr_ms_max,cap_hits,cap_same,verify_triggered,verify_accepted,verify_traps_triggered,verify_traps_accepted,verify_ms,filter_clips,filter_empty
+clean,off,small.en,24,18,5,0.278,0,0,0,5,0.278,0/0,0,0.3010,873,924,0,,,,,,,0,0
+10,off,small.en,24,18,5,0.278,0,0,0,5,0.278,0/0,0,0.3301,900,5260,1,,,,,,,1,1
+clean,verify,small.en,24,18,13,0.722,0,0,0,13,0.722,0/0,0,0.1893,1843,1974,0,,14,8,6,0,968,0,0
+10,verify,small.en,24,18,9,0.500,0,0,0,9,0.500,0/0,0,0.2816,1867,4451,0,,13,4,6,0,992,1,1
+clean,verify_all,small.en,24,18,12,0.667,0,0,0,12,0.667,0/0,0,0.2087,1956,2175,0,,14,7,6,0,1036,0,0
+10,verify_all,small.en,24,18,10,0.556,0,0,0,10,0.556,0/0,0,0.2767,1908,4275,0,,13,5,6,0,1023,1,1

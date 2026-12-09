@@ -1,6 +1,6 @@
 # Kịch bản thử thật: Việt → Anh và Anh → Việt
 
-Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
+Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng, (m) ghi âm tên riêng cho bench. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
 
 > ⚠️ **Luôn đeo tai nghe.** Nếu loa Mac phát ra tiếng (của Meet hay của bất kỳ ứng dụng nào), micro sẽ thu lại và app sẽ dịch chính tiếng đó. Đây là vòng lặp âm thanh đã gặp trước đây (README mục 8). Trong kịch bản (b), điện thoại nghe cũng phải để xa Mac hoặc đeo tai nghe.
 
@@ -310,6 +310,49 @@ uv run audio-translator --latency-log "$LOG"
 
    Giọng chỉ được dùng cho cặp có đích là tiếng Việt; cặp Việt → Anh vẫn đọc bằng giọng tiếng Anh. Hai file mẫu `results/voice_samples_vi/HoaiMy.mp3` và `NamMinh.mp3` (cùng một đoạn, có tên riêng và số) để so giọng mà không cần chạy app.
 8. Bản CLI của cùng phép thử: `uv run audio-translator --cli --source en --target vi --latency-log "$LOG"`.
+9. **Tên riêng khi nói tiếng Anh** (kiểm tra hai lượt `verify`, mặc định của Anh → Việt từ 09/12; README, mục "Tên riêng khi nhận dạng tiếng Anh"). Chạy app như ở đầu mục (không cần cờ), chọn **Tiếng Anh → Tiếng Việt**, mở **Nhật ký kỹ thuật**.
+
+   a. **Dòng khởi động:** có `INFO: ASR hint: verify, 7 terms`.
+
+   b. **Câu có tên** (khác các câu đã ghi cho bench). Đọc từng câu, im khoảng 2 giây giữa các câu:
+      - "Could you forward this email to Tran Trung Nghia?"
+      - "I asked Tran Hai Anh about the deadline."
+      - "Our team from HUST won the robotics contest."
+      - "Tran Hai Anh teaches several courses at SoICT."
+      - "Her brother works at Vietnam National University."
+      - "My name is Tran Trung Nghia, and I study at Hanoi University of Science and Technology."
+
+      Kỳ vọng:
+      - Bản dịch có tên tiếng Việt: "Trần Trung Nghĩa", "Trần Hải Anh", "Đại học Bách khoa Hà Nội", "Trường Công nghệ Thông tin và Truyền thông", "Đại học Quốc gia".
+      - Câu nào lượt 1 nghe sai tên thì có thêm một dòng `Segment N: name check accepted: Tran Hai Anh<-Chen Hayang` (hoặc `rejected (lý do): …`). Câu nghe đúng ngay từ lượt 1 thì không có dòng này.
+      - Ghi lại tên nào vẫn sai. Bench và lượt thử 09/12 cho thấy "Chen Chung here", "Christian Hang", "Janshun Gia", "Shanghai Ain" không đủ gần để kích hoạt.
+      - Whisper có thể viết "S.O.I.C.T." hay "H.U.S.T.": bảng vẫn khớp (cột `glossary` của log có `SoICT` / `HUST`), và dấu chấm cuối câu còn nguyên.
+      - Câu có hai tên (câu 4): nếu lượt 2 sửa được một tên nhưng làm mất tên lượt 1 đã có, phải thấy `name check rejected (term_lost: …)`, và bản dịch giữ tên của lượt 1. Không bao giờ được thấy một lượt 2 `accepted` mà bản dịch có ít tên hơn lượt 1 (so cột `glossary` với chữ ở `asr_verify_other`).
+
+   c. **Câu bẫy** (không có tên riêng nào). Bản dịch **không** được có tên trường hay tên người:
+      - "Who will host the meeting tomorrow?" ("host" không được thành HUST)
+      - "I fell asleep on the train in the morning." ("train" không thành Tran)
+      - "She studies at a national university in Japan."
+      - "I visited the University of Science and Technology in Hong Kong."
+      - "Social media is very popular among students." (không thành SoICT)
+
+      Các câu này có thể có dòng `name check rejected (term_missing: …)`. Đó là đúng: lượt 2 đã chạy nhưng bị từ chối, và câu vẫn giữ chữ của lượt 1.
+
+   d. **Chậm thêm ở câu bị kích hoạt:** sau phiên, mở file log. Câu có `asr_verify` = `accepted` hoặc `rejected` có `asr_verify_ms` khoảng 1000 ms. `asr_ms` của câu đó lớn hơn câu không kích hoạt khoảng chừng ấy. Ghi lại vài giá trị.
+
+   e. **Hàng chờ dồn:** đọc liền 4 câu có tên ở b, không nghỉ. Khi đèn chuyển **vàng** hoặc **đỏ** "Đang xử lý…", câu nào nghe sai tên và được nhận dạng xong lúc vẫn còn câu khác đang chờ phải có dòng `name check skipped (busy: N queued)` (hoặc `(busy: pass 1 … s)` nếu lượt 1 mất hơn 3 s), và cột `asr_verify` = `skipped`. Câu vẫn được dịch (bằng chữ của lượt 1). Riêng "Tran Chung Nghia" vẫn ra "Trần Trung Nghĩa" nhờ cách viết thay thế trong bảng.
+
+   f. **Im lặng 30 giây** (có quạt hoặc nhạc nhỏ): không có tên nào được đọc ra, không có dòng `name check`.
+
+   g. **Câu bị bộ lọc bỏ hết chữ** (hạn chế đã biết: 2/68 bản ghi, đều có "Tran Hai Anh"). Nói "My supervisor is Tran Hai Anh." 3 lần. Lần nào không có bản dịch thì xem log: dòng có `reason` = `no_speech`, `detail` bắt đầu bằng `avg_logprob`. Ghi lại số lần.
+
+   h. **So với tắt** (không bắt buộc): chạy lại b và c với
+      ```sh
+      uv run audio-translator --asr-hints off --latency-log "$LOG"
+      ```
+      Đếm tên đúng. Muốn thử cách gợi ý đủ 7 tên, dùng `--asr-hints verify_all`. Hai cách gợi ý thẳng `hotwords` và `prompt` vẫn chọn được, nhưng đã trượt tiêu chí: chèn tên vào câu thật.
+
+   i. **Việt → Anh** (ô cặp): không có dòng `ASR hint` hay `name check`; các cột `asr_verify*` của log để trống.
 
 Sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
 
@@ -368,6 +411,33 @@ uv run audio-translator --latency-log "$LOG"
 3. Vẫn tắt mạng, đổi cặp sang **Tiếng Anh → Tiếng Việt** (đang chạy cũng được). Nói 4 câu tiếng Anh: Linh đọc như thường, không có cảnh báo về giọng, độ trễ như khi có mạng.
 4. **Bật lại Wi-Fi**, đổi về **Tiếng Việt → Tiếng Anh**, nói 2 câu: Aria đọc lại (không còn dòng "backup voice").
 5. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `detail` của các câu lúc mất mạng có `backup voice Samantha (macOS)`.
+
+---
+
+## (m) Ghi âm tên riêng cho bench nhận dạng tiếng Anh
+
+Mục đích: ghi giọng bạn đọc 22 câu tiếng Anh, 17 câu có tên riêng và 5 câu bẫy không có tên, mỗi câu 2 lần (44 file). Bench dùng các file này để đo việc gợi ý tên riêng cho Whisper (`plan-en-asr-hotwords.md`). File **không vào repo**: chúng nằm ở `~/gr2_manual/names_en/`, và script từ chối mọi thư mục nằm trong repo. Mất khoảng 10–15 phút.
+
+```sh
+cd ~/GR2 && git switch feat/en-asr-hotwords && git pull
+uv run python eval/record_names.py --list-devices
+uv run python eval/record_names.py --input "Micrô MacBook Pro"
+```
+
+1. **Chọn micro bạn dùng khi gọi thật** (tên lấy từ `--list-devices`, ghi một phần tên cũng được). Không chọn BlackHole: đó là micro ảo chứa giọng dịch của app, script sẽ từ chối.
+2. **Ngồi phòng yên tĩnh.** Tắt quạt và nhạc.
+3. **Nói như khi gọi thật:** tiếng Anh như bình thường, tốc độ bình thường, không đánh vần, không cố phát âm chuẩn. "HUST", "SoICT" đọc đúng như khi bạn nói với người khác.
+4. **Với mỗi câu:**
+   - script in câu ra;
+   - bấm **Enter** để bắt đầu, chờ khoảng nửa giây rồi đọc;
+   - đọc xong bấm **Enter** để dừng;
+   - script in độ dài và độ lớn, kèm cảnh báo nếu quá ngắn, quá nhỏ hay bị vỡ tiếng;
+   - bấm **Enter** để giữ, `p` để nghe lại, `r` để ghi lại, `s` để bỏ qua câu đó.
+5. **Lượt 2** đọc cùng các câu theo thứ tự xáo trộn.
+6. **Dừng giữa chừng:** dừng lúc nào cũng được (Ctrl+C hoặc `q`). Chạy lại đúng lệnh trên thì script chỉ ghi các file còn thiếu.
+7. **Ghi lại một file:** `uv run python eval/record_names.py --input "…" --redo n07-2`.
+8. **Kiểm tra:** `uv run python eval/record_names.py --check` phải ghi `44/44 file đã ghi`, không có dòng ⚠.
+9. Báo cho tôi khi xong. Không cần gửi file: bench đọc thẳng thư mục đó.
 
 ---
 
@@ -439,6 +509,13 @@ Nguồn nhiễu ở (c): <...>
 - Câu ngắn (Thank you., Okay., Yes., No., Bye., Sorry?, Really?, Good morning.): bị bỏ = <câu nào, lý do trong `detail`>
 - 60 giây im lặng có ồn: số câu bị đọc ra = <n>; nội dung: <...>
 - Giọng Linh (mặc định): dễ nghe không: <...>; câu bị mất: <n>; dòng `Speech:` đúng? <có/không>
+- Tên riêng (bước 9):
+
+| Cách | Tên đúng / 8 (b) | Dòng `name check` accepted / rejected | Tên sai ở 5 câu bẫy (c) | `asr_verify_ms` câu kích hoạt | Câu `skipped` khi nói liền (e) | Tên khi im lặng (f) | Câu mất hết chữ / 3 (g) |
+|---|---|---|---|---|---|---|---|
+| verify (mặc định) | | | | | | | |
+| off (h) | | – | | – | – | | |
+| verify_all (h, nếu thử) | | | | | | | |
 
 ## (j) Đổi cặp
 | Bước | Kỳ vọng | Thực tế | Đúng? |

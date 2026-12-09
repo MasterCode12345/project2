@@ -24,6 +24,10 @@ threshold must be above them.
 
     uv run --group eval python eval/short_phrase_bench.py --noise-dir ~/data/demand_ch01 \\
         --cache-dir ~/data/short_phrases_en --model small --out results/short_phrases_en.csv
+
+``--hint-modes off,hotwords,prompt`` (plan-en-asr-hotwords.md) runs every clip once per name hint of
+the pair's glossary, as a session would set it: column ``hint``, and ``hint_words`` = name words of
+the hint terms in what Whisper wrote (a short phrase turned into a name).
 """
 
 from __future__ import annotations
@@ -45,7 +49,7 @@ import denoise_bench as db  # noqa: E402
 PHRASES = ["Thank you.", "Okay.", "Yes.", "No.", "Bye.", "Sorry?", "Really?", "Good morning."]
 VOICES = ["en-US-AriaNeural", "en-US-GuyNeural"]
 COLUMNS = ["voice", "phrase", "snr_db", "text", "max_no_speech_prob", "segments", "lost_nolist", "lost_list",
-           "list_reason", "seg_no_speech", "phrase_no_speech"]
+           "list_reason", "seg_no_speech", "phrase_no_speech", "hint", "hint_words"]
 
 
 def cache_name(voice: str, phrase: str) -> str:
@@ -117,7 +121,24 @@ def judge(raw_calls: list[list], filt, phrase: str) -> tuple[bool, str]:
     return not kept, ";".join(reasons)
 
 
-def run(asr, make_vad, noises, phrases, voices, snrs, cache: Path, filters: dict, seed: int, emit) -> list[dict]:
+def run(asr, make_vad, noises, phrases, voices, snrs, cache: Path, filters: dict, seed: int, emit,
+        hints: tuple[str, ...] = (), language: str = "en") -> list[dict]:
+    """Every clip once per hint mode of ``hints`` (none: no hint set, as before). The name check
+    (``verify``) is not measured here: a short phrase holds no name (names_bench / asr_bench do)."""
+    if any(h in ab.VERIFY_BENCH_MODES for h in hints):
+        raise ValueError("the name check (verify) is measured by names_bench.py and asr_bench.py")
+    rows = []
+    terms = ab.hint_glossary(language).terms() if hints else None
+    words = ab.hint_words(terms) if terms else frozenset()
+    for hint in hints or (None,):
+        if hint is not None:
+            ab.apply_hint(asr, hint, terms)
+        rows += _run_once(asr, make_vad, noises, phrases, voices, snrs, cache, filters, seed, emit,
+                          {} if hint is None else {"hint": hint}, words)
+    return rows
+
+
+def _run_once(asr, make_vad, noises, phrases, voices, snrs, cache, filters, seed, emit, extra, words) -> list[dict]:
     rows = []
     for voice in voices:
         for k, phrase in enumerate(phrases):
@@ -138,13 +159,25 @@ def run(asr, make_vad, noises, phrases, voices, snrs, cache: Path, filters: dict
                        "max_no_speech_prob": f"{max((s.no_speech_prob for s in segs), default=0.0):.3f}",
                        "segments": len(segs), "lost_nolist": int(lost_n), "lost_list": int(lost_l),
                        "list_reason": why, "seg_no_speech": " | ".join(f"{s.no_speech_prob:.3f}" for s in segs),
-                       "phrase_no_speech": f"{max(own):.3f}" if own else ""}
+                       "phrase_no_speech": f"{max(own):.3f}" if own else "", **extra}
+                if extra:
+                    row["hint_words"] = ";".join(sorted(ab._words(row["text"]) & words))
                 emit(row)
                 rows.append(row)
     return rows
 
 
 def summary(rows: list[dict], rules: tuple) -> str:
+    hints = list(dict.fromkeys(r.get("hint", "") for r in rows))
+    if hints != [""]:
+        return "\n".join(f"hint {h}: " + _summary([r for r in rows if r.get("hint", "") == h], rules)
+                         + f"\n  clips with a name word of the hint: "
+                           f"{sum(bool(r.get('hint_words')) for r in rows if r.get('hint', '') == h)}"
+                         for h in hints)
+    return _summary(rows, rules)
+
+
+def _summary(rows: list[dict], rules: tuple) -> str:
     from audio_translator.asr import normalize_text
 
     lines = [f"{len(rows)} phrase clips: lost with the thresholds only {sum(int(r['lost_nolist']) for r in rows)}, "
@@ -180,6 +213,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--silero-threshold", type=float, default=0.5)
     p.add_argument("--asr-threads", type=int, default=0)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--hint-modes", default=None,
+                   help="name hints of the pair's glossary, comma-separated subset of off,hotwords,prompt")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args(argv)
 
@@ -206,10 +241,11 @@ def main(argv: list[str] | None = None) -> int:
         def emit(row):
             w.writerow(row)
             f.flush()
-            print("  ".join(f"{k}={row[k]}" for k in COLUMNS), flush=True)
+            print("  ".join(f"{k}={row.get(k, '')}" for k in COLUMNS), flush=True)
 
+        hints = tuple(m.strip() for m in args.hint_modes.split(",") if m.strip()) if args.hint_modes else ()
         rows = run(asr, lambda: silero_vad(args.silero_threshold), noises, phrases, voices, args.snrs,
-                   args.cache_dir.expanduser(), filters, args.seed, emit)
+                   args.cache_dir.expanduser(), filters, args.seed, emit, hints=hints, language=args.language)
     print(f"list: {ghosts}")
     print(summary(rows, rules))
     return 0
