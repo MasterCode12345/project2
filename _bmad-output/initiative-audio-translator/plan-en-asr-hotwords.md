@@ -2,7 +2,7 @@
 title: 'English ASR: proper-name hints from the glossary; possessive matching in the en glossary'
 type: 'feature + measurement'
 created: '2026-12-06'
-status: 'stop 5 (2026-12-09): fresh-set check done, verify and verify_all pass every criterion (§16.6); default still off, waiting for the user'
+status: 'done (2026-12-09): verify is the en→vi default (§16.7); verify_all, hotwords, prompt to try; vi→en unchanged'
 baseline_revision: '5172521'
 branch: 'feat/en-asr-hotwords'
 route: 'full'
@@ -801,4 +801,53 @@ The user recorded 24/24 clips (`--check` clean). The bench was run once, as writ
   The recommendation is `near`, the app's current scope.
 
 **Decision pending (the user):** make `verify` (scope `near`) the default `--asr-hints` for English
-sources, or keep it `off`.
+sources, or keep it `off`. Answered in 16.7.
+
+### 16.7 Decision (the user, 2026-12-09): `verify` is the en→vi default
+
+1. **Defaults.**
+   - `verify` (pass 2 hints the near terms only) is the en→vi pair's `asr_hints` (`languages.PAIRS`).
+     The fresh-set and FLEURS verify results are added to the pair's evidence.
+   - `verify_all` stays a choice to try: `--asr-hints verify_all` (`asr.VERIFY_MODES` maps each mode to
+     its scope; the `asr_verify_scope` setting is gone).
+   - `hotwords` / `prompt` stay to try.
+   - vi→en stays `off`, and the table refuses any hint for a Vietnamese source.
+2. **Backlog: confirmed, with session tests.** Pass 2 is skipped while `health.backlog_level` is not
+   green, the indicator's own rule (`test_name_verify.py`):
+   - `test_no_pass_2_while_segments_wait_for_asr[1-yellow / 2-red]`: in a running en→vi session,
+     pass 1 of segment 1 is held until 1 / 2 more segments wait and the light shows yellow / red for
+     backlog.
+     - Every segment that finds another one waiting logs `skipped`, `busy: N queued`, and keeps
+       pass 1.
+     - The last one, with the queue empty, runs pass 2. It is the only pass-2 prompt.
+   - `test_no_pass_2_after_a_slow_pass_1`: pass 1 longer than `indicator_asr_warn_s` gives `skipped`
+     with `busy: pass 1 … s`.
+   - Stable over 8 repeated runs.
+3. **The alias stays in the shipped table.** It is the fallback when pass 2 does not run (backlog),
+   is rejected, or pass 1 already wrote "Chung".
+4. **`--asr-prompt` with the pair's default.** The user's own prompt replaces `verify` with an INFO, not
+   a WARNING: the user did not choose `verify`. A `verify` chosen with `--asr-hints` still warns.
+5. **Checks.**
+   - Full pytest: 723 passed.
+   - Golden comparison vs main (5172521), vi→en replay: `asr.tsv`, `mt.tsv`, `config_asr.json` and
+     `config_mt.json` are identical. Both latency logs have the same rows; they only gain `asr_hint` =
+     `off` and the five `asr_verify*` columns, empty on every row. Verdict: SAME.
+6. **Docs.**
+   - README / README.en: the default and the limits:
+     - about 1 s more on a triggered sentence;
+     - no fix while the queue is backed up;
+     - the ASR filter empties 2/68 recordings (16.4).
+   - `docs/manual_test.md` (i) step 9: the English proper-name scenario with the default.
+
+**Existing tests changed for this step (reported):**
+- `tests/test_asr_hints.py`:
+  - `test_en_vi_prompt_session_and_the_pair_default_off` → `…_default_verify`. The pair's default
+    session now logs `ASR hint: verify, 7 terms`, and pass 1 still has no hint.
+  - `test_pairs_have_hints_off_and_the_table_refuses_a_vietnamese_hint` →
+    `test_pair_hint_defaults_and_the_table_refuses_a_vietnamese_hint`. en→vi is now `verify`; it also
+    checks `verify_all` and refuses `verify` for vi→en.
+  - `test_vi_en_without_the_flag_logs_nothing_about_hints`: also asserts no verifier.
+- `tests/test_name_verify.py`: `test_cli_takes_verify` → `test_cli_takes_verify_and_verify_all`, since
+  `Settings.asr_verify_scope` is gone. The fake model's `transcribe` calls the `during` hook.
+
+Both files were added on this branch.

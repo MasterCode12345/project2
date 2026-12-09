@@ -193,7 +193,11 @@ Other flags (CLI and GUI launch):
 - `--tts-policy {off,retry,hedge}` and `--tts-call-timeout S` (`0` = no cap): default: the pair's (`hedge`, 5 s). What to do when the speech service is slow or sends no audio (at most two requests per sentence); the timeout caps **each request**, not the sentence as a whole. A sentence whose requests all fail (and that no backup voice reads) is dropped at once, in order, with the yellow light "Không tạo được giọng đọc". Measurements and the trade-offs: README.md (Vietnamese), "Độ tin cậy của giọng đọc".
 - `--tts-fallback {off,macos}`: default: the pair's (`macos`). `macos` = a sentence Edge cannot read is read by the built-in macOS voice of the target language (the `say` command, offline: Linh for Vietnamese, Samantha for English), at once after the first "no audio" answer; the latency log and an INFO line say "backup voice". `off` = such a sentence is dropped. `--tts-engine edge --tts-policy off --tts-call-timeout 0 --tts-fallback off` is the old one-request speech.
 - `--glossary [PATH]`: repeatable; a file whose first line is `# pair: en-vi` is used for that pair only, a file without it for the pair the app starts with. Column 3 `alias` marks another spelling of a term (matched and translated, never a Whisper hint); the en→vi table ships `Tran Chung Nghia` as an alias of `Tran Trung Nghia`. An English-source glossary also matches the possessive inside a term ("Hanoi's University of Science and Technology"); after the last word nothing changes ("HUST's" matches "HUST").
-- `--asr-hints {off,hotwords,prompt,verify}`: default: the pair's (`off`). English sources only: the glossary's English terms are given to Whisper, as a comma-separated list through faster-whisper's `hotwords` (`hotwords`) or as one sentence through `initial_prompt` (`prompt`); with a hint every decoding attempt keeps the usual 224-token limit. `verify` (experimental): no hint; a segment whose text is near a glossary name is recognised again with that name, and the second text is kept only when it passes a check. See "Proper names in English ASR" below.
+- `--asr-hints {off,hotwords,prompt,verify,verify_all}`: default: the pair's (en→vi `verify` since 2026-12-09, vi→en `off`). English sources only.
+  - `verify`: pass 1 runs with no hint. A segment whose text is near a glossary name is recognised again with only that name as a hint, and the second text is kept only when it passes a check. There is no second pass while the ASR queue is backed up.
+  - `verify_all`: the same, with every name in the hint (to try).
+  - `hotwords` / `prompt` (to try; they did not pass): the glossary's English terms go to Whisper from the first pass, as a list through faster-whisper's `hotwords` or as one sentence through `initial_prompt`. Every decoding attempt keeps the usual 224-token limit.
+  - See "Proper names in English ASR" below.
 
 **Language pairs** (`languages.py`, `plan-lang-pairs.md`): `LANGUAGES` has one row per language
 (backend codes, Whisper language, ASR model and fallback, voice, script, restore on/off, the
@@ -229,7 +233,7 @@ README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng c�
 
 **Proper names in English ASR** (`plan-en-asr-hotwords.md`). `small.en` writes the Vietnamese names of the glossary by sound ("Chanchung Nia", "host" for HUST, "SOICD"), so the glossary cannot replace them. On 44 recordings of the author's voice (22 sentences × 2, 36 name occurrences; kept outside the repo, totals in `results/asr_names_en.csv`), it finds 16/36 without a hint.
 - **Possessive matching (kept).** The English glossary now also matches "Hanoi's University of Science and Technology", the way Whisper often writes it. Names found: 12 → 16 clean, 7 → 10 with DEMAND 10 dB; 0 new false names; 0 FLEURS segments changed. The en→vi glossary bench (Argos, `zqx`) is unchanged: 100 % terms, 23/23 placeholders kept, 0 leaks, FLEURS BLEU 32.96, all 24 sample translations identical.
-- **Name hints (`--asr-hints`, experimental, default `off`): neither mode passes.** Names found rise to 28 (`hotwords`) and 30 (`prompt`) of 36 clean, and 27 and 29 at 10 dB. But both fail the other criteria:
+- **Direct name hints (`--asr-hints hotwords` / `prompt`, to try only): neither mode passes.** Names found rise to 28 (`hotwords`) and 30 (`prompt`) of 36 clean, and 27 and 29 at 10 dB. But both fail the other criteria:
   - FLEURS WER (normalised) gets worse: clean 6.43 → 7.19 / 7.06, DEMAND 10 dB 8.46 → 9.86 / 9.28 (allowed: +0.2).
   - Names are inserted into real FLEURS sentences: clean / 10 / 5 dB, `hotwords` 4 / 6 / 4, `prompt` 2 / 2 / 0 (allowed: 0).
   - The worst ASR time on noise-only segments gets longer: DEMAND 5 dB 2.2 s → 5.9 / 8.4 s.
@@ -238,12 +242,12 @@ README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng c�
   - The cap does not change anything: capped and uncapped transcripts are identical on 44/44 recordings, and on 299/300 FLEURS sentences for `prompt`.
   - "Trung" always comes out as "Chung", and the trap "train schedule" becomes "Tran schedule" with either hint.
   - No "Ha Noi" entry: Whisper never wrote it as two words.
-- **Verified two-pass hint (`--asr-hints verify`, experimental, default `off` until it passes on fresh recordings).**
+- **Verified two-pass hint (`--asr-hints verify`, the en→vi default since 2026-12-09).**
   - **How it works.** Pass 1 runs with no hint. When pass 1 has a phrase that sounds like a glossary term the glossary did not find, that segment is recognised again with a `prompt` hint of the near terms only. Pass 2 is kept only when:
     - it holds the term;
     - the rest of the sentence is nearly unchanged;
     - any other new term replaces a similar-sounding phrase of pass 1.
-  - **When pass 2 is skipped.** It never runs while the ASR queue is backed up (the indicator's backlog rule).
+  - **When pass 2 is skipped.** It never runs while the ASR queue is backed up, i.e. while the indicator is yellow or red for backlog: a segment waits, or pass 1 took over 3 s. The segment keeps pass 1's text.
   - **Latency log.** It records which segments ran pass 2, kept or rejected, and why.
   - **Design recordings** (the 44 above, used to choose the rule, so a code check only):
     - names found: 16 → 27 clean and 10 → 25 at DEMAND 10 dB, with 0 false names;
@@ -257,9 +261,17 @@ README.md, "Cặp Anh → Việt", "Giọng đọc mặc định của từng c�
     - 0 false names.
     - 6 of 8 trap clips run pass 2, and all are rejected.
     - Each triggered sentence takes about 1 s longer.
-    - The default is still `off` until the author decides.
-- **ASR filter on Vietnamese speakers' English (measured only).** The filter drops text from 3 of the 44 recordings clean (2 of 44 at 10 dB), and nothing is left of 2 (1). Every drop is avg_logprob < −1, always in "My supervisor is Tran Hai Anh".
-- **Not built: a verified two-pass hint**, estimated from these transcripts (`eval/two_pass_sim.py`, `results/asr_names_two_pass_sim.csv`).
+    - `verify_all` also passes: 12 / 10 of 18, the same total over both sets. `verify` is the default because it writes "Tran Trung Nghia" itself, has the shorter hint and gives Whisper fewer other names to insert.
+  - **The default.** `verify` is the en→vi default since 2026-12-09.
+    - vi→en never runs pass 2. Its golden comparison with main is identical; the latency log only gains `asr_hint` = `off` and five empty `asr_verify*` columns.
+    - The alias stays in the shipped table as the fallback when pass 2 does not run or is rejected.
+  - **Limits.**
+    - About 1 s more on each triggered sentence, including ordinary ones that sound like a name ("the train in", "a national university").
+    - No name fix while the queue is backed up.
+    - A name is fixed only when pass 1 is close enough ("Chen Chung here", "Christian Hang" do not trigger).
+    - The rest-unchanged rule is strict: at 10 dB it rejected 3 of the 7 name clips that ran pass 2.
+- **ASR filter on Vietnamese speakers' English (a limit, measured only).** Over the author's 68 recordings, the filter empties 2 clean and 2 at 10 dB. Those sentences are not translated, and `verify` has nothing to fix. Every drop is avg_logprob < −1, always a sentence with "Tran Hai Anh".
+- **The two-pass estimate made before building it** (`eval/two_pass_sim.py`, `results/asr_names_two_pass_sim.csv`), from these transcripts:
   - How it works: pass 2 (with the hint) runs only when pass 1 holds a phrase whose sound key or spelling is close to a term. Pass 2 is kept only if it holds that term and the rest is ≥ 0.80 alike.
   - Results: names 16 → 25 clean and 10 → 22 at 10 dB, with 0 false names (the two false names of `prompt` never trigger). Traps are triggered 2 + 2 times and never accepted. FLEURS has 0 triggers. Each triggered segment costs about 1.0 s more.
   - Caveat: the sound key was designed on these recordings, so the gains are optimistic.

@@ -408,3 +408,9 @@ def test_short_phrase_bench_refuses_the_name_check():
     sp = _load("short_phrase_bench")
     with pytest.raises(ValueError):
         sp.run(None, None, [], [], [], [None], None, {}, 0, print, hints=("verify",), language="en")
+
+
+def test_the_benches_verify_modes_are_the_apps():
+    from audio_translator.asr import VERIFY_MODES
+
+    assert ab.VERIFY_BENCH_MODES == VERIFY_MODES

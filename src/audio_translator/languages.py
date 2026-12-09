@@ -146,7 +146,8 @@ class Pair:
     tts_call_timeout_s: float | None = None
     tts_fallback: str = "off"
     # Proper-name hint for Whisper from the glossary's source terms (asr.ASR_HINT_CHOICES: off, hotwords,
-    # prompt, verify; plan-en-asr-hotwords.md). English sources only; Settings.asr_hints overrides it.
+    # prompt, verify, verify_all; plan-en-asr-hotwords.md). English sources only; Settings.asr_hints
+    # overrides it.
     asr_hints: str = "off"
 
 
@@ -166,12 +167,15 @@ PAIRS: dict[tuple[str, str], Pair] = {
                        evidence=("results/asr_fleurs_demand.csv", "results/mt_vi_en.csv",
                                  "results/mt_glossary_vi_en.csv", "results/tts_policies_m6.csv"),
                        tts_engine="edge", **EDGE_WITH_BACKUP),
-    # English speaker -> Vietnamese listeners (plan-pair-en-vi.md, stop 2 approved 2026-12-06).
-    ("en", "vi"): Pair("en", "vi", ready=True, glossary="glossary_en_vi.tsv",
+    # English speaker -> Vietnamese listeners (plan-pair-en-vi.md, stop 2 approved 2026-12-06). Name
+    # check "verify" (plan-en-asr-hotwords.md §16.6-16.7, approved 2026-12-09): passed every criterion
+    # on the fresh recordings.
+    ("en", "vi"): Pair("en", "vi", ready=True, glossary="glossary_en_vi.tsv", asr_hints="verify",
                        evidence=("results/asr_fleurs_en_demand.csv", "results/asr_fleurs_en_demand_filters.csv",
                                  "results/mt_en_vi.csv", "results/mt_glossary_en_vi.csv",
                                  "results/tts_policies_m6.csv", "results/tts_engine_macos_m6.csv",
-                                 "results/pair_latency_m6/summary.json"),
+                                 "results/pair_latency_m6/summary.json", "results/asr_names_en_verify.csv",
+                                 "results/asr_fleurs_en_demand_verify.csv", "results/asr_fleurs_en_musan_verify.csv"),
                        tts_engine="macos", **EDGE_WITH_BACKUP),
 }
 

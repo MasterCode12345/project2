@@ -310,26 +310,47 @@ uv run audio-translator --latency-log "$LOG"
 
    Giọng chỉ được dùng cho cặp có đích là tiếng Việt; cặp Việt → Anh vẫn đọc bằng giọng tiếng Anh. Hai file mẫu `results/voice_samples_vi/HoaiMy.mp3` và `NamMinh.mp3` (cùng một đoạn, có tên riêng và số) để so giọng mà không cần chạy app.
 8. Bản CLI của cùng phép thử: `uv run audio-translator --cli --source en --target vi --latency-log "$LOG"`.
-9. **Gợi ý tên riêng cho Whisper** (`--asr-hints`, thử nghiệm, mặc định tắt). Bench cho thấy cả hai cách chưa đạt tiêu chí (README, mục "Tên riêng khi nhận dạng tiếng Anh"). Bước này để nghe tận tai trong app; không bắt buộc. Chạy lại bước 3 ba lần, mỗi lần một cách, cùng một micro và cùng cách nói:
+9. **Tên riêng khi nói tiếng Anh** (kiểm tra hai lượt `verify`, mặc định của Anh → Việt từ 09/12; README, mục "Tên riêng khi nhận dạng tiếng Anh"). Chạy app như ở đầu mục (không cần cờ), chọn **Tiếng Anh → Tiếng Việt**, mở **Nhật ký kỹ thuật**.
 
-   ```sh
-   uv run audio-translator --asr-hints off --latency-log "$LOG"
-   uv run audio-translator --asr-hints hotwords --latency-log "$LOG"
-   uv run audio-translator --asr-hints prompt --latency-log "$LOG"
-   uv run audio-translator --asr-hints verify --latency-log "$LOG"
-   ```
+   a. **Dòng khởi động:** có `INFO: ASR hint: verify, 7 terms`.
 
-   - Nhật ký kỹ thuật phải có một dòng `ASR hint: hotwords, 7 terms` (hoặc `prompt, 7 terms`, hoặc `off`). Cột `asr_hint` của log ghi cách đang chạy.
-   - Đọc thêm 5 **câu bẫy**, không có tên riêng nào, và kiểm tra bản dịch **không** có tên trường hay tên người:
-     - "Who will host the meeting tomorrow?" ("host" không được thành HUST)
-     - "I love the hustle and bustle of the city."
-     - "Social media is very popular among students." (không thành SoICT)
-     - "The science and technology museum opens at nine."
-     - "Can you check the train schedule for me?" ("train" không thành Tran)
-   - Im lặng 30 giây (có quạt hoặc nhạc nhỏ): không được đọc ra tên nào.
-   - Sang Việt → Anh (ô cặp): dòng `ASR hint` không xuất hiện, hoặc ghi "name hints are for English sources only" nếu đã bật cờ.
-   - Với `verify`: nhật ký kỹ thuật có dòng `ASR hint: verify, 7 terms`. Mỗi câu có tên bị nghe sai sẽ có thêm một dòng `Segment N: name check accepted: …` hoặc `… rejected (lý do): …`. Câu nghe đúng ngay từ lượt 1 thì không có dòng này.
-   - Log có 5 cột `asr_verify*`: kết quả, lý do, cụm đã kích hoạt, thời gian lượt 2, và chữ của lượt không dùng. Nói liền 3–4 câu có tên, không nghỉ: khi câu sau đang chờ, lượt 2 phải bị bỏ qua (`asr_verify` = `skipped`, lý do `busy: …`).
+   b. **Câu có tên** (khác các câu đã ghi cho bench). Đọc từng câu, im khoảng 2 giây giữa các câu:
+      - "Could you forward this email to Tran Trung Nghia?"
+      - "I asked Tran Hai Anh about the deadline."
+      - "Our team from HUST won the robotics contest."
+      - "Tran Hai Anh teaches several courses at SoICT."
+      - "Her brother works at Vietnam National University."
+      - "My name is Tran Trung Nghia, and I study at Hanoi University of Science and Technology."
+
+      Kỳ vọng:
+      - Bản dịch có tên tiếng Việt: "Trần Trung Nghĩa", "Trần Hải Anh", "Đại học Bách khoa Hà Nội", "Trường Công nghệ Thông tin và Truyền thông", "Đại học Quốc gia".
+      - Câu nào lượt 1 nghe sai tên thì có thêm một dòng `Segment N: name check accepted: Tran Hai Anh<-Chen Hayang` (hoặc `rejected (lý do): …`). Câu nghe đúng ngay từ lượt 1 thì không có dòng này.
+      - Ghi lại tên nào vẫn sai. Bench cho thấy "Chen Chung here" hay "Christian Hang" không đủ gần để kích hoạt.
+
+   c. **Câu bẫy** (không có tên riêng nào). Bản dịch **không** được có tên trường hay tên người:
+      - "Who will host the meeting tomorrow?" ("host" không được thành HUST)
+      - "I fell asleep on the train in the morning." ("train" không thành Tran)
+      - "She studies at a national university in Japan."
+      - "I visited the University of Science and Technology in Hong Kong."
+      - "Social media is very popular among students." (không thành SoICT)
+
+      Các câu này có thể có dòng `name check rejected (term_missing: …)`. Đó là đúng: lượt 2 đã chạy nhưng bị từ chối, và câu vẫn giữ chữ của lượt 1.
+
+   d. **Chậm thêm ở câu bị kích hoạt:** sau phiên, mở file log. Câu có `asr_verify` = `accepted` hoặc `rejected` có `asr_verify_ms` khoảng 1000 ms. `asr_ms` của câu đó lớn hơn câu không kích hoạt khoảng chừng ấy. Ghi lại vài giá trị.
+
+   e. **Hàng chờ dồn:** đọc liền 4 câu có tên ở b, không nghỉ. Khi đèn chuyển **vàng** hoặc **đỏ** "Đang xử lý…", câu nào nghe sai tên và được nhận dạng xong lúc vẫn còn câu khác đang chờ phải có dòng `name check skipped (busy: N queued)` (hoặc `(busy: pass 1 … s)` nếu lượt 1 mất hơn 3 s), và cột `asr_verify` = `skipped`. Câu vẫn được dịch (bằng chữ của lượt 1). Riêng "Tran Chung Nghia" vẫn ra "Trần Trung Nghĩa" nhờ cách viết thay thế trong bảng.
+
+   f. **Im lặng 30 giây** (có quạt hoặc nhạc nhỏ): không có tên nào được đọc ra, không có dòng `name check`.
+
+   g. **Câu bị bộ lọc bỏ hết chữ** (hạn chế đã biết: 2/68 bản ghi, đều có "Tran Hai Anh"). Nói "My supervisor is Tran Hai Anh." 3 lần. Lần nào không có bản dịch thì xem log: dòng có `reason` = `no_speech`, `detail` bắt đầu bằng `avg_logprob`. Ghi lại số lần.
+
+   h. **So với tắt** (không bắt buộc): chạy lại b và c với
+      ```sh
+      uv run audio-translator --asr-hints off --latency-log "$LOG"
+      ```
+      Đếm tên đúng. Muốn thử cách gợi ý đủ 7 tên, dùng `--asr-hints verify_all`. Hai cách gợi ý thẳng `hotwords` và `prompt` vẫn chọn được, nhưng đã trượt tiêu chí: chèn tên vào câu thật.
+
+   i. **Việt → Anh** (ô cặp): không có dòng `ASR hint` hay `name check`; các cột `asr_verify*` của log để trống.
 
 Sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
 
@@ -486,14 +507,13 @@ Nguồn nhiễu ở (c): <...>
 - Câu ngắn (Thank you., Okay., Yes., No., Bye., Sorry?, Really?, Good morning.): bị bỏ = <câu nào, lý do trong `detail`>
 - 60 giây im lặng có ồn: số câu bị đọc ra = <n>; nội dung: <...>
 - Giọng Linh (mặc định): dễ nghe không: <...>; câu bị mất: <n>; dòng `Speech:` đúng? <có/không>
-- Gợi ý tên (bước 9):
+- Tên riêng (bước 9):
 
-| Cách | Tên đúng (bản dịch có tên tiếng Việt đúng) / 4 | Tên sai ở 5 câu bẫy | Tên đọc ra khi im lặng | Dòng `ASR hint` |
-|---|---|---|---|---|
-| off | | | | |
-| hotwords | | | | |
-| prompt | | | | |
-| verify | | | | |
+| Cách | Tên đúng / 8 (b) | Dòng `name check` accepted / rejected | Tên sai ở 5 câu bẫy (c) | `asr_verify_ms` câu kích hoạt | Câu `skipped` khi nói liền (e) | Tên khi im lặng (f) | Câu mất hết chữ / 3 (g) |
+|---|---|---|---|---|---|---|---|
+| verify (mặc định) | | | | | | | |
+| off (h) | | – | | – | – | | |
+| verify_all (h, nếu thử) | | | | | | | |
 
 ## (j) Đổi cặp
 | Bước | Kỳ vọng | Thực tế | Đúng? |

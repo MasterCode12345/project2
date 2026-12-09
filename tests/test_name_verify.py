@@ -4,17 +4,20 @@ aliases: the trigger, the judge and its reasons, the per-call prompt of pass 2, 
 
 from __future__ import annotations
 
+import time
 import types
 
 import pytest
 
-from audio_translator.asr import HINT_TOKEN_CAP, Prompting, WhisperASR
+from audio_translator.asr import ASR_HINT_CHOICES, HINT_TOKEN_CAP, VERIFY_MODES, Prompting, WhisperASR
 from audio_translator.config import Settings
 from audio_translator.glossary import ALIAS, Entry, Glossary, GlossaryTranslator, parse
 from audio_translator.health import GREEN, RED, YELLOW, backlog_level
-from audio_translator.models import INFO, RESULT, WARNING
+from audio_translator.languages import pair_profile
+from audio_translator.models import HEALTH, INFO, RESULT, RUNNING, WARNING
 from audio_translator.name_verify import (NameVerifier, Trigger, VerifyResult, judge, near_terms, phrase_key,
                                           sound_key)
+from conftest import utterance
 from test_asr_hints import (AUDIO, SHIPPED_HOTWORDS, SHIPPED_PROMPT, HintWhisperModel, _harness, _hint_lines,
                             _rows, _session, _stop, hint_fw)  # noqa: F401 (hint_fw: fixture)
 
@@ -170,6 +173,9 @@ class VerifyWhisperModel(HintWhisperModel):
 
     def transcribe(self, audio, **kw):
         self.calls.append(kw)
+        during = type(self).during  # read on the class: a plain function, not a method
+        if during is not None:
+            during()
         word = "HUST" if "HUST" in (kw.get("initial_prompt") or "") else "host"
         return iter([types.SimpleNamespace(text=f" I study at {word}. ", no_speech_prob=0.1, avg_logprob=-0.2,
                                            compression_ratio=1.0, temperature=0.0)]), None
@@ -180,7 +186,9 @@ def verify_fw(hint_fw, monkeypatch):
     import sys
 
     monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=VerifyWhisperModel))
-    return VerifyWhisperModel
+    VerifyWhisperModel.during = None
+    yield VerifyWhisperModel
+    VerifyWhisperModel.during = None
 
 
 def test_en_vi_verify_session_keeps_pass_2_and_logs_it(harness, verify_fw, tmp_path):
@@ -252,7 +260,116 @@ def test_an_error_in_pass_2_keeps_pass_1(harness):
     assert (res.text, res.outcome, res.reason) == ("I study at host.", "rejected", "error: boom")
 
 
-def test_cli_takes_verify():
+def test_cli_takes_verify_and_verify_all():
     from audio_translator import cli
 
-    assert cli.parse_args(["--asr-hints", "verify"]).asr_hints == "verify" and Settings().asr_verify_scope == "near"
+    assert cli.parse_args(["--asr-hints", "verify"]).asr_hints == "verify"
+    assert cli.parse_args(["--asr-hints", "verify_all"]).asr_hints == "verify_all"
+    assert ASR_HINT_CHOICES == ("off", "hotwords", "prompt", "verify", "verify_all")
+    assert VERIFY_MODES == {"verify": "near", "verify_all": "all"}
+
+
+# ------------------------------------------------------------------ the default (decision of 2026-12-09)
+def test_verify_is_the_en_vi_default_and_vi_en_stays_off():
+    assert pair_profile("en", "vi").asr_hints == "verify" and pair_profile("vi", "en").asr_hints == "off"
+    assert Settings().asr_hints is None  # None = the pair's value
+
+
+def test_en_vi_default_session_runs_the_name_check(harness, verify_fw, tmp_path):
+    p = tmp_path / "lat.csv"
+    h = _harness(harness, Settings(source_lang="en", target_lang="vi", model_size="small.en", latency_log=str(p)))
+    n, rec = _session(h)
+    assert rec.prompting == Prompting() and h.orch._verifier.scope == "near"
+    assert _hint_lines(h, n) == ["ASR hint: verify, 7 terms"]
+    _stop(h)
+    assert (_rows(p)[-1]["asr_hint"], _rows(p)[-1]["asr_verify"]) == ("verify", "accepted")
+
+
+def test_verify_all_session_hints_every_term_in_pass_2(harness, verify_fw):
+    h = _harness(harness, Settings(source_lang="en", target_lang="vi", model_size="small.en", asr_hints="verify_all"))
+    n, rec = _session(h)
+    assert rec.prompting == Prompting() and h.orch._verifier.scope == "all"
+    assert _hint_lines(h, n) == ["ASR hint: verify_all, 7 terms"]
+    assert [c["initial_prompt"] for c in verify_fw.instances[0].calls[-2:]] == [None, SHIPPED_PROMPT]
+    _stop(h)
+
+
+def test_an_asr_prompt_replaces_the_default_check_with_an_info_only(harness, verify_fw):
+    h = _harness(harness, Settings(source_lang="en", target_lang="vi", model_size="small.en",
+                                   asr_initial_prompt="Hello."))
+    n, rec = _session(h)
+    assert h.orch._verifier is None and rec.prompting == Prompting(None, "Hello.", None)
+    assert [e.message for e in h.log.events[n:] if e.kind == WARNING] == []
+    assert "ASR hint 'verify' not used: --asr-prompt gives Whisper its own prompt" in [
+        e.message for e in h.log.events[n:] if e.kind == INFO]
+    _stop(h)
+
+
+# ------------------------------------------------------------------ busy: no pass 2 (decision 3 of 2026-12-09)
+def _fast(**kw):
+    return Settings(source_lang="en", target_lang="vi", model_size="small.en", indicator_rate_hz=100.0,
+                    indicator_down_hold_s=0.05, **kw)
+
+
+def _results(h, sid, k):
+    return h.log.wait_for(lambda e: len([x for x in h.log.events if x.kind == RESULT and x.session_id == sid]) >= k,
+                          timeout=15)
+
+
+@pytest.mark.parametrize("waiting, light", [(1, YELLOW), (2, RED)])
+def test_no_pass_2_while_segments_wait_for_asr(harness, verify_fw, tmp_path, waiting, light):
+    """A running en→vi session with the default check. Pass 1 of segment 1 is held until ``waiting``
+    more segments wait for ASR and the light shows it (yellow / red, backlog). Every segment that
+    finds another one waiting keeps pass 1 (``skipped``, ``busy``); the last one runs pass 2."""
+    p = tmp_path / "lat.csv"
+    h = _harness(harness, _fast(latency_log=str(p)))
+    o = h.orch
+    held = []
+
+    def during():
+        if o._asr_busy is None or held:  # model warm-up, or segment 1 already held
+            return
+        held.append(True)
+        ev = h.log.wait_for(lambda e: e.kind == HEALTH and e.data["level"] == light
+                            and e.data["metrics"]["asr_waiting"] >= waiting, timeout=10)
+        held.append(ev)
+
+    verify_fw.during = during
+    n = len(h.log.events)
+    assert o.start(None, "BlackHole")
+    h.log.wait_state(RUNNING, after=n, timeout=10)
+    sid = o.current_session
+    h.say(*[utterance(15) for _ in range(waiting + 1)])
+    _results(h, sid, waiting + 1)
+    assert held[1].data["level"] == light and held[1].data["signal"] == "backlog"
+    checks = [e.message for e in h.log.events[n:] if e.kind == INFO and "name check" in e.message]
+    expected = [f"Segment {i}: name check skipped (busy: {waiting + 1 - i} queued): HUST<-host"
+                for i in range(1, waiting + 1)]
+    assert checks == expected + [f"Segment {waiting + 1}: name check accepted: HUST<-host"]
+    prompts = [c["initial_prompt"] for c in verify_fw.instances[0].calls if c.get("initial_prompt")]
+    assert prompts == ["A talk about HUST."]  # one pass 2: the last segment's
+    _stop(h)
+    rows = {r["segment_id"]: r for r in _rows(p)}
+    for i in range(1, waiting + 1):
+        r = rows[str(i)]
+        assert (r["asr_verify"], r["asr_verify_reason"], r["asr_verify_ms"], r["text_vi"]) == (
+            "skipped", f"busy: {waiting + 1 - i} queued", "", "I study at host.")
+    last = rows[str(waiting + 1)]
+    assert (last["asr_verify"], last["text_vi"]) == ("accepted", "I study at HUST.")
+
+
+def test_no_pass_2_after_a_slow_pass_1(harness, verify_fw, tmp_path):
+    """Pass 1 longer than the indicator's ASR threshold (yellow, "nhận dạng … s"): pass 2 is skipped."""
+    p = tmp_path / "lat.csv"
+    h = _harness(harness, _fast(latency_log=str(p), indicator_asr_warn_s=0.05, indicator_asr_stop_s=10.0))
+    o = h.orch
+    verify_fw.during = lambda: time.sleep(0.15) if o._asr_busy is not None else None
+    n, _rec = _session(h)
+    checks = [e.message for e in h.log.events[n:] if e.kind == INFO and "name check" in e.message]
+    assert len(checks) == 1 and checks[0].startswith("Segment 1: name check skipped (busy: pass 1 0.")
+    assert [c for c in verify_fw.instances[0].calls if c.get("initial_prompt")] == []
+    _stop(h)
+    row = _rows(p)[-1]
+    assert (row["asr_verify"], row["text_vi"]) == ("skipped", "I study at host.")
+    assert row["asr_verify_reason"].startswith("busy: pass 1 0.")
+    assert backlog_level(0, 0.15, o.settings) == YELLOW

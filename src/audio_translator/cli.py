@@ -157,11 +157,12 @@ def print_pairs(out=None) -> int:
 
 ASR_THREADS_HELP = ("CPU threads of the Whisper model (default 0 = CTranslate2's own choice, 4); "
                     "the count used is in the latency log")
-ASR_HINTS_HELP = ("proper names for Whisper, English sources only (default: the pair's, off): hotwords = the "
-                  "glossary's English terms as a list, prompt = one sentence using them; with a hint every "
-                  "decoding attempt keeps the usual limit of 224 tokens; verify = no hint, but a segment whose "
-                  "text is near a glossary name is recognised again with that name, kept only when it passes "
-                  "a check (plan-en-asr-hotwords.md)")
+ASR_HINTS_HELP = ("proper names for Whisper, English sources only (default: the pair's, verify for en→vi): "
+                  "verify = no hint, but a segment whose text is near a glossary name is recognised again with "
+                  "that name, kept only when it passes a check; verify_all = the same with every name in that "
+                  "hint (to try); hotwords = the glossary's English terms as a list, prompt = one sentence "
+                  "using them (to try); with a hint every decoding attempt keeps the usual limit of 224 "
+                  "tokens; off = none (plan-en-asr-hotwords.md)")
 GLOSSARY_HELP = ("use the glossary of proper names of the pair (glossary_<source>_<target>.tsv); PATH adds your "
                  "own file (source<TAB>target per line, overrides identical terms). Repeatable. A file whose "
                  "first line is '# pair: en-vi' is used for that pair only; without it, for the pair the app "

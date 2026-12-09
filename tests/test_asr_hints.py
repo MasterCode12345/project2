@@ -226,14 +226,18 @@ def test_count_tokens_with_the_real_tokenizer_if_small_en_is_cached():
 
 
 # ------------------------------------------------------------------ pair table
-def test_pairs_have_hints_off_and_the_table_refuses_a_vietnamese_hint():
-    assert PAIRS[("vi", "en")].asr_hints == "off" and PAIRS[("en", "vi")].asr_hints == "off"
-    assert pair_profile("en", "vi").asr_hints == "off" and pair_profile("en", "en").asr_hints == "off"
+def test_pair_hint_defaults_and_the_table_refuses_a_vietnamese_hint():
+    # en->vi: the name check since 2026-12-09 (plan §16.7); vi->en never gets a hint
+    assert PAIRS[("vi", "en")].asr_hints == "off" and PAIRS[("en", "vi")].asr_hints == "verify"
+    assert pair_profile("en", "vi").asr_hints == "verify" and pair_profile("en", "en").asr_hints == "off"
     with pytest.raises(ValueError, match="English|en sources only"):
         check_tables(pairs={("vi", "en"): Pair("vi", "en", ready=True, asr_hints="hotwords")})
     with pytest.raises(ValueError, match="unknown ASR hint mode"):
         check_tables(pairs={("en", "vi"): Pair("en", "vi", ready=True, asr_hints="loud")})
     check_tables(pairs={("en", "vi"): Pair("en", "vi", ready=True, asr_hints="prompt")})
+    check_tables(pairs={("en", "vi"): Pair("en", "vi", ready=True, asr_hints="verify_all")})
+    with pytest.raises(ValueError, match="English|en sources only"):
+        check_tables(pairs={("vi", "en"): Pair("vi", "en", ready=True, asr_hints="verify")})
 
 
 def test_cli_and_gui_take_asr_hints():
@@ -299,16 +303,16 @@ def test_en_vi_hotwords_session(harness, hint_fw, tmp_path):
     assert _rows(p)[-1]["asr_hint"] == "hotwords" and _rows(p)[-1]["pair"] == "en-vi"
 
 
-def test_en_vi_prompt_session_and_the_pair_default_off(harness, hint_fw, tmp_path):
+def test_en_vi_prompt_session_and_the_pair_default_verify(harness, hint_fw, tmp_path):
     h = _harness(harness, Settings(source_lang="en", target_lang="vi", model_size="small.en", asr_hints="prompt"))
     n, rec = _session(h)
     assert rec.prompting == Prompting(None, SHIPPED_PROMPT, 224)
     assert _hint_lines(h, n) == ["ASR hint: prompt, 7 terms"]
     _stop(h)
-    h.orch.settings.asr_hints = None  # the pair's value: off until the measurements say otherwise
+    h.orch.settings.asr_hints = None  # the pair's value: verify (plan §16.7), pass 1 has no hint
     n, rec = _session(h)
-    assert rec.prompting == Prompting() and _hint_lines(h, n) == ["ASR hint: off"]
-    assert "hotwords" not in hint_fw.instances[0].calls[-1]
+    assert rec.prompting == Prompting() and _hint_lines(h, n) == ["ASR hint: verify, 7 terms"]
+    assert "hotwords" not in hint_fw.instances[0].calls[-1] and hint_fw.instances[0].calls[-1]["initial_prompt"] is None
 
 
 def test_vi_en_never_gets_a_hint_also_on_the_cached_model(harness, hint_fw, tmp_path):
@@ -331,7 +335,7 @@ def test_vi_en_never_gets_a_hint_also_on_the_cached_model(harness, hint_fw, tmp_
 def test_vi_en_without_the_flag_logs_nothing_about_hints(harness, hint_fw):
     h = _harness(harness, Settings(model_size="small"))
     n, rec = _session(h)
-    assert rec.prompting == Prompting() and _hint_lines(h, n) == []
+    assert rec.prompting == Prompting() and _hint_lines(h, n) == [] and h.orch._verifier is None
 
 
 def test_user_glossary_terms_of_the_pair_join_the_hint(harness, hint_fw, tmp_path):

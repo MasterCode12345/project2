@@ -571,8 +571,12 @@ def anti_stall_label(decoding: Decoding, limiter_attached: bool) -> str:
 HINT_MODES = ("off", "hotwords", "prompt")
 # --asr-hints: the hint modes, and "verify" = no hint, then a second pass with one only when the text
 # holds a phrase near a glossary term, kept only when it passes a check (name_verify.py, plan §16).
+# The second pass's hint holds the near terms only ("verify", the en->vi default since 2026-12-09) or
+# every term ("verify_all", to try): mode -> name_verify scope.
 VERIFY = "verify"
-ASR_HINT_CHOICES = (*HINT_MODES, VERIFY)
+VERIFY_ALL = "verify_all"
+VERIFY_MODES = {VERIFY: "near", VERIFY_ALL: "all"}
+ASR_HINT_CHOICES = (*HINT_MODES, *VERIFY_MODES)
 HINT_MAX_TOKENS = 120  # longest hint; the terms after that are left out (one INFO line says so)
 # A prompt raises CTranslate2's real-token limit of one attempt from 224 (448 // 2) to
 # 448 - prompt + 1 (``real_token_limit``): a decoding looping on noise could then run about twice as

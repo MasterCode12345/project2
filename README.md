@@ -219,7 +219,7 @@ uv run audio-translator --cli --list-pairs
 | `--tts-call-timeout S` | Hủy một yêu cầu giọng đọc chưa xong sau S giây, kể cả khi âm thanh đã bắt đầu về. Giới hạn tính cho **từng yêu cầu**, không phải cho cả câu (`0` = không giới hạn) | của cặp: 5 s |
 | `--tts-fallback {off,macos}` | `macos`: câu Edge không đọc được thì giọng có sẵn của macOS (Linh cho tiếng Việt, Samantha cho tiếng Anh) đọc thay, ngay sau lần "không có âm thanh" đầu tiên; log ghi "backup voice". `off`: câu đó bị bỏ | của cặp: `macos` |
 | `--glossary [PATH]` | thêm file thuật ngữ riêng, ghi được nhiều lần. Xem mục Bảng thuật ngữ | bảng của cặp |
-| `--asr-hints {off,hotwords,prompt,verify}` | đưa tên riêng trong bảng thuật ngữ cho Whisper làm gợi ý, **chỉ khi nguồn là tiếng Anh**: `hotwords` = danh sách tên, `prompt` = một câu có các tên. Khi bật, mỗi lần giải mã vẫn giữ trần 224 token như khi không gợi ý. `verify` = không gợi ý; chỉ đoạn nào có cụm gần giống một tên mới được nhận dạng lại với tên đó, và chỉ nhận khi qua kiểm chứng (thử nghiệm). Xem mục [Tên riêng khi nhận dạng tiếng Anh](#tên-riêng-khi-nhận-dạng-tiếng-anh) | của cặp: `off` |
+| `--asr-hints {off,hotwords,prompt,verify,verify_all}` | tên riêng trong bảng thuật ngữ cho Whisper, **chỉ khi nguồn là tiếng Anh**. `verify` (mặc định của Anh → Việt từ 09/12) = lượt 1 không gợi ý; đoạn nào có cụm gần giống một tên thì được nhận dạng lại với gợi ý chỉ chứa tên đó, và chỉ nhận khi qua kiểm chứng; không chạy lượt 2 khi hàng chờ nhận dạng đang dồn. `verify_all` = như trên nhưng gợi ý đủ các tên (để thử). `hotwords` = danh sách tên, `prompt` = một câu có các tên (để thử, chưa đạt tiêu chí); khi bật, mỗi lần giải mã vẫn giữ trần 224 token. `off` = tắt. Xem mục [Tên riêng khi nhận dạng tiếng Anh](#tên-riêng-khi-nhận-dạng-tiếng-anh) | của cặp: `verify` cho Anh → Việt, `off` cho Việt → Anh |
 
 ### Cặp Anh → Việt
 
@@ -228,7 +228,8 @@ Người dùng nói **tiếng Anh**, người bên kia nghe **tiếng Việt**. 
 - **Không khôi phục chữ hoa, dấu câu** (vibert-capu chỉ cho tiếng Việt; Whisper tiếng Anh đã tự viết hoa và chấm câu), không có danh sách "từ rác".
 - **Danh sách câu ma riêng** `hallucinations_en.txt`, hai loại dòng (xem bên dưới). Không dùng gì của tiếng Việt cho nguồn tiếng Anh.
 - **Dịch:** Argos `en→vi` 1.9 (dịch thẳng, khoảng 68 MB, tải ở lần đầu).
-- **Thuật ngữ:** `glossary_en_vi.tsv`, là bảng Việt → Anh đảo chiều, thêm `HUST` và `SoICT`.
+- **Thuật ngữ:** `glossary_en_vi.tsv`, là bảng Việt → Anh đảo chiều, thêm `HUST`, `SoICT` và cách viết thay thế "Tran Chung Nghia".
+- **Kiểm tra tên riêng hai lượt** (`--asr-hints verify`, mặc định từ 09/12): câu nghe giống một tên trong bảng được nhận dạng lại với tên đó làm gợi ý, chậm thêm khoảng 1 s ở câu đó (mục [Tên riêng khi nhận dạng tiếng Anh](#tên-riêng-khi-nhận-dạng-tiếng-anh)).
 - **Giọng đọc:** mặc định là **Linh**, giọng có sẵn của macOS (offline, khoảng 0,5 s mỗi câu, không mất câu nào trong bench). Chọn "Giọng cloud" (hoặc `--tts-engine edge`) thì HoaiMy (`vi-VN-HoaiMyNeural`) đọc, kèm cách (d): Linh đọc thay câu nào HoaiMy không trả âm thanh. NamMinh không dùng vì lỗi 17/30 lần gọi.
 
 **Chọn model nhận dạng** (FLEURS en, 100 câu, seed 0, M6; `results/asr_fleurs_en_demand.csv`). Quy tắc: giữ các model có P50 mỗi đoạn ≤ 1,2 lần PhoWhisper-small trên FLEURS vi (1151 ms, nên trần là 1381 ms); trong số đó chọn WER sạch thấp nhất; nhiễu 10/5 dB chỉ dùng để phân xử khi chênh dưới 0,5 điểm. WER tính sau bộ chuẩn hóa tiếng Anh của Whisper (số thô ghi trước dấu /):
@@ -451,7 +452,7 @@ Bảng thuật ngữ chỉ thay được tên khi Whisper viết đúng. Phép �
 - 0 tên sai mới. FLEURS: không đoạn nào đổi.
 - Bench thuật ngữ Anh → Việt (Argos, `zqx`) chạy lại với dạng `'s`: **giống hệt trước**. Thuật ngữ đúng 100%, giữ chỗ còn nguyên 23/23, 0 rò rỉ, câu không có thuật ngữ giữ nguyên 9/9, 24/24 và FLEURS 100/100, BLEU FLEURS 32,96; 24/24 bản dịch mẫu không đổi.
 
-**Gợi ý tên cho Whisper (`--asr-hints`, thử nghiệm, mặc định `off`).** Hai cách đưa các tên trong bảng thuật ngữ cho Whisper:
+**Gợi ý thẳng cho Whisper (`--asr-hints hotwords` / `prompt`, chỉ để thử, không bật mặc định).** Hai cách đưa các tên trong bảng thuật ngữ cho Whisper ngay từ lượt đầu:
 - `hotwords`: danh sách tên.
 - `prompt`: một câu chứa các tên (`initial_prompt`).
 
@@ -530,7 +531,7 @@ Cách làm:
   - Lượt 2 trong ước lượng dùng gợi ý đủ 7 thuật ngữ. Bản thật có thể chỉ gợi ý thuật ngữ gần giống; trường hợp này chưa đo.
   - Lượt 2 lấy lại chữ của lần chạy `prompt` sẵn có trên cùng âm thanh, không chạy lại riêng. Bản thật dùng cùng gợi ý thì lẽ ra cho cùng chữ, nhưng chưa kiểm.
 
-**Kiểm chứng hai lượt trong app (`--asr-hints verify`, thử nghiệm, mặc định `off`; plan §16).** Luật giống phần ước lượng ở trên, với bốn thay đổi theo quyết định ngày 09/12:
+**Kiểm chứng hai lượt trong app (`--asr-hints verify`, mặc định của Anh → Việt từ 09/12; plan §16).** Luật giống phần ước lượng ở trên, với bốn thay đổi theo quyết định ngày 09/12:
 - **Lượt 2 chỉ gợi ý thuật ngữ gần giống** (`A talk about HUST.`). Bench đo thêm cách gợi ý đủ 7 thuật ngữ (`verify_all`).
 - **Cho phép thêm một thuật ngữ khác** nếu nó thay đúng chỗ một cụm của lượt 1 có khóa âm giống ≥ 0,75, ví dụ "SOICD is part of Boost." → "SoICT is part of HUST." (n12). Thuật ngữ chèn vào chỗ không có gì ở lượt 1 vẫn bị từ chối.
 - **Bỏ qua lượt 2 khi đang dồn việc:** khi đèn báo đã vàng hoặc đỏ vì hàng chờ nhận dạng, tức có câu khác đang chờ hoặc lượt 1 đã mất hơn 3 s. Luật này dùng chung ngưỡng với đèn.
@@ -596,7 +597,7 @@ Kiểm tra khớp nhầm:
 - 8 câu có tên trong ngữ cảnh mới (v01–v08);
 - 4 câu bẫy mới (t06–t09).
 
-Các câu được viết trước khi chạy bất kỳ phép đo nào trên chúng. `verify` chỉ được bật mặc định nếu đạt cả năm tiêu chí: tên tìm được +15 điểm trở lên trên bộ mới; 0 tên sai mới; FLEURS 0 đoạn được nhận lượt 2; câu ma không tăng; ASR P50 trên FLEURS tăng tối đa 10 %. Trên FLEURS hiện đã đạt ba tiêu chí cuối.
+Các câu được viết trước khi chạy bất kỳ phép đo nào trên chúng. Tiêu chí để bật `verify` mặc định, chốt trước khi ghi: tên tìm được +15 điểm trở lên trên bộ mới; 0 tên sai mới; FLEURS 0 đoạn được nhận lượt 2; câu ma không tăng; ASR P50 trên FLEURS tăng tối đa 10 %.
 
 ```sh
 uv run python eval/record_names.py --set verify --input "<micro>"
@@ -606,7 +607,7 @@ caffeinate -i uv run --group eval python eval/names_bench.py --clips-dir ~/gr2_m
     --out results/asr_names_en_verify.csv
 ```
 
-**Kết quả trên bộ mới (09/12): cả hai cách đều đạt năm tiêu chí; mặc định vẫn `off`, chờ quyết định** (`results/asr_names_en_verify.csv`; 18 lần nhắc tên, v06 có hai tên):
+**Kết quả trên bộ mới (09/12): cả hai cách đều đạt năm tiêu chí** (`results/asr_names_en_verify.csv`; 18 lần nhắc tên, v06 có hai tên):
 
 | Sạch / DEMAND 10 dB | Tắt | `verify` (gần giống) | `verify_all` (đủ 7) |
 |---|---|---|---|
@@ -634,10 +635,22 @@ caffeinate -i uv run --group eval python eval/names_bench.py --clips-dir ~/gr2_m
   Lượt 2 luôn có đúng tên. Hai lần nó còn sửa thêm từ khác cho đúng ("that's the day" → "yesterday", "dead lie" → "delay"), một lần làm sai đi ("our proper sources today"). Luật "phần còn lại gần như không đổi" khá chặt.
 - **Bộ lọc ASR:** bỏ hết chữ của v06-2 ở 10 dB (avg_logprob). Tính cả hai bộ: có đoạn bị bỏ ở 3/68 bản ghi, mất hết chữ 2/68, ở cả bản sạch lẫn 10 dB.
 - **Độ trễ:** mỗi câu chạy lượt 2 chậm thêm khoảng 1 s. Bộ này cố ý có nhiều tên và cụm gần giống tên, nên P50 mỗi bản ghi tăng gấp đôi. FLEURS không kích hoạt lần nào. Trong cuộc gọi, phần chậm thêm rơi vào câu nghe giống tên, kể cả câu thường như "the train in", nơi lượt 2 không đem lại gì.
-- **`verify` hay `verify_all`:** bằng nhau, cùng 22 tên trên bộ mới, và 74 so với 75 trên cả hai bộ. Đề xuất `verify` (gợi ý gần giống, cách app đang dùng), vì:
+- **`verify` hay `verify_all`:** bằng nhau, cùng 22 tên trên bộ mới, và 74 so với 75 trên cả hai bộ. `verify` (gợi ý gần giống) được chọn vì:
   - viết đúng "Tran Trung Nghia" mà không cần cách viết thay thế;
   - gợi ý ngắn hơn, lượt 2 nhanh hơn một chút;
   - ít tên khác để Whisper chèn vào.
+
+**Quyết định (09/12): `verify` là mặc định của cặp Anh → Việt.**
+- `verify_all`, `hotwords` và `prompt` vẫn chọn được bằng `--asr-hints`, nhưng chỉ để thử.
+- Việt → Anh không bao giờ chạy lượt 2. So với main, phiên Việt → Anh giống hệt: chữ nhận dạng, bản dịch và cấu hình không đổi; log chỉ thêm cột `asr_hint` = `off` và 5 cột `asr_verify*` để trống.
+- Cách viết thay thế "Tran Chung Nghia" vẫn nằm trong bảng mặc định, làm lớp dự phòng khi lượt 2 không chạy: hàng chờ đang dồn, lượt 2 bị từ chối, hoặc chính lượt 1 đã viết "Chung".
+
+**Hạn chế của `verify`:**
+- **Câu bị kích hoạt chậm thêm khoảng 1 s** (thời gian của lượt 2), kể cả câu thường nghe giống tên mà lượt 2 không giúp gì ("the train in", "a national university"). Câu không kích hoạt chỉ tốn thêm khoảng 4 ms.
+- **Khi đang dồn việc thì không sửa tên:** đèn đã vàng hoặc đỏ vì hàng chờ nhận dạng (có câu đang chờ, hoặc lượt 1 mất hơn 3 s), nên lượt 2 bị bỏ qua (`asr_verify` = `skipped`, lý do `busy: …`). Câu vẫn được dịch từ chữ của lượt 1.
+- **Bộ lọc ASR có thể bỏ hết chữ của câu**, và khi đó `verify` không có gì để sửa: 2/68 bản ghi của tác giả, ở cả bản sạch lẫn 10 dB, đều là câu có tên "Tran Hai Anh" mà Whisper không chắc (avg_logprob < −1). Câu đó không được dịch.
+- **Tên chỉ được sửa khi lượt 1 viết đủ gần:** "Chen Chung here", "Christian Hang", "from whose" không kích hoạt, nên vẫn sai.
+- **Luật "phần còn lại gần như không đổi" khá chặt:** ở 10 dB, nó từ chối 3 trong 7 bản ghi có tên đã chạy lượt 2, dù lượt 2 có đúng tên.
 
 **Chạy lại:**
 
@@ -1150,6 +1163,7 @@ Cấu hình app như mục 6.1: PhoWhisper, Silero, bộ lọc, vibert-capu, Arg
 - ✅ **Dịch kém vì chữ ASR không có dấu câu:** khôi phục chữ hoa và dấu câu bằng vibert-capu trước khi dịch, +2,8 BLEU với Argos trong điều kiện giống app (`results/mt_vi_en_restore.csv`).
 - ✅ **Tham chiếu dịch tự viết đã duyệt:** 25 câu `mt_custom_vi_en.tsv` và 27 câu `mt_glossary_vi_en.tsv` **đã được tác giả duyệt ngày 2026-11-16** (sửa 6 tham chiếu và 1 câu nguồn). Số đo trên bộ đã duyệt: `results/mt_vi_en_models_reviewed.csv`, `results/mt_glossary_vi_en_reviewed.csv`.
 - ✅ **Bench đo được, chạy lại ra đúng số:** WER/CER, BLEU/chrF, độ trễ từng khâu bench, seed cố định (kể cả seed của bộ giải mã CTranslate2).
+- ✅ **Tên riêng khi nói tiếng Anh:** kiểm tra hai lượt (`verify`, mặc định của Anh → Việt từ 09/12). Trên 24 bản ghi mới, tên tìm được tăng từ 5 lên 13/18 (sạch) và từ 5 lên 9/18 (DEMAND 10 dB), không có tên sai; trên FLEURS lượt 2 không chạy lần nào (mục 4, "Tên riêng khi nhận dạng tiếng Anh").
 - ✅ **Công cụ đo độ trễ trong app thật:** `--latency-log` và `eval/latency_report.py`. Đã đo trên M1 (16 log, 107 đoạn) và M6 (4 log, 31 đoạn), tách độ trễ xử lý và độ trễ khi nói liên tục (mục 6.1).
 
 ## 8. Vấn đề đang gặp (cần góp ý)
@@ -1207,7 +1221,8 @@ Theo định hướng của giảng viên: **ưu tiên làm cho nhận dạng Vi
 - [x] Ô **Chống kẹt nhận dạng (thử nghiệm)** trên giao diện, mặc định tắt (preset `c4b`); model đã nạp nhận cài đặt mới ở lần Bắt đầu sau.
 - [ ] *Hướng mở rộng, chưa làm (quyết định 17/11: ưu tiên độ trễ):* giảm mất điểm do cắt đoạn bằng cách dịch khi đoạn đã đủ câu, hoặc gom đoạn ngắn trước khi dịch.
 - [ ] Chỉ nghe người dùng (bỏ tiếng người nói ở nền).
-- [ ] Gợi ý tên riêng hai lượt có kiểm chứng cho nguồn tiếng Anh (đã ước lượng, chưa làm; mục 4, "Tên riêng khi nhận dạng tiếng Anh").
+- [x] Gợi ý tên riêng hai lượt có kiểm chứng cho nguồn tiếng Anh (`verify`, mặc định của Anh → Việt từ 09/12; mục 4, "Tên riêng khi nhận dạng tiếng Anh").
+- [ ] Giữ câu tiếng Anh của người Việt mà bộ lọc ASR đang bỏ hết chữ (avg_logprob < −1, 2/68 bản ghi), mà không làm tăng câu ma.
 - [ ] **Đa ngôn ngữ:** chọn ngôn ngữ nguồn và đích trên giao diện, Việt ↔ Anh hai chiều rồi tới các ngôn ngữ khác (Whisper hỗ trợ khoảng 99 ngôn ngữ, Argos khoảng 50, Edge TTS rất nhiều giọng). Đổi ngôn ngữ thì tự tạo phiên mới.
 - [ ] Giảm độ trễ: phát TTS dần theo từng phần, chỉnh thời gian chờ im lặng, giảm beam size; thêm TTS offline (Piper).
 - [ ] Edge–Cloud: cho chọn chạy tại máy hay trên cloud/GPU cho từng khâu và đo so sánh.

@@ -846,9 +846,11 @@ class Orchestrator:
         uses, also a cached one: the glossary's source terms, for an English source, when the user
         (``--asr-hints``) or the pair asks for it. ``--asr-prompt`` takes the same way. Set at every
         session start, so a model never keeps the hint of an earlier session (a vi→en session after an
-        en→vi one gets none). With a hint, every decoding attempt keeps 224 real tokens. ``verify``: no
-        hint; a second pass with one only for a segment whose text is near a term (name_verify.py)."""
-        from .asr import HINT_MAX_TOKENS, HINT_TOKEN_CAP, VERIFY, fit_hint
+        en→vi one gets none). With a hint, every decoding attempt keeps 224 real tokens. ``verify`` /
+        ``verify_all`` (``asr.VERIFY_MODES``; ``verify`` is en→vi's default): no hint; a second pass with
+        one only for a segment whose text is near a term (name_verify.py). ``--asr-prompt`` replaces a
+        prompt the user chose with a WARNING, the pair's default with an INFO."""
+        from .asr import HINT_MAX_TOKENS, HINT_TOKEN_CAP, VERIFY_MODES, fit_hint
         from .languages import HINT_SOURCES
         from .name_verify import NameVerifier
 
@@ -868,16 +870,17 @@ class Orchestrator:
         if mode != "off" and not terms:
             self._emit(Event(INFO, "ASR hint: off (no glossary terms)", data={"asr_hint": "off"}))
             mode = "off"
-        if mode in ("prompt", VERIFY) and user_prompt:
-            self._emit(Event(WARNING, f"ASR hint '{mode}' not used: --asr-prompt gives Whisper its own prompt",
+        if (mode == "prompt" or mode in VERIFY_MODES) and user_prompt:
+            self._emit(Event(WARNING if s.asr_hints else INFO,
+                             f"ASR hint '{mode}' not used: --asr-prompt gives Whisper its own prompt",
                              data={"asr_hint": "off", "asr_hint_skipped": mode}))
             mode = "off"
         set_hints = getattr(rec, "set_hints", None)
         if mode != "off" and set_hints is None:
             mode = "off"  # a recognizer that takes no hint (an injected one)
         count = getattr(rec, "count_tokens", None) or (lambda text: -(-len(text or "") // 3))
-        if mode == VERIFY:
-            self._verifier = NameVerifier(gl, scope=s.asr_verify_scope, count_tokens=count)
+        if mode in VERIFY_MODES:
+            self._verifier = NameVerifier(gl, scope=VERIFY_MODES[mode], count_tokens=count)
             used = len(terms)
         elif mode != "off":
             text, used = fit_hint(terms, mode, count)
@@ -893,7 +896,7 @@ class Orchestrator:
         if mode != "prompt":
             prompt = user_prompt
         if set_hints is not None:  # verify: pass 1 has no hint (pass 2 brings its own, with the cap)
-            set_hints(hotwords, prompt, HINT_TOKEN_CAP if mode not in ("off", VERIFY) else None)
+            set_hints(hotwords, prompt, HINT_TOKEN_CAP if mode in ("hotwords", "prompt") else None)
         self._asr_hint = mode
         if english:
             self._emit(Event(INFO, f"ASR hint: {mode}" + (f", {used} terms" if mode != "off" else ""),
