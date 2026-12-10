@@ -325,7 +325,8 @@ again. So the difference is not the branch's.
   again by the recognition, the same ones in each pair.
 - 0 segments lost in the three benches (1358 of the four new pairs), 0 placeholders in a translation, 0 Google fallbacks.
   Edge failed on 3 sentences; the macOS voice read them, after 9 to 12 s.
-- Peak memory 2.4 to 2.8 GB with every pair used once. A switch: 1.4 s at most the first time, 0.5 s at most afterwards.
+- Peak memory 2.5 to 2.8 GB with every pair used once. A switch takes at most
+  0.44 s from the second round on; the first one to a new pair 0.4 to 0.8 s (to en→vi 1.3 to 5.7 s: its own ASR model).
 - These recordings contain no glossary name; the leak count for names rests on §14.2.
 
 ### 14.6 Proposed configuration and criteria (nothing is marked ready before your approval)
