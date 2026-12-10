@@ -78,10 +78,12 @@ def clips_of(fleurs: Path, n: int, offset: int) -> list[tuple[str, list[np.ndarr
 # Speech configurations of the en->vi sessions (Settings fields, all set: never the pair's default);
 # vi->en always runs as "edge", as measured at stop 2. A cap of 0 = no cap.
 TTS_CONFIGS = {
-    "edge": {"tts_engine": "edge", "tts_policy": "off", "tts_call_timeout_s": 0.0, "tts_fallback": "off"},
+    "edge": {"tts_engine": "edge", "tts_policy": "off", "tts_call_timeout_s": 0.0, "tts_fallback": "off",
+             "tts_sentence_timeout_s": 0.0},
     "d": {"tts_engine": "edge", "tts_policy": "hedge", "tts_first_audio_timeout_s": 2.5, "tts_call_timeout_s": 5.0,
-          "tts_fallback": "macos"},
-    "e": {"tts_engine": "macos", "tts_policy": "off", "tts_call_timeout_s": 0.0, "tts_fallback": "off"},
+          "tts_fallback": "macos", "tts_sentence_timeout_s": 0.0},  # as approved 2026-12-06
+    "e": {"tts_engine": "macos", "tts_policy": "off", "tts_call_timeout_s": 0.0, "tts_fallback": "off",
+             "tts_sentence_timeout_s": 0.0},
 }
 
 
@@ -91,7 +93,8 @@ def plan_round(configs: list[str]) -> list[tuple[tuple[str, str], str]]:
 
 
 # The speech settings as the app starts them: everything decided by the pair.
-TTS_CONFIGS["pair"] = {k: None for k in ("tts_engine", "tts_policy", "tts_call_timeout_s", "tts_fallback")}
+TTS_CONFIGS["pair"] = {k: None for k in ("tts_engine", "tts_policy", "tts_call_timeout_s", "tts_fallback",
+                                           "tts_sentence_timeout_s")}
 PLACEHOLDER = re.compile(r"ZQ|QX|ＺＱ|<unk>|\[\d+\]|__T?\d*|(?<![A-Za-z0-9-])X\d+(?![A-Za-z0-9])", re.IGNORECASE)
 
 

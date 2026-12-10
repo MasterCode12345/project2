@@ -1,0 +1,43 @@
+wall_time,pair,pattern,limit_s,run,tts_ms,backup_ms,logged_ms,attempts,text
+2026-12-10T23:46:46,vi-fr,silent,,0,9151,1648,9019,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 1648 ms,Les arbres sont les plus beaux dans la nature. Alors résistez à la tentation.
+2026-12-10T23:46:53,vi-fr,silent,5.5,0,6205,702,9019,cap 5 s 5002 ms; hedge@2502 no audio 5.5 s 3000 ms; fallback ok 702 ms,Les arbres sont les plus beaux dans la nature. Alors résistez à la tentation.
+2026-12-10T23:47:04,vi-ja,stall,,0,10903,899,11930,cap 5 s 5001 ms; hedge@5001 cap 5 s 5001 ms; fallback ok 899 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:47:10,vi-ja,stall,5.5,0,5882,880,11930,cap 5 s 5001 ms; fallback ok 880 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:47:19,vi-fr,silent,,0,8182,678,9017,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 678 ms,Les vêtements mouillés peuvent les sécher. Beaucoup d'hôtels ont une table et une table.
+2026-12-10T23:47:25,vi-fr,silent,5.5,0,6163,660,9017,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 660 ms,Les vêtements mouillés peuvent les sécher. Beaucoup d'hôtels ont une table et une table.
+2026-12-10T23:47:34,vi-en,lookup,,0,8217,713,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 713 ms,The meeting starts at three in the afternoon.
+2026-12-10T23:47:40,vi-en,lookup,5.5,0,6198,696,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 696 ms,The meeting starts at three in the afternoon.
+2026-12-10T23:47:49,vi-zh,lookup,,0,8136,633,,cap 5 s 5001 ms; hedge@2500 cap 5 s 5002 ms; fallback ok 633 ms,会议下午三点开始。
+2026-12-10T23:47:55,vi-zh,lookup,5.5,0,6121,619,,cap 5 s 5001 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 619 ms,会议下午三点开始。
+2026-12-10T23:48:04,vi-ja,lookup,,0,8389,885,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 885 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:48:11,vi-ja,lookup,5.5,0,6383,880,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3001 ms; fallback ok 880 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:48:19,vi-ko,lookup,,0,8190,686,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 686 ms,회의는 오후 3시에 시작합니다.
+2026-12-10T23:48:26,vi-ko,lookup,5.5,0,6187,686,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 686 ms,회의는 오후 3시에 시작합니다.
+2026-12-10T23:48:34,vi-fr,silent,,1,8229,726,9019,cap 5 s 5001 ms; hedge@2501 cap 5 s 5001 ms; fallback ok 726 ms,Les arbres sont les plus beaux dans la nature. Alors résistez à la tentation.
+2026-12-10T23:48:41,vi-fr,silent,5.5,1,6155,652,9019,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 652 ms,Les arbres sont les plus beaux dans la nature. Alors résistez à la tentation.
+2026-12-10T23:48:52,vi-ja,stall,,1,10895,892,11930,cap 5 s 5001 ms; hedge@5001 cap 5 s 5001 ms; fallback ok 892 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:48:58,vi-ja,stall,5.5,1,5905,903,11930,cap 5 s 5001 ms; fallback ok 903 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:49:07,vi-fr,silent,,1,8168,665,9017,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 665 ms,Les vêtements mouillés peuvent les sécher. Beaucoup d'hôtels ont une table et une table.
+2026-12-10T23:49:13,vi-fr,silent,5.5,1,6161,659,9017,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 659 ms,Les vêtements mouillés peuvent les sécher. Beaucoup d'hôtels ont une table et une table.
+2026-12-10T23:49:22,vi-en,lookup,,1,8235,731,,cap 5 s 5001 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 731 ms,The meeting starts at three in the afternoon.
+2026-12-10T23:49:28,vi-en,lookup,5.5,1,6201,699,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3001 ms; fallback ok 699 ms,The meeting starts at three in the afternoon.
+2026-12-10T23:49:37,vi-zh,lookup,,1,8134,630,,cap 5 s 5001 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 630 ms,会议下午三点开始。
+2026-12-10T23:49:43,vi-zh,lookup,5.5,1,6123,621,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 621 ms,会议下午三点开始。
+2026-12-10T23:49:52,vi-ja,lookup,,1,8399,895,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 895 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:49:59,vi-ja,lookup,5.5,1,6389,886,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 886 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:50:07,vi-ko,lookup,,1,8189,686,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5001 ms; fallback ok 686 ms,회의는 오후 3시에 시작합니다.
+2026-12-10T23:50:14,vi-ko,lookup,5.5,1,6172,669,,cap 5 s 5001 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 669 ms,회의는 오후 3시에 시작합니다.
+2026-12-10T23:50:22,vi-fr,silent,,2,8162,658,9019,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 658 ms,Les arbres sont les plus beaux dans la nature. Alors résistez à la tentation.
+2026-12-10T23:50:29,vi-fr,silent,5.5,2,6155,653,9019,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 653 ms,Les arbres sont les plus beaux dans la nature. Alors résistez à la tentation.
+2026-12-10T23:50:40,vi-ja,stall,,2,10948,945,11930,cap 5 s 5002 ms; hedge@5002 cap 5 s 5001 ms; fallback ok 945 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:50:46,vi-ja,stall,5.5,2,5884,882,11930,cap 5 s 5001 ms; fallback ok 882 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:50:55,vi-fr,silent,,2,8181,677,9017,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 677 ms,Les vêtements mouillés peuvent les sécher. Beaucoup d'hôtels ont une table et une table.
+2026-12-10T23:51:01,vi-fr,silent,5.5,2,6178,675,9017,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 675 ms,Les vêtements mouillés peuvent les sécher. Beaucoup d'hôtels ont une table et une table.
+2026-12-10T23:51:10,vi-en,lookup,,2,8219,715,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 715 ms,The meeting starts at three in the afternoon.
+2026-12-10T23:51:17,vi-en,lookup,5.5,2,6210,707,,cap 5 s 5001 ms; hedge@2501 no audio 5.5 s 3001 ms; fallback ok 707 ms,The meeting starts at three in the afternoon.
+2026-12-10T23:51:25,vi-zh,lookup,,2,8147,644,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5001 ms; fallback ok 644 ms,会议下午三点开始。
+2026-12-10T23:51:32,vi-zh,lookup,5.5,2,6144,642,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3001 ms; fallback ok 642 ms,会议下午三点开始。
+2026-12-10T23:51:40,vi-ja,lookup,,2,8423,919,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 919 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:51:47,vi-ja,lookup,5.5,2,6394,892,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 892 ms,小さな猫、家の中の猫がたくさんいます。
+2026-12-10T23:51:56,vi-ko,lookup,,2,8198,695,,cap 5 s 5002 ms; hedge@2501 cap 5 s 5002 ms; fallback ok 695 ms,회의는 오후 3시에 시작합니다.
+2026-12-10T23:52:02,vi-ko,lookup,5.5,2,6185,682,,cap 5 s 5002 ms; hedge@2501 no audio 5.5 s 3000 ms; fallback ok 682 ms,회의는 오후 3시에 시작합니다.

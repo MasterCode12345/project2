@@ -46,13 +46,14 @@ VI = {
     "translator": "Bộ dịch:",
     "noise": "Lọc nhiễu:",
     "voice": "Giọng đọc:",
-    "voice_tip": ("Giọng đọc bản dịch. Ban đầu theo mặc định của cặp ({defaults}). "
+    "voice_tip": ("Giọng đọc bản dịch. Ban đầu theo mặc định của cặp:\n{defaults}\n"
                   "Đã chọn thì áp dụng cho mọi cặp. Có hiệu lực từ lần Bắt đầu tiếp theo."),
     "voice_tip_macos": "giọng máy tính {voice}",
     "voice_tip_edge": "giọng cloud {voice}, lỗi thì giọng máy tính {backup} đọc thay",
     "voice_tip_edge_alone": "giọng cloud {voice}",
-    "translator_tip": ("Ban đầu theo mặc định của cặp. Đã chọn thì áp dụng cho mọi cặp. "
-                       "Có hiệu lực từ lần Bắt đầu tiếp theo."),
+    "translator_tip": ("Ban đầu theo mặc định của cặp:\n{defaults}\n"
+                       "Đã chọn thì áp dụng cho mọi cặp. Có hiệu lực từ lần Bắt đầu tiếp theo.\n"
+                       "NLLB và M2M100 chưa convert trên máy này thì cặp đó dịch bằng Argos."),
     "anti_stall": "Chống kẹt nhận dạng (thử nghiệm)",
     "anti_stall_tip": ("Giảm thời gian kẹt nhận dạng lâu nhất (khoảng 36 s xuống khoảng 7,5–8,3 s trong bench), "
                        "nhưng trong nhiễu rất nặng có thể mất vài câu. Có hiệu lực từ lần Bắt đầu tiếp theo."),
@@ -114,8 +115,14 @@ def voice_tip(profiles) -> str:
             text = VI["voice_tip_edge"].format(voice=edge, backup=p.macos_voice)
         else:
             text = VI["voice_tip_edge_alone"].format(voice=edge)
-        parts.append(f"{pair_short(p.source, p.target)}: {text}")
-    return VI["voice_tip"].format(defaults="; ".join(parts))
+        parts.append(f"• {pair_short(p.source, p.target)}: {text}")
+    return VI["voice_tip"].format(defaults="\n".join(parts))
+
+
+def translator_tip(profiles) -> str:
+    """Tooltip of the translator dropdown: the default translator of each offered pair."""
+    lines = [f"• {pair_short(p.source, p.target)}: {TRANSLATOR_SHORT.get(p.translator, p.translator)}" for p in profiles]
+    return VI["translator_tip"].format(defaults="\n".join(lines))
 
 
 STATE_TEXT = {

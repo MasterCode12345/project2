@@ -61,6 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tts-policy", choices=list(TTS_POLICIES), default=None, help=TTS_POLICY_HELP)
     p.add_argument("--tts-call-timeout", type=tts_call_timeout_arg, default=None, metavar="S",
                    help=TTS_CALL_TIMEOUT_HELP)
+    p.add_argument("--tts-sentence-timeout", type=tts_call_timeout_arg, default=None, metavar="S",
+                   help=TTS_SENTENCE_TIMEOUT_HELP)
     p.add_argument("--tts-fallback", choices=list(TTS_FALLBACKS), default=None, help=TTS_FALLBACK_HELP)
     p.add_argument("--tts-engine", choices=list(TTS_ENGINES), default=None, help=TTS_ENGINE_HELP)
     p.add_argument("--translator", default=None, choices=["offline", "google", *MT_MODELS], help=TRANSLATOR_HELP)
@@ -111,7 +113,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def tts_settings(args) -> dict:
     """Settings fields from ``--tts-voice``, ``--tts-policy``, ``--tts-call-timeout``,
-    ``--tts-fallback`` and ``--tts-engine`` (CLI and GUI)."""
+    ``--tts-sentence-timeout``, ``--tts-fallback`` and ``--tts-engine`` (CLI and GUI)."""
     out = {}
     voice = getattr(args, "tts_voice", None)
     if voice:
@@ -122,6 +124,9 @@ def tts_settings(args) -> dict:
     cap = getattr(args, "tts_call_timeout", None)
     if cap is not None:
         out["tts_call_timeout_s"] = cap  # 0 = no cap (None would mean the pair's cap)
+    limit = getattr(args, "tts_sentence_timeout", None)
+    if limit is not None:
+        out["tts_sentence_timeout_s"] = limit  # 0 = none
     fallback = getattr(args, "tts_fallback", None)
     if fallback is not None:
         out["tts_fallback"] = fallback
@@ -179,14 +184,17 @@ TTS_POLICY_HELP = ("default: the pair's (hedge wherever Edge reads). What to do 
                    "first and use whichever finishes first (plan-pair-en-vi.md §5.1)")
 TTS_CALL_TIMEOUT_HELP = ("default: the pair's (5 s). Cancel a speech request that has not finished after S "
                          "seconds, even once its audio has started (0 = no cap)")
+TTS_SENTENCE_TIMEOUT_HELP = ("default: the pair's. When no speech request of a sentence has audio S seconds after the "
+                             "first one was sent, the backup voice (--tts-fallback macos) reads at once (0 = wait for "
+                             "every request's own cap)")
 TTS_FALLBACK_HELP = ("default: the pair's (macos). macos = a sentence the speech service fails to read is read by "
                      "the built-in macOS voice of the target language (offline: "
                      + ", ".join(f"{lang.macos_voice} for {lang.name}" for lang in LANGUAGES.values())
                      + "), at once after the first 'no audio' answer; off = such a sentence is dropped")
 TTS_ENGINE_HELP = ("default: the pair's (--list-pairs shows the voice of each pair). "
                    "macos = the built-in macOS voice of the target language reads every sentence (offline, fast, "
-                   "no request to Edge); --tts-voice, --tts-policy, --tts-call-timeout and "
-                   "--tts-fallback then do nothing. edge = Edge TTS (more natural, needs the network). A macOS "
+                   "no request to Edge); --tts-voice, --tts-policy, --tts-call-timeout, "
+                   "--tts-sentence-timeout and --tts-fallback then do nothing. edge = Edge TTS (more natural, needs the network). A macOS "
                    "voice this Mac does not have: warned once, and Edge reads instead")
 
 

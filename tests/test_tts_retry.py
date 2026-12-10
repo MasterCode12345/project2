@@ -421,6 +421,111 @@ def test_cli_flags_set_the_policy_and_the_cap():
         cli.build_parser().parse_args(["--tts-policy", "twice"])
 
 
+# ------------------------------------------------------------ the limit of a whole sentence
+LIM = 0.25  # between the first-audio deadline (0.1) and the cap (0.3)
+
+
+def test_no_audio_from_any_request_ends_the_sentence_at_the_limit():
+    fetch, calls = scripted(("hang",), ("hang",))
+    f, s = fails(fetch, "hedge", sentence_timeout_s=LIM)
+    assert LIM <= s < LIM + 0.1 and len(calls) == 2  # without the limit: 0.1 + 0.3
+    assert outcomes(f.attempts) == [("", "no audio 0.25 s"), ("hedge", "no audio 0.25 s")]
+    assert isinstance(f.last, tts_mod.SentenceTimeout)
+
+
+def test_a_request_with_audio_at_the_limit_may_finish():
+    fetch, _ = scripted(("hang",), ("ok", 0.1, 0.15))  # hedge at 0.1: audio at 0.2, complete at 0.35
+    (data, att), s = run(fetch, "hedge", sentence_timeout_s=LIM)
+    assert data == b"mp3" and outcomes(att)[1] == ("hedge", "ok") and s > LIM
+    assert att[1].first_audio_ms == pytest.approx(100, abs=40) and att[0].first_audio_ms is None
+
+
+def test_a_request_that_stalls_after_its_audio_is_not_followed_by_another_one():
+    # seen 2026-12-10: audio, then silence until the 5 s cap, then a second request that failed too: 10 s
+    fetch, calls = scripted(("stall", 0.02), ("ok", 0.0, 0.0))
+    f, s = fails(fetch, "hedge", sentence_timeout_s=LIM)
+    assert len(calls) == 1 and s == pytest.approx(CAP, abs=0.08)
+    assert outcomes(f.attempts) == [("", "cap 0.3 s")] and isinstance(f.last, tts_mod.SentenceTimeout)
+
+
+def test_no_request_is_sent_shortly_before_the_limit():
+    # the first one fails at its cap (0.3) with 0.05 left: another one could not have audio in time
+    fetch, calls = scripted(("stall", 0.02), ("ok", 0.0, 0.0))
+    f, s = fails(fetch, "hedge", sentence_timeout_s=CAP + 0.05)
+    assert len(calls) == 1 and s == pytest.approx(CAP, abs=0.04) and isinstance(f.last, tts_mod.SentenceTimeout)
+    fetch, calls = scripted(("stall", 0.02), ("ok", 0.0, 0.0))  # with room, it is sent as before
+    (data, _), _ = run(fetch, "hedge", sentence_timeout_s=CAP + FA + 0.1)
+    assert data == b"mp3" and len(calls) == 2
+
+
+def test_the_limit_also_holds_when_the_only_request_with_audio_stalls_later():
+    fetch, _ = scripted(("hang",), ("stall", 0.05))  # the hedge has audio at 0.15 and stalls until its cap, 0.4
+    f, s = fails(fetch, "hedge", sentence_timeout_s=LIM)
+    assert s == pytest.approx(FA + CAP, abs=0.08) and [a.outcome for a in f.attempts] == ["cap 0.3 s", "cap 0.3 s"]
+
+
+def test_a_failure_before_the_limit_still_sends_the_second_request():
+    fetch, calls = scripted(("noaudio", 0.02), ("ok", 0.02, 0.0))
+    (data, _), _ = run(fetch, "hedge", sentence_timeout_s=LIM)
+    assert data == b"mp3" and len(calls) == 2
+
+
+@pytest.mark.parametrize("policy,limit,requests,outcome", [("off", 0.15, 1, "no audio 0.15 s"),
+                                                           ("retry", 0.15, 1, "timeout 0.1 s"),  # no room for another
+                                                           ("retry", 0.22, 2, "timeout 0.1 s")])
+def test_the_limit_holds_for_every_policy(policy, limit, requests, outcome):
+    fetch, calls = scripted(("hang",), ("hang",))
+    f, s = fails(fetch, policy, cap=None, sentence_timeout_s=limit)
+    assert s < limit + 0.08 and len(calls) == requests and f.attempts[-1].outcome == outcome
+
+
+def test_the_backup_voice_reads_at_the_limit_and_only_a_backup_voice_allows_it():
+    class Backup:
+        voice = "Thomas"
+
+        def synthesize(self, text):
+            return PCM
+
+    t0 = time.monotonic()
+    out, att = synthesize_with_policy(PlannedSynth(("hang",), ("hang",)), "x", policy="hedge", first_audio_timeout_s=FA,
+                                      call_timeout_s=CAP, fallback=Backup(), sentence_timeout_s=LIM)
+    assert out is PCM and time.monotonic() - t0 < FA + CAP
+    assert [a.outcome for a in att] == ["no audio 0.25 s", "no audio 0.25 s", "ok"]
+    with pytest.raises(TTSFailed) as e:  # no backup: giving up early would lose the sentence
+        synthesize_with_policy(PlannedSynth(("hang",), ("hang",)), "x", policy="hedge", first_audio_timeout_s=FA,
+                               call_timeout_s=CAP, sentence_timeout_s=LIM)
+    assert [a.outcome for a in e.value.attempts] == ["cap 0.3 s", "cap 0.3 s"]
+
+
+def test_a_stuck_name_lookup_does_not_hold_the_sentence():
+    # asyncio.run waits for the lookup's thread: with the network half down the limit did nothing
+    class Lookup(PlannedSynth):
+        async def fetch(self, text, on_first_audio):
+            await asyncio.get_running_loop().run_in_executor(None, time.sleep, 1.5)
+
+    t0 = time.monotonic()
+    with pytest.raises(TTSFailed):
+        synthesize_with_policy(Lookup(), "x", policy="hedge", first_audio_timeout_s=FA, call_timeout_s=CAP)
+    assert time.monotonic() - t0 < 1.0
+
+
+def test_every_pair_that_speaks_with_edge_limits_the_sentence(harness):
+    from audio_translator.languages import PAIRS
+
+    for key, pair in PAIRS.items():  # also the pairs whose voice is macOS: the user may choose Edge
+        assert (pair.tts_policy, pair.tts_call_timeout_s, pair.tts_fallback) == ("hedge", 5.0, "macos"), key
+        assert pair.tts_sentence_timeout_s == PAIRS[("vi", "en")].tts_sentence_timeout_s > pair.tts_call_timeout_s / 2, key
+
+
+def test_the_sentence_limit_is_a_user_choice():
+    from audio_translator import cli, gui
+
+    assert cli.tts_settings(cli.build_parser().parse_args(["--tts-sentence-timeout", "6"])) == {"tts_sentence_timeout_s": 6.0}
+    assert cli.tts_settings(gui.parse_args(["--tts-sentence-timeout", "0"])[0]) == {"tts_sentence_timeout_s": 0.0}
+    with pytest.raises(SystemExit):
+        cli.build_parser().parse_args(["--tts-sentence-timeout", "-1"])
+
+
 # ------------------------------------------------------------ the macOS backup voice (way d)
 import subprocess  # noqa: E402
 import wave  # noqa: E402
@@ -872,6 +977,33 @@ def test_vi_en_by_default_reads_a_failed_sentence_with_samantha_at_once(harness,
     h.log.wait_for(lambda e: e.kind == RESULT)
     assert tts.requests == ["EN<một>"] and say.spoken == [("Samantha", "EN<một>")]
     assert _wait_rows(p, 1)[0]["detail"].endswith("backup voice Samantha (macOS)")
+
+
+@pytest.mark.parametrize("target,backup", [("en", "Samantha"), ("zh", "Tingting"), ("ja", "Kyoko"), ("ko", "Yuna")])
+def test_a_hanging_edge_hands_the_sentence_to_the_backup_at_the_limit(harness, tmp_path, monkeypatch, target, backup):
+    """Every Edge pair: nothing comes back at all (2026-12-10: 9 to 12 s before the backup voice read)."""
+    region = {"en": "en_US", "zh": "zh_CN", "ja": "ja_JP", "ko": "ko_KR"}[target]
+    say = FakeSay(voices=f"{backup}    {region}    # x\n")
+    monkeypatch.setattr(tts_mod.subprocess, "run", say)
+    p = tmp_path / "lat.csv"
+
+    class Hanging(AppTTS):
+        def supports(self, lang):
+            return True
+
+    tts = Hanging({"EN<một>": [("hang",), ("hang",)]})
+    h = harness(settings=Settings(latency_log=str(p), target_lang=target, tts_first_audio_timeout_s=FA,
+                                  tts_sentence_timeout_s=LIM), asr=FakeASR(responses=["một"]), tts=tts)
+    for name in ("tts_policy", "tts_call_timeout_s", "tts_fallback"):
+        setattr(h.orch.settings, name, None)  # the pair's: hedge, 5 s per request, the macOS voice
+    h.start()
+    assert h.orch._speech.sentence_s == LIM and "after 0.25 s without audio" in h.orch._speech.describe()
+    h.say(utterance(15))
+    h.log.wait_for(lambda e: e.kind == RESULT)
+    assert say.spoken == [(backup, "EN<một>")]
+    row = _wait_rows(p, 1)[0]
+    assert "no audio 0.25 s" in row["detail"] and row["detail"].endswith(f"backup voice {backup} (macOS)")
+    assert LIM * 1000 <= float(row["tts_ms"]) < 5000  # not the 5 s cap of a request
 
 
 def test_en_vi_by_default_reads_with_linh_without_the_network(harness, tmp_path, monkeypatch):

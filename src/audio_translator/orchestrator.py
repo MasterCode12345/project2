@@ -65,6 +65,7 @@ class SpeechPlan(NamedTuple):
     first_audio_s: float
     cap_s: float | None  # per request; None = no cap (the macos engine: none)
     backup: str | None  # the macOS backup voice, None = no backup
+    sentence_s: float | None = None  # no audio this long after the first request: the backup reads (needs one)
 
     def describe(self) -> str:
         if self.engine == "macos":
@@ -72,6 +73,8 @@ class SpeechPlan(NamedTuple):
         how = "one request" if self.policy == "off" else f"{self.policy} at {self.first_audio_s:g} s"
         cap = f", cap {self.cap_s:g} s per request" if self.cap_s is not None else ""
         backup = f", backup: {self.backup} (macOS)" if self.backup else ", no backup"
+        if self.backup and self.sentence_s is not None:
+            backup += f" after {self.sentence_s:g} s without audio"
         return f"{self.voice} (Edge TTS, network; {how}{cap}{backup})"
 
 
@@ -446,6 +449,9 @@ class Orchestrator:
         if cap is not None and cap < 0:
             raise ValueError(f"TTS call timeout must be >= 0 (0 = no cap), got {cap}")
         cap = cap or None  # 0 = no cap
+        limit = s.tts_sentence_timeout_s if s.tts_sentence_timeout_s is not None else prof.tts_sentence_timeout_s
+        if limit is not None and limit < 0:
+            raise ValueError(f"TTS sentence timeout must be >= 0 (0 = none), got {limit}")
         self._fallback_synth = None
         if engine == "macos":
             if self._synth_fixed:  # injected: it reads as the macOS voice would, one call
@@ -479,7 +485,8 @@ class Orchestrator:
         if self._fallback_synth is not None:
             backup = str(getattr(self._fallback_synth, "voice", "?"))
         self._speech = SpeechPlan("edge", str(getattr(self._synth, "voice", "?")), policy,
-                                  s.tts_first_audio_timeout_s, cap, backup)
+                                  s.tts_first_audio_timeout_s, cap, backup,
+                                  (limit or None) if backup is not None else None)
 
     def _macos_voice_name(self, prof: PairProfile) -> str | None:
         return self.settings.tts_macos_voice or prof.macos_voice
@@ -1382,7 +1389,8 @@ class Orchestrator:
                     self._synth, tl.text, policy=policy,
                     first_audio_timeout_s=plan.first_audio_s if plan is not None else 2.5,
                     call_timeout_s=cap, keep_going=lambda tl=tl: self._is_current(tl),
-                    clock=self.clock, fallback=fallback)
+                    clock=self.clock, fallback=fallback,
+                    sentence_timeout_s=plan.sentence_s if plan is not None else None)
             except TTSFailed as fail:
                 tl.timestamps.update(ts)
                 many = len(fail.attempts) > 1

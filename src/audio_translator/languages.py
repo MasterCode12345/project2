@@ -179,6 +179,7 @@ class Pair:
     tts_engine: str = "edge"
     tts_policy: str = "off"
     tts_call_timeout_s: float | None = None
+    tts_sentence_timeout_s: float | None = None  # no audio this long after the first request: the backup voice
     tts_fallback: str = "off"
     # Proper-name hint for Whisper from the glossary's source terms (asr.ASR_HINT_CHOICES: off, hotwords,
     # prompt, verify, verify_all; plan-en-asr-hotwords.md). English sources only; Settings.asr_hints
@@ -195,10 +196,13 @@ HINT_SOURCES = frozenset({"en"})
 
 # Speech (approved 2026-12-06, plan-pair-en-vi.md §9.1-10): Edge with way (d) = hedge at 2.5 s, a 5 s
 # cap per request, the macOS voice as backup (it reads at once after the first NoAudioReceived).
+# Since 2026-12-11 a limit of 5.5 s for the whole sentence without audio = 2.5 s (second request) + 3.0 s (p99 of a
+# request's first audio): it cut 0 of 750 sentences Edge could read (plan-pairs-vi-x.md §15).
 # vi->en: Aria + Samantha as backup (Aria lost 0 of 220 requests; (d) cost nothing when Edge answers).
 # en->vi: the macOS voice Linh as the engine (Edge's HoaiMy lost 81.8 % of new sentences; Linh 0 %,
 # 0.49 s p50); HoaiMy when the user chooses the cloud voice, then with (d).
-EDGE_WITH_BACKUP = {"tts_policy": "hedge", "tts_call_timeout_s": 5.0, "tts_fallback": "macos"}
+EDGE_WITH_BACKUP = {"tts_policy": "hedge", "tts_call_timeout_s": 5.0, "tts_sentence_timeout_s": 5.5,
+                    "tts_fallback": "macos"}
 
 PAIRS: dict[tuple[str, str], Pair] = {
     ("vi", "en"): Pair("vi", "en", ready=True, glossary="glossary_vi_en.tsv",
@@ -252,6 +256,7 @@ class PairProfile:
     tts_engine: str = "edge"
     tts_policy: str = "off"
     tts_call_timeout_s: float | None = None
+    tts_sentence_timeout_s: float | None = None
     tts_fallback: str = "off"
     macos_voice: str | None = None
     asr_hints: str = "off"  # the pair's ASR name hint (Pair.asr_hints)
@@ -313,6 +318,7 @@ def pair_profile(source: str, target: str) -> PairProfile:
         tts_engine=pair.tts_engine if pair is not None else "edge",
         tts_policy=pair.tts_policy if pair is not None else "off",
         tts_call_timeout_s=pair.tts_call_timeout_s if pair is not None else None,
+        tts_sentence_timeout_s=pair.tts_sentence_timeout_s if pair is not None else None,
         tts_fallback=pair.tts_fallback if pair is not None else "off",
         macos_voice=tgt.macos_voice,
         asr_hints=pair.asr_hints if pair is not None else "off",
@@ -356,9 +362,9 @@ def check_tables(languages: Mapping[str, Language] | None = None, pairs: Mapping
 
         if (pair.tts_engine not in TTS_ENGINES or pair.tts_policy not in TTS_POLICIES
                 or pair.tts_fallback not in TTS_FALLBACKS
-                or (pair.tts_call_timeout_s is not None and pair.tts_call_timeout_s <= 0)):
+                or any(v is not None and v <= 0 for v in (pair.tts_call_timeout_s, pair.tts_sentence_timeout_s))):
             raise ValueError(f"PAIRS: {s}→{t}: unknown speech setting ({pair.tts_engine}, {pair.tts_policy}, "
-                             f"{pair.tts_call_timeout_s}, {pair.tts_fallback})")
+                             f"{pair.tts_call_timeout_s}, {pair.tts_sentence_timeout_s}, {pair.tts_fallback})")
         if "macos" in (pair.tts_engine, pair.tts_fallback) and languages[t].macos_voice is None:
             raise ValueError(f"PAIRS: {s}→{t}: speech uses the macOS voice but '{t}' has none")
         from .translate import MT_MODELS

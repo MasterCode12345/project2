@@ -31,7 +31,7 @@ from .asr import LOCAL_MODELS
 from .config import ANTI_STALL_PRESETS, Settings, anti_stall_preset, apply_anti_stall_preset, glossary_settings
 from .gui_strings import (MODEL_NOT_CONVERTED, MODEL_NOT_DOWNLOADED, MODEL_STATUS, NOISE, TRANSLATOR_SHORT,
                           TRANSLATORS, VI, VOICES, error_headline, is_google_fallback, lang_name, model_event_text,
-                          pair_label, pair_short, status_text, voice_tip)
+                          pair_label, pair_short, status_text, translator_tip, voice_tip)
 from .languages import asr_model_supports, pair_profile, ready_pairs
 from .gui_widgets import Banner, CollapsibleSection, CompactWindow, LightWidget, TranscriptView
 from .models import (ERROR, HEALTH, IDLE, INFO, MODEL, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING,
@@ -151,7 +151,7 @@ class MainWindow(QMainWindow):
         for value, label in TRANSLATORS:
             self.translator_combo.addItem(label, value)
         # like the speech below: the selected pair's translator until the user picks one
-        self.translator_combo.setToolTip(VI["translator_tip"])
+        self.translator_combo.setToolTip(translator_tip([pair_profile(*p) for p in ready_pairs()]))
         self.translator_combo.activated.connect(self._on_translator_activated)
         self._translator_choice: str | None = None
         self.noise_combo = QComboBox()
@@ -578,7 +578,7 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
                    help="initial noise suppression (can be changed in Cài đặt while stopped)")
     from .asr import ASR_HINT_CHOICES
     from .cli import (ASR_HINTS_HELP, ASR_THREADS_HELP, GLOSSARY_HELP, TTS_CALL_TIMEOUT_HELP, TTS_ENGINE_HELP, TTS_FALLBACK_HELP,
-                      TTS_POLICY_HELP, TTS_VOICE_HELP, asr_threads_arg, build_parser, tts_call_timeout_arg)
+                      TTS_POLICY_HELP, TTS_SENTENCE_TIMEOUT_HELP, TTS_VOICE_HELP, asr_threads_arg, build_parser, tts_call_timeout_arg)
     from .tts import TTS_ENGINES, TTS_FALLBACKS, TTS_POLICIES
     from .config import tts_voice_arg
 
@@ -589,6 +589,8 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
     p.add_argument("--tts-policy", choices=list(TTS_POLICIES), default=None, help=TTS_POLICY_HELP)
     p.add_argument("--tts-call-timeout", type=tts_call_timeout_arg, default=None, metavar="S",
                    help=TTS_CALL_TIMEOUT_HELP)
+    p.add_argument("--tts-sentence-timeout", type=tts_call_timeout_arg, default=None, metavar="S",
+                   help=TTS_SENTENCE_TIMEOUT_HELP)
     p.add_argument("--tts-fallback", choices=list(TTS_FALLBACKS), default=None, help=TTS_FALLBACK_HELP)
     p.add_argument("--tts-engine", choices=list(TTS_ENGINES), default=None, help=TTS_ENGINE_HELP)
     p.add_argument("--asr-anti-stall", default="off", choices=list(ANTI_STALL_PRESETS),
@@ -605,7 +607,7 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
     if cli_only:  # an app option must not silently go to Qt and be ignored
         p.error(f"{' '.join(cli_only)}: only with --cli (the GUI accepts --latency-log, --translator, --ns, "
                 "--asr-anti-stall, --asr-threads, --asr-hints, --glossary, --no-glossary, --tts-voice, --tts-policy, "
-                "--tts-call-timeout, --tts-fallback, --tts-engine)")
+                "--tts-call-timeout, --tts-sentence-timeout, --tts-fallback, --tts-engine)")
     return args, rest
 
 

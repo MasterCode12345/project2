@@ -1,0 +1,751 @@
+wall_time,target,voice,id,units,outcome,tts_ms,requests,attempts,text
+2026-12-10T23:09:05,fr,fr-FR-YvetteNeural,1660,16,ok,2605,"[[0, 2211, 2592, ""ok""]]",ok 2592 ms,"Le romantisme est un grand facteur de décision culturelle, tiré d'auteurs comme Goethe, Fichte et Schlegel."
+2026-12-10T23:09:08,zh,zh-CN-XiaoxiaoNeural,1660,27,ok,1256,"[[0, 809, 1254, ""ok""]]",ok 1254 ms,"浪漫主义在文化决策方面具有重要因素,由 Goethe、Fichte 和 Schlegel 等作家引导。"
+2026-12-10T23:09:11,ja,ja-JP-NanamiNeural,1660,52,ok,2158,"[[0, 1268, 2153, ""ok""]]",ok 2153 ms,ロマンティズムは、文化決定の大きな要素を持っており、ゴーテ、フィッテ、シュレゲルのような著者から引き出されました。
+2026-12-10T23:09:13,ko,ko-KR-SunHiNeural,1660,15,ok,1228,"[[0, 807, 1224, ""ok""]]",ok 1224 ms,"낭만주의는 Goethe, Fichte 및 Schlegel과 같은 저자들로부터 추출 된 문화적 결정에 큰 요소를 가지고 있습니다."
+2026-12-10T23:09:16,en,en-US-AriaNeural,1660,17,ok,1606,"[[0, 1197, 1602, ""ok""]]",ok 1602 ms,"Romanticism has a large element of cultural decision, drawn from authors such as Goethe, Fichte, and Schel."
+2026-12-10T23:09:18,zh,zh-CN-XiaoxiaoNeural,1661,25,ok,1168,"[[0, 1041, 1164, ""ok""]]",ok 1164 ms,"他没有提到削减的数字,而是说这将是基于中国经济的结果。"
+2026-12-10T23:09:20,ja,ja-JP-NanamiNeural,1661,40,ok,1336,"[[0, 920, 1332, ""ok""]]",ok 1332 ms,彼は削減の数字を発表したのではなく、中国経済の結果に基づいて行われるだろうと述べた。
+2026-12-10T23:09:23,ko,ko-KR-SunHiNeural,1661,13,ok,2228,"[[0, 1652, 2224, ""ok""]]",ok 2224 ms,"그는 감소 숫자를 제시하지 않았고, 그것이 중국 경제의 결과에 따라 이루어질 것이라고 말했습니다."
+2026-12-10T23:09:28,en,en-US-AriaNeural,1661,23,ok,3245,"[[0, 2488, 3241, ""ok""]]",ok 3241 ms,"He did not give the number of cuts, which said that it would be done based on the results of the Chinese economy."
+2026-12-10T23:09:30,fr,fr-FR-YvetteNeural,1661,21,ok,1240,"[[0, 953, 1236, ""ok""]]",ok 1236 ms,"Il n'a pas donné de chiffre de réduction, mais a dit que ce serait basé sur les résultats de l'économie chinoise."
+2026-12-10T23:09:33,ja,ja-JP-NanamiNeural,1662,44,ok,2527,"[[0, 1037, 2521, ""ok""]]",ok 2521 ms,基本的には、合金は2つの金属の混合物です。周期表には多くの要素があることを忘れないでください。
+2026-12-10T23:09:36,ko,ko-KR-SunHiNeural,1662,15,ok,1819,"[[0, 967, 1814, ""ok""]]",ok 1814 ms,기본적으로 합금은 두 개 이상의 금속의 혼합물입니다. 서클 테이블에 많은 요소가 있다는 것을 잊지 마십시오.
+2026-12-10T23:09:38,en,en-US-AriaNeural,1662,20,ok,1192,"[[0, 744, 1188, ""ok""]]",ok 1188 ms,"Basically, alloy is a mixture of two metals up. Don't forget that there are many elements on the periodic table."
+2026-12-10T23:09:41,fr,fr-FR-YvetteNeural,1662,20,ok,1339,"[[0, 803, 1335, ""ok""]]",ok 1335 ms,L'alliage est essentiellement un mélange de deux métaux ou plus. N'oubliez pas qu'il y a beaucoup d'éléments sur le tableau.
+2026-12-10T23:09:43,zh,zh-CN-XiaoxiaoNeural,1662,31,ok,1119,"[[0, 688, 1114, ""ok""]]",ok 1114 ms,"基本上,合金是两个金属或以上的混合物。不要忘记,在循环表上有许多元素。"
+2026-12-10T23:09:45,ko,ko-KR-SunHiNeural,1664,13,ok,1428,"[[0, 953, 1424, ""ok""]]",ok 1424 ms,두 개의 건조한 파우더를 함께 밀어 넣고 젖고 깨끗한 손으로 다리로 밀어 넣습니다.
+2026-12-10T23:09:48,en,en-US-AriaNeural,1664,16,ok,1750,"[[0, 1370, 1746, ""ok""]]",ok 1746 ms,"Put two dry powders together, then squeeze them into a ball with a wet, clean hand."
+2026-12-10T23:09:50,fr,fr-FR-YvetteNeural,1664,17,ok,1199,"[[0, 871, 1195, ""ok""]]",ok 1195 ms,"Ajoutez deux morceaux de poudre sèche, puis faites-les en un ballon avec des mains mouillées et propres."
+2026-12-10T23:09:53,zh,zh-CN-XiaoxiaoNeural,1664,26,ok,1383,"[[0, 1134, 1379, ""ok""]]",ok 1379 ms,"把两块干粉混合在一起,然后用干净的手把它们变成一个桥梁。"
+2026-12-10T23:09:55,ja,ja-JP-NanamiNeural,1664,34,ok,1409,"[[0, 945, 1403, ""ok""]]",ok 1403 ms,2つの乾燥した粉を組み合わせて、それらを湿った、清潔な手で橋に圧縮します。
+2026-12-10T23:09:58,en,en-US-AriaNeural,1666,22,ok,1615,"[[0, 1140, 1611, ""ok""]]",ok 1611 ms,"You may also want to consult the advice of other governments other than your government, but their advice is to their citizens."
+2026-12-10T23:10:02,fr,fr-FR-YvetteNeural,1666,22,ok,2872,"[[0, 2343, 2867, ""ok""]]",ok 2867 ms,"Vous voudrez peut-être aussi consulter les conseils d'autres gouvernements en dehors de votre gouvernement, mais leurs conseils sont destinés à leurs citoyens."
+2026-12-10T23:10:04,zh,zh-CN-XiaoxiaoNeural,1666,32,ok,1457,"[[0, 1091, 1454, ""ok""]]",ok 1454 ms,"您也可能想咨询政府以外的其他政府的建议,但他们的建议是给他们的公民。"
+2026-12-10T23:10:08,ja,ja-JP-NanamiNeural,1666,61,ok,2508,"[[0, 1317, 2503, ""ok""]]",ok 2503 ms,あなたはまた、あなたの政府以外の政府からのアドバイスを参照したいかもしれませんが、彼らのアドバイスは彼らの市民のためのものです。
+2026-12-10T23:10:10,ko,ko-KR-SunHiNeural,1666,16,ok,1582,"[[0, 1173, 1578, ""ok""]]",ok 1578 ms,"당신은 또한 당신의 정부 이외의 다른 정부의 조언을 참조하고 싶을 수도 있지만, 그들의 조언은 시민들에게 제공됩니다."
+2026-12-10T23:10:15,fr,fr-FR-YvetteNeural,1667,28,ok,3638,"[[0, 2159, 3632, ""ok""]]",ok 3632 ms,"En général, il y a deux comportements qui peuvent apparaître lorsque le gestionnaire commence à diriger ses anciens collègues. Le premier est d'essayer de maintenir une relation intime."
+2026-12-10T23:10:18,zh,zh-CN-XiaoxiaoNeural,1667,36,ok,2054,"[[0, 1348, 2048, ""ok""]]",ok 2048 ms,"一般来说,有两种行为可以出现,当管理员开始领导前同事时。第一步是保持密切的关系。"
+2026-12-10T23:10:20,ja,ja-JP-NanamiNeural,1667,59,ok,1479,"[[0, 682, 1474, ""ok""]]",ok 1474 ms,一般的には、マネージャーが元同僚を率い始めるときに2つの行動が現れる可能性があります。 1つ目は、親密な関係を維持することです。
+2026-12-10T23:10:23,ko,ko-KR-SunHiNeural,1667,20,ok,2020,"[[0, 872, 2016, ""ok""]]",ok 2016 ms,일반적으로 관리자가 이전 동료를 이끌기 시작할 때 나타날 수있는 두 가지 행동이 있습니다. 첫 번째 방법은 친밀한 관계를 유지하려는 것입니다.
+2026-12-10T23:10:25,en,en-US-AriaNeural,1667,24,ok,1142,"[[0, 687, 1137, ""ok""]]",ok 1137 ms,"In general, there are two possible behaviours when the manager begins to lead former colleagues. The first is to try to maintain close ties."
+2026-12-10T23:10:28,zh,zh-CN-XiaoxiaoNeural,1668,36,ok,1150,"[[0, 827, 1146, ""ok""]]",ok 1146 ms,"也有利于有人购买野生卡,因为它可能允许你进入南非的公园或南非的所有国家公园。"
+2026-12-10T23:10:35,ja,ja-JP-NanamiNeural,1668,64,ok,6701,"[[0, 1660, 5002, ""cap 5 s""], [5002, 5825, 6697, ""ok""]]",cap 5 s 5002 ms; hedge@5002 ok 1695 ms,誰かがワイルドカードを購入するのに役立ちます、それはあなたが南アフリカの公園や南アフリカのすべての国立公園に入ることを可能にします。
+2026-12-10T23:10:38,ko,ko-KR-SunHiNeural,1668,16,ok,1788,"[[0, 1427, 1782, ""ok""]]",ok 1782 ms,또한 누군가가 야생 카드를 구입하는 것이 유익하므로 남아프리카 공원이나 남아프리카의 모든 국립 공원에 들어갈 수 있습니다.
+2026-12-10T23:10:40,en,en-US-AriaNeural,1668,29,ok,1241,"[[0, 989, 1236, ""ok""]]",ok 1236 ms,"It also benefits someone to buy the Wild Tag, as it may allow you to enter either the South African parks or all the National Parks in South Africa."
+2026-12-10T23:10:43,fr,fr-FR-YvetteNeural,1668,32,ok,1372,"[[0, 998, 1366, ""ok""]]",ok 1366 ms,"Il est également avantageux pour quelqu'un d'acheter une Wild Card, car cela peut vous permettre d'entrer dans les parcs en Afrique du Sud ou tous les parcs nationaux en Afrique du Sud."
+2026-12-10T23:10:47,ja,ja-JP-NanamiNeural,1670,109,ok,3441,"[[0, 1591, 3431, ""ok""]]",ok 3431 ms,「彼らの熱特性は、地球上の大きな洞窟のように不安定であり、通常は温度がかなり安定しているが、これは地下の深い穴に適している」と、地質数学のグレン・クシング、米国地質探査局(USGS)とアリゾナ州フラグスタフにあるノース・アリゾナ大学の大学は述べた。
+2026-12-10T23:10:51,ko,ko-KR-SunHiNeural,1670,37,ok,3189,"[[0, 1938, 3179, ""ok""]]",ok 3179 ms,"""그들의 온도 특성은 지구상에있는 큰 동굴처럼 안정적이지 않으며 온도는 일반적으로 상당히 안정적이지만, 이것은 지하 깊은 구멍과 일치합니다.""라고 지질학 수학, 미국 지질 연구 기관 (USGS) 및 아리조나의 플래그스타프에있는 북아리조나 대학 (Northern Arizona University)의 글렌 쿠싱 (Glen Cushing)은 말합니다."
+2026-12-10T23:10:56,en,en-US-AriaNeural,1670,48,ok,3105,"[[0, 2140, 3096, ""ok""]]",ok 3096 ms,"""His thermal properties are unstable as large caves on Earth which typically maintain relatively stable temperatures, but this is consistent with deep holes in the earth"", Glen Cushings of the Geological Mathematics, the U.S. Geological Survey Agency (USGS) and the Northern Arizona University School of Airway, Arizona, said."
+2026-12-10T23:10:59,fr,fr-FR-YvetteNeural,1670,52,ok,2106,"[[0, 1588, 2098, ""ok""]]",ok 2098 ms,""" Leur caractéristique thermique n'est pas aussi stable que celle des grandes grottes de la Terre qui maintiennent généralement des températures assez stables, mais cela correspond aux trous profonds dans le sol "", a déclaré Glen Cushing, de l'Institut géologique, de l'USGS et de l'Université du Nord d'Arizona à Flagstaff, en Arizona."
+2026-12-10T23:11:04,zh,zh-CN-XiaoxiaoNeural,1670,79,ok,4580,"[[0, 1636, 4571, ""ok""]]",ok 4571 ms,"“它们的温度特性不稳定,因为地球上的大洞通常保持温度相当稳定,但这与地底深的洞相匹配,”美国地质探测局(USGS)和亚利桑那州弗拉格斯塔夫的北亚利桑那大学(Northern Arizona University)的地质数学系Glen Cushing说。"
+2026-12-10T23:11:07,ko,ko-KR-SunHiNeural,1671,20,ok,2200,"[[0, 1726, 2193, ""ok""]]",ok 2193 ms,의회는 2005 재무 연도에 항 포르노를 지원하기 위해 자금을 지원하기 시작했으며 FBI는 성인 포르노 콘텐츠에 10 명의 직원을 할당해야한다고 규정했습니다.
+2026-12-10T23:11:10,en,en-US-AriaNeural,1671,25,ok,1415,"[[0, 1112, 1410, ""ok""]]",ok 1410 ms,Congress began funding for antisex initiatives in the 2005 class year and stipulated that the FBI had to devote 10 agents to adult pornography content.
+2026-12-10T23:11:13,fr,fr-FR-YvetteNeural,1671,27,ok,2588,"[[0, 2073, 2583, ""ok""]]",ok 2583 ms,Le Congrès a commencé à financer la campagne anti-pornographie au cours de l'exercice 2005 et a prévu que le FBI consacre 10 agents à la pornographie d'adultes.
+2026-12-10T23:11:16,zh,zh-CN-XiaoxiaoNeural,1671,34,ok,1869,"[[0, 887, 1864, ""ok""]]",ok 1864 ms,"2005年,国会开始资助反色情项目,并规定联邦调查局将10名官员用于成人色情内容。"
+2026-12-10T23:11:19,ja,ja-JP-NanamiNeural,1671,59,ok,1815,"[[0, 934, 1809, ""ok""]]",ok 1809 ms,議会は2005年度にプロポルノ対策のための資金調達を開始し、FBIが成人プロポルノコンテンツに10人の役員を割り当てることを規定した。
+2026-12-10T23:11:22,en,en-US-AriaNeural,1673,28,ok,2002,"[[0, 1594, 1995, ""ok""]]",ok 1995 ms,"During the Revolutionary War, at first thirteen states established a loose central government - only Congress was the only component - which was shown according to Interstate Article."
+2026-12-10T23:11:26,fr,fr-FR-YvetteNeural,1673,32,ok,3052,"[[0, 2506, 3047, ""ok""], [2501, null, 3047, ""cancelled""]]",ok 3047 ms; hedge@2501 cancelled 546 ms,"Au cours de la guerre révolutionnaire, au début, treize États ont formé une gouvernance centrale lourde - avec seulement le Congrès en tant que seule composante - projetée selon les statuts fédéraux."
+2026-12-10T23:11:29,zh,zh-CN-XiaoxiaoNeural,1673,42,ok,2101,"[[0, 1230, 2098, ""ok""]]",ok 2098 ms,"在革命战争中,十三个州最初建立了一个流畅的中央政府 - 只有国会是唯一的组成部分 - 根据联邦条例。"
+2026-12-10T23:11:34,ja,ja-JP-NanamiNeural,1673,50,ok,3907,"[[0, 1710, 3900, ""ok""]]",ok 3900 ms,革命戦争では、最初の13の州は、連邦条約に従って、単なる議会が唯一の構成要素である、柔らかい中央政権を設立した。
+2026-12-10T23:11:37,ko,ko-KR-SunHiNeural,1673,19,ok,1997,"[[0, 1416, 1991, ""ok""]]",ok 1991 ms,"혁명 전쟁이 시작되었을 때, 13 개 주가 연방 조항에 따라 연방 의회의 유일한 구성 요소인 유일한 중앙 정부를 설립했습니다."
+2026-12-10T23:11:42,fr,fr-FR-YvetteNeural,1674,24,ok,3371,"[[0, 2844, 3366, ""ok""], [2501, null, 3366, ""cancelled""]]",ok 3366 ms; hedge@2501 cancelled 865 ms,"Dans certains endroits, il suffit de faire bouillir de l'eau pendant une minute, tandis que dans d'autres, il suffit de faire bouillir quelques minutes."
+2026-12-10T23:11:44,zh,zh-CN-XiaoxiaoNeural,1674,29,ok,1864,"[[0, 1268, 1861, ""ok""]]",ok 1861 ms,"在某些地方,只需煮沸一分钟就足够了,而在其他地方,需要煮沸几分钟。"
+2026-12-10T23:11:47,ja,ja-JP-NanamiNeural,1674,48,ok,1532,"[[0, 790, 1526, ""ok""]]",ok 1526 ms,いくつかの場所では、1分間の水を沸かすだけで十分ですが、他の場所では数分間の水を沸かす必要があります。
+2026-12-10T23:11:50,ko,ko-KR-SunHiNeural,1674,18,ok,1819,"[[0, 1387, 1814, ""ok""]]",ok 1814 ms,어떤 곳에서는 1 분 동안 끓는 물만 끓는 것이 충분하지만 다른 곳에서는 몇 분 동안 끓는 것이 충분합니다.
+2026-12-10T23:11:52,en,en-US-AriaNeural,1674,22,ok,1215,"[[0, 709, 1214, ""ok""]]",ok 1214 ms,"In some places it is enough to boil water for a minute, while elsewhere it needs to boil for a few minutes."
+2026-12-10T23:11:54,zh,zh-CN-XiaoxiaoNeural,1675,28,ok,1117,"[[0, 771, 1116, ""ok""]]",ok 1116 ms,"每個名字,在 Sie 的後面為您,總是從一張花字母開始,即使在句子中間。"
+2026-12-10T23:11:58,ja,ja-JP-NanamiNeural,1675,47,ok,2592,"[[0, 1495, 2591, ""ok""]]",ok 2591 ms,あなたのために Sie の後ろにあるすべての名前は、文字の真ん中にいたとしても、いつも花の文字で始まります。
+2026-12-10T23:12:01,ko,ko-KR-SunHiNeural,1675,12,ok,2023,"[[0, 1487, 2020, ""ok""]]",ok 2020 ms,"각 단어, 당신을위한 Sie의 후반은 항상 문장의 중간에 있더라도 꽃 글자로 시작됩니다."
+2026-12-10T23:12:03,en,en-US-AriaNeural,1675,22,ok,1318,"[[0, 940, 1317, ""ok""]]",ok 1317 ms,"Every noun, next to the word Sie for you, always begins with a capital letter, even in the middle of the sentence."
+2026-12-10T23:12:06,fr,fr-FR-YvetteNeural,1675,19,ok,1437,"[[0, 919, 1433, ""ok""]]",ok 1433 ms,"Tous les noms, à côté de Sie pour vous, commencent toujours par une lettre, même au milieu d'une phrase."
+2026-12-10T23:12:10,ja,ja-JP-NanamiNeural,1678,70,ok,3875,"[[0, 1580, 3870, ""ok""]]",ok 3870 ms,彼の大統領のスピーチ記事では、オリバー・サックスは、脳の損傷によるスピーチを理解できない人々が正確に正直さを評価することができる方法を示しています。
+2026-12-10T23:12:13,ko,ko-KR-SunHiNeural,1678,20,ok,1878,"[[0, 1328, 1873, ""ok""]]",ok 1873 ms,그의 대통령 연설 기사에서 올리버 사크스는 뇌 손상으로 인해 연설을 이해하지 못하는 사람들이 어떻게 정직성을 정확하게 평가할 수 있는지 보여줍니다.
+2026-12-10T23:12:15,en,en-US-AriaNeural,1678,25,ok,1161,"[[0, 856, 1156, ""ok""]]",ok 1156 ms,"In his president's speech article, Oliver Sacks pointed out how those who could not understand the speech because of brain damage could accurately assess honesty."
+2026-12-10T23:12:18,fr,fr-FR-YvetteNeural,1678,25,ok,1267,"[[0, 981, 1264, ""ok""]]",ok 1264 ms,"Dans son discours présidentiel, Oliver Sacks montre comment ceux qui ne peuvent pas comprendre un discours en raison d'une lésion cérébrale peuvent évaluer correctement l'honnêteté."
+2026-12-10T23:12:20,zh,zh-CN-XiaoxiaoNeural,1678,51,ok,1399,"[[0, 867, 1393, ""ok""]]",ok 1393 ms,"在他的总统演讲文章中,奥利弗·萨克斯(Oliver Sacks)展示了那些无法理解他的演讲的人,因为他们患有脑损伤,如何准确地评估诚实。"
+2026-12-10T23:12:23,ko,ko-KR-SunHiNeural,1679,6,ok,1779,"[[0, 1418, 1776, ""ok""]]",ok 1776 ms,Aerosmith는 그들의 투어에서 나머지 공연을 취소했습니다.
+2026-12-10T23:12:26,en,en-US-AriaNeural,1679,8,ok,1701,"[[0, 1241, 1698, ""ok""]]",ok 1698 ms,Aerosmith cancelled the remaining performances during their tour.
+2026-12-10T23:12:28,fr,fr-FR-YvetteNeural,1679,8,ok,1510,"[[0, 1279, 1508, ""ok""]]",ok 1508 ms,Aerosmith a annulé le reste de leur tournée.
+2026-12-10T23:12:31,zh,zh-CN-XiaoxiaoNeural,1679,18,ok,1611,"[[0, 1223, 1606, ""ok""]]",ok 1606 ms,Aerosmith在他们的巡回演出中取消了其余的表演。
+2026-12-10T23:12:33,ja,ja-JP-NanamiNeural,1679,22,ok,1086,"[[0, 848, 1083, ""ok""]]",ok 1083 ms,Aerosmithはツアー中の残りの公演をキャンセルしました。
+2026-12-10T23:12:36,en,en-US-AriaNeural,1680,25,ok,2010,"[[0, 1619, 2008, ""ok""]]",ok 2008 ms,"Like an omnipotent athlete, tigers can climb (though not very good), swim, jump long, and pull five times as hard as a healthy person's drag."
+2026-12-10T23:12:38,fr,fr-FR-YvetteNeural,1680,26,ok,1314,"[[0, 1043, 1308, ""ok""]]",ok 1308 ms,"Comme un athlète tout-puissant, le cerf-volant peut grimper (mais pas très bien), nager, sauter et tirer avec cinq fois la force d'une personne en bonne santé."
+2026-12-10T23:12:41,zh,zh-CN-XiaoxiaoNeural,1680,47,ok,1469,"[[0, 892, 1466, ""ok""]]",ok 1466 ms,"像一个全能的运动员一样,老虎可以攀登(虽然不太好),游泳,跳得很远,并以五倍的强度拖动一个健康的人的吸引力。"
+2026-12-10T23:12:44,ja,ja-JP-NanamiNeural,1680,50,ok,1895,"[[0, 999, 1890, ""ok""]]",ok 1890 ms,全能のスポーツ選手と同様に、タイガーは登り、泳ぎ、飛び降り、健康な人間の5倍の引力で引き上げることができます。
+2026-12-10T23:12:46,ko,ko-KR-SunHiNeural,1680,22,ok,1360,"[[0, 967, 1356, ""ok""]]",ok 1356 ms,"전능한 운동 선수와 마찬가지로, 호랑이는 (그것은 아주 좋지 않지만) 점프하고, 수영하고, 멀리 점프하고, 건강한 사람의 매력의 다섯 배의 힘으로 끌 수 있습니다."
+2026-12-10T23:12:51,fr,fr-FR-YvetteNeural,1682,41,ok,4202,"[[0, null, 4196, ""cancelled""], [2501, 3701, 4196, ""ok""]]",cancelled 4196 ms; hedge@2501 ok 1695 ms,"Bien que personne ne soit certain de l'auteur du document, il est connu que dans les premiers jours, ce document écrit sur de grandes peaux de chèvres (293⁄2 pouces de long et 241⁄2 pouces de large) a été coulé pour conserver."
+2026-12-10T23:12:54,zh,zh-CN-XiaoxiaoNeural,1682,48,ok,1912,"[[0, 1137, 1906, ""ok""]]",ok 1906 ms,"虽然没有人确定文档的作者,但人们知道,在早期,这张大羊皮板(长293⁄4英寸和宽241⁄2英寸)上的文档被重新滚动保存。"
+2026-12-10T23:12:59,ja,ja-JP-NanamiNeural,1682,82,ok,3881,"[[0, 1540, 3874, ""ok""]]",ok 3874 ms,文書の著者については誰も確信していないが、最初の日には、この大きなカエルの皮板(長さ293⁄4インチと幅241⁄2インチ)に書かれた文書が保存するために再び回転されたことが知られている。
+2026-12-10T23:13:03,ko,ko-KR-SunHiNeural,1682,28,ok,3103,"[[0, 2199, 3098, ""ok""]]",ok 3098 ms,"문서의 저자에 대해 아무도 확신이 없지만, 처음에는 이 큰 염소 피부 (긴 293⁄4 인치 및 넓은 241⁄2 인치)에 기록 된 문서가 보관하기 위해 다시 롤되었다는 것이 알려져 있습니다."
+2026-12-10T23:13:06,en,en-US-AriaNeural,1682,40,ok,1707,"[[0, 1238, 1703, ""ok""]]",ok 1703 ms,"Although no one is certain of the author of the document, it is known that in the early days, the document written on the large goat skin (a length of 290,000 inches and 241⁄2 inches) was rolled up for preservation."
+2026-12-10T23:13:08,zh,zh-CN-XiaoxiaoNeural,1683,48,ok,1655,"[[0, 998, 1651, ""ok""]]",ok 1651 ms,"目前仍有许多幸存的男性和女性在被拘留期间幸存下来,还有许多其他亲属被杀害或受苦死亡,犹太人和非犹太人。"
+2026-12-10T23:13:12,ja,ja-JP-NanamiNeural,1683,57,ok,2301,"[[0, 1190, 2294, ""ok""]]",ok 2294 ms,多くの男性と女性がここに拘束されて生き残り、さらに多くの親族が殺され、または苦しんで死亡した、ユダヤ人と非ユダヤ人である。
+2026-12-10T23:13:14,ko,ko-KR-SunHiNeural,1683,20,ok,1706,"[[0, 1158, 1703, ""ok""]]",ok 1703 ms,"아직도 수많은 남성과 여성이 이곳에 갇혀 있는 동안 살아남았고, 이곳에서 살해되거나 고통을 겪은 친척들이 더 많았으며, 유대인과 비유대인 모두 죽었다."
+2026-12-10T23:13:17,en,en-US-AriaNeural,1683,38,ok,1652,"[[0, 1319, 1646, ""ok""]]",ok 1646 ms,"There are still many surviving men and women who have survived the time of captivity here, and more of those with relatives have been murdered or have suffered labor to death in this place, both Jews and non-Jews."
+2026-12-10T23:13:20,fr,fr-FR-YvetteNeural,1683,36,ok,1499,"[[0, 1225, 1493, ""ok""]]",ok 1493 ms,"Aujourd'hui, il y a encore beaucoup d'hommes et de femmes qui ont survécu à leur captivité ici, et beaucoup d'autres qui ont des proches qui ont été tués ou torturés à mort ici, Juifs et non-Juifs."
+2026-12-10T23:13:22,ja,ja-JP-NanamiNeural,1684,39,ok,1931,"[[0, 908, 1926, ""ok""]]",ok 1926 ms,アピアはサモアの首都です。この都市はアポリ島に位置し、人口は約4万人に達しています。
+2026-12-10T23:13:25,ko,ko-KR-SunHiNeural,1684,13,ok,1296,"[[0, 708, 1291, ""ok""]]",ok 1291 ms,"아피아는 사모아의 수도이다. 이 도시는 Upolu 섬에 위치하고 있으며 인구는 약 40,000 명입니다."
+2026-12-10T23:13:28,en,en-US-AriaNeural,1684,23,ok,1988,"[[0, 806, 1985, ""ok""]]",ok 1985 ms,"Apia is the capital of Kazakhstan. The city is located on the island of Upolu and has a population of nearly 40,000 people."
+2026-12-10T23:13:31,fr,fr-FR-YvetteNeural,1684,17,ok,1813,"[[0, 1046, 1808, ""ok""]]",ok 1808 ms,"Apia est la capitale des Samoa. Située sur l'île d'Upolu, elle compte près de 40 000 habitants."
+2026-12-10T23:13:33,zh,zh-CN-XiaoxiaoNeural,1684,26,ok,1292,"[[0, 764, 1288, ""ok""]]",ok 1288 ms,"阿皮亚是萨摩亚的首都。这座城市位于乌普卢岛上,人口近40,000人。"
+2026-12-10T23:13:36,ko,ko-KR-SunHiNeural,1685,18,ok,2335,"[[0, 1784, 2330, ""ok""]]",ok 2330 ms,"예를 들어, 세계에서 가장 인기있는 정적 사진 형식은 35mm이며, 아날로그 영화 시대가 끝나기 전에 널리 퍼진 영화 크기입니다."
+2026-12-10T23:13:39,en,en-US-AriaNeural,1685,26,ok,1569,"[[0, 1011, 1565, ""ok""]]",ok 1565 ms,"For example, the most popular static photo format in the world is 35 mm, the popular film size before the end of the Analog film age."
+2026-12-10T23:13:43,fr,fr-FR-YvetteNeural,1685,29,ok,3387,"[[0, 2853, 3382, ""ok""], [2501, null, 3383, ""cancelled""]]",ok 3382 ms; hedge@2501 cancelled 882 ms,"Par exemple, le format de photographie statique le plus populaire dans le monde est le 35mm, la taille du film dominante avant la fin de l'ère du film analogique."
+2026-12-10T23:13:46,zh,zh-CN-XiaoxiaoNeural,1685,34,ok,1406,"[[0, 952, 1402, ""ok""]]",ok 1402 ms,"例如,世界上最常见的静态拍摄格式是35毫米,在模拟电影时代结束前的电影大小。"
+2026-12-10T23:13:50,ja,ja-JP-NanamiNeural,1685,55,ok,3245,"[[0, 1814, 3237, ""ok""]]",ok 3237 ms,たとえば、世界で最も一般的な静的な撮影フォーマットは35mmであり、アナログ映画時代が終わる前に広がるフィルムサイズです。
+2026-12-10T23:13:52,en,en-US-AriaNeural,1686,28,ok,1628,"[[0, 1168, 1622, ""ok""]]",ok 1622 ms,"Thus, the organizational process works together to overcome a certain obstacle that may lead to a new process of improvement in order to serve the needs of customers."
+2026-12-10T23:13:57,fr,fr-FR-YvetteNeural,1686,24,ok,3517,"[[0, 2866, 3512, ""ok""], [2501, null, 3512, ""cancelled""]]",ok 3512 ms; hedge@2501 cancelled 1011 ms,"Ainsi, le processus organisationnel de travailler ensemble pour surmonter un obstacle peut conduire à un nouveau processus d'amélioration pour répondre aux besoins des clients."
+2026-12-10T23:14:00,zh,zh-CN-XiaoxiaoNeural,1686,37,ok,1848,"[[0, 1101, 1843, ""ok""]]",ok 1843 ms,"因此,组织的过程一起工作,以克服某种障碍,可能会导致新的改进过程,以满足客户的需求。"
+2026-12-10T23:14:03,ja,ja-JP-NanamiNeural,1686,64,ok,2434,"[[0, 1420, 2430, ""ok""]]",ok 2430 ms,したがって、ある障害を乗り越えるために協力する組織プロセスは、顧客のニーズを満たすための新しい改善プロセスにつながる可能性があります。
+2026-12-10T23:14:07,ko,ko-KR-SunHiNeural,1686,19,ok,2241,"[[0, 1671, 2236, ""ok""]]",ok 2236 ms,따라서 특정 장애물을 극복하기 위해 함께 일하는 조직 과정은 고객의 요구를 충족시키기 위해 새로운 개선 과정으로 이어질 수 있습니다.
+2026-12-10T23:14:08,fr,fr-FR-YvetteNeural,1687,15,ok,917,"[[0, 675, 915, ""ok""]]",ok 915 ms,La séparation et le regroupement se produisent entre les deux groupes au fil des générations.
+2026-12-10T23:14:10,zh,zh-CN-XiaoxiaoNeural,1687,18,ok,1009,"[[0, 731, 1007, ""ok""]]",ok 1007 ms,"分裂和重新组合发生在两组之间,经过一代。"
+2026-12-10T23:14:13,ja,ja-JP-NanamiNeural,1687,30,ok,1531,"[[0, 1075, 1527, ""ok""]]",ok 1527 ms,分離と再統合は、各世代を通じて2つのグループの間で繰り返される。
+2026-12-10T23:14:15,ko,ko-KR-SunHiNeural,1687,9,ok,1343,"[[0, 1033, 1339, ""ok""]]",ok 1339 ms,분리와 재연합은 각 세대에 걸쳐 두 그룹 사이에서 일어난다.
+2026-12-10T23:14:18,en,en-US-AriaNeural,1687,11,ok,1359,"[[0, 1139, 1355, ""ok""]]",ok 1355 ms,Separation and recombination take place between two groups across each generation.
+2026-12-10T23:14:20,zh,zh-CN-XiaoxiaoNeural,1688,36,ok,1348,"[[0, 887, 1345, ""ok""]]",ok 1345 ms,"海军的传统任务是确保维护国家人和货物运输能力,同时干预敌军人和货物运输工作。"
+2026-12-10T23:14:23,ja,ja-JP-NanamiNeural,1688,49,ok,1772,"[[0, 901, 1768, ""ok""]]",ok 1768 ms,海軍の伝統的な使命は、人と貨物の輸送能力の維持を確保し、同時に、敵軍の人と貨物の移動に干渉することである。
+2026-12-10T23:14:26,ko,ko-KR-SunHiNeural,1688,21,ok,2515,"[[0, 1868, 2509, ""ok""]]",ok 2509 ms,해군의 전통적인 임무는 국가의 사람과 물품을 운송 할 수있는 능력을 유지하고 동시에 적군의 사람과 물품을 이동하는 작업에 개입하는 것을 보장하는 것입니다.
+2026-12-10T23:14:29,en,en-US-AriaNeural,1688,34,ok,1386,"[[0, 989, 1381, ""ok""]]",ok 1381 ms,"The traditional task of the naval forces is to ensure the maintenance of the nation's human and freight capacity, at the same time, interference in the move of men and goods of the enemy."
+2026-12-10T23:14:32,fr,fr-FR-YvetteNeural,1688,38,ok,1933,"[[0, 1435, 1927, ""ok""]]",ok 1927 ms,"La mission traditionnelle de la marine est d'assurer le maintien de la capacité de transport de personnes et de marchandises de la nation, tout en interférant avec les opérations de transport de personnes et de marchandises de l'ennemi."
+2026-12-10T23:14:34,ja,ja-JP-NanamiNeural,1689,65,ok,1533,"[[0, 836, 1527, ""ok""]]",ok 1527 ms,ヨーロッパは比較的小さな大陸ですが、多くの独立国があります。多くの国を渡ることは、ビザを申請し、パスポートを何度も検討することを意味します。
+2026-12-10T23:14:37,ko,ko-KR-SunHiNeural,1689,21,ok,1994,"[[0, 1143, 1988, ""ok""]]",ok 1988 ms,유럽은 상대적으로 작은 대륙이지만 많은 독립 국가가 있습니다. 일반적으로 여러 국가를 통과하는 것은 여러 번 비자를 신청하고 여권을 검토해야한다는 것을 의미합니다.
+2026-12-10T23:14:40,en,en-US-AriaNeural,1689,25,ok,2205,"[[0, 1011, 2200, ""ok""]]",ok 2200 ms,"Europe is a relatively small continent but has many independent countries. Often, passing through many countries means having to obtain visas and repeated passport reviews."
+2026-12-10T23:14:43,fr,fr-FR-YvetteNeural,1689,26,ok,1969,"[[0, 930, 1963, ""ok""]]",ok 1963 ms,"L'Europe est un continent relativement petit, mais avec beaucoup de pays indépendants. Souvent, traverser plusieurs pays implique de demander plusieurs fois un visa et un passeport."
+2026-12-10T23:14:46,zh,zh-CN-XiaoxiaoNeural,1689,44,ok,1354,"[[0, 825, 1350, ""ok""]]",ok 1350 ms,"欧洲是一个相对较小的大陆,但有许多独立国家。经过多个国家通常意味着需要多次申请签证和检查护照。"
+2026-12-10T23:14:50,ko,ko-KR-SunHiNeural,1690,26,ok,2952,"[[0, 2236, 2947, ""ok""]]",ok 2947 ms,"우리는 USOC의 진술에 동의합니다 우리의 클럽과 운동 선수의 권리와 그들의 스포츠가 우리 조직 내에서 의미있는 변화를 진행하여 더 잘 봉사 할 수있는 대신 그것을 철회하고 거부,"
+2026-12-10T23:14:53,en,en-US-AriaNeural,1690,38,ok,1859,"[[0, 1366, 1852, ""ok""]]",ok 1852 ms,"We agree with USOs' claim to be the rights of our clubs and athletes, as well as their sport, can be better served by moving forward with significant changes within our organization, rather than withdrawing and rejecting that,"
+2026-12-10T23:14:58,fr,fr-FR-YvetteNeural,1690,48,ok,4315,"[[0, 3633, 4308, ""ok""], [2501, null, 4309, ""cancelled""]]",ok 4308 ms; hedge@2501 cancelled 1807 ms,"Nous sommes d'accord avec la déclaration de l'USOC que les intérêts de nos clubs et de nos athlètes, ainsi que de leur sport, peuvent être mieux servis en faisant avancer les mêmes changements significatifs au sein de notre organisation, plutôt que de se retirer et de le rejeter,"
+2026-12-10T23:15:01,zh,zh-CN-XiaoxiaoNeural,1690,61,ok,1711,"[[0, 932, 1707, ""ok""]]",ok 1707 ms,"我们同意USOC的声明,我们的俱乐部和运动员的权利,以及他们的运动,可以更好地服务,通过前进与我们组织内的有意义的变化,而不是撤回和拒绝它,"
+2026-12-10T23:15:05,ja,ja-JP-NanamiNeural,1690,92,ok,3387,"[[0, 1219, 3379, ""ok""]]",ok 3379 ms,我々は、USOCの声明に同意し、我々のクラブやスポーツ選手の権利とそのスポーツは、我々の組織内で意味のある変化とともに進むことによって、より良いサービスを受けることができ、それを撤回し、否定する代わりに、
+2026-12-10T23:15:08,en,en-US-AriaNeural,1692,18,ok,1515,"[[0, 1036, 1510, ""ok""]]",ok 1510 ms,Japan's Nuclear Energy Agency announced that there was a discovery of sesame and radioactive iodines at this plant.
+2026-12-10T23:15:11,fr,fr-FR-YvetteNeural,1692,21,ok,2498,"[[0, 2040, 2494, ""ok""]]",ok 2494 ms,L'agence japonaise de l'énergie nucléaire a annoncé avoir détecté du gaz à effet de serre et de l'iode radioactif dans l'usine.
+2026-12-10T23:15:13,zh,zh-CN-XiaoxiaoNeural,1692,18,ok,1087,"[[0, 752, 1084, ""ok""]]",ok 1084 ms,"日本核能局表示,在该工厂发现了放射性和。"
+2026-12-10T23:15:15,ja,ja-JP-NanamiNeural,1692,37,ok,1323,"[[0, 693, 1316, ""ok""]]",ok 1316 ms,日本の核エネルギー局は、この工場で放射性酸化物質とイオドを発見したと発表した。
+2026-12-10T23:15:20,ko,ko-KR-SunHiNeural,1692,11,ok,3250,"[[0, 2892, 3245, ""cancelled""], [2501, 3007, 3245, ""ok""]]",cancelled 3245 ms; hedge@2501 ok 744 ms,일본의 핵 에너지 기관은 이 공장에서 방사능 제시와 요오드를 발견했다고 밝혔다.
+2026-12-10T23:15:23,fr,fr-FR-YvetteNeural,1693,21,ok,2357,"[[0, 1962, 2353, ""ok""]]",ok 2353 ms,"Cependant, après la défaite du capitaine, l'Inde ne réalise que 36 courses et perd 7 buts avant la fin du tournoi."
+2026-12-10T23:15:26,zh,zh-CN-XiaoxiaoNeural,1693,36,ok,1985,"[[0, 1213, 1979, ""ok""]]",ok 1979 ms,"但是,在队长失败后,印度在比赛结束前只完成了36次跑步,并在比赛结束前失去了7次。"
+2026-12-10T23:15:30,ja,ja-JP-NanamiNeural,1693,49,ok,2880,"[[0, 1308, 2874, ""ok""]]",ok 2874 ms,しかし、キャプテンがゴンゴンを失った後、インドは試合終了前に36回しか走らなかったし、7回しか負けなかった。
+2026-12-10T23:15:32,ko,ko-KR-SunHiNeural,1693,13,ok,1094,"[[0, 740, 1089, ""ok""]]",ok 1089 ms,"그러나 캡틴의 골을 잃은 후, 인도는 경기 끝나기 전에 36번만 달리고 7번만 잃었다."
+2026-12-10T23:15:34,en,en-US-AriaNeural,1693,19,ok,1106,"[[0, 756, 1101, ""ok""]]",ok 1101 ms,"However, after losing the captain's golf, India accomplished only 36 runs and lost seven goales before finishing the tournament."
+2026-12-10T23:15:37,zh,zh-CN-XiaoxiaoNeural,1694,26,ok,1770,"[[0, 1359, 1766, ""ok""]]",ok 1766 ms,"儿童因多种原因被引入替代护理,从不关心到滥用或甚至强迫。"
+2026-12-10T23:15:39,ja,ja-JP-NanamiNeural,1694,43,ok,1208,"[[0, 708, 1203, ""ok""]]",ok 1203 ms,子どもたちは、何らかの理由で代替介護の対象となり、無関心から虐待、あるいは強制虐待に至るまで
+2026-12-10T23:15:42,ko,ko-KR-SunHiNeural,1694,17,ok,2345,"[[0, 1778, 2340, ""ok""]]",ok 2340 ms,"아이들은 여러 가지 이유로 대체 보살에 포함되어 있으며, 학대 또는 심지어 강제 착취에 대한 관심이 없기 때문에"
+2026-12-10T23:15:45,en,en-US-AriaNeural,1694,20,ok,1289,"[[0, 1004, 1287, ""ok""]]",ok 1287 ms,"Children are brought into the care of alternatives for various reasons, from not being interested in abuse or even robbery"
+2026-12-10T23:15:47,fr,fr-FR-YvetteNeural,1694,22,ok,1223,"[[0, 867, 1220, ""ok""]]",ok 1220 ms,"Les enfants sont placés dans les soins de substitution pour de nombreuses raisons, de l'indifférence à l'abus ou même de la coercition."
+2026-12-10T23:15:52,ja,ja-JP-NanamiNeural,1695,86,ok,4366,"[[0, 1629, 4358, ""ok""]]",ok 4358 ms,夏には、人々は通常、パ・アンブ・プリーというシンプルで人気のある料理を楽しんでいます:オリーブオイル、トマト、チーズ、ニンジンなどのあらゆるスパイダーなど、オリーブオイルを含むパンなど。夕食に
+2026-12-10T23:15:55,ko,ko-KR-SunHiNeural,1695,30,ok,1833,"[[0, 1163, 1826, ""ok""]]",ok 1826 ms,"여름에는 사람들은 일반적으로 Pa amb Pli라는 간단하고 인기있는 요리를 즐길 수 있습니다 : 올리브 오일, 토마토 및 치즈, 콩, 등과 같은 사용할 수있는 모든 향신료와 함께 빵을 포함합니다. 저녁 식사에"
+2026-12-10T23:15:59,en,en-US-AriaNeural,1695,32,ok,2824,"[[0, 2068, 2817, ""ok""]]",ok 2817 ms,"In the summer, people often enjoy a simple and popular dish called Pa amb Pli: comprised of bread with olive oil, tomatoes and any spices available as cheese, tuna, etc. For dinner."
+2026-12-10T23:16:03,fr,fr-FR-YvetteNeural,1695,34,ok,2810,"[[0, 2134, 2806, ""ok""]]",ok 2806 ms,"En été, les gens apprécient généralement un plat simple et populaire appelé Pa amb Pli: des gâteaux à l'huile d'olive, des tomates et des épices disponibles comme le fromage, le thon, etc... au dîner."
+2026-12-10T23:16:06,zh,zh-CN-XiaoxiaoNeural,1695,54,ok,1996,"[[0, 1292, 1989, ""ok""]]",ok 1989 ms,"在夏天,人们通常会享受一个简单而流行的菜肴,称为Pa amb Pli:包括面包和橄榄油,番茄和任何可用的香料,如奶酪,胡萝卜等。在晚餐中"
+2026-12-10T23:16:09,ko,ko-KR-SunHiNeural,1696,16,ok,2192,"[[0, 1611, 2189, ""ok""]]",ok 2189 ms,이 두 화합물은 신장 기능을 방해 할 수있는 크리스탈을 형성하기 위해 서로 반응합니다 대학의 연구자에 따르면.
+2026-12-10T23:16:11,en,en-US-AriaNeural,1696,20,ok,1186,"[[0, 862, 1181, ""ok""]]",ok 1181 ms,The two compounds responded together to form crystals that could hinder the kidney function of researchers at the university said.
+2026-12-10T23:16:14,fr,fr-FR-YvetteNeural,1696,21,ok,1329,"[[0, 948, 1326, ""ok""]]",ok 1326 ms,"Ces deux composés réagissent entre eux pour former des cristaux qui peuvent perturber la fonction rénale, disent des chercheurs de l'université."
+2026-12-10T23:16:16,zh,zh-CN-XiaoxiaoNeural,1696,30,ok,1340,"[[0, 888, 1335, ""ok""]]",ok 1335 ms,"这两种化合物相互反应,形成可能干扰肾功能的晶体,大学的研究人员说。"
+2026-12-10T23:16:18,ja,ja-JP-NanamiNeural,1696,49,ok,1523,"[[0, 657, 1517, ""ok""]]",ok 1517 ms,この2つの化合物は、腎機能を妨げる可能性のある結晶を形成するために互いに反応する大学の研究者によると。
+2026-12-10T23:16:21,en,en-US-AriaNeural,1703,18,ok,1617,"[[0, 1247, 1611, ""ok""]]",ok 1611 ms,"Marley has sworn on the Times Elvisional Electral Council, CEP) to be made up of nine members yesterday."
+2026-12-10T23:16:25,fr,fr-FR-YvetteNeural,1703,15,ok,3059,"[[0, 2572, 3057, ""ok""], [2501, null, 3057, ""cancelled""]]",ok 3057 ms; hedge@2501 cancelled 556 ms,Martelly a prêté serment au nouveau Conseil électoral provisoire (CEP) composé de neuf membres hier.
+2026-12-10T23:16:27,zh,zh-CN-XiaoxiaoNeural,1703,40,ok,1297,"[[0, 691, 1293, ""ok""]]",ok 1293 ms,马特利昨天在新任任任任任任任任任任任任任任任任任任任任任任任任任任任任任任任任任。
+2026-12-10T23:16:30,ja,ja-JP-NanamiNeural,1703,22,ok,2069,"[[0, 1538, 2066, ""ok""]]",ok 2066 ms,マルテリーは昨日、9名の新選挙委員会(CEP)に誓った。
+2026-12-10T23:16:33,ko,ko-KR-SunHiNeural,1703,8,ok,1332,"[[0, 990, 1328, ""ok""]]",ok 1328 ms,마르텔리는 어제 9명으로 구성된 새로운 임시 선거위원회(CEP)에 맹세했다.
+2026-12-10T23:16:36,fr,fr-FR-YvetteNeural,1704,23,ok,2568,"[[0, 1969, 2563, ""ok""]]",ok 2563 ms,"En 1990, elle a été ajoutée à la liste des sites du patrimoine mondial menacés, en raison de l'invasion du sable du désert."
+2026-12-10T23:16:38,zh,zh-CN-XiaoxiaoNeural,1704,26,ok,1024,"[[0, 660, 1021, ""ok""]]",ok 1021 ms,"在1990年,它被添加到世界遗产的名单受到威胁,由于沙漠的侵略。"
+2026-12-10T23:16:42,ja,ja-JP-NanamiNeural,1704,34,ok,2217,"[[0, 1062, 2212, ""ok""]]",ok 2212 ms,1990年には、砂漠の侵入によって脅かされる世界遺産のリストに追加されました。
+2026-12-10T23:16:44,ko,ko-KR-SunHiNeural,1704,12,ok,1077,"[[0, 783, 1074, ""ok""]]",ok 1074 ms,"1990 년에, 그것은 사막 모래의 침입으로 인해 위협받는 세계 유산 목록에 추가되었습니다."
+2026-12-10T23:16:46,en,en-US-AriaNeural,1704,20,ok,1131,"[[0, 885, 1127, ""ok""]]",ok 1127 ms,"In 1990, it was added to the list of world heritages at stake, due to the invasion of desert sand."
+2026-12-10T23:16:48,zh,zh-CN-XiaoxiaoNeural,1705,19,ok,1162,"[[0, 816, 1160, ""ok""]]",ok 1160 ms,"1940年8月15日,盟军开启“Dragon行动”,占领法国南部。"
+2026-12-10T23:16:50,ja,ja-JP-NanamiNeural,1705,29,ok,1377,"[[0, 963, 1375, ""ok""]]",ok 1375 ms,1940年8月15日、同盟軍が「ドラゴン作戦」を開始し、フランス南部を占領。
+2026-12-10T23:16:53,ko,ko-KR-SunHiNeural,1705,10,ok,1637,"[[0, 1368, 1635, ""ok""]]",ok 1635 ms,"1940년 8월 15일, 동맹군은 프랑스 남부를 점령하는 드래곤 캠페인을 시작했다."
+2026-12-10T23:16:55,en,en-US-AriaNeural,1705,12,ok,1156,"[[0, 815, 1154, ""ok""]]",ok 1154 ms,"On 15 August 1940, the Allies opened ""War Dragoon"", invading southern France."
+2026-12-10T23:16:57,fr,fr-FR-YvetteNeural,1705,15,ok,1194,"[[0, 925, 1192, ""ok""]]",ok 1192 ms,"Le 15 août 1940, les Alliés lancent l'""Opération Dragoon"", envahissant le sud de la France."
+2026-12-10T23:17:02,ja,ja-JP-NanamiNeural,1706,58,ok,3383,"[[0, 1128, 3376, ""ok""]]",ok 3376 ms,より伝統的な教会は通常、復活祭の週末の土曜日の夜に復活祭を開催し、集まる人々は通常、神の復活を祝うために真夜中に祝福します。
+2026-12-10T23:17:04,ko,ko-KR-SunHiNeural,1706,20,ok,1469,"[[0, 1033, 1464, ""ok""]]",ok 1464 ms,"더 전통적인 교회들은 일반적으로 부활절 주말에 일요일 밤에 부활절 축제를 개최하고, 모인 사람들은 일반적으로 밤중에 함께 축하하여 주님의 부활을 축하합니다."
+2026-12-10T23:17:07,en,en-US-AriaNeural,1706,30,ok,1398,"[[0, 909, 1391, ""ok""]]",ok 1391 ms,"More traditional churches often host Easter Night on Saturdays during Easter weekend, and meeting people often celebrate together in the middle of the night to celebrate the resurrection of Christ."
+2026-12-10T23:17:11,fr,fr-FR-YvetteNeural,1706,31,ok,3513,"[[0, 2727, 3511, ""cancelled""], [2501, 3187, 3510, ""ok""]]",cancelled 3511 ms; hedge@2501 ok 1009 ms,"Les églises plus traditionnelles célèbrent généralement la Pâque le samedi soir pendant le week-end de Pâques, et ceux qui se réunissent célèbrent généralement à minuit pour célébrer la résurrection du Seigneur."
+2026-12-10T23:17:14,zh,zh-CN-XiaoxiaoNeural,1706,43,ok,1816,"[[0, 1098, 1811, ""ok""]]",ok 1811 ms,"更传统的教堂通常在复活节周末的星期六晚上举行复活节,而聚集的人通常在午夜庆祝上帝的复活节。"
+2026-12-10T23:17:17,ko,ko-KR-SunHiNeural,1707,15,ok,1969,"[[0, 1533, 1964, ""ok""]]",ok 1964 ms,이것은 남아프리카 공화국의 주요 관광 명소 중 하나이며 남아프리카 국립 공원 기관 (SANParks)의 주인공으로 간주됩니다.
+2026-12-10T23:17:20,en,en-US-AriaNeural,1707,28,ok,2057,"[[0, 1527, 2053, ""ok""]]",ok 2053 ms,This is one of the main tourist attractions of South Africa and it is considered to be the lead seat of the South African National Gardens Agency (SANPA).
+2026-12-10T23:17:24,fr,fr-FR-YvetteNeural,1707,28,ok,2600,"[[0, 2148, 2595, ""ok""]]",ok 2595 ms,C'est l'une des principales attractions touristiques de l'Afrique du Sud et elle est considérée comme la maison principale de l'Agence des parcs nationaux de l'Afrique du Sud (SANParks).
+2026-12-10T23:17:26,zh,zh-CN-XiaoxiaoNeural,1707,30,ok,1206,"[[0, 804, 1201, ""ok""]]",ok 1201 ms,"它是南非的主要旅游景点之一,被认为是南非国家公园局(SANParks)的主办地点。"
+2026-12-10T23:17:29,ja,ja-JP-NanamiNeural,1707,49,ok,2641,"[[0, 1330, 2639, ""ok""]]",ok 2639 ms,これは南アフリカの主要な観光スポットの一つであり、南アフリカ国立公園局(SANParks)の主な場所とみなされています。
+2026-12-10T23:17:32,en,en-US-AriaNeural,1708,29,ok,1885,"[[0, 813, 1880, ""ok""]]",ok 1880 ms,Huhne resigned and Ed Davey MP would take his place in the cabinet. Norman Lamb MP was expected to take over the work of Davey's Economic Minister is available.
+2026-12-10T23:17:35,fr,fr-FR-YvetteNeural,1708,30,ok,1716,"[[0, 872, 1711, ""ok""]]",ok 1711 ms,Huhne a démissionné et le député Ed Davey remplacera son poste au Cabinet. Le député Norman Lamb est attendu pour assumer le poste de ministre de l'économie vacant de Davey.
+2026-12-10T23:17:38,zh,zh-CN-XiaoxiaoNeural,1708,38,ok,1660,"[[0, 1018, 1656, ""ok""]]",ok 1656 ms,"Huhne辞职,Ed Davey MP将取代他在内阁的职位。诺曼·兰布(Norman Lamb MP)预计将担任戴维的经济部长的工作。"
+2026-12-10T23:17:41,ja,ja-JP-NanamiNeural,1708,71,ok,2056,"[[0, 1039, 2050, ""ok""]]",ok 2050 ms,Huhneは辞任し、Ed Davey MPは内閣での彼の立場を置き換えるでしょう。ノーマン・ランブ議員は、デイヴィの経済大臣がまだ空いている仕事を担当することを期待しています。
+2026-12-10T23:17:44,ko,ko-KR-SunHiNeural,1708,24,ok,2064,"[[0, 934, 2059, ""ok""]]",ok 2059 ms,Huhne는 사임하고 Ed Davey MP는 사무실에서 그의 위치를 대체 할 것입니다. Norman Lamb MP는 Davey의 경제 장관이 여전히 빈 직책을 수행 할 것으로 예상됩니다.
+2026-12-10T23:17:46,fr,fr-FR-YvetteNeural,1709,29,ok,1390,"[[0, 1086, 1384, ""ok""]]",ok 1384 ms,Le rapport critique fortement la quasi-totalité des aspects de la politique actuelle que les autorités chargées de l'application des lois accordent à l'Irak et appelle à une redirection immédiate.
+2026-12-10T23:17:49,zh,zh-CN-XiaoxiaoNeural,1709,41,ok,1760,"[[0, 1084, 1755, ""ok""]]",ok 1755 ms,"该报告对伊拉克执法机构所涉及的现行政策的几乎所有方面进行了严厉的批评,并呼吁立即转向。"
+2026-12-10T23:17:53,ja,ja-JP-NanamiNeural,1709,55,ok,2458,"[[0, 944, 2452, ""ok""]]",ok 2452 ms,報告書は、イラクに対する執行当局が関与している現在の政策のほぼすべての側面を厳しく批判し、即時転換を呼びかけている。
+2026-12-10T23:17:55,ko,ko-KR-SunHiNeural,1709,16,ok,1753,"[[0, 1424, 1747, ""ok""]]",ok 1747 ms,이 보고서는 이라크에 대한 집행 기관의 현재 정책의 거의 모든 측면을 심각하게 비판하고 즉각적인 리디렉션을 요구합니다.
+2026-12-10T23:17:58,en,en-US-AriaNeural,1709,27,ok,1274,"[[0, 793, 1269, ""ok""]]",ok 1269 ms,The criticism report is heavily critical of almost all aspects of the current policy that the executive agency has for Iraq and appeals to the immediate transition.
+2026-12-10T23:18:00,zh,zh-CN-XiaoxiaoNeural,1710,32,ok,1497,"[[0, 1005, 1492, ""ok""]]",ok 1492 ms,"上周,METI表示,苹果已经向他们报告了34次过热事件,该公司称这些事件“不严重”。"
+2026-12-10T23:18:02,ja,ja-JP-NanamiNeural,1710,38,ok,1378,"[[0, 950, 1372, ""ok""]]",ok 1372 ms,先週、METIはAppleがさらに34件の過熱事故を報告したと発表し、同社は「深刻ではない」と述べた。
+2026-12-10T23:18:05,ko,ko-KR-SunHiNeural,1710,13,ok,1420,"[[0, 972, 1416, ""ok""]]",ok 1416 ms,"지난 주에 METI는 애플이 그들에게 ""심각하지 않다""고 말한 34건의 과열 사고를 보고했다고 발표했다."
+2026-12-10T23:18:08,en,en-US-AriaNeural,1710,22,ok,1699,"[[0, 1241, 1695, ""ok""]]",ok 1695 ms,"Last week, METI announced Apple had informed them of a further 34 overheating incident that according to the company was ""not serious."""
+2026-12-10T23:18:12,fr,fr-FR-YvetteNeural,1710,23,ok,3114,"[[0, 2580, 3109, ""ok""], [2500, 3024, 3109, ""cancelled""]]",ok 3109 ms; hedge@2500 cancelled 609 ms,"La semaine dernière, METI a annoncé qu'Apple avait signalé 34 autres incidents de surchauffe qui, selon la société, étaient "" non graves ""."
+2026-12-10T23:18:14,ja,ja-JP-NanamiNeural,1712,59,ok,1615,"[[0, 807, 1610, ""ok""]]",ok 1610 ms,サンダルバンズは1966年から野生動物保護区であり、現在、ベンガル王室の虎400匹と約30万匹のカエルが存在していると推定されています。
+2026-12-10T23:18:17,ko,ko-KR-SunHiNeural,1712,17,ok,1935,"[[0, 1458, 1929, ""ok""]]",ok 1929 ms,"1966년부터 샌더바인은 야생 동물 보호구역으로, 현재 벤갈 왕립 호랑이 400마리의 호랑이와 약 30만 마리의 호랑이가 존재한다고 추정된다."
+2026-12-10T23:18:19,en,en-US-AriaNeural,1712,24,ok,1146,"[[0, 870, 1140, ""ok""]]",ok 1140 ms,"From 1966 Sundarbans was a wildlife reserve and estimated currently to be 400 Royal Bengal tigers and about 30,000 spotted deer in the area."
+2026-12-10T23:18:22,fr,fr-FR-YvetteNeural,1712,30,ok,1474,"[[0, 1160, 1469, ""ok""]]",ok 1469 ms,"Depuis 1966, le Sundarbans est une réserve de faune et il est estimé qu'il y a aujourd'hui 400 oiseaux royaux du Bengale et environ 30 000 cerfs-volants dans la région."
+2026-12-10T23:18:25,zh,zh-CN-XiaoxiaoNeural,1712,41,ok,2002,"[[0, 933, 1998, ""ok""]]",ok 1998 ms,"自1966年以来,桑达巴斯一直是野生动物保护区,目前估计该地区有400只孟加拉王室虎和约30万只虫。"
+2026-12-10T23:18:27,ko,ko-KR-SunHiNeural,1714,16,ok,1431,"[[0, 639, 1425, ""ok""]]",ok 1425 ms,위성은 미사일로 우주로 옮겨졌다. 과학자들은 지구의 대기 때문에 우주에서 천문학을 사용하여 일부 빛과 관찰 이미지를 변형시킵니다.
+2026-12-10T23:18:30,en,en-US-AriaNeural,1714,25,ok,1286,"[[0, 670, 1280, ""ok""]]",ok 1280 ms,The satellite was launched into space using rockets. Scientists use telescopes in space because the Earth's atmosphere disfigures some of our light and observational images.
+2026-12-10T23:18:32,fr,fr-FR-YvetteNeural,1714,30,ok,1727,"[[0, 818, 1720, ""ok""]]",ok 1720 ms,Les satellites sont lancés dans l'espace par des missiles. Les scientifiques utilisent des télescopes dans l'espace parce que l'atmosphère terrestre déforme certaines de nos images et de notre lumière observée.
+2026-12-10T23:18:35,zh,zh-CN-XiaoxiaoNeural,1714,44,ok,1313,"[[0, 674, 1307, ""ok""]]",ok 1307 ms,"卫星通过火箭进入太空。科学家们在太空中使用望远镜,因为地球的气氛扭曲了我们观察的某些光和图像。"
+2026-12-10T23:18:38,ja,ja-JP-NanamiNeural,1714,64,ok,2393,"[[0, 944, 2385, ""ok""]]",ok 2385 ms,衛星はミサイルで宇宙に入った。科学者たちは、地球の大気が私たちの観測の光やイメージの一部を歪めているため、宇宙で望遠鏡を使用しています。
+2026-12-10T23:18:41,en,en-US-AriaNeural,1715,33,ok,2355,"[[0, 1670, 2352, ""ok""]]",ok 2352 ms,"Common announcements in the Metro district are given only in Catalyaan, however with unexpected incidents the announcement will be made through automated systems in many languages including Spanish, English, French, Arabic, and Japanese."
+2026-12-10T23:18:44,fr,fr-FR-YvetteNeural,1715,35,ok,1618,"[[0, 1260, 1612, ""ok""]]",ok 1612 ms,"L'annonce habituelle dans la zone Metro est diffusée uniquement en catalan, mais en cas d'incidents inattendus, l'annonce sera effectuée via un système automatique en plusieurs langues, dont l'espagnol, l'anglais, le français, l'arabe et le japonais."
+2026-12-10T23:18:47,zh,zh-CN-XiaoxiaoNeural,1715,56,ok,1668,"[[0, 1122, 1663, ""ok""]]",ok 1663 ms,"地铁区的常规通讯仅以加泰罗尼亚语发行,但在意外情况下,通讯将以西班牙语、英语、法语、阿拉伯语和日本语等多种语言进行自动通讯。"
+2026-12-10T23:18:50,ja,ja-JP-NanamiNeural,1715,81,ok,2056,"[[0, 1115, 2049, ""ok""]]",ok 2049 ms,メトロ地区での通常の通報はカタルーニャ語でのみ発行されますが、意外な出来事の場合、通報はスペイン語、英語、フランス語、アラビア語、日本語を含む複数の言語で自動的に実行されます。
+2026-12-10T23:18:53,ko,ko-KR-SunHiNeural,1715,20,ok,1973,"[[0, 1400, 1966, ""ok""]]",ok 1966 ms,"메트로 지역의 일반적인 통보는 카탈루냐어로만 전송되지만 예기치 않은 경우에는 스페인어, 영어, 프랑스어, 아랍어 및 일본어를 포함한 여러 언어로 자동으로 통보됩니다."
+2026-12-10T23:18:56,fr,fr-FR-YvetteNeural,1716,70,ok,2519,"[[0, 1902, 2511, ""ok""]]",ok 2511 ms,"Le site d'information de divertissement TMZ a appris que le photographe a arrêté sa voiture de l'autre côté du boulevard Sepulveda et a tenté de photographier le blocage de la police avant de traverser la route et a repris la photographie, ce qui a obligé le policier de la California Highway Patrol en train de bloquer la voiture à l'ordre de passer de l'autre côté de la route, deux fois."
+2026-12-10T23:19:00,zh,zh-CN-XiaoxiaoNeural,1716,87,ok,2343,"[[0, 1260, 2335, ""ok""]]",ok 2335 ms,"TMZ娱乐新闻网站据了解,这位摄影记者在Sepulveda Boulevard街的另一边停车,并试图在穿过街道之前拍摄警察的封锁照片,并继续拍摄照片,导致加利福尼亚国家公路调查员正在进行封锁车辆,命令他两次穿过街道的另一边。"
+2026-12-10T23:19:04,ja,ja-JP-NanamiNeural,1716,110,ok,2985,"[[0, 1006, 2976, ""ok""]]",ok 2976 ms,TMZのニュースサイトによると、写真記者はセプルベダ・ブーレバードの向こう側に車を止め、道路を渡る前に警察のブロックを撮影し、写真を撮影し続け、カリフォルニア・ナショナル・ストリート捜査官が車をブロックし、道路の向こう側に2回戻るよう命じた。
+2026-12-10T23:19:09,ko,ko-KR-SunHiNeural,1716,35,ok,4403,"[[0, 3000, 4393, ""ok""], [2501, 4066, 4394, ""cancelled""]]",ok 4393 ms; hedge@2501 cancelled 1892 ms,TMZ 엔터테인먼트 뉴스 사이트는 사진 기자가 Sepulveda Boulevard 거리의 반대편에서 차를 멈추고 경찰의 차단 사진을 찍으려고 시도하고 경로를 통과하기 전에 계속 사진을 찍으면서 캘리포니아 국방 경찰관이 차량을 차단하려고 하면서 경로의 반대편으로 두 번 돌아가라고 명령했습니다.
+2026-12-10T23:19:12,en,en-US-AriaNeural,1716,57,ok,1902,"[[0, 1120, 1893, ""ok""]]",ok 1893 ms,"The TMZ Entertainment News website is known that the photographer stopped the car on the other side of the Sepulveda Boulevard and attempted to take a police roadblock before crossing the street and continuing to take pictures, causing California Highway Patrol officer to proceed to intercept the car to order him to return across the street, twice."
+2026-12-10T23:19:15,zh,zh-CN-XiaoxiaoNeural,1717,33,ok,1687,"[[0, 1250, 1682, ""ok""]]",ok 1682 ms,"由于地下地形结构,逆流集中在一些更深的区域,而快速流向深水区域可能形成。"
+2026-12-10T23:19:19,ja,ja-JP-NanamiNeural,1717,50,ok,2928,"[[0, 1366, 2922, ""ok""]]",ok 2922 ms,地下の地形構造により、逆流はより深い地域に集中し、深水域への急速な流れはそこで形成される可能性があります。
+2026-12-10T23:19:21,ko,ko-KR-SunHiNeural,1717,20,ok,1964,"[[0, 1430, 1960, ""ok""]]",ok 1960 ms,"지하 지구 구조로 인해, 반전 흐름은 더 깊은 지역에 집중되며, 깊은 물 지역으로의 빠른 흐름은 그곳에서 형성 될 수 있습니다."
+2026-12-10T23:19:24,en,en-US-AriaNeural,1717,26,ok,1281,"[[0, 1006, 1276, ""ok""]]",ok 1276 ms,"Due to the subwater terrain structure, the flow is concentrated in some deeper areas and the rapid flow to the deep waters can be formed there."
+2026-12-10T23:19:27,fr,fr-FR-YvetteNeural,1717,28,ok,1752,"[[0, 1441, 1749, ""ok""]]",ok 1749 ms,"En raison de la structure géographique sous-marine, les débits inversés sont concentrés dans certaines zones plus profondes et des débits rapides vers les eaux profondes peuvent s'y former."
+2026-12-10T23:19:30,ja,ja-JP-NanamiNeural,1718,58,ok,2847,"[[0, 1242, 2841, ""ok""]]",ok 2841 ms,生産物が古物であるかどうかを定義する具体的な定義はありません。税務当局は、100歳以上の商品が古物であることを規定しています。
+2026-12-10T23:19:34,ko,ko-KR-SunHiNeural,1718,19,ok,2602,"[[0, 1404, 2597, ""ok""]]",ok 2597 ms,생산물이 고대물인지 여부를 결정할 수 있는 구체적인 정의는 없다. 일부 세금 기관은 100 세 이상의 물품이 고대 물품이라고 규정합니다.
+2026-12-10T23:19:37,en,en-US-AriaNeural,1718,23,ok,1724,"[[0, 880, 1720, ""ok""]]",ok 1720 ms,There is no specific definition to determine whether an item is antique. Some tax agencies rule goods over 100 years old as antiques.
+2026-12-10T23:19:41,fr,fr-FR-YvetteNeural,1718,33,ok,2883,"[[0, 1228, 2877, ""ok""]]",ok 2877 ms,Il n'y a pas de définition précise pour déterminer si un objet de fabrication est un objet ancien. Certaines agences fiscales réglementent les marchandises âgées de plus de 100 ans comme des antiquités.
+2026-12-10T23:19:43,zh,zh-CN-XiaoxiaoNeural,1718,42,ok,1402,"[[0, 858, 1400, ""ok""]]",ok 1400 ms,没有一个具体的定义来确定一个制作物品是否是古物品。一些税务机构规定100岁以上的商品是古董。
+2026-12-10T23:19:45,ko,ko-KR-SunHiNeural,1719,16,ok,1090,"[[0, 736, 1087, ""ok""]]",ok 1087 ms,격렬한 날씨는 위험한 날씨 현상이 사회 생활에 심각한 영향을 미치거나 사망을 초래할 위험이 있는 일반적인 용어입니다.
+2026-12-10T23:19:48,en,en-US-AriaNeural,1719,25,ok,1926,"[[0, 1338, 1922, ""ok""]]",ok 1922 ms,"The harsh weather is the general term for only any dangerous weather phenomenon that is at risk for damage, impacting serious social life, or fatality."
+2026-12-10T23:19:52,fr,fr-FR-YvetteNeural,1719,29,ok,2599,"[[0, 2089, 2596, ""ok""]]",ok 2596 ms,"La météo extrême est un terme général qui désigne tout phénomène météorologique dangereux qui risque de causer des dommages, d'affecter gravement la vie sociale ou de causer la mort."
+2026-12-10T23:19:54,zh,zh-CN-XiaoxiaoNeural,1719,35,ok,1455,"[[0, 974, 1450, ""ok""]]",ok 1450 ms,"恶劣天气是指任何危险的天气现象,可能造成损害、严重影响社会生活或致命的危险。"
+2026-12-10T23:19:57,ja,ja-JP-NanamiNeural,1719,59,ok,1739,"[[0, 996, 1736, ""ok""]]",ok 1736 ms,厳しい天気とは、危険な天気現象が、社会生活に深刻な損害を及ぼし、または致命的な影響を及ぼす危険性があるという一般的な用語です。
+2026-12-10T23:19:59,en,en-US-AriaNeural,1721,24,ok,1601,"[[0, 1207, 1598, ""ok""]]",ok 1598 ms,"After the dam was built in 1963, the regular-season flood would take the witches all the way across the river that had been blocked."
+2026-12-10T23:20:02,fr,fr-FR-YvetteNeural,1721,23,ok,1694,"[[0, 1234, 1690, ""ok""]]",ok 1690 ms,"Après que le barrage ait été construit en 1963, les inondations saisonnières normales emporteraient la boue sur toute la longueur du fleuve bloqué."
+2026-12-10T23:20:04,zh,zh-CN-XiaoxiaoNeural,1721,25,ok,1106,"[[0, 829, 1103, ""ok""]]",ok 1103 ms,"在1963年建造后,常规季节的子将把子带到被阻止的河的长度。"
+2026-12-10T23:20:07,ja,ja-JP-NanamiNeural,1721,46,ok,1873,"[[0, 1223, 1867, ""ok""]]",ok 1867 ms,1963年に建てられた打撃の後、通常の季節に従う人々は、ブロックされた川のすべての長さの流れを引き渡す。
+2026-12-10T23:20:10,ko,ko-KR-SunHiNeural,1721,14,ok,1882,"[[0, 1312, 1880, ""ok""]]",ok 1880 ms,"1963 년에 건설 된 후에, 평범한 계절의 잔디는 막힌 강의 길이를 모두 옮길 것입니다."
+2026-12-10T23:20:13,fr,fr-FR-YvetteNeural,1722,28,ok,1503,"[[0, 875, 1498, ""ok""]]",ok 1498 ms,"Cuomo, 53 ans, a pris ses fonctions de gouverneur dès le début de l'année. Le mois dernier, il a signé un projet de loi légalisant le mariage homosexuel."
+2026-12-10T23:20:15,zh,zh-CN-XiaoxiaoNeural,1722,37,ok,1667,"[[0, 930, 1661, ""ok""]]",ok 1661 ms,"53岁的库莫从今年年初就开始担任总督职务。上个月,他签署了一项合法化同性婚姻法案。"
+2026-12-10T23:20:19,ja,ja-JP-NanamiNeural,1722,38,ok,3242,"[[0, 1725, 3238, ""ok""]]",ok 3238 ms,53歳のクオモ氏は今年初めから総督を務める。先月、同性婚を合法化する法案に署名した。
+2026-12-10T23:20:23,ko,ko-KR-SunHiNeural,1722,13,ok,2465,"[[0, 1379, 2459, ""ok""]]",ok 2459 ms,"53세의 쿠오모는 올해부터 통치자 역할을 시작했다. 지난 달, 그는 동성결혼을 합법화하는 법안에 서명했다."
+2026-12-10T23:20:25,en,en-US-AriaNeural,1722,20,ok,1558,"[[0, 946, 1552, ""ok""]]",ok 1552 ms,"Cuomo, 53, began to take office as governor from earlier this year. Last month, he signed the same-sex marriage bill."
+2026-12-10T23:20:28,zh,zh-CN-XiaoxiaoNeural,1723,35,ok,1315,"[[0, 862, 1310, ""ok""]]",ok 1310 ms,"该港口是1889年海军大罢工的所在地,当时德国、美国和英国的七艘船只拒绝离开港口。"
+2026-12-10T23:20:31,ja,ja-JP-NanamiNeural,1723,47,ok,1809,"[[0, 863, 1802, ""ok""]]",ok 1802 ms,この港は、ドイツ、米国、イギリスの7隻の船が港を離れることを拒否した1889年の有名な海軍停戦の場所だった。
+2026-12-10T23:20:34,ko,ko-KR-SunHiNeural,1723,17,ok,2246,"[[0, 1707, 2240, ""ok""]]",ok 2240 ms,"이 항구는 1889년 독일, 미국 및 영국의 7대 선박이 항구를 떠나기를 거부했을 때 유명한 해군 휴전이 일어났다."
+2026-12-10T23:20:37,en,en-US-AriaNeural,1723,27,ok,1633,"[[0, 1196, 1628, ""ok""]]",ok 1628 ms,"The harbour was the site of a notorious naval truce in 1889 when seven ships from Germany, the United States, and England refused to leave the harbour."
+2026-12-10T23:20:40,fr,fr-FR-YvetteNeural,1723,27,ok,2373,"[[0, 2084, 2367, ""ok""]]",ok 2367 ms,"Ce port a été le site d'une infâme trêve navale en 1889 lorsque sept navires d'Allemagne, des États-Unis et du Royaume-Uni ont refusé de quitter le port."
+2026-12-10T23:20:42,ja,ja-JP-NanamiNeural,1724,39,ok,1473,"[[0, 841, 1467, ""ok""]]",ok 1467 ms,それは紀元前400年頃から始まり、紀元前1100年頃まで続く贅沢の焦点として知られています。
+2026-12-10T23:20:45,ko,ko-KR-SunHiNeural,1724,14,ok,1279,"[[0, 979, 1274, ""ok""]]",ok 1274 ms,그것은 기원전 약 400 년부터 시작하여 기원전 약 1100 년까지 지속되는 고급의 초점으로 유명합니다.
+2026-12-10T23:20:47,en,en-US-AriaNeural,1724,22,ok,1406,"[[0, 928, 1402, ""ok""]]",ok 1402 ms,It is known as the focal point of luxury which began around 400 BC and lasted as far as about 1100 SCN.
+2026-12-10T23:20:50,fr,fr-FR-YvetteNeural,1724,24,ok,1525,"[[0, 1119, 1519, ""ok""]]",ok 1519 ms,Il est célèbre pour être le centre d'un luxe qui a commencé vers 400 av. J.-C. et a duré jusqu'à environ 1100 av. J.-C.
+2026-12-10T23:20:52,zh,zh-CN-XiaoxiaoNeural,1724,31,ok,1669,"[[0, 1158, 1664, ""ok""]]",ok 1664 ms,"它以奢侈品的焦点而闻名,从公元前400年左右开始,延长到公元前1100年左右。"
+2026-12-10T23:20:55,ko,ko-KR-SunHiNeural,1725,19,ok,1553,"[[0, 1059, 1548, ""ok""]]",ok 1548 ms,이전에 비용 절약 요소와 기능으로 전 세계에 출시 된 ASUS Eee 컴퓨터는 2007 년 태국 IT 달에서 뜨거운 주제가되었습니다.
+2026-12-10T23:20:57,en,en-US-AriaNeural,1725,27,ok,1546,"[[0, 1085, 1540, ""ok""]]",ok 1540 ms,"The ASUS Eee computer, which was released around the world earlier with its cost-saving elements and features, became a hot topic in 2007 at the CNTT Taipei."
+2026-12-10T23:21:00,fr,fr-FR-YvetteNeural,1725,36,ok,1867,"[[0, 1423, 1862, ""ok""]]",ok 1862 ms,"L'ordinateur ASUS Eee, qui avait été lancé dans le monde entier auparavant avec des facteurs de réduction des coûts et des fonctionnalités, est devenu un sujet de choc en 2007 au mois de l'informatique de Taipei."
+2026-12-10T23:21:03,zh,zh-CN-XiaoxiaoNeural,1725,38,ok,1749,"[[0, 1177, 1745, ""ok""]]",ok 1745 ms,"ASUS Eee 计算机,以前在世界各地推出,成本节约因素和功能,成为 2007 年在台湾 IT 月份的热门主题。"
+2026-12-10T23:21:06,ja,ja-JP-NanamiNeural,1725,45,ok,2476,"[[0, 1412, 2471, ""ok""]]",ok 2471 ms,ASUS Eee コンピュータは、コストと機能の節約要素で以前、世界中で発売され、2007 年の熱いテーマとなりました。
+2026-12-10T23:21:09,en,en-US-AriaNeural,1726,24,ok,1413,"[[0, 736, 1409, ""ok""]]",ok 1409 ms,The actual trip was an important part of the classroom. Teachers are quite often taking students to places where busing is not an option.
+2026-12-10T23:21:13,fr,fr-FR-YvetteNeural,1726,26,ok,2997,"[[0, 1432, 2991, ""ok""]]",ok 2991 ms,Les voyages réels sont une partie importante de la classe. Les enseignants emmènent souvent leurs élèves dans des endroits où le bus n'est pas une option.
+2026-12-10T23:21:15,zh,zh-CN-XiaoxiaoNeural,1726,33,ok,1192,"[[0, 760, 1188, ""ok""]]",ok 1188 ms,实际旅行是课堂的重要组成部分。教师经常把学生带到没有乘坐公交车的地方。
+2026-12-10T23:21:18,ja,ja-JP-NanamiNeural,1726,43,ok,1804,"[[0, 1095, 1800, ""ok""]]",ok 1800 ms,実際の旅は、クラスの重要な部分です。教師はしばしば生徒をバスに乗らない場所に連れて行きます。
+2026-12-10T23:21:20,ko,ko-KR-SunHiNeural,1726,15,ok,1535,"[[0, 927, 1530, ""ok""]]",ok 1530 ms,실제 여행은 수업의 중요한 부분입니다. 교사는 종종 학생들을 버스를 타는 것이 선택의 여지가없는 곳으로 데려갑니다.
+2026-12-10T23:21:23,fr,fr-FR-YvetteNeural,1727,15,ok,1161,"[[0, 867, 1158, ""ok""]]",ok 1158 ms,Les enfants errants ont peut-être été cruellement maltraités ou traumatisés avant d'être abandonnés ou fuis.
+2026-12-10T23:21:25,zh,zh-CN-XiaoxiaoNeural,1727,29,ok,1225,"[[0, 802, 1220, ""ok""]]",ok 1220 ms,流浪的孩子可能在被遗弃或逃避之前遭受了残酷的虐待或心理冲击。
+2026-12-10T23:21:28,ja,ja-JP-NanamiNeural,1727,46,ok,1934,"[[0, 894, 1928, ""ok""]]",ok 1928 ms,幼児は残酷な虐待を受けたか、捨てられたり逃げられたりする前に精神的な衝撃を受けたのかもしれない。
+2026-12-10T23:21:30,ko,ko-KR-SunHiNeural,1727,13,ok,1409,"[[0, 1086, 1404, ""ok""]]",ok 1404 ms,산책하는 아이들은 버려지거나 도망치기 전에 잔인한 학대 또는 심리적 충격을 겪었을 수도 있습니다.
+2026-12-10T23:21:33,en,en-US-AriaNeural,1727,16,ok,1607,"[[0, 1299, 1604, ""ok""]]",ok 1604 ms,Wandering children may have been subjected to cruel abuse or trauma before being abandoned or fled.
+2026-12-10T23:21:35,zh,zh-CN-XiaoxiaoNeural,1728,20,ok,1028,"[[0, 801, 1024, ""ok""]]",ok 1024 ms,胡萝卜水根据化学物质的酸或(碱)浓度改变颜色。
+2026-12-10T23:21:38,ja,ja-JP-NanamiNeural,1728,31,ok,1908,"[[0, 1304, 1903, ""ok""]]",ok 1903 ms,野菜水は、化学物質の酸またはバズ(アルカリ)の濃度に応じて色を変える。
+2026-12-10T23:21:40,ko,ko-KR-SunHiNeural,1728,12,ok,1616,"[[0, 1084, 1611, ""ok""]]",ok 1611 ms,콩나물 물은 화학 물질의 산 또는 바소 (알칼리) 농도에 따라 색을 변경합니다.
+2026-12-10T23:21:42,en,en-US-AriaNeural,1728,13,ok,978,"[[0, 679, 975, ""ok""]]",ok 975 ms,Cornish vegetable water changes color to the acid or occipital density of chemicals.
+2026-12-10T23:21:45,fr,fr-FR-YvetteNeural,1728,22,ok,1208,"[[0, 769, 1204, ""ok""]]",ok 1204 ms,Le jus de légumes de maïs change de couleur en fonction de la concentration d'acide ou de base (alcaline) de la substance.
+2026-12-10T23:21:48,ja,ja-JP-NanamiNeural,1729,96,ok,2802,"[[0, 1090, 2794, ""ok""]]",ok 2794 ms,例えば、毎年北カロライナのベネット大学の学生は、州の首都への旅行についてのウェブサイトを設計します。このウェブサイトは毎年モデル化されますが、古いバージョンは記念品としてオンライン状態を維持しています。
+2026-12-10T23:21:52,ko,ko-KR-SunHiNeural,1729,27,ok,2621,"[[0, 1189, 2614, ""ok""]]",ok 2614 ms,"예를 들어, 북캐롤라이나의 Bennet 학교 학생들은 매년 주 수도에 대한 여행에 대한 웹 사이트를 설계합니다. 매년 이 웹사이트는 다시 모델링되지만 오래된 버전은 추억을 위해 온라인 상태로 유지됩니다."
+2026-12-10T23:21:54,en,en-US-AriaNeural,1729,39,ok,1323,"[[0, 718, 1316, ""ok""]]",ok 1316 ms,"For example, every year Bennet College students in North Carolina will design a website of their travels to the State capital. Each year the site is re-formed, however the older versions are still maintained online status as a souvenir."
+2026-12-10T23:22:00,fr,fr-FR-YvetteNeural,1729,41,ok,4215,"[[0, 2861, 4209, ""cancelled""], [2501, 3469, 4208, ""ok""]]",cancelled 4209 ms; hedge@2501 ok 1707 ms,"Par exemple, chaque année, des étudiants de Bennet College en Caroline du Nord créent un site Web sur leurs voyages à la capitale de l'État. Chaque année, ce site est re-modélisé, mais les anciennes versions sont maintenues en ligne en souvenir."
+2026-12-10T23:22:03,zh,zh-CN-XiaoxiaoNeural,1729,63,ok,2369,"[[0, 1088, 2361, ""ok""]]",ok 2361 ms,"例如,每年,北卡罗来纳州本特大学的学生都会设计一个关于他们前往州首都的网站。该网站每年都会重新模拟,但旧版本仍然保持在线状态作为纪念品。"
+2026-12-10T23:22:06,ko,ko-KR-SunHiNeural,1730,20,ok,2466,"[[0, 1618, 2460, ""ok""]]",ok 2460 ms,"지구 간 버스 스테이션 (강을 따라)에서 출발하는 버스는 하루 종일 운행하지만, 주로, 특히 동쪽으로 가는 차량과 Jakar/Bumthang은 06:30에서 07:30까지 출발합니다."
+2026-12-10T23:22:10,en,en-US-AriaNeural,1730,32,ok,2251,"[[0, 1815, 2245, ""ok""]]",ok 2245 ms,"The bus originated from the Interstate bus station (the river station) that ran all day, though mainly, especially the vehicles to the east and Jakar/Bumtang will be launched from 06:30 to 07:30."
+2026-12-10T23:22:12,fr,fr-FR-YvetteNeural,1730,36,ok,1718,"[[0, 1292, 1712, ""ok""]]",ok 1712 ms,"Les bus partant de la station de bus interdistrictal (le long de la rivière) circulent toute la journée, bien que principalement, en particulier les bus allant vers l'Est et Jakar/Bumthang, ils partent de 06:30 à 07:30."
+2026-12-10T23:22:15,zh,zh-CN-XiaoxiaoNeural,1730,50,ok,1697,"[[0, 904, 1690, ""ok""]]",ok 1690 ms,"公交车从区间公交车站(沿河)运行一整天,虽然主要,特别是到东方的车辆和雅卡尔/布姆坦将从6点30分到7点30分出发。"
+2026-12-10T23:22:20,ja,ja-JP-NanamiNeural,1730,61,ok,3624,"[[0, 1726, 3618, ""ok""]]",ok 3618 ms,県間バス駅(川沿い)から出発するバスは一日中運行されますが、主に東部とヤカル/ブンタンへの車両は6時30分から7時30分まで出発します。
+2026-12-10T23:22:22,en,en-US-AriaNeural,1731,10,ok,1176,"[[0, 784, 1173, ""ok""]]",ok 1173 ms,In the islands and lakes you don't necessarily need sailboats.
+2026-12-10T23:22:24,fr,fr-FR-YvetteNeural,1731,14,ok,1302,"[[0, 1060, 1298, ""ok""]]",ok 1298 ms,"Dans les îles et les lacs, vous n'avez pas besoin d'un bateau à voile."
+2026-12-10T23:22:26,zh,zh-CN-XiaoxiaoNeural,1731,14,ok,1320,"[[0, 974, 1316, ""ok""]]",ok 1316 ms,"在岛屿和湖泊,你不一定需要游船。"
+2026-12-10T23:22:29,ja,ja-JP-NanamiNeural,1731,21,ok,1441,"[[0, 1088, 1437, ""ok""]]",ok 1437 ms,島や湖では、必ずしも船に乗る必要はありません。
+2026-12-10T23:22:31,ko,ko-KR-SunHiNeural,1731,7,ok,1267,"[[0, 805, 1263, ""ok""]]",ok 1263 ms,섬과 호수에서 당신은 반드시 배를 필요로하지 않습니다.
+2026-12-10T23:22:34,fr,fr-FR-YvetteNeural,1732,29,ok,1532,"[[0, 1176, 1526, ""ok""]]",ok 1526 ms,"La période où ces événements ont eu lieu est généralement appelée le Moyen Âge, une période de l'histoire européenne dans les 11e, 12e et 13e siècles (1000-1300 après JC)."
+2026-12-10T23:22:37,zh,zh-CN-XiaoxiaoNeural,1732,46,ok,1973,"[[0, 1015, 1967, ""ok""]]",ok 1967 ms,"这些事件发生的时期通常被称为中世纪,在11世纪、12世纪和13世纪(公元前1000年至1300年)的欧洲历史的一个时期。"
+2026-12-10T23:22:41,ja,ja-JP-NanamiNeural,1732,51,ok,3148,"[[0, 1591, 3140, ""ok""]]",ok 3140 ms,これらの出来事が起こる時代は、中世、11世紀、12世紀、13世紀(紀元前1000〜1300年)のヨーロッパの歴史の段階と呼ばれています。
+2026-12-10T23:22:43,ko,ko-KR-SunHiNeural,1732,21,ok,1580,"[[0, 979, 1573, ""ok""]]",ok 1573 ms,"이러한 사건이 일어나는 시대는 종종 중세 시대, 11 세기, 12 세기, 13 세기 (1000-1300 세기)의 유럽 역사의 한 단계로 알려져 있습니다."
+2026-12-10T23:22:47,en,en-US-AriaNeural,1732,30,ok,2828,"[[0, 2097, 2821, ""ok""]]",ok 2821 ms,"The era in which these events took place is commonly referred to as the Middle Ages, a period in European history in the 11th century, 12th and 13th (51,000-13000 BC)"
+2026-12-10T23:22:50,zh,zh-CN-XiaoxiaoNeural,1733,49,ok,1648,"[[0, 1062, 1642, ""ok""]]",ok 1642 ms,"在78项建议中,建议在今年年底前提出新的外交举措,以加强伊拉克边境,反对敌对干预,并重新建立与邻国的外交关系。"
+2026-12-10T23:22:54,ja,ja-JP-NanamiNeural,1733,75,ok,3338,"[[0, 1140, 3331, ""ok""]]",ok 3331 ms,78の推奨事項のトップは、敵対的な介入と隣国との外交関係の再構築に対するイラクの国境を強化するために、今年末までに新たな外交イニシアチブを導入することである。
+2026-12-10T23:22:57,ko,ko-KR-SunHiNeural,1733,23,ok,1476,"[[0, 1084, 1469, ""ok""]]",ok 1469 ms,78 개의 권고 사항 중 하나는 이라크 국경을 적대적인 개입에 대항하고 이웃 국가와의 외교 관계를 재구성하기 위해 올해 말까지 새로운 외교 이니셔티브를 제시해야합니다.
+2026-12-10T23:22:59,en,en-US-AriaNeural,1733,32,ok,1472,"[[0, 1116, 1466, ""ok""]]",ok 1466 ms,The lead of 78 recommended that new diplomatic initiative be made before the end of this year to strengthen the Iraqi border against hostile interventions and re-establish diplomatic relations with neighboring countries.
+2026-12-10T23:23:02,fr,fr-FR-YvetteNeural,1733,34,ok,1755,"[[0, 1296, 1748, ""ok""]]",ok 1748 ms,"En tête des 78 recommandations, une nouvelle initiative diplomatique devrait être lancée avant la fin de l'année pour renforcer la frontière irakienne contre les interventions hostiles et rétablir des relations diplomatiques avec ses voisins."
+2026-12-10T23:23:05,ja,ja-JP-NanamiNeural,1735,108,ok,2158,"[[0, 995, 2148, ""ok""]]",ok 2148 ms,プリンストン大学、米国およびスウェーデンのオプサラ大学の研究者によると、このプロセスは、ダーウィン小鳥、ジオスピザ小鳥、ジオスピザ移民小鳥の組み合わせによって、より長い時間を要するにもかかわらず、新しい種は2世代にわたって進化した。
+2026-12-10T23:23:10,ko,ko-KR-SunHiNeural,1735,37,ok,3508,"[[0, 2510, 3498, ""ok""], [2501, null, 3498, ""cancelled""]]",ok 3498 ms; hedge@2501 cancelled 997 ms,"프린스턴 대학, 미국 및 우프살라 대학, 스웨덴의 연구자들에 따르면, 이 과정은 더 많은 시간이 걸릴 것으로 추정되었지만, 새로운 종은 두 세대에 걸쳐 진화했으며, 다윈 곰팡이, 지오스피자 곰팡이 및 지오스피자 이민 곰팡이의 조합으로 인해 더 많은 시간이 걸렸습니다."
+2026-12-10T23:23:13,en,en-US-AriaNeural,1735,46,ok,1955,"[[0, 1077, 1947, ""ok""]]",ok 1947 ms,"According to researchers at Princeton University, the United States and the University of Uppsala, Sweden, new species evolved in just two generations although the process is said to take more time, due to the combination of Darwinian finches, the Geospiza species and the Geospiza migratory birds."
+2026-12-10T23:23:16,fr,fr-FR-YvetteNeural,1735,50,ok,2394,"[[0, 1832, 2386, ""ok""]]",ok 2386 ms,"Selon des rapports de chercheurs de l'Université de Princeton, aux États-Unis, et de l'Université d'Uppsala, en Suède, les nouvelles espèces ont évolué en seulement deux générations, bien que ce processus soit supposé prendre plus de temps, en raison de la combinaison entre le Darwin sparrow, le Geospiza et le Geospiza."
+2026-12-10T23:23:21,zh,zh-CN-XiaoxiaoNeural,1735,70,ok,3750,"[[0, 1810, 3742, ""ok""]]",ok 3742 ms,"根据普林斯顿大学,美国和乌普萨拉大学,瑞典的研究人员的报告,新品种只在两代进化,尽管这个过程被认为需要更长时间,由于达尔文鸟类,Geospiza鸟类和Geospiza移民鸟类的组合。"
+2026-12-10T23:23:24,ko,ko-KR-SunHiNeural,1736,8,ok,2092,"[[0, 1566, 2089, ""ok""]]",ok 2089 ms,롤란도 멘도자 (Rolando Mendoza)는 M16 총으로 관광객을 쏘았다.
+2026-12-10T23:23:26,en,en-US-AriaNeural,1736,9,ok,1168,"[[0, 727, 1165, ""ok""]]",ok 1165 ms,Rolando Mendoza shot the tourists with his M16 rifle.
+2026-12-10T23:23:28,fr,fr-FR-YvetteNeural,1736,11,ok,1125,"[[0, 778, 1121, ""ok""]]",ok 1121 ms,Rolando Mendoza a tiré sur les touristes avec son fusil M16.
+2026-12-10T23:23:31,zh,zh-CN-XiaoxiaoNeural,1736,18,ok,1427,"[[0, 1032, 1424, ""ok""]]",ok 1424 ms,罗兰多·门多扎(Rolando Mendoza)用他的M16枪射击了游客。
+2026-12-10T23:23:33,ja,ja-JP-NanamiNeural,1736,23,ok,1235,"[[0, 1060, 1233, ""ok""]]",ok 1233 ms,ロランド・メンドーザはM16銃で観光客を撃ち落とした。
+2026-12-10T23:23:35,en,en-US-AriaNeural,1737,13,ok,979,"[[0, 696, 976, ""ok""]]",ok 976 ms,"Lions are the most social cat, they live in large groups called packs."
+2026-12-10T23:23:37,fr,fr-FR-YvetteNeural,1737,16,ok,1085,"[[0, 797, 1081, ""ok""]]",ok 1081 ms,"Les lions sont les chats les plus sociables, ils vivent dans de grands groupes appelés troupeaux."
+2026-12-10T23:23:40,zh,zh-CN-XiaoxiaoNeural,1737,23,ok,1807,"[[0, 1508, 1803, ""ok""]]",ok 1803 ms,"狮子是最社交的猫类型,它们生活在所谓群体的大群中。"
+2026-12-10T23:23:42,ja,ja-JP-NanamiNeural,1737,39,ok,1666,"[[0, 1278, 1661, ""ok""]]",ok 1661 ms,ライオンは最も社会的な猫であり、群れと呼ばれる大きなグループに従って生きています。
+2026-12-10T23:23:45,ko,ko-KR-SunHiNeural,1737,13,ok,1735,"[[0, 1223, 1732, ""ok""]]",ok 1732 ms,"사자들은 가장 사회적 인 고양이이며, 그들은 덩어리라고 불리는 큰 그룹에 따라 살고 있습니다."
+2026-12-10T23:23:49,fr,fr-FR-YvetteNeural,1738,21,ok,2595,"[[0, 1615, 2590, ""ok""]]",ok 2590 ms,Il attaque aussi tout ce qui se trouve dans l'eau; même des dinosaures géants comme T. Rex n'est pas son adversaire.
+2026-12-10T23:23:51,zh,zh-CN-XiaoxiaoNeural,1738,32,ok,1470,"[[0, 972, 1467, ""ok""]]",ok 1467 ms,"它也攻击了水中的任何东西;即使是巨大的恐龙,如T。雷克斯也不是他的对手。"
+2026-12-10T23:23:54,ja,ja-JP-NanamiNeural,1738,39,ok,1753,"[[0, 951, 1750, ""ok""]]",ok 1750 ms,それはまた、水中のすべてを攻撃し、Tのような巨大な恐竜さえも。レックスも相手ではない。
+2026-12-10T23:23:57,ko,ko-KR-SunHiNeural,1738,15,ok,2322,"[[0, 1252, 2317, ""ok""]]",ok 2317 ms,그것은 또한 물에있는 모든 것을 공격; 심지어 T와 같은 거대한 공룡. 렉스는 그와의 상대가 아니었다.
+2026-12-10T23:23:59,en,en-US-AriaNeural,1738,19,ok,1153,"[[0, 793, 1149, ""ok""]]",ok 1149 ms,It also attacks everything in the country; even giant dinosaurs like T. Rex is no match for it either.
+2026-12-10T23:24:02,zh,zh-CN-XiaoxiaoNeural,1739,27,ok,1212,"[[0, 992, 1207, ""ok""]]",ok 1207 ms,"位于麦加北部的一座山顶上,这座洞穴与世界其他地方完全分开。"
+2026-12-10T23:24:05,ja,ja-JP-NanamiNeural,1739,37,ok,2270,"[[0, 1091, 2265, ""ok""]]",ok 2265 ms,メッカ北部の山々の頂上に位置し、この洞窟は世界の残りと完全に分離されています。
+2026-12-10T23:24:07,ko,ko-KR-SunHiNeural,1739,16,ok,1301,"[[0, 945, 1296, ""ok""]]",ok 1296 ms,북부 메카에 있는 산 중 하나의 꼭대기에 위치한 이 동굴은 세계의 나머지 부분과 완전히 분리되어 있습니다.
+2026-12-10T23:24:09,en,en-US-AriaNeural,1739,22,ok,1214,"[[0, 884, 1209, ""ok""]]",ok 1209 ms,"On the top of one of the mountains in northern Mecca, this cave is completely separate from the rest of the world."
+2026-12-10T23:24:13,fr,fr-FR-YvetteNeural,1739,19,ok,2787,"[[0, 2295, 2783, ""ok""]]",ok 2783 ms,"Située au sommet d'une montagne au nord de La Mecque, cette grotte est complètement séparée du reste du monde."
+2026-12-10T23:24:17,ja,ja-JP-NanamiNeural,1740,47,ok,2342,"[[0, 1087, 2334, ""ok""]]",ok 2334 ms,ピラミッドの音と光のパフォーマンスは、この地域の小さな子供たちにとって最も興味深いものの一つです。
+2026-12-10T23:24:19,ko,ko-KR-SunHiNeural,1740,12,ok,1260,"[[0, 853, 1256, ""ok""]]",ok 1256 ms,피라미드에있는 소리와 빛의 공연은이 지역의 작은 아이들에게 가장 흥미로운 것 중 하나입니다.
+2026-12-10T23:24:21,en,en-US-AriaNeural,1740,21,ok,1545,"[[0, 1117, 1540, ""ok""]]",ok 1540 ms,The sound and light performance on the pyramid is one of the most interesting things for young children in the area.
+2026-12-10T23:24:24,fr,fr-FR-YvetteNeural,1740,24,ok,1354,"[[0, 1012, 1350, ""ok""]]",ok 1350 ms,Le spectacle de son et de lumière sur la pyramide est l'une des choses les plus intéressantes pour les petits enfants de la région.
+2026-12-10T23:24:26,zh,zh-CN-XiaoxiaoNeural,1740,26,ok,1160,"[[0, 831, 1156, ""ok""]]",ok 1156 ms,金字塔上的声音和光的表演是该地区小孩最有趣的事情之一。
+2026-12-10T23:24:28,ko,ko-KR-SunHiNeural,1741,13,ok,1365,"[[0, 987, 1360, ""ok""]]",ok 1360 ms,북쪽으로 더 넓은 지역은 인구가 상당히 낮고 일부 지역은 거의 거주자가없는 야생 지역입니다.
+2026-12-10T23:24:30,en,en-US-AriaNeural,1741,15,ok,1099,"[[0, 800, 1095, ""ok""]]",ok 1095 ms,The wider areas to the north are quite succinct and some areas are almost uninhabited.
+2026-12-10T23:24:32,fr,fr-FR-YvetteNeural,1741,16,ok,1080,"[[0, 724, 1076, ""ok""]]",ok 1076 ms,Les vastes régions plus éloignées au nord sont assez peu peuplées et certaines sont presque inhabitées.
+2026-12-10T23:24:35,zh,zh-CN-XiaoxiaoNeural,1741,26,ok,1441,"[[0, 925, 1437, ""ok""]]",ok 1437 ms,"北方更宽的地区人口相当低,有些地区几乎是无人居住的野地。"
+2026-12-10T23:24:37,ja,ja-JP-NanamiNeural,1741,28,ok,1178,"[[0, 811, 1173, ""ok""]]",ok 1173 ms,北より広い地域は人口がかなり低く、ほぼ野生の地域は無人です。
+2026-12-10T23:24:39,en,en-US-AriaNeural,1742,17,ok,887,"[[0, 582, 883, ""ok""]]",ok 883 ms,Hong Kong Island named Hong Kong territory and that is where many tourists consider the main focus.
+2026-12-10T23:24:43,fr,fr-FR-YvetteNeural,1742,24,ok,2631,"[[0, 2078, 2627, ""ok""]]",ok 2627 ms,L'île de Hong Kong donne son nom au territoire de Hong Kong et c'est là que beaucoup de touristes considèrent comme une destination principale.
+2026-12-10T23:24:45,zh,zh-CN-XiaoxiaoNeural,1742,22,ok,1339,"[[0, 953, 1336, ""ok""]]",ok 1336 ms,"香港岛命名香港领土,这是许多游客认为主要的焦点。"
+2026-12-10T23:24:48,ja,ja-JP-NanamiNeural,1742,35,ok,1813,"[[0, 1321, 1808, ""ok""]]",ok 1808 ms,香港島は香港の領土を名付け、多くの観光客が主な焦点と見なしている場所です。
+2026-12-10T23:24:50,ko,ko-KR-SunHiNeural,1742,11,ok,1541,"[[0, 1008, 1537, ""ok""]]",ok 1537 ms,홍콩 섬은 홍콩 영토를 명명하고 많은 관광객들이 주요 중심지로 간주하는 곳입니다.
+2026-12-10T23:24:53,fr,fr-FR-YvetteNeural,1744,16,ok,1410,"[[0, 1049, 1407, ""ok""]]",ok 1407 ms,"Plus le nombre de Rossby est petit, moins l'étoile est active en relation avec l'inverse magnétique."
+2026-12-10T23:24:55,zh,zh-CN-XiaoxiaoNeural,1744,22,ok,1706,"[[0, 1252, 1702, ""ok""]]",ok 1702 ms,"罗斯比的数量越小,星星的活动越少,与磁场对立有关。"
+2026-12-10T23:24:59,ja,ja-JP-NanamiNeural,1744,40,ok,2963,"[[0, 1328, 2957, ""ok""]]",ok 2957 ms,ロスビーの数が小さくなるほど、星の活動はマグノフィールドの対立に関連するほど少ない。
+2026-12-10T23:25:02,ko,ko-KR-SunHiNeural,1744,9,ok,1233,"[[0, 897, 1229, ""ok""]]",ok 1229 ms,"로스비의 숫자가 줄어들수록, 별은 마그네틱 섬과 관련된 활동이 줄어든다."
+2026-12-10T23:25:04,en,en-US-AriaNeural,1744,16,ok,1094,"[[0, 704, 1090, ""ok""]]",ok 1090 ms,"The smaller Rossby number, the less active the star is in relation to the magnetic inverse."
+2026-12-10T23:25:06,zh,zh-CN-XiaoxiaoNeural,1746,24,ok,1221,"[[0, 861, 1216, ""ok""]]",ok 1216 ms,植物通过光合成来从太阳中产生食物。他们也带来了阴影。
+2026-12-10T23:25:09,ja,ja-JP-NanamiNeural,1746,32,ok,1844,"[[0, 1197, 1840, ""ok""]]",ok 1840 ms,植物は光合成によって太陽から食事を生み出します。彼らも影をもたらす。
+2026-12-10T23:25:12,ko,ko-KR-SunHiNeural,1746,10,ok,2125,"[[0, 1108, 2120, ""ok""]]",ok 2120 ms,식물은 광학을 통해 태양에서 음식을 생성합니다. 그들은 또한 그림자를 가져옵니다.
+2026-12-10T23:25:14,en,en-US-AriaNeural,1746,13,ok,1367,"[[0, 774, 1363, ""ok""]]",ok 1363 ms,Plants make their food from the sun by crystallizing. They also bring shade.
+2026-12-10T23:25:18,fr,fr-FR-YvetteNeural,1746,16,ok,3019,"[[0, 2267, 3014, ""ok""]]",ok 3014 ms,Les plantes produisent leur nourriture à partir du soleil par photosynthèse. Ils apportent aussi de l'ombre.
+2026-12-10T23:25:21,ja,ja-JP-NanamiNeural,1747,16,ok,1298,"[[0, 1032, 1295, ""ok""]]",ok 1295 ms,また、月は月への恩恵を表しています。
+2026-12-10T23:25:23,ko,ko-KR-SunHiNeural,1747,6,ok,1070,"[[0, 786, 1066, ""ok""]]",ok 1066 ms,그들은 또한 달에 대한 은혜를 보여줍니다.
+2026-12-10T23:25:25,en,en-US-AriaNeural,1747,8,ok,1180,"[[0, 891, 1176, ""ok""]]",ok 1176 ms,Other wrestlers also expressed their gratitude to Luna.
+2026-12-10T23:25:27,fr,fr-FR-YvetteNeural,1747,10,ok,1023,"[[0, 785, 1020, ""ok""]]",ok 1020 ms,D'autres combattants ont aussi fait preuve de bonté envers Luna.
+2026-12-10T23:25:29,zh,zh-CN-XiaoxiaoNeural,1747,15,ok,1495,"[[0, 1085, 1492, ""ok""]]",ok 1492 ms,其余的星座也表明了对月亮的恩惠。
+2026-12-10T23:25:32,ko,ko-KR-SunHiNeural,1748,11,ok,1530,"[[0, 1182, 1527, ""ok""]]",ok 1527 ms,"오후 11시 35분에, 마지막 화재 팀은 물로 화재를 막을 수 있었다."
+2026-12-10T23:25:34,en,en-US-AriaNeural,1748,14,ok,1181,"[[0, 837, 1177, ""ok""]]",ok 1177 ms,"By 11:35 p.m., the fire department finally used the water to stop the fire."
+2026-12-10T23:25:36,fr,fr-FR-YvetteNeural,1748,12,ok,1095,"[[0, 765, 1091, ""ok""]]",ok 1091 ms,"À 11h35, les pompiers ont finalement éteint le feu avec de l'eau."
+2026-12-10T23:25:39,zh,zh-CN-XiaoxiaoNeural,1748,20,ok,1441,"[[0, 1156, 1437, ""ok""]]",ok 1437 ms,"下午11点35分,最后一支消防队用水消灭了火灾。"
+2026-12-10T23:25:41,ja,ja-JP-NanamiNeural,1748,22,ok,1446,"[[0, 1135, 1444, ""ok""]]",ok 1444 ms,午後11時35分、最後の消防隊は水で火を消し去った。
+2026-12-10T23:25:44,en,en-US-AriaNeural,1749,31,ok,1438,"[[0, 730, 1433, ""ok""]]",ok 1433 ms,"The area is ruled by the French government ""Vichy"". These are the French who made peace with the Germans in 1940 and shook hands with the invaders instead of fighting them."
+2026-12-10T23:25:47,fr,fr-FR-YvetteNeural,1749,37,ok,2760,"[[0, 1364, 2753, ""ok""]]",ok 2753 ms,"La région est gouvernée par le gouvernement français "" Vichy "". Ce sont les Français qui se sont réconciliés avec les Allemands en 1940 et se sont associés aux envahisseurs au lieu de se battre contre eux."
+2026-12-10T23:25:50,zh,zh-CN-XiaoxiaoNeural,1749,44,ok,1903,"[[0, 815, 1897, ""ok""]]",ok 1897 ms,"该地区由法国“维希”政府统治。这些人是1940年与德国人和解的法国人,并与侵略者交往,而不是与他们作斗争。"
+2026-12-10T23:25:54,ja,ja-JP-NanamiNeural,1749,61,ok,2463,"[[0, 1038, 2457, ""ok""]]",ok 2457 ms,この地域はフランス政府「ヴィチ」によって支配されています。フランス人は1940年にドイツ人と和解を結び、侵略軍と戦う代わりに手を伸ばした。
+2026-12-10T23:25:57,ko,ko-KR-SunHiNeural,1749,18,ok,2098,"[[0, 955, 2092, ""ok""]]",ok 2092 ms,"이 지역은 프랑스 정부 ""Vichy""에 의해 통치됩니다. 프랑스인들은 1940년에 독일인들과 평화를 나누고 그들과 싸우는 대신 침략군과 손을 잡았다."
+2026-12-10T23:26:00,fr,fr-FR-YvetteNeural,1751,41,ok,1762,"[[0, 1291, 1758, ""ok""]]",ok 1758 ms,"Le débat a été déclenché par la discussion sur les dépenses pour l'atténuation et la reconstruction immédiate de l'ouragan Katrina; ce qui a été attribué par certains conservateurs à l'ouvrage sous le nom comique de ""Accord de New Orleans de Bush""."
+2026-12-10T23:26:03,zh,zh-CN-XiaoxiaoNeural,1751,49,ok,2591,"[[0, 1390, 2584, ""ok""]]",ok 2584 ms,争论引发了关于减轻和重建卡特里纳风暴的支出的讨论;一些保守主义者对布什的“纽奥尔良协议”的幽默名称被定义。
+2026-12-10T23:26:07,ja,ja-JP-NanamiNeural,1751,78,ok,3214,"[[0, 1535, 3208, ""ok""]]",ok 3208 ms,この議論は、カトリーナ嵐の緩和と再建のための支出の議論から引き起こされ、いくつかの保守主義者が「ブッシュのニューオーリンズ協定」というユーモアの名前に割り当てられた。
+2026-12-10T23:26:10,ko,ko-KR-SunHiNeural,1751,18,ok,1638,"[[0, 1181, 1632, ""ok""]]",ok 1632 ms,"토론은 카트리나 폭풍의 가벼움과 재건에 대한 지출에 대한 토론에서 유발되었으며, 일부 보수주의자들은 ""부시의 뉴올리언스 협정""이라는 재미있는 이름을 부여했습니다."
+2026-12-10T23:26:12,en,en-US-AriaNeural,1751,34,ok,1379,"[[0, 846, 1373, ""ok""]]",ok 1373 ms,"The debate was sparked from the discussion about spending for slight reduction and reconstruction immediately of Hurricane Katrina; having been attributed by some conservatives to the funny name ""The New Orleans Deal of Bush""."
+2026-12-10T23:26:15,zh,zh-CN-XiaoxiaoNeural,1752,27,ok,1418,"[[0, 987, 1414, ""ok""]]",ok 1414 ms,"因此,两种鱼类已经灭绝,另外两种鱼类面临灭绝的危险,包括鱼类。"
+2026-12-10T23:26:18,ja,ja-JP-NanamiNeural,1752,34,ok,1928,"[[0, 1320, 1924, ""ok""]]",ok 1924 ms,そのため、2種類の魚が絶滅し、その他の2種類が絶滅の危険にさらされている。
+2026-12-10T23:26:20,ko,ko-KR-SunHiNeural,1752,11,ok,1411,"[[0, 972, 1407, ""ok""]]",ok 1407 ms,따라서 두 종류의 물고기가 멸종되었고 다른 두 종류가 멸종 위험에 처해있다.
+2026-12-10T23:26:23,en,en-US-AriaNeural,1752,19,ok,1709,"[[0, 1246, 1705, ""ok""]]",ok 1705 ms,"Thus, two species of fish have gone extinct and two other species are at risk of extinction, including thebackfish."
+2026-12-10T23:26:25,fr,fr-FR-YvetteNeural,1752,17,ok,1370,"[[0, 1094, 1365, ""ok""]]",ok 1365 ms,"En conséquence, deux espèces de poissons ont disparu et deux autres sont menacées, y compris le rhinocéros."
+2026-12-10T23:26:28,ja,ja-JP-NanamiNeural,1756,52,ok,2109,"[[0, 938, 2104, ""ok""]]",ok 2104 ms,日曜日、ドナルド・トランプ米大統領は、メディアの秘書を通じて送った声明で、米軍がシリアから撤退することを発表した。
+2026-12-10T23:26:32,ko,ko-KR-SunHiNeural,1756,19,ok,2150,"[[0, 1527, 2145, ""ok""]]",ok 2145 ms,"일요일 말, 미국 대통령 도널드 트럼프, 언론 사무총을 통해 보낸 발표에서 미국 군대가 시리아에서 군대를 철수 할 것이라고 발표했다."
+2026-12-10T23:26:34,en,en-US-AriaNeural,1756,25,ok,1811,"[[0, 1264, 1807, ""ok""]]",ok 1807 ms,"Late Sunday, U.S. President Donald Trump, in a statement sent through the press secretary announced that the US Army would withdraw its troops from Syria."
+2026-12-10T23:26:37,fr,fr-FR-YvetteNeural,1756,26,ok,1419,"[[0, 1034, 1414, ""ok""]]",ok 1414 ms,"Dimanche dernier, le président américain Donald Trump, dans une déclaration envoyée par son secrétaire de presse, a annoncé le retrait des troupes américaines de la Syrie."
+2026-12-10T23:26:39,zh,zh-CN-XiaoxiaoNeural,1756,40,ok,1242,"[[0, 1011, 1237, ""ok""]]",ok 1237 ms,"周日,美国总统唐纳德·特朗普在一份通过新闻秘书发出的声明中表示,美国军队将从叙利亚撤军。"
+2026-12-10T23:26:41,ko,ko-KR-SunHiNeural,1757,19,ok,1369,"[[0, 954, 1366, ""ok""]]",ok 1366 ms,단지 박테리아 흐름 세포의 돌연변이는 자녀에게 유전 될 수 있지만 다른 곳의 돌연변이는 세포 또는 암을 죽일 수 있습니다.
+2026-12-10T23:26:44,en,en-US-AriaNeural,1757,19,ok,1741,"[[0, 1235, 1738, ""ok""]]",ok 1738 ms,"Only mutations in bacterial cells can be transmitted to females, while mutations elsewhere can cause cell death or cancer."
+2026-12-10T23:26:47,fr,fr-FR-YvetteNeural,1757,27,ok,1585,"[[0, 1064, 1581, ""ok""]]",ok 1581 ms,"Seules les mutations dans les cellules bactériennes peuvent être génétiquement transmises à la progéniture, tandis que les mutations ailleurs peuvent entraîner la mort cellulaire ou le cancer."
+2026-12-10T23:26:49,zh,zh-CN-XiaoxiaoNeural,1757,37,ok,1397,"[[0, 941, 1393, ""ok""]]",ok 1393 ms,"只有细菌流细胞的突变才能继承到子孙,而其他地方的突变可能会导致细胞死亡或癌症。"
+2026-12-10T23:26:52,ja,ja-JP-NanamiNeural,1757,49,ok,1998,"[[0, 1137, 1991, ""ok""]]",ok 1991 ms,細菌の流れ細胞の変異だけが子孫に遺伝することができるが、他の場所の変異は細胞やがんを殺す可能性がある。
+2026-12-10T23:26:55,en,en-US-AriaNeural,1758,22,ok,1377,"[[0, 861, 1370, ""ok""]]",ok 1370 ms,The Islands are 120 km north of the Peninsula. The largest island is King George with the presence of Villa Las Estrells.
+2026-12-10T23:26:57,fr,fr-FR-YvetteNeural,1758,27,ok,1471,"[[0, 989, 1467, ""ok""]]",ok 1467 ms,L'île est située à 120 km au nord de la péninsule. La plus grande île est King George avec la présence du village de Villa Las Estrellas.
+2026-12-10T23:27:00,zh,zh-CN-XiaoxiaoNeural,1758,30,ok,1619,"[[0, 726, 1614, ""ok""]]",ok 1614 ms,岛屿位于半岛北部120公里。最大的岛屿是国王乔治与村庄Villa Las Estrellas的存在。
+2026-12-10T23:27:03,ja,ja-JP-NanamiNeural,1758,50,ok,2228,"[[0, 1117, 2222, ""ok""]]",ok 2222 ms,島々は半島から120km北に位置しています。最大の島はキング・ジョージで、ヴィラ・ラス・エストレラス村の存在があります。
+2026-12-10T23:27:05,ko,ko-KR-SunHiNeural,1758,17,ok,1245,"[[0, 742, 1241, ""ok""]]",ok 1241 ms,이 섬은 반도에서 북쪽으로 120km 떨어져 있습니다. 가장 큰 섬은 왕 조지와 Villa Las Estrellas 마을의 존재입니다.
+2026-12-10T23:27:08,fr,fr-FR-YvetteNeural,1759,34,ok,1912,"[[0, 1541, 1907, ""ok""]]",ok 1907 ms,"Le docteur Malar Balasubramanian, 29 ans, a été retrouvé couché sur le sol de la rue en chemise et sous-vêtements déguisés dans le Blue Ash, une banlieue de Cincinnati à 15 miles au nord."
+2026-12-10T23:27:11,zh,zh-CN-XiaoxiaoNeural,1759,41,ok,2415,"[[0, 1109, 2409, ""ok""]]",ok 2409 ms,29岁的马拉尔·巴拉苏布拉曼尼(Malar Balasubramanian)被发现在西辛纳蒂郊区15英里北方的蓝阿什(Blue Ash)的海岸地上。
+2026-12-10T23:27:16,ja,ja-JP-NanamiNeural,1759,73,ok,3045,"[[0, 1126, 3039, ""ok""]]",ok 3039 ms,29歳のマラール・バラスブラマニアン(Malar Balasubramanian)は、シンシナティから北15マイル離れた郊外のブルーアシュ(Blue Ash)のスーツとドレスを着て地面に横たわっていると発見された。
+2026-12-10T23:27:21,ko,ko-KR-SunHiNeural,1759,21,ok,4331,"[[0, 2361, 4326, ""ok""]]",ok 4326 ms,29세의 Malar Balasubramanian 박사는 블루 아쉬(Blue Ash)에서 북쪽으로 15킬로미터 떨어진 시인시나티(Cincinnati)의 한 교외에서 옷과 옷을 입고 바닷가 땅에 있는 것으로 발견되었다.
+2026-12-10T23:27:24,en,en-US-AriaNeural,1759,29,ok,2222,"[[0, 1924, 2218, ""ok""]]",ok 2218 ms,"Dr. Malar Bala Fassuramanian, 29 years old, was discovered lying on the roadside ground in T-shirts and heavy underwear in Blue Ash, a suburb 15 miles north of Cincinnati."
+2026-12-10T23:27:27,zh,zh-CN-XiaoxiaoNeural,1760,35,ok,1562,"[[0, 1082, 1557, ""ok""]]",ok 1557 ms,"胡萝卜是其生存期间最高的肉食物种,因此除了其他胡萝卜之外,它不害怕任何东西。"
+2026-12-10T23:27:30,ja,ja-JP-NanamiNeural,1760,39,ok,1889,"[[0, 1046, 1885, ""ok""]]",ok 1885 ms,ハンカチはその存在期間の最高の肉食種であり、他のハンカチを除いて何も恐れていない。
+2026-12-10T23:27:32,ko,ko-KR-SunHiNeural,1760,15,ok,1763,"[[0, 1340, 1758, ""ok""]]",ok 1758 ms,염소는 생존 기간 동안 가장 높은 고기를 먹는 종이므로 다른 염소를 제외하고는 아무것도 두려워하지 않습니다.
+2026-12-10T23:27:34,en,en-US-AriaNeural,1760,22,ok,1192,"[[0, 824, 1187, ""ok""]]",ok 1187 ms,"Lover is the peak predator in its time of existence, so he is not afraid of anything, except for the other dinosaurs."
+2026-12-10T23:27:37,fr,fr-FR-YvetteNeural,1760,21,ok,1381,"[[0, 1092, 1376, ""ok""]]",ok 1376 ms,"Le rhinocéros était le plus grand carnivore de son existence, il n'a donc peur de rien, à l'exception des autres rhinocéros."
+2026-12-10T23:27:39,ja,ja-JP-NanamiNeural,1761,41,ok,1349,"[[0, 925, 1344, ""ok""]]",ok 1344 ms,その後、写真家はトイレを必要としていた高齢女性の位置を占めました。メンドーザは撃たれた。
+2026-12-10T23:27:43,ko,ko-KR-SunHiNeural,1761,12,ok,2423,"[[0, 1448, 2417, ""ok""]]",ok 2417 ms,나중에 사진 작가들은 화장실이 필요했을 때 노인의 위치를 차지했습니다. 멘도사는 총격을 받았다.
+2026-12-10T23:27:45,en,en-US-AriaNeural,1761,18,ok,1173,"[[0, 697, 1168, ""ok""]]",ok 1168 ms,The photographers later took over the old woman's position when she needed the toilet. Mendoza was shot down.
+2026-12-10T23:27:49,fr,fr-FR-YvetteNeural,1761,20,ok,2786,"[[0, 1588, 2781, ""ok""]]",ok 2781 ms,Les photographes ultérieurs ont pris la place d'une femme âgée quand elle avait besoin d'une toilette. Mendoza a été abattu.
+2026-12-10T23:27:51,zh,zh-CN-XiaoxiaoNeural,1761,28,ok,1534,"[[0, 882, 1529, ""ok""]]",ok 1529 ms,后来的摄影师在她需要厕所时占据了老妇人的位置。蒙多萨被枪杀。
+2026-12-10T23:27:54,ko,ko-KR-SunHiNeural,1762,9,ok,2015,"[[0, 1524, 2011, ""ok""]]",ok 2011 ms,"질병은 돼지에 전달되며, 그 후에 쥐를 통해 인간으로 이주합니다."
+2026-12-10T23:27:57,en,en-US-AriaNeural,1762,12,ok,1415,"[[0, 1091, 1410, ""ok""]]",ok 1410 ms,"The disease is transmitted on pigs, then migrated to humans through mosquitos."
+2026-12-10T23:27:59,fr,fr-FR-YvetteNeural,1762,14,ok,1581,"[[0, 1223, 1577, ""ok""]]",ok 1577 ms,"Les maladies sont transmises aux porcs, puis se transmettent à l'homme par des moustiques."
+2026-12-10T23:28:01,zh,zh-CN-XiaoxiaoNeural,1762,19,ok,1025,"[[0, 812, 1022, ""ok""]]",ok 1022 ms,"这种疾病传递给猪,然后通过蚊子转移到人类。"
+2026-12-10T23:28:03,ja,ja-JP-NanamiNeural,1762,25,ok,1273,"[[0, 969, 1270, ""ok""]]",ok 1270 ms,病気は豚に伝達され、その後蚊を通して人間に移行します。
+2026-12-10T23:28:06,en,en-US-AriaNeural,1763,24,ok,1473,"[[0, 1043, 1468, ""ok""]]",ok 1468 ms,"Similar to the moon which exerts gravity on the earth and causes the tide, the Milky Way exerts an impact on the Omnipotent galaxy."
+2026-12-10T23:28:08,fr,fr-FR-YvetteNeural,1763,28,ok,1538,"[[0, 1182, 1532, ""ok""]]",ok 1532 ms,"De la même manière que la lune exerce sa force de gravité sur la terre et provoque des inondations, la Galaxie exerce sa force sur la galaxie humaine."
+2026-12-10T23:28:11,zh,zh-CN-XiaoxiaoNeural,1763,33,ok,1078,"[[0, 760, 1073, ""ok""]]",ok 1073 ms,"就像月亮对地球的引力影响和引发水域一样,银河线也对人类星系的引力影响。"
+2026-12-10T23:28:13,ja,ja-JP-NanamiNeural,1763,45,ok,1858,"[[0, 1065, 1853, ""ok""]]",ok 1853 ms,月が地球に引力の影響を及ぼし、水域を引き起こすと同様に、銀河線も人間の銀河に引力の影響を及ぼす。
+2026-12-10T23:28:16,ko,ko-KR-SunHiNeural,1763,15,ok,1836,"[[0, 1463, 1831, ""ok""]]",ok 1831 ms,"달이 지구에 매력적인 영향을 미치고 수족관을 일으키는 것과 마찬가지로, 은하도 인간 은하에 매력적인 영향을 미칩니다."
+2026-12-10T23:28:18,fr,fr-FR-YvetteNeural,1764,26,ok,1187,"[[0, 876, 1182, ""ok""]]",ok 1182 ms,Le nombre de personnes présentes était si grand qu'il était impossible pour tout le monde de se rendre à la cérémonie funèbre de la place Saint-Pierre.
+2026-12-10T23:28:21,zh,zh-CN-XiaoxiaoNeural,1764,15,ok,1302,"[[0, 938, 1299, ""ok""]]",ok 1299 ms,到达圣彼得广场的葬礼是不可能的。
+2026-12-10T23:28:23,ja,ja-JP-NanamiNeural,1764,33,ok,1587,"[[0, 1098, 1583, ""ok""]]",ok 1583 ms,参加者数が多すぎて、聖ペテロ広場の葬儀場に到着することは不可能だった。
+2026-12-10T23:28:26,ko,ko-KR-SunHiNeural,1764,13,ok,1259,"[[0, 956, 1257, ""ok""]]",ok 1257 ms,참석자 수가 너무 많아서 성 베드로 광장에 있는 장례식 장소에 도착하는 것은 불가능하다.
+2026-12-10T23:28:28,en,en-US-AriaNeural,1764,23,ok,1305,"[[0, 941, 1300, ""ok""]]",ok 1300 ms,The number of people present was so large that it was impossible for everyone to reach the funeral site at St. Peter's Square.
+2026-12-10T23:28:30,zh,zh-CN-XiaoxiaoNeural,1765,25,ok,1415,"[[0, 1198, 1409, ""ok""]]",ok 1409 ms,"自1537年成立以来,巴拉圭一直在努力保持其本地特征和身份。"
+2026-12-10T23:28:33,ja,ja-JP-NanamiNeural,1765,45,ok,1698,"[[0, 926, 1693, ""ok""]]",ok 1693 ms,1537年にAsunciónが設立されて以来、パラグアイは先住民の特性とアイデンティティを維持しようとしています。
+2026-12-10T23:28:35,ko,ko-KR-SunHiNeural,1765,11,ok,1136,"[[0, 727, 1131, ""ok""]]",ok 1131 ms,"1537 년 Asunción의 설립 이후, 파라과이는 원주민의 특징과 정체성을 유지하려고 노력했습니다."
+2026-12-10T23:28:37,en,en-US-AriaNeural,1765,17,ok,1154,"[[0, 797, 1149, ""ok""]]",ok 1149 ms,"Since the founding of Asunción in 1537, Ahmad has tried to maintain his native characteristics and identity."
+2026-12-10T23:28:40,fr,fr-FR-YvetteNeural,1765,18,ok,1308,"[[0, 994, 1302, ""ok""]]",ok 1302 ms,"Depuis la fondation d'Asunción en 1537, le Paraguay s'est efforcé de préserver ses caractéristiques et son identité indigènes."
+2026-12-10T23:28:43,ja,ja-JP-NanamiNeural,1766,54,ok,2545,"[[0, 1203, 2539, ""ok""]]",ok 2539 ms,いくつかの原子は不安定な核を持っており、それはそれらが影響力が少ないか否かで崩壊する傾向があることを意味します。
+2026-12-10T23:28:46,ko,ko-KR-SunHiNeural,1766,18,ok,1421,"[[0, 1065, 1416, ""ok""]]",ok 1416 ms,"일부 원자들은 불안정한 핵을 가지고 있으며, 이는 그들이 작은 영향을 미치거나 영향을 미치지 않는 경향이 있다는 것을 의미합니다."
+2026-12-10T23:28:48,en,en-US-AriaNeural,1766,19,ok,1075,"[[0, 789, 1070, ""ok""]]",ok 1070 ms,"Some atoms have an unstable nucleus, which means that they tend to break up with little or no influence."
+2026-12-10T23:28:50,fr,fr-FR-YvetteNeural,1766,20,ok,1381,"[[0, 1011, 1377, ""ok""]]",ok 1377 ms,"Certains atomes ont des atomes instables, ce qui signifie qu'ils ont tendance à se briser avec peu ou pas d'impact."
+2026-12-10T23:28:53,zh,zh-CN-XiaoxiaoNeural,1766,29,ok,1483,"[[0, 1138, 1478, ""ok""]]",ok 1478 ms,"某些原子具有不稳定的核,这意味着它们倾向于与少或无影响的破裂。"
+2026-12-10T23:28:55,ko,ko-KR-SunHiNeural,1767,15,ok,1310,"[[0, 985, 1303, ""ok""]]",ok 1303 ms,이것은 하늘이 하루 종일 더 덜 어두워질 것이기 때문에 초음파 현상을 볼 수있는 좋은 기회입니다.
+2026-12-10T23:28:57,en,en-US-AriaNeural,1767,20,ok,1263,"[[0, 847, 1258, ""ok""]]",ok 1258 ms,"This is a good opportunity to look at the extreme, as the sky will be less dark throughout the day."
+2026-12-10T23:29:01,fr,fr-FR-YvetteNeural,1767,19,ok,3184,"[[0, 2718, 3181, ""ok""], [2501, 3094, 3181, ""cancelled""]]",ok 3181 ms; hedge@2501 cancelled 680 ms,"C'est une bonne occasion de voir le phénomène de l'ultraviolet, car le ciel sera moins sombre toute la journée."
+2026-12-10T23:29:04,zh,zh-CN-XiaoxiaoNeural,1767,29,ok,1162,"[[0, 830, 1158, ""ok""]]",ok 1158 ms,"这是一个很好的机会来观察极光现象,因为天空在整天会更少的黑暗。"
+2026-12-10T23:29:06,ja,ja-JP-NanamiNeural,1767,34,ok,1170,"[[0, 824, 1166, ""ok""]]",ok 1166 ms,これは極光の現象を見るための良い機会であり、空は一日中より暗くなります。
+2026-12-10T23:29:08,en,en-US-AriaNeural,1768,22,ok,1126,"[[0, 900, 1121, ""ok""]]",ok 1121 ms,Most of the buildings on the outer edge of the community were recreated to help visitors visualize their original appearance more clearly.
+2026-12-10T23:29:12,fr,fr-FR-YvetteNeural,1768,26,ok,3008,"[[0, 2518, 3004, ""ok""], [2501, null, 3004, ""cancelled""]]",ok 3004 ms; hedge@2501 cancelled 503 ms,La plupart des bâtiments situés à l'extérieur de la population ont été rénovés afin d'aider les visiteurs à mieux se rendre compte de leur aspect original.
+2026-12-10T23:29:14,zh,zh-CN-XiaoxiaoNeural,1768,32,ok,1184,"[[0, 903, 1180, ""ok""]]",ok 1180 ms,"大多数居住区外的建筑物都被重建,以便游客更清楚地了解它们的原始外观。"
+2026-12-10T23:29:17,ja,ja-JP-NanamiNeural,1768,41,ok,2185,"[[0, 1017, 2180, ""ok""]]",ok 2180 ms,県外のほとんどの建物は、観光客が元の外観をより明確に理解できるように再建されています。
+2026-12-10T23:29:20,ko,ko-KR-SunHiNeural,1768,13,ok,1605,"[[0, 1149, 1602, ""ok""]]",ok 1602 ms,거주지 외부의 대부분의 건물은 방문객들이 원래의 모습을 더 명확하게 상상할 수 있도록 재건되었습니다.
+2026-12-10T23:29:23,fr,fr-FR-YvetteNeural,1769,27,ok,1937,"[[0, 1541, 1932, ""ok""]]",ok 1932 ms,"Construite par les Egyptiens au IIIe siècle avant notre ère, la Grande Pyramide est l'une des nombreuses grandes pyramides construites en mémoire des pharaons qui ont gelé."
+2026-12-10T23:29:25,zh,zh-CN-XiaoxiaoNeural,1769,35,ok,1240,"[[0, 871, 1235, ""ok""]]",ok 1235 ms,"建于公元前三世纪的埃及人,大金字塔是许多大金字塔建筑之一,以纪念法老被冻结。"
+2026-12-10T23:29:28,ja,ja-JP-NanamiNeural,1769,63,ok,2300,"[[0, 1093, 2294, ""ok""]]",ok 2294 ms,紀元前3世紀にエジプト人によって建てられた大金字塔は、フラオが凍ったことを思い出すために建てられた多くの大金字塔の建築の一つです。
+2026-12-10T23:29:31,ko,ko-KR-SunHiNeural,1769,19,ok,1424,"[[0, 1018, 1418, ""ok""]]",ok 1418 ms,기원전 3세기에 이집트인들에 의해 건설된 거대한 피라미드 타워는 얼어붙은 파라오를 상기시키기 위해 건설된 많은 큰 피라미드 건축물 중 하나입니다.
+2026-12-10T23:29:33,en,en-US-AriaNeural,1769,26,ok,1408,"[[0, 1045, 1403, ""ok""]]",ok 1403 ms,"Built by the Egyptians in the third century BC, the Great Pyramid was one of many large pyramid structures built to commemorate the death of Pharaoh."
+2026-12-10T23:29:35,zh,zh-CN-XiaoxiaoNeural,1770,26,ok,1087,"[[0, 724, 1083, ""ok""]]",ok 1083 ms,"这似乎是合乎逻辑的,因为我们没有感觉到地球正在移动,对吗?"
+2026-12-10T23:29:38,ja,ja-JP-NanamiNeural,1770,31,ok,1502,"[[0, 1090, 1498, ""ok""]]",ok 1498 ms,それは、地球が動いていると感じていないから、合理的に見えるでしょう?
+2026-12-10T23:29:40,ko,ko-KR-SunHiNeural,1770,14,ok,1087,"[[0, 790, 1083, ""ok""]]",ok 1083 ms,"이것은 우리가 지구가 움직이는 것을 느끼지 못하기 때문에 합리적으로 보일 수 있습니다, 그렇지 않습니까?"
+2026-12-10T23:29:42,en,en-US-AriaNeural,1770,13,ok,1316,"[[0, 888, 1311, ""ok""]]",ok 1311 ms,"This makes sense, because we don't feel that the Earth is moving, right?"
+2026-12-10T23:29:44,fr,fr-FR-YvetteNeural,1770,12,ok,1179,"[[0, 916, 1175, ""ok""]]",ok 1175 ms,"Cela semble logique, car nous ne sentons pas la Terre bouger, non?"
+2026-12-10T23:29:47,ja,ja-JP-NanamiNeural,1773,50,ok,1757,"[[0, 1002, 1751, ""ok""]]",ok 1751 ms,睡眠介入は、その人の正常な睡眠時間の間に人を意図的に目覚めさせ、その後しばらく(10〜60分)再び眠るプロセスです。
+2026-12-10T23:29:50,ko,ko-KR-SunHiNeural,1773,16,ok,1740,"[[0, 1271, 1735, ""ok""]]",ok 1735 ms,수면 개입은 사람의 정상적인 수면 시간 동안 사람을 의도적으로 깨우고 잠자리에 잠을 자는 과정입니다 (10-60 분).
+2026-12-10T23:29:53,en,en-US-AriaNeural,1773,22,ok,1931,"[[0, 1492, 1925, ""ok""]]",ok 1925 ms,Sleep interference is the deliberate process of waking a person during his normal sleep and sleeping for a while afterwards (10-60 minutes).
+2026-12-10T23:29:58,fr,fr-FR-YvetteNeural,1773,27,ok,3713,"[[0, 3262, 3708, ""ok""], [2501, null, 3709, ""cancelled""]]",ok 3708 ms; hedge@2501 cancelled 1207 ms,L'intervention du sommeil est le processus délibéré de réveiller une personne pendant son sommeil normal et de se réveiller un moment plus tard (10 à 60 minutes).
+2026-12-10T23:30:00,zh,zh-CN-XiaoxiaoNeural,1773,34,ok,1570,"[[0, 1213, 1565, ""ok""]]",ok 1565 ms,"睡眠干预是故意在正常的睡眠时间内唤醒一个人,然后稍后睡一会儿(10至60分钟)。"
+2026-12-10T23:30:03,ko,ko-KR-SunHiNeural,1775,17,ok,2066,"[[0, 1607, 2061, ""ok""]]",ok 2061 ms,"비디오 카메라의 사용은 과거의 표현을 해석하는 데 중요한 발견을 가져 왔으며, 얼굴의 움직임은 몇 밀리초 만에 이루어집니다."
+2026-12-10T23:30:06,en,en-US-AriaNeural,1775,29,ok,1777,"[[0, 1378, 1772, ""ok""]]",ok 1772 ms,"The use of video cameras has brought important findings in the interpretation of passing expressions, which are the movements that occur only in the few millimetres of the face."
+2026-12-10T23:30:09,fr,fr-FR-YvetteNeural,1775,29,ok,1638,"[[0, 1284, 1630, ""ok""]]",ok 1630 ms,"L'utilisation de caméras vidéo a permis de découvrir des découvertes importantes dans l'interprétation des expressions transitoires, qui sont des mouvements qui ne se produisent qu'en quelques millisecondes du visage."
+2026-12-10T23:30:11,zh,zh-CN-XiaoxiaoNeural,1775,35,ok,1104,"[[0, 756, 1100, ""ok""]]",ok 1100 ms,"使用视频摄像机,在解释过渡的表现方面,带来了重要发现,即在几毫秒内发生的动作。"
+2026-12-10T23:30:13,ja,ja-JP-NanamiNeural,1775,50,ok,1404,"[[0, 874, 1398, ""ok""]]",ok 1398 ms,ビデオカメラの使用は、過去の表現を解釈する上で重要な発見をもたらし、それは顔の数ミリ秒で起こる動きである。
+2026-12-10T23:30:15,en,en-US-AriaNeural,1776,24,ok,1263,"[[0, 990, 1257, ""ok""]]",ok 1257 ms,"Of some 150 to 200 copies of the printed page that were created throughout the night, today is known as the New Dunlap edition."
+2026-12-10T23:30:19,fr,fr-FR-YvetteNeural,1776,23,ok,2679,"[[0, 2079, 2673, ""ok""]]",ok 2673 ms,"Entre 150 et 200 exemplaires ont été créés au cours de la nuit, ce qui est aujourd'hui connu sous le nom d'impression Dunlap."
+2026-12-10T23:30:22,zh,zh-CN-XiaoxiaoNeural,1776,20,ok,1637,"[[0, 1179, 1632, ""ok""]]",ok 1632 ms,"其中150至200张是夜间制作的,现在被称为“Dunlap印刷”。"
+2026-12-10T23:30:25,ja,ja-JP-NanamiNeural,1776,32,ok,2364,"[[0, 1312, 2359, ""ok""]]",ok 2359 ms,150〜200枚の印刷が夜間に作成され、現在は「ダンラップ印刷」と呼ばれています。
+2026-12-10T23:30:28,ko,ko-KR-SunHiNeural,1776,10,ok,1855,"[[0, 1320, 1848, ""ok""]]",ok 1848 ms,"밤에 만들어진 150~200개의 인쇄물 중, 오늘날 ‘Dunlap 인쇄물’으로 알려져 있다."
+2026-12-10T23:30:30,fr,fr-FR-YvetteNeural,1781,13,ok,1479,"[[0, 1101, 1474, ""ok""]]",ok 1474 ms,Madagascar est la plus grande région et le continent réservé aux animaux sauvages.
+2026-12-10T23:30:33,zh,zh-CN-XiaoxiaoNeural,1781,21,ok,1544,"[[0, 1198, 1542, ""ok""]]",ok 1542 ms,"马达加斯加是最大的地区,是野生动物专门的大陆。"
+2026-12-10T23:30:36,ja,ja-JP-NanamiNeural,1781,29,ok,1547,"[[0, 1076, 1542, ""ok""]]",ok 1542 ms,マダガスカルは最も広い地域であり、野生動物に専念する大陸です。
+2026-12-10T23:30:38,ko,ko-KR-SunHiNeural,1781,8,ok,1635,"[[0, 1230, 1629, ""ok""]]",ok 1629 ms,마다가스카르는 가장 넓은 지역이며 야생 동물에 전념하는 대륙입니다.
+2026-12-10T23:30:40,en,en-US-AriaNeural,1781,12,ok,1055,"[[0, 773, 1051, ""ok""]]",ok 1051 ms,Madagascar is the largest area and is a continent dedicated to wildlife.
+2026-12-10T23:30:43,zh,zh-CN-XiaoxiaoNeural,1782,45,ok,1983,"[[0, 1458, 1978, ""ok""]]",ok 1978 ms,"除此之外,王朝之间存在不稳定的时期,而非洲分裂。最著名的时期是三国时期,在汉族和坦族之间持续了60年。"
+2026-12-10T23:30:46,ja,ja-JP-NanamiNeural,1782,63,ok,2146,"[[0, 820, 2142, ""ok""]]",ok 2142 ms,それに加えて、王国間には、アフリカが分裂した時点で不安定な時期があります。最も有名な段階は、ハンとトン族の間で60年間続いた三国時代です。
+2026-12-10T23:30:49,ko,ko-KR-SunHiNeural,1782,21,ok,1508,"[[0, 774, 1500, ""ok""]]",ok 1500 ms,"또한, 왕국들 사이에는 아프가니스탄이 분열되었을 때 불안정한 시대가 있었다. 가장 유명한 단계는 칸과 톤 사이에 60 년 동안 지속되는 삼국 시대입니다."
+2026-12-10T23:30:51,en,en-US-AriaNeural,1782,37,ok,1531,"[[0, 775, 1525, ""ok""]]",ok 1525 ms,"Besides, amid the reigns were periods of unrest when the continents were divided. The most famous period was the time of the Three Kingdoms that lasted for 60 years between the Han House and the Gang House."
+2026-12-10T23:30:54,fr,fr-FR-YvetteNeural,1782,38,ok,1889,"[[0, 1085, 1881, ""ok""]]",ok 1881 ms,"De plus, entre les règnes, il y a eu des périodes d'instabilité où l'Europe est divisée. La période la plus célèbre est la période des Trois Royaumes qui a duré 60 ans entre les Han et les Tan."
+2026-12-10T23:30:57,ja,ja-JP-NanamiNeural,1783,40,ok,1549,"[[0, 833, 1543, ""ok""]]",ok 1543 ms,地域および季節によって厳しい気象現象には、雪の嵐、雪の嵐、氷の嵐、塵の嵐が含まれています。
+2026-12-10T23:31:00,ko,ko-KR-SunHiNeural,1783,17,ok,2012,"[[0, 1404, 2007, ""ok""]]",ok 2007 ms,"지역 및 계절에 따라 격렬한 날씨 현상에는 스노우 폭풍, 스노우 폭풍, 얼음 폭풍 및 먼지 폭풍이 포함됩니다."
+2026-12-10T23:31:02,en,en-US-AriaNeural,1783,20,ok,1444,"[[0, 1028, 1439, ""ok""]]",ok 1439 ms,"The extreme weather phenomena in the region and in the season include blizzards, snow storms, ice storms, and dust storms."
+2026-12-10T23:31:05,fr,fr-FR-YvetteNeural,1783,28,ok,1543,"[[0, 1178, 1537, ""ok""]]",ok 1537 ms,"Les phénomènes météorologiques extrêmes selon la région et la saison comprennent des orages de neige, des tempêtes de neige, des cyclones de glace et des tempêtes de poussière."
+2026-12-10T23:31:07,zh,zh-CN-XiaoxiaoNeural,1783,28,ok,1265,"[[0, 960, 1260, ""ok""]]",ok 1260 ms,区域和季节性恶劣天气现象包括雪风暴、雪风暴、冰风暴和尘埃风暴。
+2026-12-10T23:31:10,ko,ko-KR-SunHiNeural,1785,19,ok,1409,"[[0, 984, 1403, ""ok""]]",ok 1403 ms,"샘플링은 학습 방법이 아니라 새로운 학습 경험을 경험하는 사람들을위한 도구입니다, 예를 들어 새로운 컴퓨터 프로그램을 사용하거나 새로운 프로젝트를 시작합니다."
+2026-12-10T23:31:12,en,en-US-AriaNeural,1785,32,ok,1860,"[[0, 1087, 1856, ""ok""]]",ok 1856 ms,Modeling is not a learning method but is the means of helping people who are undergoing a new learning experience for example using a new computer program or starting a new project.
+2026-12-10T23:31:15,fr,fr-FR-YvetteNeural,1785,32,ok,1357,"[[0, 1052, 1351, ""ok""]]",ok 1351 ms,"Le modélisation n'est pas une méthode d'apprentissage, mais un moyen d'aider ceux qui traversent une nouvelle expérience d'apprentissage, par exemple en utilisant un nouveau programme informatique ou en commençant un nouveau projet."
+2026-12-10T23:31:17,zh,zh-CN-XiaoxiaoNeural,1785,52,ok,1481,"[[0, 885, 1476, ""ok""]]",ok 1476 ms,"模型不是一个学习方法,而是帮助那些正在经历一个新的学习体验的人,例如使用一个新的计算机程序或开始一个新的项目。"
+2026-12-10T23:31:22,ja,ja-JP-NanamiNeural,1785,80,ok,3789,"[[0, 1110, 3782, ""ok""]]",ok 3782 ms,サンプル化は学習方法ではなく、新しい学習体験を経験している人々のための手段であり、例えば新しいコンピュータプログラムを使用したり、新しいプロジェクトを開始したりします。
+2026-12-10T23:31:24,en,en-US-AriaNeural,1786,20,ok,1176,"[[0, 858, 1169, ""ok""]]",ok 1169 ms,The components of these crystals match what is found in pet urine are diseased by comparison with infrared spectrum (FTIR).
+2026-12-10T23:31:27,fr,fr-FR-YvetteNeural,1786,22,ok,1912,"[[0, 1565, 1906, ""ok""]]",ok 1906 ms,La composition de ces cristaux correspond à celle trouvée dans l'urine d'un animal de compagnie malade par rapport au spectre infrarouge (FTIR).
+2026-12-10T23:31:30,zh,zh-CN-XiaoxiaoNeural,1786,34,ok,1529,"[[0, 1009, 1523, ""ok""]]",ok 1523 ms,"这些晶体的组成与患有疾病的宠物的尿液中发现的相匹配,与红外线光谱(FTIR)相比。"
+2026-12-10T23:31:33,ja,ja-JP-NanamiNeural,1786,53,ok,2537,"[[0, 1213, 2531, ""ok""]]",ok 2531 ms,これらの結晶の構成は、インフルエンザスペクトル(FTIR)と比較すると、感染したペットの尿中に発見されるものと一致します。
+2026-12-10T23:31:36,ko,ko-KR-SunHiNeural,1786,14,ok,1593,"[[0, 1216, 1588, ""ok""]]",ok 1588 ms,이러한 크리스탈의 구성은 감염된 애완 동물의 소변에서 발견되는 것과 일치하며 인프라 스펙트럼 (FTIR)과 비교됩니다.
+2026-12-10T23:31:38,fr,fr-FR-YvetteNeural,1787,24,ok,1337,"[[0, 913, 1333, ""ok""]]",ok 1333 ms,Le blog est un outil qui stimule la collaboration et encourage les élèves à étendre leurs études au-delà du cadre de la classe traditionnelle.
+2026-12-10T23:31:40,zh,zh-CN-XiaoxiaoNeural,1787,30,ok,1192,"[[0, 777, 1187, ""ok""]]",ok 1187 ms,"博客是鼓励合作的工具,并鼓励学生将学习扩展到传统的课堂框架之外。"
+2026-12-10T23:31:45,ja,ja-JP-NanamiNeural,1787,47,ok,3288,"[[0, 1208, 3282, ""ok""]]",ok 3282 ms,ブログは、協力を刺激し、学生が伝統的なクラスの枠組みを超える学習を拡大することを奨励するツールです。
+2026-12-10T23:31:48,ko,ko-KR-SunHiNeural,1787,13,ok,2245,"[[0, 1575, 2240, ""ok""]]",ok 2240 ms,블로그는 협력을 촉진하고 학생들이 전통적인 교실 프레임 워크를 넘어 학습을 확장하도록 격려하는 도구입니다.
+2026-12-10T23:31:50,en,en-US-AriaNeural,1787,18,ok,1536,"[[0, 1245, 1531, ""ok""]]",ok 1531 ms,Blog is a tool that stimulates cooperation and encourages students to expand their learning beyond traditional class framework.
+2026-12-10T23:31:53,zh,zh-CN-XiaoxiaoNeural,1788,53,ok,1145,"[[0, 854, 1140, ""ok""]]",ok 1140 ms,"美国运动工具协会支持美国奥林匹克委员会的信,并接受奥林匹克家庭的绝对要求,为我们所有的运动员创造一个安全的环境。"
+2026-12-10T23:31:57,ja,ja-JP-NanamiNeural,1788,80,ok,3784,"[[0, 1672, 3778, ""ok""]]",ok 3778 ms,アメリカツールスポーツ協会は、米国オリンピック委員会の手紙を支持し、オリンピックファミリーの絶対的な要求を受け入れ、すべてのスポーツ選手のための安全な環境を開発します。
+2026-12-10T23:32:01,ko,ko-KR-SunHiNeural,1788,21,ok,2403,"[[0, 1700, 2397, ""ok""]]",ok 2397 ms,미국 스포츠 도구 협회는 미국 올림픽 위원회의 편지를 지지하고 모든 선수를위한 안전한 환경을 개발하기 위해 올림픽 가족의 절대적인 요구를 받아 들였습니다.
+2026-12-10T23:32:03,en,en-US-AriaNeural,1788,26,ok,1294,"[[0, 951, 1288, ""ok""]]",ok 1288 ms,The U.S. Athletics Society supports the American Olympic Committee's letter and accepts the Olympic family's absolute request to develop a safe environment for all our athletes.
+2026-12-10T23:32:08,fr,fr-FR-YvetteNeural,1788,30,ok,3866,"[[0, 3238, 3860, ""ok""], [2501, null, 3860, ""cancelled""]]",ok 3860 ms; hedge@2501 cancelled 1360 ms,L'Association américaine des instruments physiques soutient la lettre du Comité olympique des États-Unis et accepte l'exigence absolue de la famille olympique de développer un environnement sûr pour tous nos athlètes.
+2026-12-10T23:32:13,ja,ja-JP-NanamiNeural,1789,74,ok,3821,"[[0, 1306, 3814, ""ok""]]",ok 3814 ms,他のノミネートには、映画、ディレクター、撮影、ドレスデザイン、映画編集、オリジナル映画音楽、製作デザイン、オーディオ編集、音声編集、ベストオリジナル脚本が含まれています。
+2026-12-10T23:32:15,ko,ko-KR-SunHiNeural,1789,22,ok,1420,"[[0, 981, 1414, ""ok""]]",ok 1414 ms,"다른 후보는 영화, 감독, 촬영, 드레스 디자인, 영화 편집, 원래 영화 음악, 생산 디자인, 오디오 편집, 음성 및 최고의 원래 스크립트를 포함합니다."
+2026-12-10T23:32:18,en,en-US-AriaNeural,1789,22,ok,2113,"[[0, 1585, 2106, ""ok""]]",ok 2106 ms,"Other nominations include Films, Directors, Films, Design, Movies, Film Editors, Original Films, Product Design, Audio Writings, Musical and the Best Original Drama."
+2026-12-10T23:32:24,fr,fr-FR-YvetteNeural,1789,33,ok,4699,"[[0, 4106, 4692, ""ok""], [2501, 4436, 4692, ""cancelled""]]",ok 4692 ms; hedge@2501 cancelled 2191 ms,"Les autres nominations incluent le film, le réalisateur, le cinéma, le design de costumes, l'écriture cinématographique, la musique du film original, le design de production, l'écriture audio, l'audio et le meilleur film original."
+2026-12-10T23:32:27,zh,zh-CN-XiaoxiaoNeural,1789,43,ok,2085,"[[0, 1277, 2079, ""ok""]]",ok 2079 ms,"其他提名包括电影,导演,拍摄,服装设计,电影编辑,原创电影音乐,制作设计,音频编辑,音乐和最佳原创剧本。"
+2026-12-10T23:32:30,ko,ko-KR-SunHiNeural,1791,8,ok,1871,"[[0, 1465, 1867, ""ok""]]",ok 1867 ms,"그림을 작성하여 풍경을 파괴하지 마십시오, 벽에 페인트를 뿌리십시오."
+2026-12-10T23:32:32,en,en-US-AriaNeural,1791,10,ok,1244,"[[0, 885, 1241, ""ok""]]",ok 1241 ms,"Don't ruin the landscape by writing, painting on the wall."
+2026-12-10T23:32:34,fr,fr-FR-YvetteNeural,1791,16,ok,1136,"[[0, 827, 1133, ""ok""]]",ok 1133 ms,"Ne détruisez pas le paysage en écrivant des peintures, en sculptant des peintures sur les murs."
+2026-12-10T23:32:36,zh,zh-CN-XiaoxiaoNeural,1791,18,ok,1118,"[[0, 960, 1114, ""ok""]]",ok 1114 ms,"不要用绘画来破坏景观,将绘画注射到墙上。"
+2026-12-10T23:32:39,ja,ja-JP-NanamiNeural,1791,32,ok,1921,"[[0, 1393, 1916, ""ok""]]",ok 1916 ms,絵を描き、壁に塗料を注ぎ込むことによって景色を破壊しないでください。
+2026-12-10T23:32:42,en,en-US-AriaNeural,1792,16,ok,1731,"[[0, 934, 1726, ""ok""]]",ok 1726 ms,This is called the pH of chemicals. You can create the indicators with the cabbage juice.
+2026-12-10T23:32:45,fr,fr-FR-YvetteNeural,1792,18,ok,1622,"[[0, 1167, 1618, ""ok""]]",ok 1618 ms,Ça s'appelle le pH de la substance. Vous pouvez créer des instructions avec du jus de carottes rouges.
+2026-12-10T23:32:47,zh,zh-CN-XiaoxiaoNeural,1792,22,ok,1059,"[[0, 713, 1055, ""ok""]]",ok 1055 ms,它被称为化学物质的pH。你可以用红豆汁制作指示物。
+2026-12-10T23:32:50,ja,ja-JP-NanamiNeural,1792,44,ok,2324,"[[0, 1058, 2319, ""ok""]]",ok 2319 ms,これを化学物質のpHと呼びます。あなたは赤いチョコレートジュースで指示剤を作ることができます。
+2026-12-10T23:32:52,ko,ko-KR-SunHiNeural,1792,14,ok,1160,"[[0, 640, 1156, ""ok""]]",ok 1156 ms,이것은 화학물질의 pH 수준이라고 합니다. 당신은 빨간 콩 주스로 지시 물질을 만들 수 있습니다.
+2026-12-10T23:32:55,fr,fr-FR-YvetteNeural,1794,20,ok,1912,"[[0, 1628, 1907, ""ok""]]",ok 1907 ms,"Une civilisation est une culture distincte partagée par un groupe massif de personnes qui vivent et travaillent collectivement, une société."
+2026-12-10T23:32:57,zh,zh-CN-XiaoxiaoNeural,1794,30,ok,1064,"[[0, 771, 1061, ""ok""]]",ok 1061 ms,"文明是一个突出文化,由一个繁忙的人群分享,生活和工作集体,一个社会。"
+2026-12-10T23:33:00,ja,ja-JP-NanamiNeural,1794,36,ok,1804,"[[0, 1016, 1799, ""ok""]]",ok 1799 ms,文明は、集団で暮らし、働く人々の群れ、ある社会によって共有される顕著な文化です。
+2026-12-10T23:33:02,ko,ko-KR-SunHiNeural,1794,12,ok,1359,"[[0, 878, 1355, ""ok""]]",ok 1355 ms,"문명은 집단적으로 살고 일하는 많은 사람들의 집단, 사회에 의해 공유되는 뛰어난 문화입니다."
+2026-12-10T23:33:05,en,en-US-AriaNeural,1794,22,ok,1695,"[[0, 1313, 1690, ""ok""]]",ok 1690 ms,"Civilization is a prominent culture that is shared by a large group of people living and working as a group, a society."
+2026-12-10T23:33:08,zh,zh-CN-XiaoxiaoNeural,1795,61,ok,2313,"[[0, 1133, 2306, ""ok""]]",ok 2306 ms,"自1988年以来,投票箱必须透过,以便选民和观察员能够证明,在投票开始时没有任何包装可用,并且没有任何包装被添加,除了有效和允许的选民包装。"
+2026-12-10T23:33:13,ja,ja-JP-NanamiNeural,1795,72,ok,3557,"[[0, 1079, 3549, ""ok""]]",ok 3549 ms,1988年以降、投票箱は有効で許可された有権者の封筒を除いて、投票開始時に有効な封筒が追加されていないことを証明することができ、観察者は証言することができる。
+2026-12-10T23:33:16,ko,ko-KR-SunHiNeural,1795,26,ok,1887,"[[0, 1255, 1881, ""ok""]]",ok 1881 ms,1988 년부터 투표 상자는 유권자와 관찰자가 투표를 시작할 때 사용할 수있는 포장이 없으며 유권자의 유효하고 허용 된 포장을 제외하고는 추가 포장이 없다는 것을 증명 할 수있게해야합니다.
+2026-12-10T23:33:19,en,en-US-AriaNeural,1795,37,ok,1855,"[[0, 1451, 1849, ""ok""]]",ok 1849 ms,Since 1988 the ballot boxes must be transparent for voters and observers to testify that no envelopes are available when voting begins and no envelopes are added except for the envelopes of valid voters and are allowed.
+2026-12-10T23:33:24,fr,fr-FR-YvetteNeural,1795,40,ok,4163,"[[0, 3631, 4156, ""ok""], [2501, 3926, 4156, ""cancelled""]]",ok 4156 ms; hedge@2501 cancelled 1655 ms,"Depuis 1988, les boîtes de vote doivent être transparentes afin que les électeurs et les observateurs puissent témoigner qu'aucune enveloppe n'est disponible au début du vote et qu'aucune enveloppe n'est ajoutée à l'exception des enveloppes valides et autorisées des électeurs."
+2026-12-10T23:33:26,ja,ja-JP-NanamiNeural,1796,44,ok,1315,"[[0, 757, 1310, ""ok""]]",ok 1310 ms,この荒廃は、砂場やビーチを作成するために必要であり、野生生物の生活環境として役割を果たします。
+2026-12-10T23:33:28,ko,ko-KR-SunHiNeural,1796,12,ok,947,"[[0, 631, 942, ""ok""]]",ok 942 ms,이 우울증은 야생 동물의 생활 환경으로 역할을하는 모래와 해변을 생성하는 데 필요합니다.
+2026-12-10T23:33:30,en,en-US-AriaNeural,1796,16,ok,1253,"[[0, 1006, 1250, ""ok""]]",ok 1250 ms,"This sediment is necessary to create beaches and beaches, acting as the habitat of the wild."
+2026-12-10T23:33:34,fr,fr-FR-YvetteNeural,1796,23,ok,2140,"[[0, 1743, 2136, ""ok""]]",ok 2136 ms,"Ce calcaire est nécessaire pour créer des plages de sable et des plages, qui jouent un rôle de habitat pour les espèces sauvages."
+2026-12-10T23:33:36,zh,zh-CN-XiaoxiaoNeural,1796,29,ok,1123,"[[0, 769, 1119, ""ok""]]",ok 1119 ms,"这种混乱是必要的创造沙滩和海滩,作为野生动物的生活环境的作用"
+2026-12-10T23:33:40,ko,ko-KR-SunHiNeural,1797,15,ok,2919,"[[0, 1392, 2913, ""ok""]]",ok 2913 ms,모든 사람들은 사회에 참여하고 교통 시스템을 사용합니다. 거의 모든 사람들이 이러한 교통 시스템에 대해 불평합니다.
+2026-12-10T23:33:42,en,en-US-AriaNeural,1797,16,ok,1295,"[[0, 848, 1291, ""ok""]]",ok 1291 ms,Everyone is involved in society and uses traffic systems. Most people complain about these traffic systems.
+2026-12-10T23:33:46,fr,fr-FR-YvetteNeural,1797,25,ok,2685,"[[0, 1828, 2680, ""ok""]]",ok 2680 ms,Tout le monde est impliqué dans la société et utilise les systèmes de transport. Presque tout le monde se plaint de ces systèmes de transport.
+2026-12-10T23:33:48,zh,zh-CN-XiaoxiaoNeural,1797,29,ok,1166,"[[0, 866, 1161, ""ok""]]",ok 1161 ms,"每个人都参与社会,并使用交通系统。几乎每个人都抱怨这些交通系统。"
+2026-12-10T23:33:51,ja,ja-JP-NanamiNeural,1797,49,ok,2373,"[[0, 1086, 2367, ""ok""]]",ok 2367 ms,誰もが社会に参加し、交通システムを使用しています。ほぼ誰もがこれらの交通システムについて文句を言います。
+2026-12-10T23:33:53,en,en-US-AriaNeural,1798,26,ok,1172,"[[0, 887, 1167, ""ok""]]",ok 1167 ms,"In the early days, the show was only introduced on the Internet ForgiNet Radio long-term radio website, a website that focused on the dialogue radio program."
+2026-12-10T23:33:56,fr,fr-FR-YvetteNeural,1798,27,ok,1367,"[[0, 1031, 1362, ""ok""]]",ok 1362 ms,"Dans les premiers jours, l'émission était présentée uniquement sur le long terme Internet TogiNet Radio, un site qui se concentrait sur les émissions de radio de dialogue."
+2026-12-10T23:33:59,zh,zh-CN-XiaoxiaoNeural,1798,33,ok,2107,"[[0, 1390, 2101, ""ok""]]",ok 2101 ms,"在最初的日子里,该节目仅在长期广播网站上推出,该网站专注于对话广播节目。"
+2026-12-10T23:34:02,ja,ja-JP-NanamiNeural,1798,49,ok,2101,"[[0, 807, 2096, ""ok""]]",ok 2096 ms,最初の数日間、番組は長期ラジオサイトInternet TogiNetラジオにのみ導入され、対話のラジオ番組に焦点を当てたサイトです。
+2026-12-10T23:34:05,ko,ko-KR-SunHiNeural,1798,16,ok,1969,"[[0, 1502, 1963, ""ok""]]",ok 1963 ms,"초기 날에, 프로그램은 대화 음성 방송 프로그램에 초점을 맞춘 인터넷 TogiNet 라디오의 장기 라디오 사이트에만 소개되었습니다."
+2026-12-10T23:34:07,fr,fr-FR-YvetteNeural,1800,21,ok,1262,"[[0, 986, 1256, ""ok""]]",ok 1256 ms,"Il est prévu que le pont soit officiellement opérationnel en septembre 2017, lorsque les stations douanières brésiliennes seront terminées, comme prévu."
+2026-12-10T23:34:10,zh,zh-CN-XiaoxiaoNeural,1800,26,ok,1422,"[[0, 952, 1418, ""ok""]]",ok 1418 ms,"预计这座桥将于2017年9月正式运作,当巴西海关站完成时,预计。"
+2026-12-10T23:34:12,ja,ja-JP-NanamiNeural,1800,38,ok,1546,"[[0, 792, 1541, ""ok""]]",ok 1541 ms,ブリッジは、予想通り、ブラジルの関税局が完成した2017年9月に正式に動作する予定です。
+2026-12-10T23:34:15,ko,ko-KR-SunHiNeural,1800,14,ok,1496,"[[0, 1112, 1491, ""ok""]]",ok 1491 ms,브라질 관세소가 완료 될 때 2017 년 9 월에 공식적으로 운영 될 것으로 예상됩니다.
+2026-12-10T23:34:17,en,en-US-AriaNeural,1800,19,ok,1498,"[[0, 1274, 1494, ""ok""]]",ok 1494 ms,"The bridge was expected to operate officially in September 2017, when the Brazilian customs stations were completed, as expected."
+2026-12-10T23:34:20,zh,zh-CN-XiaoxiaoNeural,1801,37,ok,1422,"[[0, 1024, 1417, ""ok""]]",ok 1417 ms,这些建筑物的游行使香港的地平线与维多利亚湾的水域的存在明确的闪光线图相结合。
+2026-12-10T23:34:23,ja,ja-JP-NanamiNeural,1801,50,ok,2162,"[[0, 828, 2157, ""ok""]]",ok 2157 ms,建物の散歩により、香港の地平線はビクトリア湾の水域の存在によって明るく明るい光のグラフと結びついている。
+2026-12-10T23:34:26,ko,ko-KR-SunHiNeural,1801,15,ok,2129,"[[0, 1788, 2123, ""ok""]]",ok 2123 ms,건물의 행진은 홍콩의 지평선을 빅토리아 골프의 물 지역의 존재에 의해 명확한 빛나는 빛의 차트와 연결시켰습니다.
+2026-12-10T23:34:28,en,en-US-AriaNeural,1801,27,ok,1344,"[[0, 1010, 1338, ""ok""]]",ok 1338 ms,The parade of buildings caused Hong Kong's skyline to be associated with the glittering bar-shaped chart made clear by the existence of the waters in Victoria Bay.
+2026-12-10T23:34:33,fr,fr-FR-YvetteNeural,1801,30,ok,3276,"[[0, 2701, 3268, ""ok""], [2501, 3123, 3269, ""cancelled""]]",ok 3268 ms; hedge@2501 cancelled 767 ms,Le défilé des bâtiments fait que l'horizon de Hong Kong est associé à un graphique en forme de barre brillante illustré par l'existence d'une zone d'eau dans le golfe Victoria.
+2026-12-10T23:34:35,ja,ja-JP-NanamiNeural,1802,52,ok,1594,"[[0, 1037, 1588, ""ok""]]",ok 1588 ms,インターネットは、コミュニティコミュニケーションと個人のコミュニケーションの両方の要素を組み合わせています。
+2026-12-10T23:34:37,ko,ko-KR-SunHiNeural,1802,7,ok,1290,"[[0, 1002, 1286, ""ok""]]",ok 1286 ms,인터넷은 커뮤니티 커뮤니케이션과 개인 커뮤니케이션의 요소를 결합합니다.
+2026-12-10T23:34:40,en,en-US-AriaNeural,1802,11,ok,1199,"[[0, 1008, 1194, ""ok""]]",ok 1194 ms,The Internet combines elements of both community communication and personal communication.
+2026-12-10T23:34:43,fr,fr-FR-YvetteNeural,1802,11,ok,2117,"[[0, 1826, 2113, ""ok""]]",ok 2113 ms,Internet combine les éléments de communication collective et de communication personnelle.
+2026-12-10T23:34:45,zh,zh-CN-XiaoxiaoNeural,1802,16,ok,1184,"[[0, 926, 1180, ""ok""]]",ok 1180 ms,互联网结合了社区和个人沟通的元素。
+2026-12-10T23:34:47,ko,ko-KR-SunHiNeural,1803,11,ok,1449,"[[0, 1224, 1444, ""ok""]]",ok 1444 ms,"""당신의 손에있는 습도는 외부 층에 반응하여 이상한 느낌을주고 일종의 껍질에 부착합니다."""
+2026-12-10T23:34:50,en,en-US-AriaNeural,1803,23,ok,1434,"[[0, 1067, 1429, ""ok""]]",ok 1429 ms,"""The moisture on your hands will react to the outer layers that create a sense of strangeness and form a kind of shell."""
+2026-12-10T23:34:52,fr,fr-FR-YvetteNeural,1803,23,ok,1284,"[[0, 943, 1279, ""ok""]]",ok 1279 ms,""" L'humidité sur vos mains réagit aux couches extérieures qui donnent l'impression d'être étranges et se forment en une sorte de coquille. """
+2026-12-10T23:34:54,zh,zh-CN-XiaoxiaoNeural,1803,30,ok,1078,"[[0, 805, 1073, ""ok""]]",ok 1073 ms,"“你的手上的湿度会对外层作出反应,让感觉很奇怪,并将它变成一种皮层。"
+2026-12-10T23:34:57,ja,ja-JP-NanamiNeural,1803,36,ok,1550,"[[0, 1182, 1543, ""ok""]]",ok 1543 ms,「あなたの手の湿度は、外部の層に反応し、奇妙な感覚を生み出し、一種の皮に溶けます。
+2026-12-10T23:34:59,en,en-US-AriaNeural,1804,27,ok,1395,"[[0, 982, 1389, ""ok""]]",ok 1389 ms,The Haiti Institute of Justice and Democracy has consulted independent research results showing that the United Nations peacekeeping battalion in Nepal accidentally carried the pathogen to Haiti.
+2026-12-10T23:35:04,fr,fr-FR-YvetteNeural,1804,34,ok,3755,"[[0, 3205, 3751, ""ok""], [2502, 3557, 3751, ""cancelled""]]",ok 3751 ms; hedge@2502 cancelled 1249 ms,L'Institut haïtien de la justice et de la démocratie a cité les résultats d'une étude indépendante montrant que la brigade de paix des Nations Unies au Népal avait accidentellement introduit la maladie en Haïti.
+2026-12-10T23:35:07,zh,zh-CN-XiaoxiaoNeural,1804,44,ok,1956,"[[0, 1081, 1950, ""ok""]]",ok 1950 ms,"海地司法与民主研究所引用了独立研究的结果,表明,在尼泊尔的联合国和平卫队偶然将病原体带到海地。"
+2026-12-10T23:35:11,ja,ja-JP-NanamiNeural,1804,55,ok,3199,"[[0, 1191, 3193, ""ok""]]",ok 3193 ms,ハイチ司法・民主研究所は、ネパールの国連平和維持部隊がハイチに病原体を運んだことを示す独立した調査の結果を参照した。
+2026-12-10T23:35:15,ko,ko-KR-SunHiNeural,1804,23,ok,2612,"[[0, 1864, 2606, ""ok""]]",ok 2606 ms,하이티 사법과 민주주의 연구소(Haiti Institute for Justice and Democracy)는 네팔에 있는 유엔 평화 보수군이 무작위로 하이티에 전염병을 가져왔다는 독립적 인 연구 결과를 참조했다.
+2026-12-10T23:35:17,fr,fr-FR-YvetteNeural,1805,14,ok,1476,"[[0, 1144, 1471, ""ok""]]",ok 1471 ms,"Le bus Scotturb 403 se rend régulièrement à Sintra, s'arrêtant à Cabo da Roca."
+2026-12-10T23:35:20,zh,zh-CN-XiaoxiaoNeural,1805,25,ok,1851,"[[0, 1632, 1847, ""ok""]]",ok 1847 ms,"斯科特图尔布403号公交车经常前往辛特拉,停在卡波达罗卡。"
+2026-12-10T23:35:22,ja,ja-JP-NanamiNeural,1805,27,ok,992,"[[0, 694, 988, ""ok""]]",ok 988 ms,スコットルブバス403号はシントラに向かい、カボ・ダ・ロカで停車。
+2026-12-10T23:35:25,ko,ko-KR-SunHiNeural,1805,12,ok,1475,"[[0, 1048, 1471, ""ok""]]",ok 1471 ms,Scotturb 버스 번호 403은 정기적으로 Sintra로 이동하여 Cabo da Roca에서 멈추고 있습니다.
+2026-12-10T23:35:27,en,en-US-AriaNeural,1805,14,ok,1460,"[[0, 1078, 1458, ""ok""]]",ok 1458 ms,"The Scotturb bus No. 403 regularly runs to Sintra, stopping in Cabo da Roca."
+2026-12-10T23:35:30,zh,zh-CN-XiaoxiaoNeural,1806,52,ok,1847,"[[0, 1034, 1842, ""ok""]]",ok 1842 ms,"因为在他们的极端繁荣时期,光污染并不是像现在那样严重的问题,它们通常被放置在城市或校区,比现代建造的更容易访问。"
+2026-12-10T23:35:33,ja,ja-JP-NanamiNeural,1806,77,ok,2176,"[[0, 840, 2169, ""ok""]]",ok 2169 ms,彼らの極端な繁栄の時代に、光の汚染は現在のように大きな問題ではありませんので、彼らはしばしば都市や地域に置かれ、近代に建てられたものよりも容易にアクセスできます。
+2026-12-10T23:35:37,ko,ko-KR-SunHiNeural,1806,27,ok,2811,"[[0, 2009, 2807, ""ok""]]",ok 2807 ms,"그들의 극단적 인 번영 시대에, 빛 오염은 오늘날처럼 큰 문제가 아니기 때문에, 그들은 종종 도시 또는 지역에 배치되며, 현대에 건설 된 것보다 쉽게 접근 할 수 있습니다."
+2026-12-10T23:35:40,en,en-US-AriaNeural,1806,35,ok,1871,"[[0, 1523, 1866, ""ok""]]",ok 1866 ms,"Because in their extreme time, light pollution is not as big a problem as it is today, they are often placed in cities or departmental districts, much more accessible than those built in modern times."
+2026-12-10T23:35:44,fr,fr-FR-YvetteNeural,1806,30,ok,2830,"[[0, 2475, 2824, ""ok""]]",ok 2824 ms,"Parce qu'à leur apogée, la pollution lumineuse n'était pas aussi grave qu'aujourd'hui, ils étaient généralement placés dans des villes ou des quartiers, plus accessibles que ceux construits à l'époque moderne."
+2026-12-10T23:35:46,ja,ja-JP-NanamiNeural,1807,44,ok,1333,"[[0, 957, 1329, ""ok""]]",ok 1329 ms,イタリア語は州で働く人々によって日常の言語として使用され、ラテン語は宗教儀式で使用されます。
+2026-12-10T23:35:48,ko,ko-KR-SunHiNeural,1807,12,ok,1294,"[[0, 917, 1289, ""ok""]]",ok 1289 ms,이탈리아어는 주에서 일하는 사람들에 의해 일상적인 언어로 사용되며 라틴어는 종교 의식에서 사용됩니다.
+2026-12-10T23:35:51,en,en-US-AriaNeural,1807,21,ok,1614,"[[0, 1161, 1609, ""ok""]]",ok 1609 ms,Italian is used as a daily language by people who work in the state while Latin is used in religious ceremonies.
+2026-12-10T23:35:55,fr,fr-FR-YvetteNeural,1807,22,ok,3409,"[[0, 2928, 3405, ""ok""], [2500, null, 3405, ""cancelled""]]",ok 3405 ms; hedge@2500 cancelled 905 ms,L'italien est utilisé comme langue quotidienne par ceux qui travaillent dans l'État tandis que le latin est utilisé dans les rituels religieux.
+2026-12-10T23:35:57,zh,zh-CN-XiaoxiaoNeural,1807,29,ok,953,"[[0, 621, 948, ""ok""]]",ok 948 ms,"意大利语是由州工作者使用的日常语言,而拉丁语在宗教仪式中使用。"
+2026-12-10T23:35:59,ko,ko-KR-SunHiNeural,1808,13,ok,1090,"[[0, 734, 1085, ""ok""]]",ok 1085 ms,"전쟁이 끝난 지 2년이 지났을 때, 이전의 동맹국들은 다시 적이 되었고, 냉전이 시작되었다."
+2026-12-10T23:36:02,en,en-US-AriaNeural,1808,20,ok,1312,"[[0, 941, 1308, ""ok""]]",ok 1308 ms,"During the two years of the end of the war, his former allies were enemies and the Cold War began."
+2026-12-10T23:36:04,fr,fr-FR-YvetteNeural,1808,24,ok,1616,"[[0, 1263, 1611, ""ok""]]",ok 1611 ms,"Dans les deux années qui ont suivi la fin de la guerre, les alliés précédents sont devenus les ennemis et la guerre froide commence."
+2026-12-10T23:36:07,zh,zh-CN-XiaoxiaoNeural,1808,21,ok,1386,"[[0, 977, 1381, ""ok""]]",ok 1381 ms,"在战争结束的两年里,前盟友又是敌人,冷战开始了。"
+2026-12-10T23:36:10,ja,ja-JP-NanamiNeural,1808,28,ok,2398,"[[0, 1612, 2394, ""ok""]]",ok 2394 ms,戦争が終わった2年後、以前の同盟国は敵となり、冷戦が始まった。
+2026-12-10T23:36:12,en,en-US-AriaNeural,1809,32,ok,1443,"[[0, 1017, 1437, ""ok""]]",ok 1437 ms,"The bar is known quite early to hold the tracks at the position, however, it is gradually realized that these tracks would be more effective if there were small pieces of metal."
+2026-12-10T23:36:16,fr,fr-FR-YvetteNeural,1809,32,ok,2970,"[[0, 2526, 2964, ""ok""], [2501, null, 2964, ""cancelled""]]",ok 2964 ms; hedge@2501 cancelled 463 ms,"Les rails ont été connus assez tôt pour maintenir les rails en place, cependant, on a progressivement réalisé que ces rails fonctionneraient plus efficacement avec un petit morceau de métal à l'avant."
+2026-12-10T23:36:19,zh,zh-CN-XiaoxiaoNeural,1809,44,ok,1386,"[[0, 860, 1381, ""ok""]]",ok 1381 ms,"直线已知相当早,以保持雷在位置,但是,逐渐人们意识到这些雷线将工作更有效,如果有小金属碎片的头部。"
+2026-12-10T23:36:22,ja,ja-JP-NanamiNeural,1809,77,ok,1964,"[[0, 947, 1957, ""ok""]]",ok 1957 ms,線路は、線路を位置に保つためにかなり早いことが知られていますが、徐々に、これらの線路がより効率的に動作することに気づき、頭部に小さな金属の部分がある場合があります。
+2026-12-10T23:36:25,ko,ko-KR-SunHiNeural,1809,22,ok,2265,"[[0, 1542, 2259, ""ok""]]",ok 2259 ms,"라인은 라인을 위치에 유지하기 위해 상당히 일찍 알려져 있지만, 점차적으로 사람들은 이러한 라인이 작은 금속 조각이있는 경우에 더 효율적으로 작동한다는 것을 깨닫습니다."
+2026-12-10T23:36:28,fr,fr-FR-YvetteNeural,1810,20,ok,1904,"[[0, 1552, 1898, ""ok""]]",ok 1898 ms,"Le gouverneur de Californie, Arnold Schwarzenegger, a signé une loi interdisant la vente ou la location de jeux vidéo violents."
+2026-12-10T23:36:31,zh,zh-CN-XiaoxiaoNeural,1810,39,ok,1747,"[[0, 1308, 1741, ""ok""]]",ok 1741 ms,加利福尼亚州州长阿诺德·施瓦泽内格(Arnold Schwarzenegger)签署了一项禁止卖出或租用暴力视频游戏的法案。
+2026-12-10T23:36:34,ja,ja-JP-NanamiNeural,1810,53,ok,2537,"[[0, 1274, 2531, ""ok""]]",ok 2531 ms,カリフォルニア州知事アーノルド・シュワルツェネガーは、暴力的なビデオゲームの販売や賃貸を禁止する法律に署名した。
+2026-12-10T23:36:37,ko,ko-KR-SunHiNeural,1810,14,ok,2138,"[[0, 1312, 2134, ""ok""]]",ok 2134 ms,캘리포니아 주지사 아놀드 슈워젠거(Arnold Schwarzenegger)는 폭력적인 비디오 게임을 판매하거나 임대하는 것을 금지하는 법안에 서명했다.
+2026-12-10T23:36:40,en,en-US-AriaNeural,1810,16,ok,1392,"[[0, 1007, 1387, ""ok""]]",ok 1387 ms,California governor Arnold MacArthur signed a ban on selling or renting video games that were violent.
+2026-12-10T23:36:42,zh,zh-CN-XiaoxiaoNeural,1811,15,ok,1407,"[[0, 1027, 1403, ""ok""]]",ok 1403 ms,802.11n 标准在 2.4 GHz 和 5.0 GHz 的频率上运行。
+2026-12-10T23:36:45,ja,ja-JP-NanamiNeural,1811,20,ok,1834,"[[0, 790, 1829, ""ok""]]",ok 1829 ms,802.11n は 2.4 GHz と 5.0 GHz の両方の周波数で動作します。
+2026-12-10T23:36:48,ko,ko-KR-SunHiNeural,1811,9,ok,1842,"[[0, 1413, 1837, ""ok""]]",ok 1837 ms,802.11n 표준은 2.4 GHz와 5.0 GHz의 두 주파수에서 작동합니다.
+2026-12-10T23:36:51,en,en-US-AriaNeural,1811,11,ok,1615,"[[0, 1085, 1610, ""ok""]]",ok 1610 ms,Standard 802.11n operates on both frequencies 2.4 Ghz and 5.0 Ghz.
+2026-12-10T23:36:54,fr,fr-FR-YvetteNeural,1811,13,ok,2664,"[[0, 2165, 2660, ""ok""]]",ok 2660 ms,"La norme 802.11n fonctionne sur les deux fréquences 2,4 GHz et 5,0 GHz."
+2026-12-10T23:36:58,ja,ja-JP-NanamiNeural,1813,85,ok,3034,"[[0, 1087, 3026, ""ok""]]",ok 3026 ms,バルセロナの公式言語はカタルーニャ語とスペイン語です。人口の約半数がカタルーニャ語を話すことを好み、大半の人々はこの言語を理解しています。ほとんどの人がスペイン語を知っています。
+2026-12-10T23:37:01,ko,ko-KR-SunHiNeural,1813,22,ok,2081,"[[0, 955, 2073, ""ok""]]",ok 2073 ms,바르셀로나의 공식 언어는 카탈루냐어와 스페인어입니다. 인구의 약 절반이 카탈로니아어를 말하는 것을 선호하고 대다수의 사람들은이 언어를 이해합니다. 거의 모든 사람들은 스페인어를 알고 있습니다.
+2026-12-10T23:37:04,en,en-US-AriaNeural,1813,30,ok,1392,"[[0, 642, 1386, ""ok""]]",ok 1386 ms,Barcelona's official language is Catalan and Spanish. About half of the population prefers to speak Catalan and the vast majority of the people understand the language. Most people know Spanish.
+2026-12-10T23:37:09,fr,fr-FR-YvetteNeural,1813,36,ok,4760,"[[0, 1720, 4755, ""ok""]]",ok 4755 ms,Les langues officielles de Barcelone sont le catalan et l'espagnol. Près de la moitié de la population préfère parler le catalan et la majorité de la population comprend cette langue. Presque tout le monde parle espagnol.
+2026-12-10T23:37:12,zh,zh-CN-XiaoxiaoNeural,1813,61,ok,1654,"[[0, 717, 1645, ""ok""]]",ok 1645 ms,"巴塞罗那的官方语言是加泰罗尼亚语和西班牙语。大约一半的人口更喜欢说加泰罗尼亚语,绝大多数人理解这个语言。几乎每个人都知道西班牙语。"
+2026-12-10T23:37:15,ko,ko-KR-SunHiNeural,1815,13,ok,1362,"[[0, 973, 1356, ""ok""]]",ok 1356 ms,분산 폭탄은 원자를 여러 프로톤과 뉴트론과 결합하기 위해 에너지를 사용하는 원칙을 기반으로 작동합니다.
+2026-12-10T23:37:17,en,en-US-AriaNeural,1815,19,ok,1818,"[[0, 1287, 1813, ""ok""]]",ok 1813 ms,Molecular bombs operate based on the principle of using energy to combine atomic causes with multiple protons and neutrons.
+2026-12-10T23:37:20,fr,fr-FR-YvetteNeural,1815,21,ok,1646,"[[0, 1319, 1642, ""ok""]]",ok 1642 ms,Les bombes de neutrons fonctionnent selon le principe de l'énergie utilisée pour combiner un nucléaire atomique à plusieurs protons et neutrons.
+2026-12-10T23:37:23,zh,zh-CN-XiaoxiaoNeural,1815,28,ok,1524,"[[0, 1188, 1518, ""ok""]]",ok 1518 ms,"分裂炸弹基于能量使用的原则,将原子与多元原子和中子结合起来。"
+2026-12-10T23:37:27,ja,ja-JP-NanamiNeural,1815,52,ok,3060,"[[0, 1154, 3052, ""ok""]]",ok 3052 ms,分解爆弾は、原子を複数のプロトンとニュートロンと組み合わせるためのエネルギー使用の原則に基づいて動作します。
+2026-12-10T23:37:29,en,en-US-AriaNeural,1816,20,ok,1309,"[[0, 1086, 1304, ""ok""]]",ok 1304 ms,"Duval, married and had two adult children, did not leave much impression on Miller, who was involved in the story."
+2026-12-10T23:37:31,fr,fr-FR-YvetteNeural,1816,19,ok,1612,"[[0, 1329, 1606, ""ok""]]",ok 1606 ms,"Duvall, marié et ayant deux enfants adultes, n'a pas laissé beaucoup d'impression à Miller, qui est impliqué dans l'histoire."
+2026-12-10T23:37:34,zh,zh-CN-XiaoxiaoNeural,1816,31,ok,1608,"[[0, 1275, 1604, ""ok""]]",ok 1604 ms,"杜瓦尔已结婚,有两个成年儿子,并没有给米勒留下任何印象,他与故事有关。"
+2026-12-10T23:37:37,ja,ja-JP-NanamiNeural,1816,41,ok,1783,"[[0, 1019, 1778, ""ok""]]",ok 1778 ms,結婚して成人2人の子供がいるダヴォルは、物語に関連するミラーにあまり印象を与えません。
+2026-12-10T23:37:40,ko,ko-KR-SunHiNeural,1816,13,ok,1902,"[[0, 1404, 1897, ""ok""]]",ok 1897 ms,결혼하고 두 명의 성숙한 자녀가있는 Duvall은 이야기와 관련된 밀러에게 많은 인상을 남기지 않았습니다.
+2026-12-10T23:37:42,fr,fr-FR-YvetteNeural,1817,13,ok,1233,"[[0, 1094, 1229, ""ok""]]",ok 1229 ms,"Cependant, à cet égard, la zone Schengen fonctionne presque comme un seul pays."
+2026-12-10T23:37:44,zh,zh-CN-XiaoxiaoNeural,1817,19,ok,1230,"[[0, 952, 1226, ""ok""]]",ok 1226 ms,"然而,在这一方面,申根地区经营几乎一个国家。"
+2026-12-10T23:37:47,ja,ja-JP-NanamiNeural,1817,30,ok,1658,"[[0, 1056, 1654, ""ok""]]",ok 1654 ms,しかし、この点では、シェンゲン領域はほぼ一つの国を運営しています。
+2026-12-10T23:37:50,ko,ko-KR-SunHiNeural,1817,10,ok,1729,"[[0, 1301, 1724, ""ok""]]",ok 1724 ms,그러나 이 점에서 싱가포르 지역은 거의 하나의 국가를 운영하고 있습니다.
+2026-12-10T23:37:52,en,en-US-AriaNeural,1817,12,ok,1278,"[[0, 1009, 1274, ""ok""]]",ok 1274 ms,"In this regard, however, the Schengen region operates almost a single country."
+2026-12-10T23:37:54,zh,zh-CN-XiaoxiaoNeural,1818,21,ok,1093,"[[0, 790, 1089, ""ok""]]",ok 1089 ms,"人们可能无法预测,忍耐和理解也对回归至关重要。"
+2026-12-10T23:37:57,ja,ja-JP-NanamiNeural,1818,30,ok,1672,"[[0, 1353, 1668, ""ok""]]",ok 1668 ms,忍耐と理解が復活に不可欠であることを予測することはできません。
+2026-12-10T23:37:59,ko,ko-KR-SunHiNeural,1818,8,ok,1761,"[[0, 1285, 1757, ""ok""]]",ok 1757 ms,인내와 이해가 회복에 필수적이라는 것을 예측할 수는 없습니다.
+2026-12-10T23:38:02,en,en-US-AriaNeural,1818,18,ok,1748,"[[0, 1177, 1743, ""ok""]]",ok 1743 ms,It may not be anticipated that patience and understanding are also essential for the return of the land.
+2026-12-10T23:38:04,fr,fr-FR-YvetteNeural,1818,17,ok,1197,"[[0, 909, 1193, ""ok""]]",ok 1193 ms,On ne s'attend peut-être pas à ce que la patience et la compréhension soient indispensables au retour.
+2026-12-10T23:38:08,ja,ja-JP-NanamiNeural,1819,65,ok,2143,"[[0, 990, 2137, ""ok""]]",ok 2137 ms,古代中国は、異なる時代を紹介するユニークな方法があり、それぞれの中国の段階、あるいはそれぞれの家族がそれぞれ異なる王国に権力を握っていた。
+2026-12-10T23:38:11,ko,ko-KR-SunHiNeural,1819,20,ok,1926,"[[0, 1312, 1920, ""ok""]]",ok 1920 ms,고대 중국은 다른 시대를 제시하는 독특한 방법을 가지고있다; 각각의 중국의 단계 또는 각각의 가족은 다른 통치에 따라 각각의 권력을 차지했다.
+2026-12-10T23:38:14,en,en-US-AriaNeural,1819,29,ok,2107,"[[0, 1603, 2101, ""ok""]]",ok 2101 ms,Ancient China has a unique way of presenting different ages; each period of China or each one of the families that once held power corresponds to a different dynasty.
+2026-12-10T23:38:19,fr,fr-FR-YvetteNeural,1819,29,ok,3878,"[[0, 3325, 3872, ""ok""], [2501, 3851, 3873, ""cancelled""]]",ok 3872 ms; hedge@2501 cancelled 1371 ms,La Chine ancienne a une manière unique de présenter différentes datations; chaque étape de la Chine ou chaque clan qui a occupé le pouvoir correspondant à une dynastie différente.
+2026-12-10T23:38:21,zh,zh-CN-XiaoxiaoNeural,1819,49,ok,1887,"[[0, 952, 1881, ""ok""]]",ok 1881 ms,古代中国有一个独特的方式来描述不同的时代;中国的每一个时期或每一个家庭都占据了相应的权力与不同的统治。
+2026-12-10T23:38:25,ko,ko-KR-SunHiNeural,1822,17,ok,2206,"[[0, 1763, 2201, ""ok""]]",ok 2201 ms,모로코 왕국은 Daru l-Badya와 같은이 도시를 재건했으며 거기에 거래 시설을 설립 한 스페인 상인에 의해 Casablanca라고 불렸습니다.
+2026-12-10T23:38:28,en,en-US-AriaNeural,1822,24,ok,2074,"[[0, 1603, 2070, ""ok""]]",ok 2070 ms,"The Kingdom of Morocco rebuilt the city like Daru l-Badya and it was named Casablanca by the Spanish merchants, who established trading facilities there."
+2026-12-10T23:38:30,fr,fr-FR-YvetteNeural,1822,30,ok,1566,"[[0, 1174, 1560, ""ok""]]",ok 1560 ms,"Le royaume marocain a reconstruit la ville à la manière de Daru l-Badya et elle a été nommée Casablanca par les marchands espagnols, qui y ont établi des centres commerciaux."
+2026-12-10T23:38:34,zh,zh-CN-XiaoxiaoNeural,1822,48,ok,2539,"[[0, 1483, 2533, ""ok""]]",ok 2533 ms,"摩洛哥王国重建了这座城市,就像达鲁·拉·巴迪亚那样,它被西班牙商人称为卡萨布兰卡,他们在那里建立了商业设施。"
+2026-12-10T23:38:37,ja,ja-JP-NanamiNeural,1822,58,ok,2665,"[[0, 1219, 2659, ""ok""]]",ok 2659 ms,モロッコ王国はダルー・ル・バディアに似たこの街を再建し、スペインの商人によってカサブランカと呼ばれ、そこに商業施設を設立した。
+2026-12-10T23:38:40,en,en-US-AriaNeural,1824,33,ok,1419,"[[0, 1136, 1412, ""ok""]]",ok 1412 ms,"The Highland Giza, or ""The Grave of Giza"" in Egypt's Grave Valley has many pyramids (in which the Great Pyramid is the largest pyramid), many small graves, many temples and Great Lion statues."
+2026-12-10T23:38:43,fr,fr-FR-YvetteNeural,1824,41,ok,1882,"[[0, 1452, 1875, ""ok""]]",ok 1875 ms,"Le sommet de Giza, ou le ""monument de Giza"" dans la vallée des tombeaux d'Égypte, abrite de nombreuses pyramides (dont la plus grande pyramide est la plus grande pyramide), de nombreuses petites tombes, de nombreux temples et statues du Grand Maître."
+2026-12-10T23:38:46,zh,zh-CN-XiaoxiaoNeural,1824,48,ok,1880,"[[0, 1154, 1874, ""ok""]]",ok 1874 ms,"吉萨高原,或“吉萨墓区”在埃及墓谷里有许多金字塔(其中大金字塔是最大的金字塔),许多小坟墓,许多寺庙和大师雕像。"
+2026-12-10T23:38:50,ja,ja-JP-NanamiNeural,1824,78,ok,2974,"[[0, 1280, 2966, ""ok""]]",ok 2966 ms,ギザ高原、あるいはエジプトの墓谷にある「ギザの墓地」には、多くのピラミッド(そのうちの大ピラミッドは最大のピラミッド)、多くの小さな墓、多くの寺院、そして大師の彫刻があります。
+2026-12-10T23:38:53,ko,ko-KR-SunHiNeural,1824,22,ok,1908,"[[0, 1559, 1901, ""ok""]]",ok 1901 ms,"이집트의 무덤 밸리(Giza Cemetery)에는 수많은 피라미드가 있습니다 (그 중 가장 큰 피라미드는 큰 피라미드입니다), 많은 작은 무덤, 많은 성전과 대사 조각이 있습니다."
+2026-12-10T23:38:55,fr,fr-FR-YvetteNeural,1826,12,ok,1126,"[[0, 898, 1122, ""ok""]]",ok 1122 ms,"Après l'accident, Gibson a été hospitalisé mais décédé peu de temps après."
+2026-12-10T23:38:57,zh,zh-CN-XiaoxiaoNeural,1826,19,ok,1263,"[[0, 938, 1259, ""ok""]]",ok 1259 ms,"事故发生后,吉布森被送往医院,但不久后死亡。"
+2026-12-10T23:39:00,ja,ja-JP-NanamiNeural,1826,32,ok,1694,"[[0, 1333, 1689, ""ok""]]",ok 1689 ms,事故が発生した後、ギブソンは病院に入院したが、その後すぐに亡くなった。
+2026-12-10T23:39:02,ko,ko-KR-SunHiNeural,1826,10,ok,1453,"[[0, 974, 1450, ""ok""]]",ok 1450 ms,"사고가 발생한 후, Gibson은 병원에 입원했지만 짧은 시간 후에 사망했습니다."
+2026-12-10T23:39:04,en,en-US-AriaNeural,1826,13,ok,1277,"[[0, 1091, 1273, ""ok""]]",ok 1273 ms,"After the accident, Gibson was admitted to the hospital but lost shortly thereafter."
+2026-12-10T23:39:07,zh,zh-CN-XiaoxiaoNeural,1827,24,ok,1111,"[[0, 905, 1107, ""ok""]]",ok 1107 ms,"皮层在左侧厚约70千里米,在月球覆盖的表面约100千里米。"
+2026-12-10T23:39:09,ja,ja-JP-NanamiNeural,1827,45,ok,1821,"[[0, 979, 1815, ""ok""]]",ok 1815 ms,このカラスは、左側に約70キロメートルの厚さ、月の覆われた表面に約100キロメートルの厚さがあります。
+2026-12-10T23:39:12,ko,ko-KR-SunHiNeural,1827,16,ok,1843,"[[0, 1383, 1838, ""ok""]]",ok 1838 ms,이 껍질은 왼쪽에 약 70 킬로미터의 두께와 달의 덮개 표면에 약 100 킬로미터의 두께를 가지고 있습니다.
+2026-12-10T23:39:15,en,en-US-AriaNeural,1827,26,ok,1377,"[[0, 1044, 1370, ""ok""]]",ok 1370 ms,The crust is approximately 70 kilometers (70 km) thick on the left side and about 100 kilometers (100 km) on the hidden surface of the Moon.
+2026-12-10T23:39:19,fr,fr-FR-YvetteNeural,1827,19,ok,2965,"[[0, 2403, 2961, ""ok""]]",ok 2961 ms,La couche est épaisse d'environ 70 kilomètres à gauche et d'environ 100 kilomètres à la surface de la Lune.
+2026-12-10T23:39:22,ja,ja-JP-NanamiNeural,1828,48,ok,2327,"[[0, 1249, 2323, ""ok""]]",ok 2323 ms,インターネット上で検索する「敵対的な環境のコース」はおそらくあなたに地元の会社のアドレスを提供します。
+2026-12-10T23:39:25,ko,ko-KR-SunHiNeural,1828,13,ok,1917,"[[0, 1463, 1913, ""ok""]]",ok 1913 ms,인터넷에서 찾는 “친절한 환경에 대한 코스”는 지역 회사의 주소를 제공 할 수 있습니다.
+2026-12-10T23:39:27,en,en-US-AriaNeural,1828,20,ok,1104,"[[0, 834, 1099, ""ok""]]",ok 1099 ms,Search for “A study of hostile environments on the Internet may provide you with the address of a local company.
+2026-12-10T23:39:31,fr,fr-FR-YvetteNeural,1828,15,ok,3059,"[[0, 2530, 3054, ""ok""], [2501, null, 3054, ""cancelled""]]",ok 3054 ms; hedge@2501 cancelled 553 ms,Une recherche sur les environnements hostiles sur Internet vous donnera probablement l'adresse d'une entreprise locale.
+2026-12-10T23:39:33,zh,zh-CN-XiaoxiaoNeural,1828,27,ok,1542,"[[0, 1155, 1539, ""ok""]]",ok 1539 ms,在互联网上搜索“敌对环境课程”可能会给你一个地方公司的地址。
+2026-12-10T23:39:36,ko,ko-KR-SunHiNeural,1829,17,ok,1289,"[[0, 933, 1284, ""ok""]]",ok 1284 ms,높은 세금 국가에 여행하는 사람들은 때때로 알콜 음료와 담배와 같은 제품으로 상당한 금액을 절약 할 수 있습니다.
+2026-12-10T23:39:39,en,en-US-AriaNeural,1829,20,ok,1823,"[[0, 1399, 1817, ""ok""]]",ok 1817 ms,"Tourists to high tax calculations can sometimes save significant amounts of money, especially with such products as alcohol and tobacco."
+2026-12-10T23:39:43,fr,fr-FR-YvetteNeural,1829,31,ok,2960,"[[0, 2406, 2954, ""ok""]]",ok 2954 ms,"Les voyageurs qui se rendent dans des pays où les taxes sont élevées peuvent parfois économiser beaucoup d'argent, en particulier sur des produits tels que les boissons alcoolisées et les cigarettes."
+2026-12-10T23:39:45,zh,zh-CN-XiaoxiaoNeural,1829,31,ok,1250,"[[0, 921, 1245, ""ok""]]",ok 1245 ms,"到达高税国的游客有时会节省大量的资金,尤其是酒精饮料和烟草等产品。"
+2026-12-10T23:39:48,ja,ja-JP-NanamiNeural,1829,48,ok,1828,"[[0, 1066, 1822, ""ok""]]",ok 1822 ms,高税国への旅行者は、特にアルコール飲料やタバコなどの製品で、時には大きな金額を節約することができます。
+2026-12-10T23:39:50,en,en-US-AriaNeural,1830,16,ok,1277,"[[0, 1023, 1272, ""ok""]]",ok 1272 ms,"The ruling party, the South African People's Organization (SWAPO), also retains the majority in parliamentary elections."
+2026-12-10T23:39:53,fr,fr-FR-YvetteNeural,1830,20,ok,1860,"[[0, 1498, 1854, ""ok""]]",ok 1854 ms,"Le parti au pouvoir, l'Organisation populaire de l'Afrique du Sud-Ouest (SWAPO), a également conservé la majorité dans les élections parlementaires."
+2026-12-10T23:39:55,zh,zh-CN-XiaoxiaoNeural,1830,19,ok,1653,"[[0, 1282, 1650, ""ok""]]",ok 1650 ms,南西非人民组织(SWAPO)在议会选举中保持了多数。
+2026-12-10T23:39:58,ja,ja-JP-NanamiNeural,1830,25,ok,1876,"[[0, 1298, 1873, ""ok""]]",ok 1873 ms,南西アフリカ人民組織(SWAPO)は、議会選挙で多数決を獲得した。
+2026-12-10T23:40:01,ko,ko-KR-SunHiNeural,1830,7,ok,1687,"[[0, 1344, 1682, ""ok""]]",ok 1682 ms,남서부 아프리카 인민기구(SWAPO)는 국회 선거에서도 대다수를 차지했다.
+2026-12-10T23:40:04,fr,fr-FR-YvetteNeural,1831,32,ok,1524,"[[0, 1102, 1518, ""ok""]]",ok 1518 ms,"Le parc national des lacs de Plitvice possède une forêt tropicale, principalement boisée de chêne, de myrrhe et de myrrhe et avec un mélange de végétation des Alpes et de la Méditerranée."
+2026-12-10T23:40:07,zh,zh-CN-XiaoxiaoNeural,1831,43,ok,2424,"[[0, 1354, 2419, ""ok""]]",ok 2419 ms,"普利特维斯湖国立公园拥有有趣的森林,主要是树、树和树,以及阿尔卑斯和地中海地区的植物地毯混合。"
+2026-12-10T23:40:10,ja,ja-JP-NanamiNeural,1831,53,ok,2372,"[[0, 1329, 2367, ""ok""]]",ok 2367 ms,プリトヴィッツ湖国立公園には、主にハンバーガー、サムの木、サムの木、アルプスと地中海の植物の混合物が含まれています。
+2026-12-10T23:40:14,ko,ko-KR-SunHiNeural,1831,19,ok,2386,"[[0, 1741, 2380, ""ok""]]",ok 2380 ms,"Plitvice Lakes 국립공원에는 주로 잔디나무, 잔디나무 및 잔디나무와 함께 극장 숲이 있으며 알프스와 지중해 지역의 식물 벽돌이 혼합되어 있습니다."
+2026-12-10T23:40:17,en,en-US-AriaNeural,1831,27,ok,1816,"[[0, 1280, 1810, ""ok""]]",ok 1810 ms,"The Plitvice Lakes National Park has dense forests, mainly oak trees, cassavas and alabam trees and along with the mixed vegetation of the Alps and the Mediterranean."
+2026-12-10T23:40:19,zh,zh-CN-XiaoxiaoNeural,1832,34,ok,1435,"[[0, 958, 1429, ""ok""]]",ok 1429 ms,"流行的运动包括足球,篮球,滑球,水球,剑斗,拉格比,骑自行车,冰球,滑球和F1摩托车赛。"
+2026-12-10T23:40:22,ja,ja-JP-NanamiNeural,1832,73,ok,1877,"[[0, 1126, 1870, ""ok""]]",ok 1870 ms,人気のスポーツには、サッカー、バスケットボール、バスケットボール、ウォーターボール、剣、ラグビー、自転車、アイスボール、パティンボール、F1バイクレースが含まれています。
+2026-12-10T23:40:25,ko,ko-KR-SunHiNeural,1832,20,ok,2059,"[[0, 1526, 2053, ""ok""]]",ok 2053 ms,"인기있는 스포츠는 축구, 농구, 축구, 물 공, 검, 레그비, 자전거 타기, 빙하 타기, 패틴 타기 및 F1 오토바이 경주를 포함합니다."
+2026-12-10T23:40:27,en,en-US-AriaNeural,1832,18,ok,1169,"[[0, 827, 1166, ""ok""]]",ok 1166 ms,"Popular sports include football, basketball, volleyball, waterball, swordplay, rugby, cycling, ice hockey, ice hockey and F1 motorcycle racing."
+2026-12-10T23:40:31,fr,fr-FR-YvetteNeural,1832,31,ok,3356,"[[0, 2803, 3349, ""ok""], [2501, null, 3349, ""cancelled""]]",ok 3349 ms; hedge@2501 cancelled 848 ms,"Les sports courants comprennent le football, le basketball, le volleyball, le water polo, le sabre-ball, le rugby, le cyclisme, le hockey sur glace, le patinage et la course à moto F1."
+2026-12-10T23:40:35,ja,ja-JP-NanamiNeural,1833,53,ok,2242,"[[0, 862, 2237, ""ok""]]",ok 2237 ms,哲学者アリストテルは、すべての物体が4つの要素の組み合わせから生まれたという仮説を提起した。それは地、水、風、火です。
+2026-12-10T23:40:38,ko,ko-KR-SunHiNeural,1833,17,ok,1799,"[[0, 946, 1792, ""ok""]]",ok 1792 ms,"철학자 아리스토텔레스는 모든 것이 하나 이상의 네 가지 요소의 조합에서 창조되었다고 가정했다. 그것은 땅, 물, 바람과 불입니다."
+2026-12-10T23:40:40,en,en-US-AriaNeural,1833,27,ok,1284,"[[0, 883, 1279, ""ok""]]",ok 1279 ms,"The philosopher Aristotle proposed the theory that everything was created from a combination of one or more of four elements. It is earth, water, wind, and fire."
+2026-12-10T23:40:44,fr,fr-FR-YvetteNeural,1833,28,ok,3096,"[[0, 2470, 3088, ""ok""]]",ok 3088 ms,"Le philosophe Aristote a proposé l'hypothèse selon laquelle tout est fait de la combinaison d'un ou de plusieurs éléments. C'est la terre, l'eau, le vent et le feu."
+2026-12-10T23:40:47,zh,zh-CN-XiaoxiaoNeural,1833,44,ok,1726,"[[0, 1055, 1721, ""ok""]]",ok 1721 ms,"哲学家亚里士多德提出的假设,所有的东西都是由一个或多个四个元素的组合创造的。它是土地、水、风和火。"
+2026-12-10T23:40:50,ko,ko-KR-SunHiNeural,1834,13,ok,2320,"[[0, 1698, 2315, ""ok""]]",ok 2315 ms,"또한 북쪽에서, 거대한 성모 파티마 성전을 방문하십시오, 성모가 전 세계적으로 유명하게 나타나는 곳입니다."
+2026-12-10T23:40:52,en,en-US-AriaNeural,1834,26,ok,1148,"[[0, 837, 1143, ""ok""]]",ok 1143 ms,"In the north, also, visit the great Mother of Fatima Temple, which is said to be a place where the Mother appears to be famous worldwide."
+2026-12-10T23:40:54,fr,fr-FR-YvetteNeural,1834,21,ok,1358,"[[0, 1015, 1353, ""ok""]]",ok 1353 ms,"Au nord aussi, visitez le grand temple de la Vierge Fatima, où la Vierge apparaît traditionnellement célèbre dans le monde entier."
+2026-12-10T23:40:57,zh,zh-CN-XiaoxiaoNeural,1834,30,ok,1664,"[[0, 1118, 1659, ""ok""]]",ok 1659 ms,"在北方,参观圣母法蒂玛大寺(寺庙),在那里圣母出现在世界各地都很著名。"
+2026-12-10T23:41:01,ja,ja-JP-NanamiNeural,1834,50,ok,3044,"[[0, 1437, 3037, ""ok""]]",ok 3037 ms,北側にも、大いなる聖母ファティマ神殿(聖母ファティマ神殿)を訪問し、世界的に有名な聖母が現れる場所を伝えます。
+2026-12-10T23:41:04,en,en-US-AriaNeural,1835,27,ok,1443,"[[0, 1074, 1439, ""ok""]]",ok 1439 ms,"No tsunami warning was given, and according to the Bristol Geological Agency, there would be no tsunami warning because the seismic had not reached a 6.5-degree standard."
+2026-12-10T23:41:06,fr,fr-FR-YvetteNeural,1835,35,ok,1719,"[[0, 1281, 1714, ""ok""]]",ok 1714 ms,"Aucune alerte de tsunami n'a été donnée, et selon l'agence géophysique de Jakarta, il n'y aura pas d'alerte de tsunami car le tremblement de terre n'a pas encore atteint la norme de 6,5 degrés richter."
+2026-12-10T23:41:09,zh,zh-CN-XiaoxiaoNeural,1835,32,ok,1698,"[[0, 1230, 1693, ""ok""]]",ok 1693 ms,"根据雅加达地质局的说法,没有地震警报,因为地震尚未达到 6.5 级里赫特标准。"
+2026-12-10T23:41:12,ja,ja-JP-NanamiNeural,1835,57,ok,2164,"[[0, 1134, 2158, ""ok""]]",ok 2158 ms,地震の警告は発表されず、ジャカルタ地質局によると、地震が 6.5 リッチャー度の標準に達していないため、地震の警告は発表されない。
+2026-12-10T23:41:16,ko,ko-KR-SunHiNeural,1835,20,ok,2662,"[[0, 2117, 2655, ""ok""]]",ok 2655 ms,"지진 경고는 발표되지 않았으며, 지질 물리학 기관인 자카르타에 따르면 지진 경고는 6.5도 리치터 표준에 도달하지 못했기 때문에 발생하지 않을 것입니다."
+2026-12-10T23:41:19,fr,fr-FR-YvetteNeural,1836,38,ok,1717,"[[0, 1420, 1711, ""ok""]]",ok 1711 ms,"L'humanité a connu des éléments chimiques de base comme l'or, l'argent et le cuivre depuis l'Antiquité, car tous ces éléments peuvent être trouvés dans la nature sous forme originale et relativement faciles à extraire avec des outils primitifs."
+2026-12-10T23:41:21,zh,zh-CN-XiaoxiaoNeural,1836,56,ok,1733,"[[0, 789, 1727, ""ok""]]",ok 1727 ms,"人类早已知道黄金、银和铜等基本的化学元素,因为所有这些元素都可以在自然界中以原子形式被发现,并且用原子工具相对易于利用。"
+2026-12-10T23:41:26,ja,ja-JP-NanamiNeural,1836,71,ok,3213,"[[0, 1305, 3208, ""ok""]]",ok 3208 ms,人間は古代から黄金、銀、銅などの基本的な化学元素を知っており、これらの元素はすべて原子の形で自然に発見され、原子の道具で比較的容易に利用できるのである。
+2026-12-10T23:41:28,ko,ko-KR-SunHiNeural,1836,28,ok,1577,"[[0, 1104, 1570, ""ok""]]",ok 1570 ms,"인류는 고대부터 황금, 은 및 구리와 같은 기본 화학 요소들을 알고 있었는데, 이 모든 요소들은 원자 형태로 자연에서 발견될 수 있었고, 원자 도구로 상대적으로 쉽게 추출될 수 있었다."
+2026-12-10T23:41:32,en,en-US-AriaNeural,1836,40,ok,2463,"[[0, 1879, 2457, ""ok""]]",ok 2457 ms,"Human beings have known of basic chemical elements such as gold, silver, and copper from ancient times, because all those elements can be discovered in nature in form as a whole and are relatively easy to exploit with original tools."
+2026-12-10T23:41:35,zh,zh-CN-XiaoxiaoNeural,1837,29,ok,1918,"[[0, 1519, 1913, ""ok""]]",ok 1913 ms,自由批评重建企图的重点是向有华盛顿内部信息的人提供重建合同。
+2026-12-10T23:41:38,ja,ja-JP-NanamiNeural,1837,48,ok,2194,"[[0, 973, 2189, ""ok""]]",ok 2189 ms,再建努力の自由な批判は、ワシントンの内部情報を持つ人々に再建契約を提供することに焦点を当てています。
+2026-12-10T23:41:41,ko,ko-KR-SunHiNeural,1837,16,ok,1955,"[[0, 1498, 1950, ""ok""]]",ok 1950 ms,재건 노력에 대한 자유로운 비판은 워싱턴의 내부 정보를 가진 사람들에게 재건 계약을 제공하는 데 중점을 둡니다.
+2026-12-10T23:41:43,en,en-US-AriaNeural,1837,18,ok,1512,"[[0, 1110, 1507, ""ok""]]",ok 1507 ms,Liberal criticisms of the reconstruction effort focused on giving the restructuring contracts to people with Washington's internal information.
+2026-12-10T23:41:47,fr,fr-FR-YvetteNeural,1837,25,ok,2437,"[[0, 1985, 2431, ""ok""]]",ok 2431 ms,Les critiques libérales de l'effort de reconstruction se sont concentrées sur l'octroi de contrats de reconstruction à des personnes ayant des informations internes de Washington.
+2026-12-10T23:41:49,ja,ja-JP-NanamiNeural,1838,21,ok,1323,"[[0, 1007, 1320, ""ok""]]",ok 1320 ms,ギザの大金字塔は、世界の7つの奇跡の1つです。
+2026-12-10T23:41:51,ko,ko-KR-SunHiNeural,1838,13,ok,1214,"[[0, 796, 1210, ""ok""]]",ok 1210 ms,지자에 있는 거대한 다이아몬드 타워는 오늘날까지 존재하는 세계의 일곱 가지 기적 중 하나입니다.
+2026-12-10T23:41:53,en,en-US-AriaNeural,1838,20,ok,1126,"[[0, 815, 1121, ""ok""]]",ok 1121 ms,The Great Pyramid of Giza is one of the seven wonders of the world that have survived to this day.
+2026-12-10T23:41:56,fr,fr-FR-YvetteNeural,1838,16,ok,1403,"[[0, 1140, 1399, ""ok""]]",ok 1399 ms,La grande tour de Giza est l'une des sept merveilles du monde qui subsiste encore aujourd'hui.
+2026-12-10T23:41:58,zh,zh-CN-XiaoxiaoNeural,1838,15,ok,1083,"[[0, 741, 1079, ""ok""]]",ok 1079 ms,吉萨大金字塔是世界七大奇迹之一。
+2026-12-10T23:42:00,ko,ko-KR-SunHiNeural,1839,7,ok,1315,"[[0, 1009, 1311, ""ok""]]",ok 1311 ms,스키 여행은 긴 산책 여행과 비슷하다고 생각하십시오.
+2026-12-10T23:42:02,en,en-US-AriaNeural,1839,9,ok,882,"[[0, 642, 879, ""ok""]]",ok 879 ms,Think of the skiing journey as a long walk.
+2026-12-10T23:42:05,fr,fr-FR-YvetteNeural,1839,11,ok,1752,"[[0, 1321, 1748, ""ok""]]",ok 1748 ms,Imaginez un voyage en ski comme un long voyage à pied.
+2026-12-10T23:42:07,zh,zh-CN-XiaoxiaoNeural,1839,15,ok,951,"[[0, 678, 947, ""ok""]]",ok 947 ms,想象一下滑雪之旅类似于漫步之旅。
+2026-12-10T23:42:09,ja,ja-JP-NanamiNeural,1839,18,ok,1239,"[[0, 1072, 1235, ""ok""]]",ok 1235 ms,スキーの旅は、長い歩行の旅に似ています。
+2026-12-10T23:42:11,en,en-US-AriaNeural,1840,28,ok,1240,"[[0, 862, 1234, ""ok""]]",ok 1234 ms,"In many other cities in Italy and other parts of the world, especially in Poland, similar systems are also installed and watched through the screen by many viewers."
+2026-12-10T23:42:14,fr,fr-FR-YvetteNeural,1840,30,ok,2155,"[[0, 1691, 2149, ""ok""]]",ok 2149 ms,"Dans de nombreuses autres villes d'Italie et d'autres régions du monde, en particulier en Pologne, des systèmes similaires sont installés et suivis à travers des écrans par de nombreux téléspectateurs."
+2026-12-10T23:42:18,zh,zh-CN-XiaoxiaoNeural,1840,42,ok,2137,"[[0, 1025, 2132, ""ok""]]",ok 2132 ms,"在意大利和世界各地的许多其他城市,特别是在波兰,类似的系统也被许多观众安装并通过屏幕监控。"
+2026-12-10T23:42:21,ja,ja-JP-NanamiNeural,1840,61,ok,2460,"[[0, 1334, 2453, ""ok""]]",ok 2453 ms,イタリアや世界の他の多くの都市、特にポーランドでは、同様のシステムがインストールされ、多くの視聴者がスクリーンで監視されています。
+2026-12-10T23:42:24,ko,ko-KR-SunHiNeural,1840,16,ok,1588,"[[0, 1357, 1582, ""ok""]]",ok 1582 ms,"이탈리아와 세계의 다른 여러 도시, 특히 폴란드에서는 비슷한 시스템이 설치되고 많은 시청자들에 의해 스크린을 통해 모니터링됩니다."
+2026-12-10T23:42:28,fr,fr-FR-YvetteNeural,1841,25,ok,2922,"[[0, 1463, 2917, ""ok""]]",ok 2917 ms,"Il n'y a rien d'autre que des cieux hauts et somptueux, couverts de montagnes. Un petit monde connu et entendu de l'intérieur de la grotte."
+2026-12-10T23:42:30,zh,zh-CN-XiaoxiaoNeural,1841,36,ok,1385,"[[0, 983, 1380, ""ok""]]",ok 1380 ms,"没有什么,除了天空之高,美丽的覆盖着山,一个小小的世界,从洞穴里听到,从洞穴里听到。"
+2026-12-10T23:42:32,ja,ja-JP-NanamiNeural,1841,33,ok,1439,"[[0, 946, 1434, ""ok""]]",ok 1434 ms,山の流れを覆い、山の流れを覆い、小さな世界が洞窟の内側から聞こえてくる。
+2026-12-10T23:42:35,ko,ko-KR-SunHiNeural,1841,18,ok,1620,"[[0, 1090, 1614, ""ok""]]",ok 1614 ms,"높은 하늘 외에는 아무것도 없고, 아름다운 미국은 산을 덮고 있습니다.그것은 작은 세계가 알려져 있으며, 그것은 구덩이 내부에서 들린다."
+2026-12-10T23:42:38,en,en-US-AriaNeural,1841,23,ok,1878,"[[0, 1407, 1872, ""ok""]]",ok 1872 ms,"There's nothing but the high sky in the clear, wonderful mountain range, a little world that's known and heard from inside the cave."
+2026-12-10T23:42:42,zh,zh-CN-XiaoxiaoNeural,1842,65,ok,2935,"[[0, 1481, 2928, ""ok""]]",ok 2928 ms,"“因为没有发育良好的恐龙头发被称为头发管头发,但还有其他头发特征 - 头发和头发 - 因此,研究人员认为头发管头发可能是后来的进化发展与这些其他特征。"
+2026-12-10T23:42:46,ja,ja-JP-NanamiNeural,1842,87,ok,3314,"[[0, 1314, 3307, ""ok""]]",ok 3307 ms,「うまく成長していない恐竜の毛皮は毛皮の毛皮と呼ばれていますが、その他の毛皮の特性(毛皮と毛皮)があるので、研究者は毛皮の毛皮がその他の特性とともに進化する可能性があると推測しています。
+2026-12-10T23:42:51,ko,ko-KR-SunHiNeural,1842,76,ok,4336,"[[0, 2291, 4326, ""ok""]]",ok 4326 ms,"""좋게 발달된 털이 없는 공룡의 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이 털이다."""
+2026-12-10T23:42:54,en,en-US-AriaNeural,1842,38,ok,2014,"[[0, 1413, 2008, ""ok""]]",ok 2008 ms,"""Because the dinosaur's feathers are not well-growing furs called the feather stem but have other features of feathers - feathers and feathers - researchers claim that the feather stem may be later evolutionary development with these other features."""
+2026-12-10T23:42:57,fr,fr-FR-YvetteNeural,1842,50,ok,1877,"[[0, 1420, 1870, ""ok""]]",ok 1870 ms,""" Étant donné que les plumes des dinosaures qui n'ont pas de poils bien développés sont appelées plumes de poils mais présentent d'autres caractéristiques des plumes - fibres et plumes - les chercheurs pensent que les plumes de poils peuvent être des développements évolués ultérieurs avec ces autres caractéristiques. """
+2026-12-10T23:43:01,ja,ja-JP-NanamiNeural,1844,33,ok,2208,"[[0, 1149, 2203, ""ok""]]",ok 2203 ms,月の表面は石と塵で構成されています。月の外部層は皮層と呼ばれています。
+2026-12-10T23:43:03,ko,ko-KR-SunHiNeural,1844,11,ok,1310,"[[0, 770, 1306, ""ok""]]",ok 1306 ms,달의 표면은 돌과 먼지로 구성되어 있습니다. 달의 외부 층은 껍질 층이라고합니다.
+2026-12-10T23:43:05,en,en-US-AriaNeural,1844,21,ok,1584,"[[0, 843, 1580, ""ok""]]",ok 1580 ms,The surface of the Moon is composed of rocks and dust. The outer layer of the Moon is called the crust.
+2026-12-10T23:43:09,fr,fr-FR-YvetteNeural,1844,22,ok,2735,"[[0, 1346, 2732, ""ok""]]",ok 2732 ms,La surface de la Lune est faite de pierres et de poussière. La couche extérieure de la Lune est appelée la couche.
+2026-12-10T23:43:11,zh,zh-CN-XiaoxiaoNeural,1844,23,ok,1284,"[[0, 975, 1281, ""ok""]]",ok 1281 ms,月亮的表面由石头和尘埃组成。月球的外层被称为皮层。
+2026-12-10T23:43:15,ko,ko-KR-SunHiNeural,1845,12,ok,2169,"[[0, 1573, 2165, ""ok""]]",ok 2165 ms,말 차에서 그들은 왕과 여왕을 비명을 지르고 위협하는 무리가 둘러싸인 파리로 돌아갑니다.
+2026-12-10T23:43:17,en,en-US-AriaNeural,1845,18,ok,1121,"[[0, 785, 1117, ""ok""]]",ok 1117 ms,"On the carriage, they returned to Paris surrounded by a crowd screaming and threatening the King and Queen"
+2026-12-10T23:43:19,fr,fr-FR-YvetteNeural,1845,18,ok,1055,"[[0, 794, 1051, ""ok""]]",ok 1051 ms,"En chariot, ils retournent à Paris entourés d'une foule qui crie et menace le roi et la reine."
+2026-12-10T23:43:21,zh,zh-CN-XiaoxiaoNeural,1845,27,ok,1276,"[[0, 953, 1271, ""ok""]]",ok 1271 ms,"在马车上,他们回到巴黎,被一群人包围,大喊大叫,威胁国王和女王。"
+2026-12-10T23:43:24,ja,ja-JP-NanamiNeural,1845,24,ok,1699,"[[0, 1208, 1695, ""ok""]]",ok 1695 ms,馬車に乗ってパリに戻り、群衆が叫び、王と女王を脅かす。
+2026-12-10T23:43:27,en,en-US-AriaNeural,1846,19,ok,1993,"[[0, 1492, 1987, ""ok""]]",ok 1987 ms,"Thus, the frame ratio for this format (strates for twelve to reach the entire simplest number ratio) is 3:2."
+2026-12-10T23:43:30,fr,fr-FR-YvetteNeural,1846,26,ok,1704,"[[0, 1243, 1700, ""ok""]]",ok 1700 ms,"Par conséquent, le ratio des cadres pour ce format (qui correspond à douze pour obtenir le ratio des nombres entiers les plus simples) est de 3:2."
+2026-12-10T23:43:32,zh,zh-CN-XiaoxiaoNeural,1846,32,ok,1371,"[[0, 1130, 1366, ""ok""]]",ok 1366 ms,"因此,这个格式的框架比例(分为十二个,以达到最简单的整体数字比例)为3:2。"
+2026-12-10T23:43:36,ja,ja-JP-NanamiNeural,1846,52,ok,2744,"[[0, 1377, 2741, ""ok""]]",ok 2741 ms,したがって、このフォーマットのフレームの比率(最もシンプルな数字全体の比率を達成するために12に分け)は3:2です。
+2026-12-10T23:43:39,ko,ko-KR-SunHiNeural,1846,16,ok,2217,"[[0, 1688, 2212, ""ok""]]",ok 2212 ms,따라서이 형식의 프레임 비율 (가장 간단한 전체 숫자 비율을 달성하기 위해 열두로 나누어)은 3 : 2입니다.
+2026-12-10T23:43:41,fr,fr-FR-YvetteNeural,1847,32,ok,1380,"[[0, 1087, 1375, ""ok""]]",ok 1375 ms,Il a été accueilli par le vice-premier ministre de Singapour Wong Kan Seng et a discuté des questions de commerce et de terrorisme avec le Premier ministre de Singapour Li Hyung Long.
+2026-12-10T23:43:44,zh,zh-CN-XiaoxiaoNeural,1847,34,ok,1948,"[[0, 1328, 1944, ""ok""]]",ok 1944 ms,他被新加坡副总理Wong Kan Seng接待并与新加坡总理Lee Hi Long讨论贸易和恐怖主义问题。
+2026-12-10T23:43:47,ja,ja-JP-NanamiNeural,1847,51,ok,1848,"[[0, 1136, 1842, ""ok""]]",ok 1842 ms,シンガポール副首相ウォン・カン・セングが歓迎し、貿易とテロの問題をシンガポールの首相リ・ハイ・ロングと話し合った。
+2026-12-10T23:43:50,ko,ko-KR-SunHiNeural,1847,20,ok,1916,"[[0, 1358, 1909, ""ok""]]",ok 1909 ms,그는 싱가포르 부 총리 Wong Kan Seng에 의해 환영하고 상업 및 테러 문제에 대해 싱가포르 총리 Li Hi Long과 논의했다.
+2026-12-10T23:43:52,en,en-US-AriaNeural,1847,25,ok,1082,"[[0, 719, 1077, ""ok""]]",ok 1077 ms,He was welcomed by Deputy Prime Minister of Singapore Wong Kan Seng and discussed trade and terrorism issues with the Singapore Prime Minister Lee Qianlong.
+2026-12-10T23:43:56,zh,zh-CN-XiaoxiaoNeural,1848,37,ok,2956,"[[0, 2051, 2950, ""ok""]]",ok 2950 ms,"昨天早上,一辆车内的炸弹在土耳其加西安特普的警察局爆炸,两名警察死亡,20多人受伤。"
+2026-12-10T23:43:59,ja,ja-JP-NanamiNeural,1848,50,ok,2291,"[[0, 1048, 2285, ""ok""]]",ok 2285 ms,昨日の朝、トルコのガジアンテップにある警察署で車内で爆弾が爆発し、2人の警察官が死亡し、20人以上が負傷した。
+2026-12-10T23:44:02,ko,ko-KR-SunHiNeural,1848,15,ok,2144,"[[0, 1611, 2139, ""ok""]]",ok 2139 ms,"어제 아침, 터키 가지안테프의 경찰서에서 차량에 설치된 폭탄이 폭발하여 2명의 경찰관이 사망하고 20명 이상이 부상당했다."
+2026-12-10T23:44:05,en,en-US-AriaNeural,1848,24,ok,1702,"[[0, 1189, 1696, ""ok""]]",ok 1696 ms,"Yesterday morning, a bomb installed in a car exploded at the police headquarters in Gaziantep, Turkey which killed two policemen and over twenty others."
+2026-12-10T23:44:08,fr,fr-FR-YvetteNeural,1848,28,ok,1626,"[[0, 1114, 1620, ""ok""]]",ok 1620 ms,"Hier matin, une bombe montée dans une voiture a explosé au siège de la police de Gaziantep, en Turquie, tuant deux policiers et blessant plus de vingt autres."
+2026-12-10T23:44:11,ja,ja-JP-NanamiNeural,1849,42,ok,2043,"[[0, 797, 2037, ""ok""]]",ok 2037 ms,国宝映画を見たことがあるなら、独立宣言の裏側に書かれた宝物の地図を考えることができます。
+2026-12-10T23:44:13,ko,ko-KR-SunHiNeural,1849,16,ok,1377,"[[0, 1173, 1372, ""ok""]]",ok 1372 ms,국가 보물 영화를 본 적이 있다면 독립 선언서의 뒷면에 기록 된 보물 지도를 생각할 수 있습니다.
+2026-12-10T23:44:16,en,en-US-AriaNeural,1849,23,ok,1648,"[[0, 1251, 1643, ""ok""]]",ok 1643 ms,If you've seen the National Treasures film you might think the treasure map was written on the back of the Declaration of Independence.
+2026-12-10T23:44:18,fr,fr-FR-YvetteNeural,1849,25,ok,1232,"[[0, 929, 1227, ""ok""]]",ok 1227 ms,"Si vous avez vu le film Trésor national, vous pensez peut-être que la carte du Trésor est écrite sur le dos de la Déclaration d'Indépendance."
+2026-12-10T23:44:20,zh,zh-CN-XiaoxiaoNeural,1849,28,ok,1268,"[[0, 981, 1263, ""ok""]]",ok 1263 ms,"如果你看过《国家宝藏》电影,你可能认为宝藏地图写在《独立宣言》后面。"
+2026-12-10T23:44:24,ko,ko-KR-SunHiNeural,1850,15,ok,2863,"[[0, 2352, 2858, ""ok""]]",ok 2858 ms,"이것은 802.11a, 802.11b 및 802.11g와 반대 호환 가능성을 허용하며, 기지 역에는 이중 주파수 라디오가 있습니다."
+2026-12-10T23:44:27,en,en-US-AriaNeural,1850,22,ok,1397,"[[0, 908, 1391, ""ok""]]",ok 1391 ms,"This allows it to be in contrast to 802.11a, 802.11b and 802.11g, with the condition that the base stations have a doubleband."
+2026-12-10T23:44:29,fr,fr-FR-YvetteNeural,1850,25,ok,1691,"[[0, 1291, 1685, ""ok""]]",ok 1685 ms,"Cela lui permet une compatibilité inverse avec 802.11a, 802.11b et 802.11g, à condition que les stations de base aient des bandes radio à double fréquence."
+2026-12-10T23:44:32,zh,zh-CN-XiaoxiaoNeural,1850,30,ok,1619,"[[0, 1094, 1612, ""ok""]]",ok 1612 ms,"这使得它能够与802.11a、802.11b和802.11g相反的兼容性,条件是基站有双频带的无线电。"
+2026-12-10T23:44:37,ja,ja-JP-NanamiNeural,1850,49,ok,4236,"[[0, 1739, 4228, ""ok""]]",ok 4228 ms,これにより、802.11a、802.11b、802.11gとの逆互換性が可能であり、ベースステーションには二重周波数帯のラジオが搭載されている。
+2026-12-10T23:44:40,en,en-US-AriaNeural,1851,21,ok,1996,"[[0, 1465, 1992, ""ok""]]",ok 1992 ms,"The spinline is the current that flows backwards from the waves rushing into the beach, usually in the reef or something."
+2026-12-10T23:44:43,fr,fr-FR-YvetteNeural,1851,27,ok,1701,"[[0, 1231, 1696, ""ok""]]",ok 1696 ms,"Le tourbillon est un courant d'eau qui s'écoule à l'envers des vagues torrentielles vers la plage, généralement dans une bande de roche souterraine ou un endroit similaire."
+2026-12-10T23:44:45,zh,zh-CN-XiaoxiaoNeural,1851,27,ok,1087,"[[0, 737, 1083, ""ok""]]",ok 1083 ms,"暴风雨是水流从波浪流向海滩,通常是在地下岩线或类似的地方。"
+2026-12-10T23:44:48,ja,ja-JP-NanamiNeural,1851,45,ok,2177,"[[0, 1213, 2172, ""ok""]]",ok 2172 ms,暴風雨とは、海岸に流れる波から逆に流れる水の流れであり、通常は地下岩やそのような場所にあります。
+2026-12-10T23:44:51,ko,ko-KR-SunHiNeural,1851,14,ok,2215,"[[0, 1622, 2211, ""ok""]]",ok 2211 ms,"폭풍은 바닷가에 흐르는 물의 반대 흐름이며, 일반적으로 지하 바위 또는 이와 유사한 장소에서 흐릅니다."
