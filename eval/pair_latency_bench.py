@@ -26,6 +26,11 @@ recordings. The report adds each pair's p50 against vi->en's and anything like a
 translation. ``vi-zh:offline`` or ``vi-zh:offline+edge`` runs the pair with another translator and/or
 speech engine (a user choice in Settings), as a session of its own, reported as ``vi-zh/offline+edge``.
 
+**Take recordings no earlier bench sent to Edge** (``--offset``): Edge answers a sentence it has read before
+about 0.3 s sooner (2026-12-10: the same 99 Chinese sentences, p50 1172 ms the first time, 843 ms the second,
+vi->en level in both benches), so a pair on old sentences looks faster than one on new ones.
+``sent_before`` counts, per pair, the sentences found in the earlier results of this repository.
+
     caffeinate -i uv run --group eval python eval/pair_latency_bench.py --rounds 4 --clips 10 \\
         --out-dir results/pair_latency_m6
     caffeinate -i uv run --group eval python eval/pair_latency_bench.py --rounds 4 --clips 10 \\
@@ -112,6 +117,17 @@ def against_vi_en(summary: dict) -> dict:
     """p50 of the processing latency / vi->en's p50, per pair (the limit is 1.2)."""
     base = summary.get("vi-en", {}).get("processing_ms", {}).get("p50")
     return {p: round(v["processing_ms"]["p50"] / base, 3) for p, v in summary.items() if base and v["processing_ms"]}
+
+
+def sentences_sent(results: Path, skip: Path) -> set[str]:
+    """Every sentence spoken by an earlier bench: the latency logs and the TTS benches under ``results``."""
+    out = set()
+    for path in [*results.glob("pair_latency*/latency.csv"), *results.glob("tts_*.csv")]:
+        if path.resolve() == skip.resolve():
+            continue
+        with open(path, newline="", encoding="utf-8") as f:
+            out.update(t.strip() for r in csv.DictReader(f) if (t := r.get("text_en") or r.get("text")))
+    return out
 
 
 def apply_tts(settings, config: str) -> None:
@@ -288,6 +304,10 @@ def main(argv: list[str] | None = None) -> int:
               "en_vi_tts": {c: TTS_CONFIGS[c] for c in configs}, "wall_s": round(time.monotonic() - t_start),
               "peak_rss_mb": round(rss_mb()), "switches": rss, "pairs": summarize(rows),
               "per_round_p50_ms": per_round(rows, rounds_of_session)}
+    sent = sentences_sent(Path(__file__).resolve().parents[1] / "results", log_path)
+    report["offset"] = args.offset
+    report["sent_before"] = {p: sum(x["pair"] == p and (x.get("text_en") or "").strip() in sent for x in rows)
+                             for p in report["pairs"]}
     if pairs:
         from audio_translator.languages import pair_profile
 

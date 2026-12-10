@@ -223,3 +223,83 @@ locale → benches → **stop 2** → defaults, ready flags, GUI texts, document
   `<unk>` in 17 of 60 Chinese sentences, M2M100 in 4. For the new targets Argos copies the source word
   (`replace_unknowns`), NLLB and M2M100 may not produce the token (`disable_unk`). vi→en and en→vi decode as before.
 - **Half a bracket** (`[1`) passed the residue check of the `bracket` form; it is caught now.
+- **Argos en→zh invents text** that was never said: "(原始内容存档于2018-07-21)", an archive note, in 2 of the 100
+  FLEURS recordings. NLLB and M2M100: 0.
+- **The `bracket` form** (`[1]`) keeps every placeholder with Argos en→zh, which then treats it as a footnote: an
+  archive note is added or the name moves in at least 4 of 60 sentences. Not used.
+- **NLLB writes " ?? " in Chinese** for a character it does not have (橄榄 → "橄 ??") in 1 of 100 recordings.
+- **Years read out in words** ("một ngàn, chín trăm, bốn mươi" for 1940, as PhoWhisper writes them) are
+  mistranslated by every backend ("cinq mille, neuf cents, quarante ans"). The recognition side is not in scope.
+- **M2M100 mixes traditional characters** into 5 of 100 Chinese outputs (it has one code for both scripts).
+  A converter would be a new library; not done.
+- **The first sentence of a macOS voice** costs about 1.5 s (the voice is loaded), the next ones 0.65 to 1 s.
+
+## 14. Results for stop 2
+
+### 14.1 Translation (100 FLEURS sentences, the same for the four; `asr_seg` + vibert-capu; source WER 15.1 %)
+
+| chrF / BLEU / ms p50 / ms p95 per segment | Argos through English | NLLB-600M | M2M100-418M |
+|---|---|---|---|
+| fr (BLEU `13a`) | 43.31 / 14.41 / 96 / 242 | **45.00 / 16.50 / 299 / 765** | 43.51 / 14.83 / 227 / 612 |
+| zh (BLEU `zh`) | 15.45 / 16.60 / 87 / 206 | 15.52 / 17.17 / 238 / 554 | 15.69 / 16.77 / 186 / 465 |
+| ja (BLEU `char`) | 18.19 / 18.77 / 93 / 246 | 17.60 / 19.39 / 204 / 536 | **20.37 / 22.67 / 212 / 566** |
+| ko (BLEU `char`) | 15.40 / 16.76 / 88 / 216 | 19.40 / 22.32 / 223 / 598 | **20.05 / 21.69 / 216 / 538** |
+
+0 failed translations. Perfect transcript (`text`), chrF: fr 50.57 / 53.04 / 50.14; zh 22.19 / 21.82 / 22.40;
+ja 24.19 / 24.87 / 27.76; ko 19.72 / 26.68 / 26.23. Difference to the best, 95 % interval (`results/mt_vi_x_compare.csv`):
+
+- **fr:** NLLB is better than both (M2M100 −2.76 to −0.22, Argos −3.38 to −0.10).
+- **ja:** M2M100 is better than both (Argos −3.62 to −0.75, NLLB −4.02 to −1.40).
+- **ko:** M2M100 and NLLB are equal (−1.95 to 0.61); M2M100 is not slower. Argos is clearly worse.
+- **zh:** the three are equal. The rule (§2, equal → faster) gives Argos; **the proposal is M2M100** because of the
+  invented text above. The cost: traditional characters in 5 of 100 outputs (Argos 1), and about 0.1 s per segment.
+
+10 samples per pair, the same 10 sentences: `results/mt_vi_x_samples_10.md`.
+
+### 14.2 Glossary (60 sentences with a term)
+
+| Intact placeholders, chosen translator | `zqx` | `x` | Chosen form |
+|---|---|---|---|
+| fr, NLLB | 60 | | `zqx` |
+| zh, M2M100 | 60 | 60 | `x` (Argos, the route when M2M100 is not converted: `zqx` 38, `x` 59) |
+| ja, M2M100 | 60 | | `zqx` |
+| ko, M2M100 | 60 | | `zqx` |
+
+0 leaks for every backend and form; sentences without a term 100 % identical; FLEURS chrF unchanged. Limitations: the
+Korean particle is wrong in 19 of 26 sentences where it can be checked; the French article is missing or wrong in
+about 24 of 41 sentences with a school.
+
+### 14.3 Voices
+
+| Edge, 30 new sentences, one request each | failed | p50 | p95 | max (ms) |
+|---|---|---|---|---|
+| fr Yvette | 0 | 1405 | 2606 | 6212 |
+| zh Xiaoxiao | 0 | 1268 | 1842 | 2381 |
+| ja Nanami | 0 | 1894 | 3267 | 4235 |
+| ko SunHi | 0 | 1788 | 2824 | 3041 |
+| en Aria (control) | 0 | 1284 | 1920 | 1980 |
+
+| macOS, 80 sentences per voice | failed | p50 short / long (ms) | p95 long |
+|---|---|---|---|
+| fr Thomas | 0 | 672 / 724 | 778 |
+| zh Tingting | 0 | 650 / 694 | 746 |
+| ja Kyoko | 0 | 958 / 1032 | 1122 |
+| ko Yuna | 0 | 722 / 778 | 829 |
+
+Jacques and the multilingual voices are 45 to 63 % faster, but Whisper hears more wrong characters on the same
+sentences for every one of them; the standard voices stay. Every long sentence is read to the end.
+
+### 14.4 vi→en and en→vi against `main` (7d98131)
+
+vi→en: identical (recognition and translation). en→vi: translation identical; recognition identical except one
+segment of `18066939864018796519.wav`, which differs between two runs of `main` too:
+
+| Run | decoding attempts | final temperature | text |
+|---|---|---|---|
+| main, 1 | 5 | 0.8 | `rugby...` |
+| main, 2 | 5 | 0.8 | `rugby` |
+| branch, 1 | 5 | 0.8 | `rugby,` |
+| branch, 2 | 3 | 0.4 | `rugby,` |
+
+Above temperature 0 Whisper samples at random. The other 49 recordings are identical in every run and none was decoded
+again. So the difference is not the branch's.

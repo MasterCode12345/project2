@@ -68,6 +68,14 @@ def test_a_pair_with_another_translator_or_engine_leaves_nothing_behind():
             plb.parse_pair(bad)
 
 
+def test_sentences_of_earlier_benches_are_recognised(tmp_path):
+    for name, column, text in (("pair_latency_a/latency.csv", "text_en", "Bonjour."), ("tts_x.csv", "text", "你好。"),
+                               ("pair_latency_now/latency.csv", "text_en", "new"), ("mt_x.csv", "text", "never spoken")):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(f"pair,{column}\nvi-fr,{text}\nvi-fr,\n", encoding="utf-8")
+    assert plb.sentences_sent(tmp_path, tmp_path / "pair_latency_now/latency.csv") == {"Bonjour.", "你好。"}
+
+
 def test_ratio_to_vi_en():
     s = {"vi-en": {"processing_ms": {"p50": 3000}}, "vi-fr": {"processing_ms": {"p50": 3600}}, "vi-ko": {"processing_ms": {}}}
     assert plb.against_vi_en(s) == {"vi-en": 1.0, "vi-fr": 1.2}
