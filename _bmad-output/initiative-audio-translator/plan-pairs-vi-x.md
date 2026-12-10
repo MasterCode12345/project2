@@ -2,7 +2,7 @@
 title: 'Vietnamese → French, Chinese (simplified), Japanese, Korean: measure, configure, mark ready'
 type: 'feature + measurement'
 created: '2026-12-10'
-status: 'approved 2026-12-10 (stop 1 passed, decisions in §12); measured, waiting at stop 2 (§14); nothing is ready yet'
+status: 'stops 1 and 2 approved 2026-12-10 (§12); limit per sentence added (§15); the four pairs are ready; not merged'
 baseline_revision: '7d98131'
 branch: 'feat/pairs-vi-x'
 route: 'full'
@@ -215,6 +215,15 @@ locale → benches → **stop 2** → defaults, ready flags, GUI texts, document
 4. The placeholder rule for Han, kana and Hangul and the Google code `zh-CN` are fixed, **both with tests**, and
    the leak check is repeated (`tests/test_pairs_vi_x.py`).
 
+Stop 2:
+
+5. **vi→zh: M2M100.** Traditional characters do not change the voice; the limitation is in the README.
+6. **[CẦN KIỂM TRA] names** keep the official English name.
+7. **Voices as in §14.6:** fr macOS Thomas; zh, ja and ko Edge with the macOS voice as backup.
+8. **Before ready: a limit for the whole sentence** on every pair that uses Edge, vi→en included (§15). Recognition
+   and translation of vi→en stay identical to `main`; only the timing of sentences Edge fails on may change.
+9. **Number words to digits before translation:** noted as an extension (§16), not done here.
+
 ## 13. Found while building
 
 - **Argos en→ja and en→ko 1.1 use an older package layout** (text vocabulary, no `config.json`). The loader
@@ -308,6 +317,10 @@ segment of `18066939864018796519.wav`, which differs between two runs of `main` 
 Above temperature 0 Whisper samples at random. The other 49 recordings are identical in every run and none was decoded
 again. So the difference is not the branch's.
 
+**Final comparison** (2026-12-11, with the limit of §15 and the four pairs ready): recognition and translation identical in
+both directions (vi→en 51 and 25 lines, en→vi 59 and 32), that recording included. The only difference is the speech
+plan of vi→en, which now has `sentence_s=5.5`.
+
 ### 14.5 Latency, six pairs interleaved (p50 of `e2e − playout_wait`; limit 1.2 × vi→en of the same bench)
 
 | | Edge, 82 new segments per pair (`pair_latency_six_edge_new_m6`) | macOS voice, 103 segments (`pair_latency_six_macos_m6`) |
@@ -329,13 +342,86 @@ again. So the difference is not the branch's.
   0.44 s from the second round on; the first one to a new pair 0.4 to 0.8 s (to en→vi 1.3 to 5.7 s: its own ASR model).
 - These recordings contain no glossary name; the leak count for names rests on §14.2.
 
-### 14.6 Proposed configuration and criteria (nothing is marked ready before your approval)
+### 14.6 Configuration and criteria (approved 2026-12-10)
 
 | | Translator | Voice (backup) | Placeholder | MT numbers | Latency ≤ 1.2 | Lost | Leaks |
 |---|---|---|---|---|---|---|---|
 | vi→fr | NLLB-600M | macOS Thomas (none; 0 failures) | `zqx` | yes | 1.04 | 0 | 0 |
-| vi→zh | M2M100 (or Argos, **to decide**) | Edge Xiaoxiao (Tingting) | `x` | yes | 1.07 | 0 | 0 |
+| vi→zh | M2M100 (decided, §12.5) | Edge Xiaoxiao (Tingting) | `x` | yes | 1.07 | 0 | 0 |
 | vi→ja | M2M100 | Edge Nanami (Kyoko) | `zqx` | yes | 1.08 | 0 | 0 |
 | vi→ko | M2M100 | Edge SunHi (Yuna) | `zqx` | yes | 1.10 | 0 | 0 |
 
 fr with Edge is over the limit, so the translator stays and the macOS voice reads (decision 2). Edge stays a user choice.
+
+## 15. Limit per sentence when Edge fails
+
+**Problem.** Way (d) limits each request (5 s), not the sentence. The 3 sentences Edge failed on in §14.5 were read by
+the macOS voice after 9017, 9019 and 11930 ms.
+
+**Rule** (`tts_sentence_timeout_s` = X, from the first request; every pair that uses Edge; only with a backup voice):
+
+- At X, if no running request has audio, the backup voice reads at once. A running request that has audio goes on.
+- After a failed request, another one is sent only if its own first-audio time (2.5 s) still fits before X.
+- A **hung DNS lookup** defeated the first version: the request was given up at 5 s, but `asyncio.run` waited for the
+  lookup's thread (14.5 s). The policy now runs without that wait (`tts._run_now`).
+
+**First audio when Edge succeeds** (`results/tts_first_audio_m6.csv`: 750 sentences Edge had never read, 150 per voice,
+one way (d) run without backup; 0 lost), ms from the start of the sentence:
+
+| Voice | p50 | p95 | p99 | max |
+|---|---|---|---|---|
+| en Aria | 1010 | 1647 | 2119 | 2488 |
+| fr Yvette | 1292 | 3223 | 3668 | 4106 |
+| zh Xiaoxiao | 974 | 1471 | 1725 | 2051 |
+| ja Nanami | 1089 | 1621 | 1777 | 5825 (second request, after the first one stalled) |
+| ko SunHi | 1254 | 2162 | 2760 | 3007 |
+| all | 1091 | 2253 | 3250 | 5825 |
+
+From the start of each request: p95 2159, p99 3000, max 4106.
+
+**Healthy sentences that X would hand to the backup voice by mistake:**
+
+| X (s) | measured, of 750 | estimated from the older latency logs, of 1231 (low / median / high) |
+|---|---|---|
+| 3 | 8 | |
+| 3.5 | 4 | |
+| 4 | 1 | 10 / 28 / 33 |
+| 4.5 | 0 | 5 / 24 / 24 |
+| 5 | 0 | 4 / 12 / 19 |
+| **5.5** | **0** | **3 / 5 / 6** |
+| 6 | 0 | 0 / 4 / 4 |
+| 7 | 0 | 0 / 0 / 0 |
+
+The older logs hold the time of the complete audio only; their first audio is estimated from the stream times measured
+above. Not in the table: sentences whose first request stalls until its 5 s cap (1 of 750, 8 of 1231). Edge read them on
+the second request, complete after 5.75 to 8.8 s; the macOS voice now reads them from 5.0 s, ready at about 5.7 to 6 s.
+
+**X = 5.5 s** = 2.5 s (the second request is sent) + 3.0 s (p99 of a request's first audio). A sentence cut by mistake
+is still read, by the macOS voice.
+
+**Wait when Edge hangs** (`eval/tts_hang_bench.py`, `results/tts_hang_m6.csv`: simulated Edge, real macOS voices, 3 runs;
+median `tts_ms`):
+
+| Case | before | X = 5.5 |
+|---|---|---|
+| fr, "Les arbres…", no answer (9019 ms in the log) | 8229 | 6155 |
+| fr, "Les vêtements…", no answer (9017 ms) | 8181 | 6163 |
+| ja, audio then a stall (11930 ms) | 10903 | 5884 |
+| vi→en, hung DNS lookup | 8219 | 6201 |
+| vi→zh, hung DNS lookup | 8136 | 6123 |
+| vi→ja, hung DNS lookup | 8399 | 6389 |
+| vi→ko, hung DNS lookup | 8190 | 6185 |
+
+The first sentence a macOS voice reads takes about 1 s longer (1648 ms against 650 to 730: Thomas, 9151 ms in all). The "before" column already has the DNS fix, so a hung lookup was worse than shown.
+
+## 16. Extensions
+
+- **Number words to digits before translation.** PhoWhisper writes spoken years and numbers as words: "vào năm, một ngàn,
+  chín trăm, bốn mươi" (1940). All four targets translate it wrongly, whatever the translator ("cinq mille, neuf cents,
+  quarante ans"). A step between punctuation restoration and translation would join such a run of number words, across the
+  commas, into digits ("vào năm 1940"). To watch: "năm" is both "year" and "five", "ngàn" and "nghìn" are the same word,
+  phone numbers are read digit by digit, and vi→en must stay as it is until measured. Measure on the FLEURS sentences
+  with numbers, all five targets.
+- **Traditional characters in Chinese** (5 of 100): a converter would be a new library.
+- **The reverse directions** (fr, zh, ja, ko as source): the recognition filters split words at spaces.
+- **A judgement by native speakers** of the 10 samples per pair (§14.1).

@@ -51,6 +51,21 @@ def test_backend_codes():
     assert {t: LANGUAGES[t].script for t in TARGETS} == {"fr": "latin", "zh": "han", "ja": "kana", "ko": "hangul"}
 
 
+def test_the_approved_configuration_is_ready_with_its_evidence():
+    # stop 2, approved 2026-12-10 (plan-pairs-vi-x.md §12, §14.6)
+    got = {t: (PAIRS[("vi", t)].translator, PAIRS[("vi", t)].tts_engine, PAIRS[("vi", t)].glossary_placeholder)
+           for t in TARGETS}
+    assert got == {"fr": ("nllb-600m", "macos", None), "zh": ("m2m100-418m", "edge", "x"),
+                   "ja": ("m2m100-418m", "edge", None), "ko": ("m2m100-418m", "edge", None)}
+    assert {t: pair_profile("vi", t).macos_voice for t in TARGETS} == {"fr": "Thomas", "zh": "Tingting", "ja": "Kyoko",
+                                                                      "ko": "Yuna"}
+    root = languages.RESOURCE_DIR.parents[1]
+    for t in TARGETS:
+        pair = PAIRS[("vi", t)]
+        assert pair.ready and pair_profile("vi", t).ready and not pair.note
+        assert pair.evidence and all((root / f).is_file() for f in pair.evidence), t
+
+
 def test_unknown_pair_translator_is_refused():
     bad = dataclasses.replace(PAIRS[("vi", "fr")], translator="deepl")
     with pytest.raises(ValueError, match="unknown translator 'deepl'"):
@@ -407,7 +422,8 @@ def test_gui_lists_ready_pairs_and_follows_each_pairs_defaults(qapp, monkeypatch
     pick("vi-en")  # a pick holds for every pair
     w._apply_settings()
     assert w.translator_combo.currentData() == "google" and s.translator == "google"
-    assert "Việt → Nhật: giọng máy tính Kyoko" in w.voice_combo.toolTip()
+    assert "• Việt → Nhật: giọng máy tính Kyoko\n" in w.voice_combo.toolTip()  # one pair per line
+    assert "• Việt → Nhật: NLLB-600M\n" in w.translator_combo.toolTip() and "Pháp" not in w.translator_combo.toolTip()
     w.shutdown()
 
 

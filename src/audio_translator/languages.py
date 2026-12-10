@@ -219,14 +219,17 @@ PAIRS: dict[tuple[str, str], Pair] = {
                                  "results/pair_latency_m6/summary.json", "results/asr_names_en_verify.csv",
                                  "results/asr_fleurs_en_demand_verify.csv", "results/asr_fleurs_en_musan_verify.csv"),
                        tts_engine="macos", **EDGE_WITH_BACKUP),
-    # Vietnamese speaker -> French, Chinese, Japanese, Korean listeners (plan-pairs-vi-x.md): being
-    # measured. Translators and placeholder forms are provisional, for the benches; fixed at stop 2.
-    # zh: form "x", because Argos (the route when M2M100 is not converted) loses "zqx" in 22 of 60 sentences
-    # and takes "[1]" for a Wikipedia footnote; M2M100 keeps both "x" and "zqx".
+    # Vietnamese speaker -> French, Chinese, Japanese, Korean listeners (plan-pairs-vi-x.md, stop 2 approved
+    # 2026-12-10). One way. Translator: the best chrF; zh: three equal ones, M2M100 because Argos adds text
+    # nobody said. zh has the placeholder form "x": Argos (the route when M2M100 is not converted) loses "zqx" in
+    # 22 of 60 sentences and takes "[1]" for a footnote; M2M100 keeps both.
     # Speech: Edge with way (d), except fr: with Edge it goes over 1.2 times vi->en's latency (1.25; zh 1.07,
-    # ja 1.08, ko 1.10: results/pair_latency_six_edge_new_m6, sentences new to Edge), with Thomas it is 1.04
-    # (results/pair_latency_six_macos_m6).
-    **{("vi", t): Pair("vi", t, ready=False, glossary=f"glossary_vi_{t}.tsv", note="being measured (plan-pairs-vi-x.md)",
+    # ja 1.08, ko 1.10), with Thomas it is 1.04.
+    **{("vi", t): Pair("vi", t, ready=True, glossary=f"glossary_vi_{t}.tsv",
+                       evidence=(f"results/mt_vi_{t}.csv", "results/mt_vi_x_compare.csv", f"results/mt_glossary_vi_{t}.csv",
+                                 "results/tts_edge_pairs_m6.csv", "results/tts_macos_pairs_m6.csv",
+                                 "results/pair_latency_six_edge_new_m6/summary.json",
+                                 "results/pair_latency_six_macos_m6/summary.json", "results/tts_first_audio_m6.csv"),
                        translator=mt, glossary_placeholder=form, tts_engine=engine, **EDGE_WITH_BACKUP)
        for t, mt, form, engine in (("fr", "nllb-600m", None, "macos"), ("zh", "m2m100-418m", "x", "edge"),
                                    ("ja", "m2m100-418m", None, "edge"), ("ko", "m2m100-418m", None, "edge"))},

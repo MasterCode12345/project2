@@ -97,9 +97,13 @@ def test_vi_en_argos_package_keeps_url_version_and_cache_dir():
     assert _load_eval("mt_bench").default_argos_package() == cache / "translate-vi_en-1_9"
 
 
-def test_vi_en_and_en_vi_are_ready():
-    # en->vi is ready since its measurements were approved (stop 2, 2026-12-06, plan-pair-en-vi.md)
-    assert ready_pairs() == [("vi", "en"), ("en", "vi")]
+VI_X = [("vi", t) for t in ("fr", "zh", "ja", "ko")]
+
+
+def test_the_six_measured_pairs_are_ready():
+    # en->vi since stop 2 of plan-pair-en-vi.md (2026-12-06), vi->fr/zh/ja/ko since that of
+    # plan-pairs-vi-x.md (2026-12-10)
+    assert ready_pairs() == [("vi", "en"), ("en", "vi"), *VI_X]
     assert list(PAIRS)[:2] == [("vi", "en"), ("en", "vi")] and PAIRS[("en", "vi")].ready
     assert set(LANGUAGES) == {"vi", "en", "fr", "zh", "ja", "ko"}
     assert SOURCE_SCRIPTS == ("latin",)  # Chinese / Japanese / Korean sources not supported
@@ -121,13 +125,13 @@ def test_unlisted_and_same_language_pairs_are_not_ready_and_say_why(french):
 
 def test_same_language_pair_is_never_offered(monkeypatch):
     monkeypatch.setitem(PAIRS, ("en", "en"), Pair("en", "en", ready=True))
-    assert ready_pairs() == [("vi", "en"), ("en", "vi")]
+    assert ready_pairs() == [("vi", "en"), ("en", "vi"), *VI_X]
 
 
 def test_not_ready_pair_is_not_offered(french):
-    assert ready_pairs() == [("vi", "en"), ("en", "vi")]
+    assert ready_pairs() == [("vi", "en"), ("en", "vi"), *VI_X[1:]]
     french(ready=True)
-    assert ready_pairs() == [("vi", "en"), ("en", "vi"), ("vi", "fr")]
+    assert ready_pairs() == [("vi", "en"), ("en", "vi"), *VI_X]
 
 
 def test_asr_model_languages():
@@ -494,8 +498,9 @@ def _window(orch=None):
 def test_pair_dropdown_lists_only_ready_pairs(qapp, french, monkeypatch):
     monkeypatch.setitem(PAIRS, ("en", "en"), Pair("en", "en", ready=True))
     w, _ = _window()
-    assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())] == ["Tiếng Việt → Tiếng Anh",
-                                                                                "Tiếng Anh → Tiếng Việt"]
+    assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())] == [
+        "Tiếng Việt → Tiếng Anh", "Tiếng Anh → Tiếng Việt", "Tiếng Việt → Tiếng Trung (giản thể)",
+        "Tiếng Việt → Tiếng Nhật", "Tiếng Việt → Tiếng Hàn"]  # the fixture's vi->fr is not ready
     assert "Tiếng Việt" in w.pair_combo.toolTip() and "dừng" in w.pair_combo.toolTip()
     w.shutdown()
 
@@ -507,7 +512,7 @@ def test_pair_dropdown_writes_the_pair_and_is_locked_while_starting_or_stopping(
 
     french(ready=True)
     w, orch = _window()
-    assert w.pair_combo.count() == 3 and w.pair_combo.currentText() == "Tiếng Việt → Tiếng Anh"
+    assert w.pair_combo.count() == 6 and w.pair_combo.currentText() == "Tiếng Việt → Tiếng Anh"
     w.pair_combo.setCurrentIndex(2)
     w.on_pair_activated(2)
     assert (orch.settings.source_lang, orch.settings.target_lang) == ("vi", "fr")

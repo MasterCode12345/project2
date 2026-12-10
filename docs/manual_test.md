@@ -1,6 +1,6 @@
-# Kịch bản thử thật: Việt → Anh và Anh → Việt
+# Kịch bản thử thật: Việt ⇄ Anh, Việt → Pháp / Trung / Nhật / Hàn
 
-Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng, (m) ghi âm tên riêng cho bench. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
+Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng, (m) ghi âm tên riêng cho bench, (n) Việt → Pháp, (o) Việt → Trung, (p) Việt → Nhật, (q) Việt → Hàn, (r) đổi qua lại giữa các cặp mới. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
 
 > ⚠️ **Luôn đeo tai nghe.** Nếu loa Mac phát ra tiếng (của Meet hay của bất kỳ ứng dụng nào), micro sẽ thu lại và app sẽ dịch chính tiếng đó. Đây là vòng lặp âm thanh đã gặp trước đây (README mục 8). Trong kịch bản (b), điện thoại nghe cũng phải để xa Mac hoặc đeo tai nghe.
 
@@ -13,12 +13,12 @@ uv sync
 mkdir -p ~/gr2_manual
 uv run audio-translator --cli --list-devices
 uv run audio-translator --cli --list-models
-say -v '?' | grep -E '^(Linh|Samantha) '
+say -v '?' | grep -E '^(Linh|Samantha|Thomas|Tingting|Kyoko|Yuna) '
 ```
 
 - `~/gr2_manual` nằm **ngoài repo**, vì file đo có chữ bạn nói.
 - `--list-devices` phải thấy "BlackHole 2ch" ở output; `--list-models` phải thấy `phowhisper-small` là "downloaded" (đã convert).
-- Lệnh `say` phải in hai dòng, một dòng Linh (`vi_VN`) và một dòng Samantha (`en_US`). Thiếu giọng nào thì cài trong System Settings → Accessibility → Spoken Content → System Voice → Manage Voices, hoặc cứ để thiếu nếu muốn thử cảnh báo "Máy này không có giọng … của macOS".
+- Lệnh `say` phải in sáu dòng: Linh (`vi_VN`), Samantha (`en_US`), Thomas (`fr_FR`), Tingting (`zh_CN`), Kyoko (`ja_JP`), Yuna (`ko_KR`). Thiếu giọng nào thì cài trong System Settings → Accessibility → Spoken Content → System Voice → Manage Voices, hoặc cứ để thiếu nếu muốn thử cảnh báo "Máy này không có giọng … của macOS".
 - **Chép lệnh vào zsh:** các khối lệnh trong tài liệu này không có chú thích `#`. zsh khi gõ lệnh không hiểu `#` là chú thích, nên một dòng như `lệnh  # ghi chú (d)` sẽ báo `number expected` và lệnh không chạy. Nếu chép lệnh từ nơi khác, bỏ phần sau `#`, hoặc chạy `setopt interactivecomments` một lần.
 
 - Cấu hình mặc định của app hiện nay:
@@ -26,10 +26,12 @@ say -v '?' | grep -E '^(Linh|Samantha) '
   - VAD: Silero;
   - bộ lọc câu ma: bật;
   - khôi phục dấu câu: `vibert-capu` (`--restore auto`);
-  - dịch: Argos offline, dự phòng Google;
+  - dịch: Argos offline, dự phòng Google; riêng Việt → Pháp dùng NLLB-600M, Việt → Trung / Nhật / Hàn dùng M2M100 (convert một lần, README mục 4 bước 4);
   - giọng đọc (ô **Giọng đọc** trong Cài đặt, hoặc `--tts-engine`):
     - Việt → Anh: Aria (Edge, cần internet); câu nào Edge không trả âm thanh thì Samantha (macOS) đọc thay;
-    - Anh → Việt: Linh (macOS, offline, không cần internet).
+    - Anh → Việt: Linh (macOS, offline, không cần internet);
+    - Việt → Pháp: Thomas (macOS, offline);
+    - Việt → Trung / Nhật / Hàn: Xiaoxiao / Nanami / SunHi (Edge), dự phòng Tingting / Kyoko / Yuna (macOS).
   - Đầu mỗi phiên, Nhật ký kỹ thuật có một dòng `INFO: Speech: …` ghi giọng đang đọc.
 - Nếu app báo *"Model 'phowhisper-small' chưa được convert, đang dùng tạm 'small'"*, hãy dừng lại và convert trước (lệnh nằm ngay trong thông báo). Nếu không, số đo sẽ là của `small`. Cột `asr_model` trong file log luôn ghi đúng model đã thật sự chạy.
 - Lần chạy đầu có thể mất thêm vài giây để nạp model. Câu đầu tiên của mỗi lần thử nên là một câu chào ngắn để "khởi động"; câu này không tính vào kết quả.
@@ -387,7 +389,7 @@ uv run audio-translator --latency-log "$LOG"
 ```
 
 1. Mở **Cài đặt**. Cặp **Tiếng Việt → Tiếng Anh**: ô Giọng đọc ghi "Giọng cloud (tự nhiên hơn, cần mạng)". Đổi cặp sang **Tiếng Anh → Tiếng Việt** (khi đang dừng): ô đổi thành "Giọng máy tính (offline, nhanh)". Chưa chọn gì thì ô cứ đi theo cặp như vậy.
-2. Ở cặp Anh → Việt, chọn **Giọng cloud**. Bấm **▶ Bắt đầu**: dòng `Speech:` ghi `vi-VN-HoaiMyNeural (Edge TTS, network; hedge at 2.5 s, cap 5 s per request, backup: Linh (macOS))`. Ô Giọng đọc bị khóa khi đang chạy.
+2. Ở cặp Anh → Việt, chọn **Giọng cloud**. Bấm **▶ Bắt đầu**: dòng `Speech:` ghi `vi-VN-HoaiMyNeural (Edge TTS, network; hedge at 2.5 s, cap 5 s per request, backup: Linh (macOS) after 5.5 s without audio)`. Ô Giọng đọc bị khóa khi đang chạy.
 3. Nói 6–10 câu tiếng Anh. HoaiMy hay không trả âm thanh: câu đó Linh đọc thay **ngay** sau lần lỗi đầu (bench: P50 khoảng 3,5 s từ lúc dịch xong, có câu 6–7 s khi yêu cầu bị treo; trước đây khoảng 6 s), Nhật ký kỹ thuật ghi `read with the backup voice Linh (macOS)`. Đếm số câu Linh đọc thay; nghe xem đổi giọng giữa các câu có khó chịu không.
 4. Bấm **■ Dừng**, đổi cặp sang **Tiếng Việt → Tiếng Anh**: ô Giọng đọc vẫn là "Giọng cloud" (lựa chọn đã giữ). Chọn **Giọng máy tính**, bấm Bắt đầu: dòng `Speech:` ghi `Samantha (macOS, offline)`. Nói 2 câu tiếng Việt, nghe giọng Samantha.
 5. Đóng app, mở lại: ô Giọng đọc về lại mặc định của cặp (lựa chọn không được lưu qua lần mở app).
@@ -407,7 +409,7 @@ uv run audio-translator --latency-log "$LOG"
    - mỗi câu vẫn được đọc, bằng giọng **Samantha**; Nhật ký kỹ thuật ghi `read with the backup voice Samantha (macOS)`;
    - đèn không chuyển vàng vì giọng đọc (người nghe vẫn nghe được câu);
    - bản dịch vẫn có (Argos offline). Nếu thấy băng "Đang dịch bằng Google…" thì ghi lại.
-   Ghi lại mỗi câu mất bao lâu từ lúc nói xong tới lúc nghe Samantha.
+   Ghi lại mỗi câu mất bao lâu từ lúc nói xong tới lúc nghe Samantha. Phần giọng đọc của một câu không được chờ quá khoảng 5,5 giây cộng thời gian Samantha đọc (cột `tts_ms` dưới 7500 ms).
 3. Vẫn tắt mạng, đổi cặp sang **Tiếng Anh → Tiếng Việt** (đang chạy cũng được). Nói 4 câu tiếng Anh: Linh đọc như thường, không có cảnh báo về giọng, độ trễ như khi có mạng.
 4. **Bật lại Wi-Fi**, đổi về **Tiếng Việt → Tiếng Anh**, nói 2 câu: Aria đọc lại (không còn dòng "backup voice").
 5. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `detail` của các câu lúc mất mạng có `backup voice Samantha (macOS)`.
@@ -438,6 +440,106 @@ uv run python eval/record_names.py --input "Micrô MacBook Pro"
 7. **Ghi lại một file:** `uv run python eval/record_names.py --input "…" --redo n07-2`.
 8. **Kiểm tra:** `uv run python eval/record_names.py --check` phải ghi `44/44 file đã ghi`, không có dòng ⚠.
 9. Báo cho tôi khi xong. Không cần gửi file: bench đọc thẳng thư mục đó.
+
+## (n) Việt → Pháp
+
+```sh
+LOG=~/gr2_manual/latency_vi_fr_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Chọn **Tiếng Việt → Tiếng Pháp**. Mở **Cài đặt**: ô Bộ dịch ghi **NLLB-600M**, ô Giọng đọc ghi **Giọng máy tính**. Bấm **▶ Bắt đầu**.
+2. Nhật ký kỹ thuật có dòng `Speech:` `Thomas (macOS, offline)`. Không có băng vàng. Nếu thấy "NLLB-600M chưa được convert trên máy này", dừng lại và convert (README mục 4, bước 4).
+3. Đọc 8 câu, im khoảng 2 giây giữa các câu. **Bốn kịch bản (n)–(q) dùng chung 8 câu này:**
+   1. "Xin chào mọi người, tôi tên là Trần Trung Nghĩa."
+   2. "Tôi là sinh viên Đại học Bách khoa Hà Nội."
+   3. "Thầy Trần Hải Anh là giảng viên hướng dẫn của tôi."
+   4. "Bạn tôi học ở Đại học Quốc gia Hà Nội."
+   5. "Hôm nay chúng ta họp lúc ba giờ chiều."
+   6. "Ứng dụng này dịch tiếng nói trong cuộc gọi trực tuyến."
+   7. "Bạn có thể nhắc lại câu hỏi được không?"
+   8. "Cảm ơn mọi người, hẹn gặp lại tuần sau."
+4. Kiểm tra trên màn hình:
+   - câu 1 có "Tran Trung Nghia", câu 3 có "Tran Hai Anh" (chữ Latin, không dấu);
+   - câu 2 có “Institut polytechnique de Hanoï”, câu 4 có “Vietnam National University, Hanoi”;
+   - không có "ZQX", "X1" hay dấu ngoặc vuông ở câu nào, và giọng đọc cũng không đọc ra các chữ đó.
+5. Nghe: câu nào cũng được đọc, đúng giọng máy tính, đọc hết câu.
+6. Để ý riêng cặp này: nghe xem có mạo từ sai quanh tên trường không (“le Institut…”): đây là hạn chế đã biết, chỉ cần ghi lại.
+7. Nhờ một người biết tiếng Pháp đọc bản dịch (nút **Sao chép tất cả**), cho điểm từng câu: hiểu đúng / hiểu được phần chính / sai nghĩa.
+8. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-fr`, `translator` là `nllb-600m`.
+
+## (o) Việt → Trung (giản thể)
+
+```sh
+LOG=~/gr2_manual/latency_vi_zh_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Chọn **Tiếng Việt → Tiếng Trung (giản thể)**. Mở **Cài đặt**: ô Bộ dịch ghi **M2M100**, ô Giọng đọc ghi **Giọng cloud**. Bấm **▶ Bắt đầu**.
+2. Nhật ký kỹ thuật có dòng `Speech:` `zh-CN-XiaoxiaoNeural (Edge TTS, …, backup: Tingting (macOS) after 5.5 s without audio)`. Không có băng vàng. Nếu thấy "M2M100-418M chưa được convert trên máy này", dừng lại và convert (README mục 4, bước 4).
+3. Đọc 8 câu ở bước 3 của kịch bản (n).
+4. Kiểm tra trên màn hình:
+   - câu 1 có "Tran Trung Nghia", câu 3 có "Tran Hai Anh" (chữ Latin, không dấu);
+   - câu 2 có “Hanoi University of Science and Technology”, câu 4 có “Vietnam National University, Hanoi”;
+   - không có "ZQX", "X1" hay dấu ngoặc vuông ở câu nào, và giọng đọc cũng không đọc ra các chữ đó.
+5. Nghe: câu nào cũng được đọc, đúng giọng cloud, đọc hết câu.
+6. Để ý riêng cặp này: tìm chữ phồn thể lẫn trong bản dịch (ví dụ 這, 們, 國, 與). Hạn chế đã biết, khoảng 5/100 câu; chỉ ảnh hưởng chữ hiện trên màn hình. Ghi lại câu nào bị, và nghe xem giọng có đọc bình thường không.
+7. Nhờ một người biết tiếng Trung đọc bản dịch (nút **Sao chép tất cả**), cho điểm từng câu: hiểu đúng / hiểu được phần chính / sai nghĩa.
+8. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-zh`, `translator` là `m2m100-418m`.
+
+## (p) Việt → Nhật
+
+```sh
+LOG=~/gr2_manual/latency_vi_ja_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Chọn **Tiếng Việt → Tiếng Nhật**. Mở **Cài đặt**: ô Bộ dịch ghi **M2M100**, ô Giọng đọc ghi **Giọng cloud**. Bấm **▶ Bắt đầu**.
+2. Nhật ký kỹ thuật có dòng `Speech:` `ja-JP-NanamiNeural (Edge TTS, …, backup: Kyoko (macOS) after 5.5 s without audio)`. Không có băng vàng. Nếu thấy "M2M100-418M chưa được convert trên máy này", dừng lại và convert (README mục 4, bước 4).
+3. Đọc 8 câu ở bước 3 của kịch bản (n).
+4. Kiểm tra trên màn hình:
+   - câu 1 có "Tran Trung Nghia", câu 3 có "Tran Hai Anh" (chữ Latin, không dấu);
+   - câu 2 có “Hanoi University of Science and Technology”, câu 4 có “ベトナム国家大学ハノイ校”;
+   - không có "ZQX", "X1" hay dấu ngoặc vuông ở câu nào, và giọng đọc cũng không đọc ra các chữ đó.
+5. Nghe: câu nào cũng được đọc, đúng giọng cloud, đọc hết câu.
+6. Để ý riêng cặp này: Kyoko (giọng dự phòng) đánh vần “Anh” thành A-N-H; nghe xem Nanami đọc tên người thế nào.
+7. Nhờ một người biết tiếng Nhật đọc bản dịch (nút **Sao chép tất cả**), cho điểm từng câu: hiểu đúng / hiểu được phần chính / sai nghĩa.
+8. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-ja`, `translator` là `m2m100-418m`.
+
+## (q) Việt → Hàn
+
+```sh
+LOG=~/gr2_manual/latency_vi_ko_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Chọn **Tiếng Việt → Tiếng Hàn**. Mở **Cài đặt**: ô Bộ dịch ghi **M2M100**, ô Giọng đọc ghi **Giọng cloud**. Bấm **▶ Bắt đầu**.
+2. Nhật ký kỹ thuật có dòng `Speech:` `ko-KR-SunHiNeural (Edge TTS, …, backup: Yuna (macOS) after 5.5 s without audio)`. Không có băng vàng. Nếu thấy "M2M100-418M chưa được convert trên máy này", dừng lại và convert (README mục 4, bước 4).
+3. Đọc 8 câu ở bước 3 của kịch bản (n).
+4. Kiểm tra trên màn hình:
+   - câu 1 có "Tran Trung Nghia", câu 3 có "Tran Hai Anh" (chữ Latin, không dấu);
+   - câu 2 có “하노이 과학기술대학교”, câu 4 có “Vietnam National University, Hanoi”;
+   - không có "ZQX", "X1" hay dấu ngoặc vuông ở câu nào, và giọng đọc cũng không đọc ra các chữ đó.
+5. Nghe: câu nào cũng được đọc, đúng giọng cloud, đọc hết câu.
+6. Để ý riêng cặp này: tiểu từ sau tên trường (은/는, 이/가, 을/를) hay sai: hạn chế đã biết, chỉ cần ghi lại.
+7. Nhờ một người biết tiếng Hàn đọc bản dịch (nút **Sao chép tất cả**), cho điểm từng câu: hiểu đúng / hiểu được phần chính / sai nghĩa.
+8. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-ko`, `translator` là `m2m100-418m`.
+
+## (r) Đổi qua lại giữa các cặp mới khi đang chạy
+
+Mục đích: sáu cặp dùng chung một phiên app, đổi cặp không làm kẹt và giọng luôn đúng ngôn ngữ.
+
+```sh
+LOG=~/gr2_manual/latency_six_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Bắt đầu với **Tiếng Việt → Tiếng Anh**, nói một câu. Lần lượt đổi sang Pháp, Trung, Nhật, Hàn, rồi Anh → Việt, mỗi cặp nói một câu đúng ngôn ngữ nguồn. Không bấm Dừng.
+2. Sau mỗi lần đổi: câu đang phát dừng ngay, vùng Bản dịch có dòng ngăn mới ("— Việt → Pháp —"…), câu tiếp theo được đọc bằng ngôn ngữ của cặp mới.
+3. Lần đầu đổi sang Pháp (nạp NLLB) và sang Trung (nạp M2M100) có thể mất khoảng một giây. Trung → Nhật → Hàn gần như tức thì vì dùng chung M2M100.
+4. Ô **Bộ dịch** và **Giọng đọc** trong Cài đặt đổi theo cặp: Pháp là NLLB-600M và giọng máy tính; Trung, Nhật, Hàn là M2M100 và giọng cloud.
+5. **Mất mạng:** ở cặp Việt → Trung, tắt Wi-Fi, nói 2 câu: Tingting đọc thay, mỗi câu chờ không quá khoảng 5,5 giây cộng thời gian đọc. Đổi sang Việt → Pháp: Thomas đọc như thường. Bật lại Wi-Fi.
+6. Bấm **■ Dừng**. Trong file log, cột `pair` có đủ sáu giá trị.
 
 ---
 
@@ -547,6 +649,22 @@ Nguồn nhiễu ở (c): <...>
 | 3. Anh → Việt, mất mạng | Linh đọc như thường | | |
 | 4. Có mạng lại | Aria đọc lại | | |
 
+## (n)–(q) Việt → Pháp, Trung, Nhật, Hàn
+| Cặp | Số câu đọc được / 8 | Tên đúng (câu 1–4) | Chữ giữ chỗ lọt ra? | Người biết tiếng: đúng / phần chính / sai | Trung vị `e2e_ms` | Ghi chú |
+|---|---|---|---|---|---|---|
+| Pháp | | | | | | |
+| Trung | | | | | | chữ phồn thể ở câu: |
+| Nhật | | | | | | |
+| Hàn | | | | | | |
+
+## (r) Đổi qua lại sáu cặp
+| Bước | Kỳ vọng | Thực tế | Đúng? |
+|---|---|---|---|
+| 2. Mỗi lần đổi | câu đang phát dừng; câu sau đúng ngôn ngữ | | |
+| 3. Thời gian đổi | lần đầu khoảng 1 s, sau đó tức thì | | |
+| 4. Ô Bộ dịch, Giọng đọc | đi theo cặp | | |
+| 5. Mất mạng | Tingting đọc thay, chờ tối đa khoảng 5,5 s | | |
+
 ## Nhận xét chung
 - Câu bị lặp hai lần (vòng lặp âm thanh)? <có/không>
 - Cảm nhận độ trễ khi gọi: <...>
@@ -564,7 +682,8 @@ Nguồn nhiễu ở (c): <...>
 7. `~/gr2_manual/latency_preroll600_<ngày_giờ>.csv` và `latency_preroll300_<ngày_giờ>.csv` (kịch bản (h))
 8. `~/gr2_manual/latency_en_vi_<ngày_giờ>.csv` (kịch bản (i)) và `latency_switch_<ngày_giờ>.csv` (kịch bản (j))
 9. `~/gr2_manual/latency_voice_<ngày_giờ>.csv` (kịch bản (k)) và `latency_offline_<ngày_giờ>.csv` (kịch bản (l))
-10. `~/gr2_manual/ket_qua.md` (bảng đã điền)
+10. `~/gr2_manual/latency_vi_fr_…`, `latency_vi_zh_…`, `latency_vi_ja_…`, `latency_vi_ko_<ngày_giờ>.csv` (kịch bản (n)–(q)) và `latency_six_<ngày_giờ>.csv` (kịch bản (r))
+11. `~/gr2_manual/ket_qua.md` (bảng đã điền)
 
 `ls -lt ~/gr2_manual/` liệt kê các file, mới nhất ở trên.
 

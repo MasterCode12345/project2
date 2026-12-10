@@ -1,12 +1,14 @@
-# Audio Translator: dịch giọng nói Việt ⇄ Anh qua micro ảo
+# Audio Translator: dịch giọng nói Việt ⇄ Anh, Việt → Pháp / Trung / Nhật / Hàn qua micro ảo
 
-> **EN summary:** A desktop app (macOS) that listens to Vietnamese speech from the microphone, recognizes it (PhoWhisper via faster-whisper, Silero VAD, hallucination filter), restores casing/punctuation (vibert-capu), translates it to English (Argos, offline), synthesizes English speech (Edge TTS) and plays it into a **virtual microphone (BlackHole)**, so the other side of a Zoom / Google Meet / Discord call hears English. English install guide: [README.en.md](README.en.md).
+> **EN summary:** A desktop app (macOS) that listens to Vietnamese speech from the microphone, recognizes it (PhoWhisper via faster-whisper, Silero VAD, hallucination filter), restores casing/punctuation (vibert-capu), translates it to English (Argos, offline), synthesizes English speech (Edge TTS) and plays it into a **virtual microphone (BlackHole)**, so the other side of a Zoom / Google Meet / Discord call hears English. Other pairs: English → Vietnamese, and Vietnamese → French, Chinese (simplified), Japanese, Korean. English install guide: [README.en.md](README.en.md).
 
 Đồ án **GR2 (Project 2)**, đề tài 1 **"Công cụ Dịch Audio"**, thuộc định hướng *Ứng dụng đa phương tiện và AI/ML trong hệ thống Edge–Cloud*, Trường CNTT & TT, Đại học Bách khoa Hà Nội (SOICT – HUST).
 
 **Kịch bản:** người dùng nói tiếng Việt vào micro. Ứng dụng dịch sang tiếng Anh rồi phát giọng đọc tiếng Anh vào micro ảo. Trong ứng dụng chat, người dùng chọn micro ảo đó làm micro, nên người bên kia nghe được tiếng Anh.
 
 Từ 06/12/2026 có thêm chiều ngược lại: người dùng nói **tiếng Anh**, người bên kia nghe **tiếng Việt** (mục [Cặp Anh → Việt](#cặp-anh--việt)). Đổi chiều bằng ô chọn cặp, kể cả khi đang chạy.
+
+Từ 11/12/2026 người nói tiếng Việt chọn thêm được người nghe **tiếng Pháp, tiếng Trung (giản thể), tiếng Nhật, tiếng Hàn** (mục [Cặp Việt → Pháp, Trung, Nhật, Hàn](#cặp-việt--pháp-trung-nhật-hàn)). Bốn cặp này chỉ có một chiều.
 
 ---
 
@@ -29,9 +31,9 @@ Cấu hình mặc định hiện nay (`src/audio_translator/config.py`):
                   ▼
 [M4b] Khôi phục chữ hoa + dấu câu – vibert-capu (nếu đã convert)          mốc restored
                   ▼
-[M5] Dịch – Argos vi→en offline (câu lỗi → Google)                        mốc mt_start / mt_end
+[M5] Dịch – Argos vi→en offline (câu lỗi → Google); bộ dịch theo cặp      mốc mt_start / mt_end
                   ▼
-[M6] TTS – Edge TTS (chữ tiếng Anh → giọng nói)                           mốc tts_start / tts_end
+[M6] TTS – Edge TTS hoặc giọng macOS, theo cặp                            mốc tts_start / tts_end
                   ▼
 [M7] Sắp thứ tự theo segment_id + đổi sang 48 kHz stereo
                   ▼
@@ -58,8 +60,8 @@ Zoom / Meet / Discord chọn "BlackHole 2ch" làm micro ──▶ 🎧 người 
 | M3 VAD / phân đoạn | `segmenter.py` | **Silero VAD** v6 (ONNX có sẵn trong faster-whisper, chạy streaming), hoặc webrtcvad (`--vad webrtc`). Bắt đầu câu khi ≥ 5 trong 10 khung gần nhất (300 ms) có tiếng, rồi lấy lùi lại **600 ms** âm thanh trước đó (pre-roll) để không mất chữ đầu; chốt câu sau 600 ms im lặng, cắt câu dài quá 15 s |
 | M4 ASR | `asr.py`, `model_manager.py` | faster-whisper chạy CPU int8, ngôn ngữ `vi`. Mặc định **`phowhisper-small`** (convert một lần, dự phòng `small`). Có 8 model trong danh mục, tải ở luồng nền, giữ tối đa 2 model trong RAM. Bộ lọc câu ma theo từng segment Whisper (`--asr-filter`, bật) |
 | M4b Khôi phục | `restore.py` | vibert-capu (viBERT gắn nhãn kiểu GECToR), encoder CTranslate2 int8 + lớp nhãn numpy; `--restore auto` dùng nếu đã convert |
-| M5 Dịch | `translate.py`, `languages.py` | Model Argos vi→en (~66 MB) chạy trực tiếp bằng CTranslate2 + SentencePiece; dự phòng bằng Google Translate theo từng câu. Tùy chọn NLLB-200 / M2M100 (`--translator`) |
-| M6 TTS | `tts.py` | edge-tts, giọng `en-US-AriaNeural`, giải mã MP3 thành PCM |
+| M5 Dịch | `translate.py`, `languages.py` | Model Argos vi→en (~66 MB) chạy trực tiếp bằng CTranslate2 + SentencePiece; dự phòng bằng Google Translate theo từng câu. NLLB-600M là mặc định của Việt → Pháp, M2M100 của Việt → Trung / Nhật / Hàn (`--translator` để đổi) |
+| M6 TTS | `tts.py` | edge-tts (giọng theo cặp, ví dụ `en-US-AriaNeural`), giải mã MP3 thành PCM; hoặc giọng có sẵn của macOS (`say`), làm engine hay làm dự phòng |
 | M7 Chuẩn hóa / lập lịch phát | `playout.py` | Đổi tần số bằng soxr; sắp câu theo `segment_id`; câu thiếu chờ tối đa 5 s; quá tải thì bỏ câu cũ nhất |
 | M8 Kết nối audio ảo | `virtual_out.py`, `devices.py` | Phát vào BlackHole 2ch; watchdog 2 s phát hiện mất thiết bị |
 
@@ -75,9 +77,9 @@ Phần dùng chung: `config.py` (toàn bộ tham số), `models.py` (định d�
 | VAD | Silero VAD v6, file ONNX đi kèm faster-whisper, chạy bằng onnxruntime | MIT | Trên máy | Miễn phí |
 | VAD (tùy chọn) | webrtcvad | MIT | Trên máy | Miễn phí |
 | Khôi phục chữ hoa, dấu câu | [dragonSwing/vibert-capu](https://huggingface.co/dragonSwing/vibert-capu) | CC-BY-SA-4.0 (`SOURCE.json`) | Trên máy | Miễn phí |
-| Dịch (mặc định) | Argos Translate vi→en 1.9, dẫn xuất từ OPUS-MT | CC-BY-4.0 (README của gói) | Trên máy, offline | Miễn phí |
-| Dịch (tùy chọn) | NLLB-200-distilled-600M | CC-BY-NC-4.0: chỉ dùng phi thương mại | Trên máy | Miễn phí |
-| Dịch (tùy chọn) | M2M100-418M | MIT | Trên máy | Miễn phí |
+| Dịch (mặc định của Việt ⇄ Anh) | Argos Translate vi→en 1.9, en→vi 1.9, dẫn xuất từ OPUS-MT | CC-BY-4.0 (README của gói) | Trên máy, offline | Miễn phí |
+| Dịch (mặc định của Việt → Pháp; tùy chọn ở cặp khác) | NLLB-200-distilled-600M | **CC-BY-NC-4.0: chỉ dùng phi thương mại** | Trên máy | Miễn phí |
+| Dịch (mặc định của Việt → Trung, Nhật, Hàn; tùy chọn ở cặp khác) | M2M100-418M | MIT | Trên máy | Miễn phí |
 | Dịch dự phòng | Google Translate qua `deep-translator` (không chính thức) | MIT (thư viện) | Cloud | Miễn phí, bị giới hạn số lần gọi |
 | TTS | Edge TTS qua `edge-tts` (không chính thức) | LGPLv3 (thư viện) | Cloud | Miễn phí, cần internet |
 | Micro ảo | BlackHole 2ch | GPL-3.0 | macOS | Miễn phí |
@@ -128,7 +130,13 @@ Khôi phục chữ hoa và dấu câu (vibert-capu). Lệnh tải 462 MB, ghi 11
 uv run --with "transformers<5" --with torch python scripts/convert_capu_model.py vibert-capu
 ```
 
+Bộ dịch cho Việt → Pháp (NLLB-600M) và Việt → Trung, Nhật, Hàn (M2M100). **Chỉ cần nếu dùng các cặp này.** Lệnh tải khoảng 2,5 GB và 1,9 GB, ghi 604 MB và 473 MB; chỉ cần một trong hai thì bỏ tên kia đi:
+```sh
+uv run --with transformers --with torch --with sentencepiece --with accelerate python scripts/convert_mt_model.py nllb-600m m2m100-418m
+```
+
 - Chạy lại `uv run audio-translator --cli --list-models`: `phowhisper-small` phải chuyển sang `downloaded`.
+- Chưa convert NLLB hay M2M100 thì bốn cặp đó vẫn chạy: app báo kèm lệnh convert, rồi dịch bằng Argos qua tiếng Anh (tự tải 65–121 MB mỗi ngôn ngữ ở lần đầu), kém hơn, rõ nhất ở tiếng Hàn.
 - Chưa convert PhoWhisper thì app vẫn chạy: nó báo rõ (dòng đỏ trên giao diện, WARNING trong CLI) kèm lệnh convert, rồi dùng tạm Whisper `small` (tự tải khoảng 485 MB ở lần đầu).
 - Chưa convert vibert-capu thì app dịch nguyên chữ ASR như trước, không báo gì, vì `--restore auto`.
 
@@ -137,7 +145,7 @@ uv run --with "transformers<5" --with torch python scripts/convert_capu_model.py
 uv run --group eval pytest -q
 ```
 - Phải có `--group eval`: thiếu nó thì 2 file test của bench dịch bị bỏ qua mà không báo lỗi.
-- Kết quả hiện tại (06/12/2026): **620 passed** khi đã convert `phowhisper-small` và có dữ liệu VIVOS ở `~/data/vivos`. Thiếu hai thứ đó, ví dụ trên bản clone mới, thì một test bị bỏ qua: **619 passed, 1 skipped**.
+- Kết quả hiện tại (11/12/2026): **852 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **850 passed, 2 skipped**.
 - Test không bao giờ gọi lệnh `say` thật hay Edge thật: `tests/conftest.py` thay `say` bằng bản giả có sẵn hai giọng Linh và Samantha.
 
 **6. Mở app:**
@@ -178,7 +186,7 @@ Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau n
   - Câu gốc tiếng Anh nằm trong tooltip và trong nhật ký kỹ thuật. Nút **Chi tiết** mở nhật ký đó.
 - **Băng vàng:** "Đang dịch bằng Google (cần mạng) vì … chưa sẵn sàng", khi bộ dịch offline không dùng được.
 - **Hàng điều khiển:** ô chọn cặp ngôn ngữ, nút **▶ Bắt đầu / ■ Dừng** cỡ lớn, trạng thái, nút **Thu gọn**.
-  - Ô cặp chỉ liệt kê các cặp đã sẵn sàng: "Tiếng Việt → Tiếng Anh" và "Tiếng Anh → Tiếng Việt" (mục [Cặp Anh → Việt](#cặp-anh--việt)).
+  - Ô cặp chỉ liệt kê các cặp đã sẵn sàng: Tiếng Việt → Tiếng Anh, Tiếng Anh → Tiếng Việt (mục [Cặp Anh → Việt](#cặp-anh--việt)), và Tiếng Việt → Tiếng Pháp / Tiếng Trung (giản thể) / Tiếng Nhật / Tiếng Hàn (mục [Cặp Việt → Pháp, Trung, Nhật, Hàn](#cặp-việt--pháp-trung-nhật-hàn)).
   - **Đổi cặp được cả khi đang chạy.** App dừng phiên cũ rồi bắt đầu phiên mới với cặp mới, trên cùng micro và đầu ra. Câu dịch của phiên cũ đang phát bị cắt ngay, và không kết quả nào của phiên cũ được phát hay hiện nữa.
   - Ô cặp bị khóa trong lúc phiên đang bắt đầu hoặc đang dừng. Lần đầu đổi sang một cặp mà model chưa nạp, dòng trạng thái ghi "Đang tải model…" và đèn xám tới khi nạp xong. Các lần sau không phải nạp lại, vì app giữ sẵn 2 model nhận dạng và các gói Argos đã dùng.
   - Vùng bản dịch có thêm một dòng ngăn (ví dụ "— Anh → Việt —"); latency log ghi phiên mới với cặp mới.
@@ -188,7 +196,7 @@ Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau n
   - Tự cuộn tới câu mới, trừ khi bạn đang cuộn lên đọc lại. Giữ 200 câu gần nhất.
   - Có nút **Sao chép tất cả** và **Xóa**, cùng dòng thống kê "Câu gần nhất · Trung vị phiên · Số câu".
 - **Cài đặt** (đóng sẵn): Micro, Đầu ra (micro ảo), Model nhận dạng, Bộ dịch, Lọc nhiễu, **Giọng đọc**, ô **Chống kẹt nhận dạng (thử nghiệm)**.
-  - Ô **Giọng đọc** có hai lựa chọn: "Giọng máy tính (offline, nhanh)" là giọng có sẵn của macOS (Linh cho tiếng Việt, Samantha cho tiếng Anh); "Giọng cloud (tự nhiên hơn, cần mạng)" là Edge TTS (HoaiMy, Aria). Giá trị ban đầu là mặc định của cặp đang chọn: Anh → Việt là giọng máy tính, Việt → Anh là giọng cloud. Khi chưa chọn, ô đi theo cặp; khi đã chọn, lựa chọn đó dùng cho mọi cặp (giống `--tts-engine`). Chi tiết ở mục [Giọng đọc mặc định của từng cặp](#giọng-đọc-mặc-định-của-từng-cặp).
+  - Ô **Giọng đọc** có hai lựa chọn: "Giọng máy tính (offline, nhanh)" là giọng có sẵn của macOS; "Giọng cloud (tự nhiên hơn, cần mạng)" là Edge TTS. Giá trị ban đầu là mặc định của cặp đang chọn: Anh → Việt và Việt → Pháp là giọng máy tính, các cặp khác là giọng cloud. Tooltip liệt kê giọng của từng cặp; ô **Bộ dịch** cũng đi theo cặp và có tooltip tương tự. Khi chưa chọn, ô đi theo cặp; khi đã chọn, lựa chọn đó dùng cho mọi cặp (giống `--tts-engine`). Chi tiết ở mục [Giọng đọc mặc định của từng cặp](#giọng-đọc-mặc-định-của-từng-cặp).
   - Máy không có giọng macOS cần dùng: băng vàng báo một lần, ví dụ "Máy này không có giọng Linh của macOS: đang đọc bằng giọng cloud vi-VN-HoaiMyNeural (cần mạng)".
   - Ô Model chỉ liệt kê các model nghe được ngôn ngữ nguồn của cặp đang chọn (PhoWhisper chỉ cho tiếng Việt, `small.en` chỉ cho tiếng Anh). App nhớ model đã chọn cho từng ngôn ngữ nguồn, nên đổi Việt → Anh, sang Anh → Việt, rồi về lại thì vẫn là `phowhisper-small`.
   - Các ô này bị khóa khi đang chạy, và có hiệu lực từ lần Bắt đầu tiếp theo.
@@ -213,11 +221,12 @@ uv run audio-translator --cli --list-pairs
 
 | Cờ (CLI và khi mở giao diện) | Ý nghĩa | Mặc định |
 |---|---|---|
-| `--tts-voice NAME` | giọng Edge của bản dịch, dạng `xx-YY-…Neural` (ví dụ `en-US-GuyNeural`). Giọng chỉ được dùng cho cặp có đích là ngôn ngữ của giọng đó; cặp khác vẫn dùng giọng của cặp | giọng của cặp: `en-US-AriaNeural` cho tiếng Anh, `vi-VN-HoaiMyNeural` cho tiếng Việt |
-| `--tts-engine {edge,macos}` | `macos`: mọi câu đọc bằng giọng macOS của ngôn ngữ đích, không gọi Edge (chạy offline hoàn toàn cùng Argos). Khi đó `--tts-voice`, `--tts-policy`, `--tts-call-timeout`, `--tts-fallback` không có tác dụng. `edge`: Edge TTS. Máy thiếu giọng macOS thì báo một lần rồi đọc bằng Edge. Trên giao diện là ô **Giọng đọc** | của cặp: Anh → Việt `macos`, Việt → Anh `edge` |
+| `--tts-voice NAME` | giọng Edge của bản dịch, dạng `xx-YY-…Neural` (ví dụ `en-US-GuyNeural`). Giọng chỉ được dùng cho cặp có đích là ngôn ngữ của giọng đó; cặp khác vẫn dùng giọng của cặp | giọng của cặp: `en-US-AriaNeural`, `vi-VN-HoaiMyNeural`, `fr-FR-YvetteNeural`, `zh-CN-XiaoxiaoNeural`, `ja-JP-NanamiNeural`, `ko-KR-SunHiNeural` |
+| `--tts-engine {edge,macos}` | `macos`: mọi câu đọc bằng giọng macOS của ngôn ngữ đích, không gọi Edge (chạy offline hoàn toàn cùng Argos). Khi đó `--tts-voice`, `--tts-policy`, `--tts-call-timeout`, `--tts-sentence-timeout`, `--tts-fallback` không có tác dụng. `edge`: Edge TTS. Máy thiếu giọng macOS thì báo một lần rồi đọc bằng Edge. Trên giao diện là ô **Giọng đọc** | của cặp: Anh → Việt và Việt → Pháp `macos`, còn lại `edge` |
 | `--tts-policy {off,retry,hedge}` | Cách xử lý khi dịch vụ giọng đọc chậm hoặc không trả âm thanh, tối đa 2 yêu cầu mỗi câu. Xem mục [Độ tin cậy của giọng đọc](#độ-tin-cậy-của-giọng-đọc-edge-tts) | của cặp: `hedge` |
 | `--tts-call-timeout S` | Hủy một yêu cầu giọng đọc chưa xong sau S giây, kể cả khi âm thanh đã bắt đầu về. Giới hạn tính cho **từng yêu cầu**, không phải cho cả câu (`0` = không giới hạn) | của cặp: 5 s |
-| `--tts-fallback {off,macos}` | `macos`: câu Edge không đọc được thì giọng có sẵn của macOS (Linh cho tiếng Việt, Samantha cho tiếng Anh) đọc thay, ngay sau lần "không có âm thanh" đầu tiên; log ghi "backup voice". `off`: câu đó bị bỏ | của cặp: `macos` |
+| `--tts-sentence-timeout S` | Giới hạn của **cả câu**: sau S giây kể từ yêu cầu đầu tiên mà không yêu cầu nào đang chạy có âm thanh thì giọng dự phòng đọc ngay (`0` = tắt; không có giọng dự phòng thì không áp dụng) | của cặp: 5,5 s |
+| `--tts-fallback {off,macos}` | `macos`: câu Edge không đọc được thì giọng có sẵn của macOS (Linh, Samantha, Thomas, Tingting, Kyoko, Yuna tùy ngôn ngữ) đọc thay, ngay sau lần "không có âm thanh" đầu tiên hoặc khi hết giới hạn của câu; log ghi "backup voice". `off`: câu đó bị bỏ | của cặp: `macos` |
 | `--glossary [PATH]` | thêm file thuật ngữ riêng, ghi được nhiều lần. Xem mục Bảng thuật ngữ | bảng của cặp |
 | `--asr-hints {off,hotwords,prompt,verify,verify_all}` | tên riêng trong bảng thuật ngữ cho Whisper, **chỉ khi nguồn là tiếng Anh**. `verify` (mặc định của Anh → Việt từ 09/12) = lượt 1 không gợi ý; đoạn nào có cụm gần giống một tên thì được nhận dạng lại với gợi ý chỉ chứa tên đó, và chỉ nhận khi qua kiểm chứng; không chạy lượt 2 khi hàng chờ nhận dạng đang dồn. `verify_all` = như trên nhưng gợi ý đủ các tên (để thử). `hotwords` = danh sách tên, `prompt` = một câu có các tên (để thử, chưa đạt tiêu chí); khi bật, mỗi lần giải mã vẫn giữ trần 224 token. `off` = tắt. Xem mục [Tên riêng khi nhận dạng tiếng Anh](#tên-riêng-khi-nhận-dạng-tiếng-anh) | của cặp: `verify` cho Anh → Việt, `off` cho Việt → Anh |
 
@@ -308,22 +317,87 @@ Mặc định là **Argos**, như cặp Việt → Anh. **NLLB hơn 4,6 BLEU tr�
 
 **So với `main`** (`eval/session_replay.py`, chế độ mt và asr; chạy lại ngày 06/12 sau khi bật mặc định mới): **giống hệt**. Chữ nhận dạng, bản dịch và cấu hình của Việt → Anh trùng khớp; log độ trễ cùng các cột, không khác gì ngoài thời gian. Việt → Anh giờ đọc với cách (d) (Samantha dự phòng), nhưng giọng dự phòng chỉ chạy khi Edge lỗi, nên không đổi gì khác.
 
+### Cặp Việt → Pháp, Trung, Nhật, Hàn
+
+Người dùng nói **tiếng Việt**, người bên kia nghe **tiếng Pháp, tiếng Trung (giản thể), tiếng Nhật hoặc tiếng Hàn**. Một chiều. Sẵn sàng từ 11/12/2026, sau khi số đo ở điểm dừng 2 của `plan-pairs-vi-x.md` được duyệt. Phần nghe tiếng Việt (PhoWhisper, Silero, bộ lọc, vibert-capu) giống hệt Việt → Anh; chỉ phần dịch và đọc khác nhau:
+
+| Cặp | Bộ dịch | Giọng đọc | Khi Edge hỏng |
+|---|---|---|---|
+| Việt → Pháp | NLLB-600M | **Thomas** (macOS, offline) | – |
+| Việt → Trung | M2M100 | **Xiaoxiao** (Edge) | Tingting (macOS) |
+| Việt → Nhật | M2M100 | **Nanami** (Edge) | Kyoko (macOS) |
+| Việt → Hàn | M2M100 | **SunHi** (Edge) | Yuna (macOS) |
+
+Bộ dịch phải convert một lần (mục 4, bước 4); chưa convert thì cặp đó dịch bằng Argos qua tiếng Anh.
+
+**Chất lượng dịch** (100 câu FLEURS giống nhau cho cả bốn cặp, đầu vào là chữ app nghe được, WER 15,1%; mỗi ô: chrF / BLEU / P50 / P95 ms mỗi đoạn; `results/mt_vi_{fr,zh,ja,ko}.csv`, `results/mt_vi_x_compare.csv`):
+
+| | Argos qua tiếng Anh | NLLB-600M | M2M100-418M |
+|---|---|---|---|
+| Pháp (BLEU theo từ) | 43,31 / 14,41 / 96 / 242 | **45,00 / 16,50 / 299 / 765** | 43,51 / 14,83 / 227 / 612 |
+| Trung (BLEU `zh` của sacrebleu) | 15,45 / 16,60 / 87 / 206 | 15,52 / 17,17 / 238 / 554 | **15,69 / 16,77 / 186 / 465** |
+| Nhật (BLEU theo ký tự) | 18,19 / 18,77 / 93 / 246 | 17,60 / 19,39 / 204 / 536 | **20,37 / 22,67 / 212 / 566** |
+| Hàn (BLEU theo ký tự) | 15,40 / 16,76 / 88 / 216 | 19,40 / 22,32 / 223 / 598 | **20,05 / 21,69 / 216 / 538** |
+
+- chrF quyết định. BLEU của bốn ngôn ngữ tính theo đơn vị khác nhau nên **không so được với nhau**.
+- Tiếng Pháp và tiếng Nhật: bộ được chọn hơn hẳn (khoảng tin cậy 95% không chứa 0). Tiếng Hàn: M2M100 ngang NLLB, không chậm hơn.
+- Tiếng Trung: ba bộ ngang nhau. Chọn M2M100 vì Argos tự bịa thêm chữ ở 2/100 bản ghi, ví dụ "(原始内容存档于2018-07-21)", và người nghe sẽ nghe cả phần bịa.
+- 10 câu mẫu mỗi cặp, để người biết tiếng đọc: [results/mt_vi_x_samples_10.md](results/mt_vi_x_samples_10.md).
+
+**Độ trễ xử lý** (P50, sáu cặp xen kẽ trong một phiên đo; giới hạn 1,2 lần Việt → Anh):
+
+| Cặp | Cấu hình mặc định | So với Việt → Anh |
+|---|---|---|
+| Việt → Anh | 3150 ms | 1,00 |
+| Việt → Pháp (Thomas) | 2976 ms | 1,04 (Việt → Anh của phiên đo đó: 2857 ms) |
+| Việt → Trung | 3381 ms | 1,07 |
+| Việt → Nhật | 3394 ms | 1,08 |
+| Việt → Hàn | 3457 ms | 1,10 |
+
+- Việt → Pháp với giọng Edge (Yvette) là 1,25 lần, vượt giới hạn, nên mặc định là Thomas. Muốn nghe Yvette thì chọn "Giọng cloud".
+- Không mất câu nào trong 1358 đoạn của bốn cặp. Nguồn: `results/pair_latency_six_edge_new_m6/` và `results/pair_latency_six_macos_m6/`.
+- P95 là 9–16 s ở **mọi** cặp có nguồn tiếng Việt, kể cả Việt → Anh, do vài đoạn phải nhận dạng lại (mục 8).
+
+**Thuật ngữ:** mỗi cặp một bảng `glossary_vi_{fr,zh,ja,ko}.tsv`. 60/60 câu có tên riêng giữ được placeholder với bộ dịch mặc định, 0 placeholder lọt ra (`results/mt_glossary_vi_*.csv`). Tên người viết bằng chữ Latin không dấu. Tên trường chỉ dùng tên ở ngôn ngữ đích khi có nguồn kiểm chứng (ghi ngay trên dòng đó trong bảng); còn lại dùng tên tiếng Anh chính thức:
+
+| | Đại học Bách khoa Hà Nội | Đại học Quốc gia Hà Nội | Trường CNTT&TT |
+|---|---|---|---|
+| Pháp | Institut polytechnique de Hanoï | tên tiếng Anh | tên tiếng Anh |
+| Trung | tên tiếng Anh | tên tiếng Anh | tên tiếng Anh |
+| Nhật | tên tiếng Anh | ベトナム国家大学ハノイ校 | tên tiếng Anh |
+| Hàn | 하노이 과학기술대학교 | tên tiếng Anh | tên tiếng Anh |
+
+**Hạn chế:**
+- **Tiếng Trung đôi khi lẫn chữ phồn thể:** 5/100 bản ghi với M2M100, vì model dùng chung một mã cho cả hai loại chữ. Chỉ ảnh hưởng chữ hiện trên màn hình, không ảnh hưởng giọng đọc.
+- **Nghe sai thì dịch sai theo:** "hợp kim" nghe thành "họp kim" thì bản dịch tiếng Trung, Nhật, Hàn đều nói tới "kim khâu".
+- **Số đọc thành chữ bị dịch sai:** PhoWhisper viết năm 1940 là "một ngàn, chín trăm, bốn mươi", và không bản dịch nào ra đúng 1940 (mục 9).
+- **Ngữ pháp quanh tên riêng:** tiểu từ tiếng Hàn sai ở 19/26 câu kiểm tra được; mạo từ tiếng Pháp thiếu hoặc sai ở khoảng 24/41 câu có tên trường.
+- Kyoko đánh vần "Anh" trong "Tran Hai Anh" thành A-N-H.
+- Số đo chỉ cho biết bản dịch gần câu tham chiếu tới đâu; tác giả không đọc được bốn ngôn ngữ này như người bản ngữ.
+- **NLLB chỉ được dùng phi thương mại** (CC-BY-NC-4.0). Cần dùng thương mại thì chọn M2M100 cho Việt → Pháp (`--translator m2m100-418m`).
+
 ### Giọng đọc mặc định của từng cặp
 
-Duyệt ngày 06/12/2026 (điểm dừng 2), ghi trong bảng cặp `languages.PAIRS` (`tts_engine`, `tts_policy`, `tts_call_timeout_s`, `tts_fallback`; giọng macOS của mỗi ngôn ngữ ở `Language.macos_voice`). Lựa chọn của người dùng (ô **Giọng đọc**, các cờ `--tts-*`) luôn được ưu tiên hơn mặc định của cặp.
+Duyệt ngày 06/12/2026 (điểm dừng 2), ghi trong bảng cặp `languages.PAIRS` (`tts_engine`, `tts_policy`, `tts_call_timeout_s`, `tts_sentence_timeout_s`, `tts_fallback`; giọng macOS của mỗi ngôn ngữ ở `Language.macos_voice`). Lựa chọn của người dùng (ô **Giọng đọc**, các cờ `--tts-*`) luôn được ưu tiên hơn mặc định của cặp.
 
 | Cặp | Mặc định | Khi chọn giọng kia |
 |---|---|---|
 | Anh → Việt | **Linh** (macOS, offline), cách (e) | "Giọng cloud": HoaiMy + cách (d), Linh dự phòng |
 | Việt → Anh | **Aria** (Edge) + cách (d), Samantha dự phòng | "Giọng máy tính": Samantha (macOS, offline) |
+| Việt → Pháp | **Thomas** (macOS, offline) | "Giọng cloud": Yvette + cách (d), Thomas dự phòng |
+| Việt → Trung | **Xiaoxiao** (Edge) + cách (d), Tingting dự phòng | "Giọng máy tính": Tingting |
+| Việt → Nhật | **Nanami** (Edge) + cách (d), Kyoko dự phòng | "Giọng máy tính": Kyoko |
+| Việt → Hàn | **SunHi** (Edge) + cách (d), Yuna dự phòng | "Giọng máy tính": Yuna |
 
-- **Cách (d)** = `hedge` ở 2,5 s + giới hạn 5 s mỗi yêu cầu + giọng macOS dự phòng. Edge trả "không có âm thanh" (`NoAudioReceived`) thì giọng dự phòng đọc **ngay**, không gửi thêm yêu cầu (trong bench, yêu cầu thứ hai không cứu được câu nào của HoaiMy). Edge chậm (2,5 s chưa có âm thanh) thì vẫn gửi yêu cầu song song như trước.
+- **Cách (d)** = `hedge` ở 2,5 s + giới hạn 5 s mỗi yêu cầu + giới hạn 5,5 s cho cả câu (từ 11/12) + giọng macOS dự phòng. Edge trả "không có âm thanh" (`NoAudioReceived`) thì giọng dự phòng đọc **ngay**, không gửi thêm yêu cầu (trong bench, yêu cầu thứ hai không cứu được câu nào của HoaiMy). Edge chậm (2,5 s chưa có âm thanh) thì vẫn gửi yêu cầu song song như trước.
 - Khi Edge trả lời bình thường, (d) không làm chậm thêm (Aria: P50 1429 ms với (d), 1400 ms với một yêu cầu).
 - **Mất mạng giữa chừng:** Việt → Anh đọc bằng Samantha mọi câu Edge không đọc được; nhật ký kỹ thuật ghi "read with the backup voice Samantha (macOS)", log độ trễ ghi `backup voice Samantha (macOS)`. Anh → Việt với Linh không cần mạng cho giọng đọc (Argos cũng offline), nên chạy như thường.
-- Đầu mỗi phiên, nhật ký kỹ thuật có một dòng `Speech: …` ghi giọng nào đang đọc, cách xử lý và giọng dự phòng, ví dụ `Speech: en-US-AriaNeural (Edge TTS, network; hedge at 2.5 s, cap 5 s per request, backup: Samantha (macOS))`.
+- Đầu mỗi phiên, nhật ký kỹ thuật có một dòng `Speech: …` ghi giọng nào đang đọc, cách xử lý và giọng dự phòng, ví dụ `Speech: en-US-AriaNeural (Edge TTS, network; hedge at 2.5 s, cap 5 s per request, backup: Samantha (macOS) after 5.5 s without audio)`.
 - **Máy thiếu giọng macOS** (kiểm tra bằng `say -v '?'`), mỗi giọng chỉ cảnh báo một lần mỗi lần mở app:
   - không có **Linh**: Anh → Việt đọc bằng HoaiMy với (d) nhưng không có giọng dự phòng (giọng dự phòng cũng là Linh);
   - không có **Samantha**: Việt → Anh dùng Aria không có giọng dự phòng ("Backup voice unavailable…").
+  - không có **Thomas**: Việt → Pháp đọc bằng Yvette (Edge), không có giọng dự phòng;
+  - không có **Tingting**, **Kyoko** hay **Yuna**: cặp đó dùng Edge không có giọng dự phòng, nên giới hạn 5,5 s cho cả câu cũng không áp dụng.
   - Cài thêm giọng: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices.
 
 ### Độ tin cậy của giọng đọc (Edge TTS)
@@ -332,8 +406,9 @@ Edge TTS là dịch vụ qua mạng. Có lúc dịch vụ nhận yêu cầu rồ
 
 - `--tts-policy retry`: sau 2,5 s chưa có âm thanh thì hủy và gửi lại một lần.
 - `--tts-policy hedge`: sau 2,5 s chưa có âm thanh thì gửi thêm một yêu cầu song song, yêu cầu nào xong trước thì dùng.
-- `--tts-call-timeout 5`: mỗi yêu cầu tối đa 5 s, tính từ lúc **yêu cầu đó** bắt đầu (không phải cho cả câu). Trường hợp xấu nhất: `retry` 10 s, `hedge` 7,5 s (yêu cầu thứ hai gửi ở 2,5 s và có đủ 5 s).
-- `--tts-fallback macos`: khi Edge không đọc được câu, câu được đọc bằng giọng có sẵn của macOS (lệnh `say`, offline, không thêm thư viện): Linh cho tiếng Việt, Samantha cho tiếng Anh. Sau lần `NoAudioReceived` đầu tiên thì đọc ngay, không chờ yêu cầu thứ hai. Log độ trễ ghi `fallback ok … ; backup voice Linh (macOS)`, nhật ký kỹ thuật có một dòng INFO; đèn không đổi vì người nghe vẫn nghe được câu.
+- `--tts-call-timeout 5`: mỗi yêu cầu tối đa 5 s, tính từ lúc **yêu cầu đó** bắt đầu (không phải cho cả câu). Nếu không có giới hạn của cả câu thì trường hợp xấu nhất là 10 s: yêu cầu đầu có âm thanh rồi đứng lại tới 5 s, yêu cầu thứ hai lại chờ thêm 5 s.
+- `--tts-sentence-timeout 5.5`: giới hạn của **cả câu**, tính từ yêu cầu đầu tiên. Hết giới hạn mà yêu cầu đang chạy chưa có âm thanh thì giọng dự phòng đọc ngay; yêu cầu nào đang có âm thanh thì được đọc tiếp. Sau một yêu cầu hỏng, app chỉ gửi thêm yêu cầu nếu còn đủ 2,5 s. Chọn 5,5 s theo số đo: trong 750 câu Edge chưa từng đọc, âm thanh đầu tiên tới sau 1,1 s (P50), 2,3 s (P95), 3,3 s (P99), và không yêu cầu nào đang chạy tốt bị cắt; một câu có yêu cầu đầu đứng giữa chừng sẽ do giọng macOS đọc (`results/tts_first_audio_m6.csv`). Thời gian chờ khi mô phỏng Edge treo, trước → sau (`results/tts_hang_m6.csv`): không trả lời 8,2 → 6,2 s, đứng giữa chừng 10,9 → 5,9 s, kẹt ở bước tra DNS 8,2 → 6,2 s.
+- `--tts-fallback macos`: khi Edge không đọc được câu, câu được đọc bằng giọng có sẵn của macOS (lệnh `say`, offline, không thêm thư viện), ví dụ Linh cho tiếng Việt, Samantha cho tiếng Anh. Sau lần `NoAudioReceived` đầu tiên thì đọc ngay, không chờ yêu cầu thứ hai. Log độ trễ ghi `fallback ok … ; backup voice Linh (macOS)`, nhật ký kỹ thuật có một dòng INFO; đèn không đổi vì người nghe vẫn nghe được câu.
 - `--tts-engine macos`: không gọi Edge, mọi câu đọc bằng giọng macOS. `--tts-engine edge --tts-policy off --tts-call-timeout 0 --tts-fallback off` là cách cũ (một yêu cầu, không giới hạn, không dự phòng).
 - Câu bị bỏ (mọi cách đều lỗi): đèn vàng "Không tạo được giọng đọc", thứ tự câu giữ nguyên.
 
@@ -425,7 +500,7 @@ Kịch bản thử thật (CLI, Google Meet, môi trường ồn; mỗi kịch b
 - Hướng mở rộng (chưa làm): placeholder kèm danh từ loại, ví dụ "trường ZQX1", để bộ dịch giữ được mạo từ, giới từ và quan hệ.
 
 **Thêm thuật ngữ:**
-- Sửa `src/audio_translator/glossary_vi_en.tsv` (Việt → Anh) hoặc `glossary_en_vi.tsv` (Anh → Việt), hoặc tạo file riêng rồi chạy `uv run audio-translator --glossary ~/thuat_ngu.tsv`. File riêng cộng thêm vào và ghi đè các mục trùng.
+- Sửa `src/audio_translator/glossary_vi_en.tsv` (Việt → Anh), `glossary_en_vi.tsv` (Anh → Việt) hoặc `glossary_vi_{fr,zh,ja,ko}.tsv`, hoặc tạo file riêng rồi chạy `uv run audio-translator --glossary ~/thuat_ngu.tsv`. File riêng cộng thêm vào và ghi đè các mục trùng.
 - Mỗi dòng là `tên ở ngôn ngữ nguồn<TAB>tên ở ngôn ngữ đích`. Dòng bắt đầu bằng `#` là chú thích.
 - **File riêng dùng cho cặp nào:** nếu dòng đầu là `# pair: en-vi` thì file chỉ dùng cho cặp đó; với cặp khác, file bị bỏ qua kèm một dòng INFO. File không có dòng này dùng cho cặp mà app được mở với (`--source/--target` trong CLI; Việt → Anh trong giao diện), đúng như trước đây. `--glossary` ghi được nhiều lần, ví dụ mỗi cặp một file.
 - Bảng chỉ dành cho **tên riêng** (người, trường, tổ chức), và mỗi tên phải có **ít nhất 3 âm tiết**. Muốn nhận tên ngắn hơn thì ghi `short_ok` ở cột thứ 3. Quy tắc này chặn các từ chung chung như "bách khoa" hay "Hà Nội".
@@ -930,7 +1005,7 @@ Thêm `--limit 50` vào lệnh thứ nhất để chạy thử nhanh. Lệnh `--
 - Mỗi câu chỉ có một bản tham chiếu, nên BLEU thấp hơn mức khi có nhiều bản.
 - Hướng mở rộng: COMET (cần torch nên chạy riêng ngoài app), chrF++.
 
-**Model dịch đa ngôn ngữ offline (thử nghiệm, chưa phải mặc định):** NLLB-200-distilled-600M (200 ngôn ngữ, CC-BY-NC-4.0: dùng được cho đồ án, không dùng thương mại) và M2M100-418M (100 ngôn ngữ, MIT). Mỗi model chạy được mọi cặp ngôn ngữ nó hỗ trợ. Model phải convert **một lần** sang CTranslate2 int8; torch chỉ được cài tạm cho lệnh này. Lệnh convert tải checkpoint gốc: khoảng 2,5 GB với NLLB, 1,9 GB với M2M100.
+**Model dịch đa ngôn ngữ offline** (mặc định của Việt → Pháp, Trung, Nhật, Hàn; tùy chọn ở Việt ⇄ Anh): NLLB-200-distilled-600M (200 ngôn ngữ, CC-BY-NC-4.0: dùng được cho đồ án, không dùng thương mại) và M2M100-418M (100 ngôn ngữ, MIT). Mỗi model chạy được mọi cặp ngôn ngữ nó hỗ trợ. Model phải convert **một lần** sang CTranslate2 int8; torch chỉ được cài tạm cho lệnh này. Lệnh convert tải checkpoint gốc: khoảng 2,5 GB với NLLB, 1,9 GB với M2M100.
 
 ```sh
 uv run --with transformers --with torch --with sentencepiece --with accelerate python scripts/convert_mt_model.py nllb-600m m2m100-418m
@@ -938,7 +1013,7 @@ uv run audio-translator --cli --model phowhisper-small --translator nllb-600m
 uv run --group eval python eval/mt_bench.py ... --backends argos,nllb-600m,m2m100-418m
 ```
 
-Nếu model chưa convert, app cảnh báo kèm lệnh convert rồi dùng Google. Câu nào dịch lỗi thì câu đó dùng Google, giống Argos. Mặc định vẫn là Argos (`--translator offline`).
+Nếu model chưa convert: chọn bằng tay (`--translator`) thì app cảnh báo kèm lệnh convert rồi dùng Google; là mặc định của cặp thì app cảnh báo rồi dùng Argos, vẫn offline. Câu nào dịch lỗi thì câu đó dùng Google, giống Argos. Mặc định của Việt ⇄ Anh vẫn là Argos (`--translator offline`).
 
 **Khôi phục chữ hoa và dấu câu (M4b):** PhoWhisper trả về chữ thường không dấu câu, và cả hai model dịch đều dịch kém hẳn với kiểu đầu vào này. `--restore` khôi phục lại chữ hoa và dấu câu trước khi dịch:
 - `auto` (**mặc định**): nếu đã convert model cho ngôn ngữ nguồn thì dùng model đó; nếu chưa thì bỏ qua, không báo gì, và dịch nguyên văn như trước. Ngôn ngữ nguồn hiện chỉ có tiếng Việt.
@@ -977,7 +1052,7 @@ Mỗi backend dịch có `supports(src, tgt)`; `plan_route` chọn dịch thẳn
 ```sh
 uv run --group eval pytest -q
 ```
-Kết quả hiện tại (06/12/2026): 620 passed khi đã convert `phowhisper-small` và có dữ liệu VIVOS; trên bản clone mới thì 619 passed, 1 skipped (test đó cần model và dữ liệu VIVOS). Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
+Kết quả hiện tại (11/12/2026): 852 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 850 passed, 2 skipped (hai test đó cần model thật). Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
 Các test dùng micro, Whisper, bộ dịch và TTS giả, nên chạy được mà không cần thiết bị âm thanh hay mạng. Phạm vi kiểm thử: luồng chạy bình thường, đèn báo (từng ngưỡng, chuyển mức, Start/Stop), câu dài, câu về sai thứ tự, Stop giữa chừng, quá tải, lỗi mạng, mất thiết bị, chọn và tải model, dịch offline kèm dự phòng, giao diện (hai chế độ, đồng bộ, khóa cài đặt, không còn chữ tiếng Anh) và CLI.
 
 ## 6. Kết quả đo
@@ -1228,7 +1303,7 @@ Cấu hình app như mục 6.1: PhoWhisper, Silero, bộ lọc, vibert-capu, Arg
    - **Quyết định (17/11/2026): không gom đoạn trước khi dịch.** Gom đoạn nghĩa là phải chờ thêm câu sau mới dịch, nên làm tăng độ trễ. Ưu tiên độ trễ (giảng viên đã duyệt độ trễ hiện tại), và chất lượng dịch khi dùng thật đã đạt yêu cầu. Để làm hướng mở rộng (mục 9).
 5. **Nhận dạng vẫn còn sai** (WER 16,7% trên FLEURS), nhất là dấu thanh và tên riêng. `phowhisper-medium` tốt hơn trên bench (13,0%), nhưng trong app thật trên M6 nó chậm gấp 3 lần mà chữ gần như giống small. Vì vậy vẫn giữ small (mục 6.4).
 6. **Nghi có vòng lặp âm thanh khi gọi:** micro thu lại tiếng phát từ loa, làm một câu xuất hiện hai lần. Tạm thời phải đeo tai nghe; chưa kiểm chứng lại.
-7. **Mới có một cặp ngôn ngữ Việt → Anh** trên giao diện.
+7. **Bốn cặp Việt → Pháp, Trung, Nhật, Hàn chưa được người bản ngữ đánh giá**, và chỉ có một chiều. Nguồn tiếng Trung, Nhật, Hàn chưa hỗ trợ, vì các bộ lọc nhận dạng tách từ theo dấu cách.
 8. **TTS và dịch dự phòng dùng dịch vụ không chính thức, cần internet.**
    - TTS thỉnh thoảng mất 3–5 s thay vì khoảng 1 s, cả ở câu đầu lẫn giữa phiên. Nguyên nhân là phân giải DNS tên máy chủ TTS, không phải phía máy chủ (mục 6.4). Hiện tượng này phụ thuộc mạng lúc đo: gặp trên M6 ngày 4/12 (4/39 lần gọi), không gặp trong log M1 tháng 11 (0/130). Chưa sửa.
 
@@ -1254,7 +1329,9 @@ Theo định hướng của giảng viên: **ưu tiên làm cho nhận dạng Vi
 - [ ] Chỉ nghe người dùng (bỏ tiếng người nói ở nền).
 - [x] Gợi ý tên riêng hai lượt có kiểm chứng cho nguồn tiếng Anh (`verify`, mặc định của Anh → Việt từ 09/12; mục 4, "Tên riêng khi nhận dạng tiếng Anh").
 - [ ] Giữ câu tiếng Anh của người Việt mà bộ lọc ASR đang bỏ hết chữ (avg_logprob < −1, 2/68 bản ghi), mà không làm tăng câu ma.
-- [ ] **Đa ngôn ngữ:** chọn ngôn ngữ nguồn và đích trên giao diện, Việt ↔ Anh hai chiều rồi tới các ngôn ngữ khác (Whisper hỗ trợ khoảng 99 ngôn ngữ, Argos khoảng 50, Edge TTS rất nhiều giọng). Đổi ngôn ngữ thì tự tạo phiên mới.
+- [x] **Đa ngôn ngữ, bước đầu:** Việt ⇄ Anh hai chiều, Việt → Pháp / Trung / Nhật / Hàn một chiều; đổi cặp khi đang chạy.
+- [ ] **Đa ngôn ngữ, tiếp theo:** chiều ngược lại (nguồn tiếng Pháp, Trung, Nhật, Hàn) và thêm ngôn ngữ đích.
+- [ ] **Đổi số đọc thành chữ sang chữ số trước khi dịch:** "vào năm, một ngàn, chín trăm, bốn mươi" phải thành "vào năm 1940". Hiện câu này bị dịch sai ở cả bốn ngôn ngữ Pháp, Trung, Nhật, Hàn, ví dụ tiếng Pháp ra "cinq mille, neuf cents, quarante ans" (`plan-pairs-vi-x.md`, mục 16).
 - [ ] Giảm độ trễ: phát TTS dần theo từng phần, chỉnh thời gian chờ im lặng, giảm beam size; thêm TTS offline (Piper).
 - [ ] Edge–Cloud: cho chọn chạy tại máy hay trên cloud/GPU cho từng khâu và đo so sánh.
 - [ ] Hỗ trợ Windows (VB-CABLE).
@@ -1280,7 +1357,7 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 │   ├── model_manager.py    quản lý model Whisper
 │   ├── capture.py → denoise.py → segmenter.py → asr.py → restore.py → translate.py → tts.py → playout.py → virtual_out.py   (M2 → M8)
 │   └── config.py, models.py, devices.py, languages.py   dùng chung (languages.py: bảng ngôn ngữ trung tâm)
-├── tests/                  381 test (pytest)
+├── tests/                  852 test (pytest)
 ├── eval/denoise_bench.py   bench đo lọc nhiễu (WER/CER, độ trễ, RTF)
 ├── eval/asr_bench.py       bench so model ASR / câu mồi (WER/CER, độ trễ ASR)
 ├── eval/mt_bench.py        bench dịch: BLEU/chrF, độ trễ dịch, lỗi lan truyền ASR → dịch, cắt đoạn như app, khôi phục dấu câu
