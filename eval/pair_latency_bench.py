@@ -23,7 +23,8 @@ one plain request). The report keys en->vi by configuration (``en-vi/d``, ``en-v
 would (every translator and speech setting left to the pair, ``languages.PAIRS``), one session per pair
 and round, the order rotating from round to round; every Vietnamese-source pair plays the same
 recordings. The report adds each pair's p50 against vi->en's and anything like a placeholder in a
-translation.
+translation. ``vi-zh:offline`` or ``vi-zh:offline+edge`` runs the pair with another translator and/or
+speech engine (a user choice in Settings), as a session of its own, reported as ``vi-zh/offline+edge``.
 
     caffeinate -i uv run --group eval python eval/pair_latency_bench.py --rounds 4 --clips 10 \\
         --out-dir results/pair_latency_m6
@@ -89,10 +90,22 @@ TTS_CONFIGS["pair"] = {k: None for k in ("tts_engine", "tts_policy", "tts_call_t
 PLACEHOLDER = re.compile(r"ZQ|QX|ＺＱ|<unk>|\[\d+\]|__T?\d*|(?<![A-Za-z0-9-])X\d+(?![A-Za-z0-9])", re.IGNORECASE)
 
 
-def plan_pairs(pairs: list[tuple[str, str]], round_no: int) -> list[tuple[tuple[str, str], str]]:
-    """One session per pair with the pair's own configuration; each round starts one pair later."""
+def parse_pair(text: str) -> tuple[tuple[str, str], str]:
+    """``vi-fr`` -> (("vi", "fr"), "pair"); ``vi-zh:offline+edge`` -> (("vi", "zh"), "offline+edge")."""
+    from audio_translator.translate import MT_MODELS
+
+    pair, _, config = text.strip().partition(":")
+    source, _, target = pair.partition("-")
+    known = {"edge", "macos", "offline", *MT_MODELS}
+    if not source or not target or (config and not set(config.split("+")) <= known):
+        raise SystemExit(f"--pairs: '{text}' (use vi-fr, or vi-zh:X+Y with X, Y from {', '.join(sorted(known))})")
+    return (source, target), config or "pair"
+
+
+def plan_pairs(pairs: list[tuple[tuple[str, str], str]], round_no: int) -> list[tuple[tuple[str, str], str]]:
+    """One session per pair and configuration; each round starts one session later."""
     k = round_no % len(pairs)
-    return [(p, "pair") for p in pairs[k:] + pairs[:k]]
+    return pairs[k:] + pairs[:k]
 
 
 def against_vi_en(summary: dict) -> dict:
@@ -104,6 +117,16 @@ def against_vi_en(summary: dict) -> dict:
 def apply_tts(settings, config: str) -> None:
     for k, v in TTS_CONFIGS[config].items():
         setattr(settings, k, v)
+
+
+def apply_pair(settings, config: str) -> None:
+    """The pair's own configuration, with the translator and speech engine that ``config`` names."""
+    apply_tts(settings, "pair")
+    parts = set() if config == "pair" else set(config.split("+"))
+    engine = parts & {"edge", "macos"}
+    settings.tts_engine = engine.pop() if engine else None
+    translator = parts - {"edge", "macos"}
+    settings.translator = translator.pop() if translator else None
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -161,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
                    "defaults; replaces --en-vi-tts")
     p.add_argument("--out-dir", type=Path, required=True)
     args = p.parse_args(argv)
-    pairs = [tuple(x.strip().split("-")) for x in args.pairs.split(",") if x.strip()]
+    pairs = [parse_pair(x) for x in args.pairs.split(",") if x.strip()]
     configs = [c.strip() for c in args.en_vi_tts.split(",") if c.strip()]
     if not configs or not set(configs) <= set(TTS_CONFIGS):
         raise SystemExit(f"--en-vi-tts: choose from {', '.join(TTS_CONFIGS)}")
@@ -178,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     n = args.rounds * args.clips
     speech = {"vi": clips_of(args.fleurs_vi.expanduser(), n, args.offset),
               "en": clips_of(args.fleurs_en.expanduser(), n, args.offset)}
-    data = {p: speech[p[0]] for p in {("vi", "en"), ("en", "vi"), *pairs}}
+    data = {p: speech[p[0]] for p in {("vi", "en"), ("en", "vi"), *(p for p, _ in pairs)}}
 
     q = collections.deque()
     lock = threading.Lock()
@@ -220,10 +243,11 @@ def main(argv: list[str] | None = None) -> int:
     first = True
     for r in range(args.rounds):
         for pair, config in plan_pairs(pairs, r) if pairs else plan_round(configs):
-            label = f"{pair[0]}-{pair[1]}" + (f"/{config}" if pair == ("en", "vi") and len(configs) > 1 else "")
+            several = config != "pair" if pairs else pair == ("en", "vi") and len(configs) > 1
+            label = f"{pair[0]}-{pair[1]}" + (f"/{config}" if several else "")
             mark = len(events)
             t_sw = time.monotonic()
-            apply_tts(s, config)  # read when the session starts (switch_pair restarts it)
+            (apply_pair if pairs else apply_tts)(s, config)  # read when the session starts (switch_pair restarts it)
             if first:
                 s.source_lang, s.target_lang = pair
                 assert orch.start(None, "BlackHole")
@@ -269,12 +293,19 @@ def main(argv: list[str] | None = None) -> int:
 
         report["en_vi_tts"] = None
         report["processing_p50_vs_vi_en"] = against_vi_en(report["pairs"])
-        report["defaults"] = {f"{a}-{b}": {"translator": (pr := pair_profile(a, b)).translator, "engine": pr.tts_engine,
-                                           "voice": pr.macos_voice if pr.tts_engine == "macos" else pr.tts_voice}
-                              for a, b in pairs}
+        report["configurations"] = {}
+        for (a, b), config in pairs:
+            apply_pair(s, config)
+            pr = pair_profile(a, b)
+            engine = s.tts_engine or pr.tts_engine
+            report["configurations"][f"{a}-{b}" + ("" if config == "pair" else f"/{config}")] = {
+                "translator": s.translator or pr.translator, "engine": engine,
+                "voice": pr.macos_voice if engine == "macos" else pr.tts_voice}
         report["placeholders_seen"] = [[x["pair"], x["text_en"]] for x in rows if PLACEHOLDER.search(x.get("text_en") or "")]
-        report["glossary"] = {f"{a}-{b}": dict(collections.Counter(x["glossary"] for x in rows if x["pair"] == f"{a}-{b}"))
-                              for a, b in pairs}
+        report["glossary"] = {p: dict(collections.Counter(x["glossary"] for x in rows if x["pair"] == p))
+                              for p in report["configurations"]}
+        report["translators_used"] = {p: dict(collections.Counter(x["translator"] for x in rows if x["pair"] == p))
+                                      for p in report["configurations"]}
         report["google_fallbacks"] = sum("using Google" in e.message for e in events)
     (out_dir / "summary.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=1, ensure_ascii=False))

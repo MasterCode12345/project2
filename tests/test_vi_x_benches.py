@@ -44,13 +44,28 @@ def test_leak_rule_of_the_two_old_pairs_is_the_old_one():
     assert gb.leaked("at ZQX1.", False) and not gb.leaked("<unk>", False)
 
 
-def test_rounds_start_one_pair_later_and_use_the_pairs_defaults():
-    pairs = [("vi", "en"), ("en", "vi"), ("vi", "fr")]
-    assert [p for p, _ in plb.plan_pairs(pairs, 0)] == pairs
+def test_rounds_start_one_session_later_and_use_the_pairs_defaults():
+    pairs = [plb.parse_pair(x) for x in ("vi-en", "en-vi", "vi-fr")]
+    assert pairs == [(("vi", "en"), "pair"), (("en", "vi"), "pair"), (("vi", "fr"), "pair")]
+    assert plb.plan_pairs(pairs, 0) == pairs == plb.plan_pairs(pairs, 3)
     assert [p for p, _ in plb.plan_pairs(pairs, 1)] == [("en", "vi"), ("vi", "fr"), ("vi", "en")]
-    assert [p for p, _ in plb.plan_pairs(pairs, 3)] == pairs
-    assert {c for r in range(3) for _, c in plb.plan_pairs(pairs, r)} == {"pair"}
     assert set(plb.TTS_CONFIGS["pair"].values()) == {None}
+
+
+def test_a_pair_with_another_translator_or_engine_leaves_nothing_behind():
+    from audio_translator.config import Settings
+
+    s = Settings()
+    assert plb.parse_pair("vi-zh:offline+edge") == (("vi", "zh"), "offline+edge")
+    plb.apply_pair(s, "offline+edge")
+    assert (s.translator, s.tts_engine) == ("offline", "edge")
+    plb.apply_pair(s, "macos")
+    assert (s.translator, s.tts_engine) == (None, "macos")
+    plb.apply_pair(s, "pair")  # the next session: the pair decides again
+    assert (s.translator, s.tts_engine, s.tts_policy, s.tts_call_timeout_s, s.tts_fallback) == (None,) * 5
+    for bad in ("vi-zh:argos", "vi", "vi-zh:offline+x"):
+        with pytest.raises(SystemExit):
+            plb.parse_pair(bad)
 
 
 def test_ratio_to_vi_en():
