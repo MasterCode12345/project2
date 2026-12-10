@@ -2,7 +2,7 @@
 title: 'Vietnamese → French, Chinese (simplified), Japanese, Korean: measure, configure, mark ready'
 type: 'feature + measurement'
 created: '2026-12-10'
-status: 'approved 2026-12-10 (stop 1 passed, decisions in §12); measuring, nothing is ready before stop 2'
+status: 'approved 2026-12-10 (stop 1 passed, decisions in §12); measured, waiting at stop 2 (§14); nothing is ready yet'
 baseline_revision: '7d98131'
 branch: 'feat/pairs-vi-x'
 route: 'full'
@@ -232,6 +232,10 @@ locale → benches → **stop 2** → defaults, ready flags, GUI texts, document
   mistranslated by every backend ("cinq mille, neuf cents, quarante ans"). The recognition side is not in scope.
 - **M2M100 mixes traditional characters** into 5 of 100 Chinese outputs (it has one code for both scripts).
   A converter would be a new library; not done.
+- **Edge answers a sentence it has read before sooner**: the same 99 Chinese sentences took 1172 ms (p50) in one
+  bench and 843 ms in the next, with vi→en level in both. The first six-pair bench used the recordings of 2026-12-06,
+  so vi→en was on old sentences (98 of 103) and the new pairs on new ones: its ratios with Edge (fr 1.46, ja 1.35,
+  ko 1.29, zh 1.22) are too high and do not count. The bench now reports `sent_before`.
 - **The first sentence of a macOS voice** costs about 1.5 s (the voice is loaded), the next ones 0.65 to 1 s.
 
 ## 14. Results for stop 2
@@ -303,3 +307,34 @@ segment of `18066939864018796519.wav`, which differs between two runs of `main` 
 
 Above temperature 0 Whisper samples at random. The other 49 recordings are identical in every run and none was decoded
 again. So the difference is not the branch's.
+
+### 14.5 Latency, six pairs interleaved (p50 of `e2e − playout_wait`; limit 1.2 × vi→en of the same bench)
+
+| | Edge, 82 new segments per pair (`pair_latency_six_edge_new_m6`) | macOS voice, 103 segments (`pair_latency_six_macos_m6`) |
+|---|---|---|
+| vi→en (Aria) | 3150 ms, 1.00 | 2857 ms, 1.00 |
+| en→vi (Linh) | 2396 ms, 0.76 | 2406 ms, 0.84 |
+| vi→fr, NLLB | 3935 ms, **1.25** (95 % interval 1.16 to 1.34) | 2976 ms, 1.04 |
+| vi→zh, M2M100 | 3381 ms, 1.07 (1.01 to 1.15) | 2850 ms, 1.00 |
+| vi→ja, M2M100 | 3394 ms, 1.08 (1.04 to 1.19) | 3141 ms, 1.10 |
+| vi→ko, M2M100 | 3457 ms, 1.10 (1.04 to 1.17) | 2974 ms, 1.04 |
+
+- The right column is stricter than it looks: vi→en ran there on sentences Edge had read before (about 0.3 s sooner).
+- zh with Argos and Edge, same bench as the right column: 3219 ms, 1.13, on new sentences against that fast vi→en.
+- p95 is 9 to 16 s for **every** vi pair, vi→en included (15.0 s on the new recordings): a few segments are decoded
+  again by the recognition, the same ones in each pair.
+- 0 segments lost in the three benches (1358 of the four new pairs), 0 placeholders in a translation, 0 Google fallbacks.
+  Edge failed on 3 sentences; the macOS voice read them, after 9 to 12 s.
+- Peak memory 2.4 to 2.8 GB with every pair used once. A switch: 1.4 s at most the first time, 0.5 s at most afterwards.
+- These recordings contain no glossary name; the leak count for names rests on §14.2.
+
+### 14.6 Proposed configuration and criteria (nothing is marked ready before your approval)
+
+| | Translator | Voice (backup) | Placeholder | MT numbers | Latency ≤ 1.2 | Lost | Leaks |
+|---|---|---|---|---|---|---|---|
+| vi→fr | NLLB-600M | macOS Thomas (none; 0 failures) | `zqx` | yes | 1.04 | 0 | 0 |
+| vi→zh | M2M100 (or Argos, **to decide**) | Edge Xiaoxiao (Tingting) | `x` | yes | 1.07 | 0 | 0 |
+| vi→ja | M2M100 | Edge Nanami (Kyoko) | `zqx` | yes | 1.08 | 0 | 0 |
+| vi→ko | M2M100 | Edge SunHi (Yuna) | `zqx` | yes | 1.10 | 0 | 0 |
+
+fr with Edge is over the limit, so the translator stays and the macOS voice reads (decision 2). Edge stays a user choice.

@@ -219,12 +219,13 @@ PAIRS: dict[tuple[str, str], Pair] = {
     # measured. Translators and placeholder forms are provisional, for the benches; fixed at stop 2.
     # zh: form "x", because Argos (the route when M2M100 is not converted) loses "zqx" in 22 of 60 sentences
     # and takes "[1]" for a Wikipedia footnote; M2M100 keeps both "x" and "zqx".
-    # Speech: the macOS voice, because with Edge every one of the four goes over 1.2 times vi->en's latency
-    # (1.22 to 1.46, results/pair_latency_six_m6); when the user chooses Edge, it runs with way (d).
+    # Speech: Edge with way (d), except fr: with Edge it goes over 1.2 times vi->en's latency (1.25; zh 1.07,
+    # ja 1.08, ko 1.10: results/pair_latency_six_edge_new_m6, sentences new to Edge), with Thomas it is 1.04
+    # (results/pair_latency_six_macos_m6).
     **{("vi", t): Pair("vi", t, ready=False, glossary=f"glossary_vi_{t}.tsv", note="being measured (plan-pairs-vi-x.md)",
-                       translator=mt, glossary_placeholder=form, tts_engine="macos", **EDGE_WITH_BACKUP)
-       for t, mt, form in (("fr", "nllb-600m", None), ("zh", "m2m100-418m", "x"), ("ja", "m2m100-418m", None),
-                           ("ko", "m2m100-418m", None))},
+                       translator=mt, glossary_placeholder=form, tts_engine=engine, **EDGE_WITH_BACKUP)
+       for t, mt, form, engine in (("fr", "nllb-600m", None, "macos"), ("zh", "m2m100-418m", "x", "edge"),
+                                   ("ja", "m2m100-418m", None, "edge"), ("ko", "m2m100-418m", None, "edge"))},
 }
 
 
