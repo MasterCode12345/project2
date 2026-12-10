@@ -1,0 +1,22 @@
+# Glossary of proper names, Vietnamese -> Japanese (people, schools, organisations only).
+# Format and matching: see glossary_vi_en.tsv. A school has its name in the target language only when a source
+# was verified (the school's own page, or that language's Wikipedia with citations), given above the entry;
+# otherwise its official English name. Names of people: Latin letters without tone marks. plan-pairs-vi-x.md §4.
+#
+# [CẦN KIỂM TRA] no verified Japanese name: the official English name is used.
+# Seen: ハノイ工科大学 (ja.wikipedia, without citations; JICA reports use it too).
+Đại học Bách khoa Hà Nội	Hanoi University of Science and Technology
+Trường Đại học Bách khoa Hà Nội	Hanoi University of Science and Technology
+Bách khoa Hà Nội	Hanoi University of Science and Technology
+#
+# [CẦN KIỂM TRA] no verified Japanese name: the official English name is used.
+Trường Công nghệ Thông tin và Truyền thông	School of Information and Communication Technology
+Viện Công nghệ Thông tin và Truyền thông	School of Information and Communication Technology
+#
+# Source: Vietnam Japan University, a member university of VNU Hanoi, on its official site:
+# https://vju.ac.vn/ja/ ; also https://ja.wikipedia.org/wiki/ベトナム国家大学ハノイ校 (with citations).
+Đại học Quốc gia Hà Nội	ベトナム国家大学ハノイ校
+#
+# People
+Trần Hải Anh	Tran Hai Anh
+Trần Trung Nghĩa	Tran Trung Nghia

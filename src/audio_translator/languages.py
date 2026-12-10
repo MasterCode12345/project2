@@ -11,8 +11,8 @@
 
 Adding a measured pair is data: a ``Language`` row per new language (and, for a new script, a
 normaliser in ``NORMALIZERS`` and a matching ``bleu_tokenize``), a ``PAIRS`` entry, its resource
-files, and its Argos packages. Sources written without spaces between words (Chinese, Japanese,
-Korean) are not supported yet: see ``SOURCE_SCRIPTS``.
+files, and its Argos packages. Chinese, Japanese and Korean are supported as targets
+(plan-pairs-vi-x.md); as sources they are not yet: see ``SOURCE_SCRIPTS``.
 
 Precedence at session start (plan-lang-pairs.md): the user's choice (CLI flag or GUI control,
 i.e. a ``Settings`` field) > the pair profile > the default. The profile only supplies what no
@@ -47,11 +47,14 @@ class Language:
     bleu_tokenize: str  # sacrebleu ``tokenize=`` when this is the target
     mt: Mapping[str, str] = field(default_factory=dict)  # MT backend -> that backend's code
     asr_fallback: str | None = None  # catalog model used when ``asr_model`` is not converted
-    script: str = "latin"  # see SOURCE_SCRIPTS
+    script: str = "latin"  # latin | han | kana | hangul: see SOURCE_SCRIPTS and script_text.py
     restore: bool = False  # casing/punctuation restoration wanted when this is the source (restore auto)
     hallucinations: str | None = None  # ghost-sentence list (RESOURCE_DIR); None = confidence thresholds only
     junk_tokens: str | None = None  # junk-token list (RESOURCE_DIR); None = off
     macos_voice: str | None = None  # built-in macOS voice (``say``, offline) when this is the target
+    # Region of that voice (``fr_FR``): another region is refused (fr_CA, zh_TW) and the voice is called by
+    # its full listed name, since ``say -v Eddy`` alone is the US English one. None = any region, bare name.
+    macos_locale: str | None = None
 
 
 def _strip_punct(text: str, keep: str = "") -> str:
@@ -73,7 +76,15 @@ def normalize_en(text: str) -> str:
     return " ".join(w for w in (w.strip("'") for w in words) if w)
 
 
-NORMALIZERS: dict[str, Callable[[str], str]] = {"vi": normalize_vi, "en": normalize_en}
+def normalize_unspaced(text: str) -> str:
+    """Chinese, Japanese: full-width forms folded (NFKC), lowercase, no punctuation, no spaces."""
+    return "".join(_strip_punct(unicodedata.normalize("NFKC", text)).split())
+
+
+NORMALIZERS: dict[str, Callable[[str], str]] = {
+    "vi": normalize_vi, "en": normalize_en, "unspaced": normalize_unspaced,
+    "plain": _strip_punct,  # lowercase, punctuation to spaces: French, Korean
+}
 
 LANGUAGES: dict[str, Language] = {
     lang.code: lang
@@ -93,6 +104,25 @@ LANGUAGES: dict[str, Language] = {
                  edge_voice="en-US-AriaNeural", fleurs="en_us", normalizer="en", bleu_tokenize="13a",
                  mt={"argos": "en", "google": "en", "nllb": "eng_Latn", "m2m100": "en", "madlad": "<2en>"},
                  hallucinations="hallucinations_en.txt", macos_voice="Samantha"),
+        # Targets only (plan-pairs-vi-x.md): the ASR fields are the multilingual default, never measured.
+        Language("fr", "French", whisper="fr", asr_model="small",
+                 edge_voice="fr-FR-YvetteNeural", fleurs="fr_fr", normalizer="plain", bleu_tokenize="13a",
+                 mt={"argos": "fr", "google": "fr", "nllb": "fra_Latn", "m2m100": "fr", "madlad": "<2fr>"},
+                 macos_voice="Thomas", macos_locale="fr_FR"),
+        # Simplified Chinese: NLLB zho_Hans, Google zh-CN ("zh" is refused), Argos zh (zt = traditional).
+        Language("zh", "Chinese (simplified)", whisper="zh", asr_model="small",
+                 edge_voice="zh-CN-XiaoxiaoNeural", fleurs="cmn_hans_cn", normalizer="unspaced", bleu_tokenize="zh",
+                 mt={"argos": "zh", "google": "zh-CN", "nllb": "zho_Hans", "m2m100": "zh", "madlad": "<2zh>"},
+                 script="han", macos_voice="Tingting", macos_locale="zh_CN"),
+        # BLEU of Japanese and Korean counts characters ("char"): no MeCab in the project.
+        Language("ja", "Japanese", whisper="ja", asr_model="small",
+                 edge_voice="ja-JP-NanamiNeural", fleurs="ja_jp", normalizer="unspaced", bleu_tokenize="char",
+                 mt={"argos": "ja", "google": "ja", "nllb": "jpn_Jpan", "m2m100": "ja", "madlad": "<2ja>"},
+                 script="kana", macos_voice="Kyoko", macos_locale="ja_JP"),
+        Language("ko", "Korean", whisper="ko", asr_model="small",
+                 edge_voice="ko-KR-SunHiNeural", fleurs="ko_kr", normalizer="plain", bleu_tokenize="char",
+                 mt={"argos": "ko", "google": "ko", "nllb": "kor_Hang", "m2m100": "ko", "madlad": "<2ko>"},
+                 script="hangul", macos_voice="Yuna", macos_locale="ko_KR"),
     )
 }
 
@@ -124,6 +154,11 @@ class ArgosPackage:
 ARGOS_PACKAGES: dict[tuple[str, str], ArgosPackage] = {
     ("vi", "en"): ArgosPackage("vi", "en", "https://argos-net.com/v1/translate-vi_en-1_9.argosmodel", 66),
     ("en", "vi"): ArgosPackage("en", "vi", "https://argos-net.com/v1/translate-en_vi-1_9.argosmodel", 68),
+    # second legs of vi->fr/zh/ja/ko (the Japanese and Korean ones are of 2021, in the older layout)
+    ("en", "fr"): ArgosPackage("en", "fr", "https://argos-net.com/v1/translate-en_fr-1_9.argosmodel", 65),
+    ("en", "zh"): ArgosPackage("en", "zh", "https://argos-net.com/v1/translate-en_zh-1_9.argosmodel", 71),
+    ("en", "ja"): ArgosPackage("en", "ja", "https://argos-net.com/v1/translate-en_ja-1_1.argosmodel", 120),
+    ("en", "ko"): ArgosPackage("en", "ko", "https://argos-net.com/v1/translate-en_ko-1_1.argosmodel", 121),
 }
 
 
@@ -149,6 +184,9 @@ class Pair:
     # prompt, verify, verify_all; plan-en-asr-hotwords.md). English sources only; Settings.asr_hints
     # overrides it.
     asr_hints: str = "off"
+    # Translation backend (a user choice, Settings.translator, overrides it): "offline" (Argos), "google" or
+    # a translate.MT_MODELS name. A model that is not converted: the pair's Argos route, with a WARNING.
+    translator: str = "offline"
 
 
 # Source languages that may get the ASR name hint (plan-en-asr-hotwords.md: measured on English only;
@@ -177,6 +215,10 @@ PAIRS: dict[tuple[str, str], Pair] = {
                                  "results/pair_latency_m6/summary.json", "results/asr_names_en_verify.csv",
                                  "results/asr_fleurs_en_demand_verify.csv", "results/asr_fleurs_en_musan_verify.csv"),
                        tts_engine="macos", **EDGE_WITH_BACKUP),
+    # Vietnamese speaker -> French, Chinese, Japanese, Korean listeners (plan-pairs-vi-x.md): being
+    # measured, the defaults are fixed at stop 2.
+    **{("vi", t): Pair("vi", t, ready=False, glossary=f"glossary_vi_{t}.tsv", note="being measured (plan-pairs-vi-x.md)",
+                       tts_engine="edge", **EDGE_WITH_BACKUP) for t in ("fr", "zh", "ja", "ko")},
 }
 
 
@@ -206,6 +248,9 @@ class PairProfile:
     tts_fallback: str = "off"
     macos_voice: str | None = None
     asr_hints: str = "off"  # the pair's ASR name hint (Pair.asr_hints)
+    translator: str = "offline"  # the pair's translation backend (Pair.translator)
+    macos_locale: str | None = None  # region of macos_voice (Language.macos_locale)
+    target_script: str = "latin"  # Language.script of the target
 
     @property
     def key(self) -> str:
@@ -264,6 +309,8 @@ def pair_profile(source: str, target: str) -> PairProfile:
         tts_fallback=pair.tts_fallback if pair is not None else "off",
         macos_voice=tgt.macos_voice,
         asr_hints=pair.asr_hints if pair is not None else "off",
+        translator=pair.translator if pair is not None else "offline",
+        macos_locale=tgt.macos_locale, target_script=tgt.script,
     )
 
 
@@ -307,6 +354,10 @@ def check_tables(languages: Mapping[str, Language] | None = None, pairs: Mapping
                              f"{pair.tts_call_timeout_s}, {pair.tts_fallback})")
         if "macos" in (pair.tts_engine, pair.tts_fallback) and languages[t].macos_voice is None:
             raise ValueError(f"PAIRS: {s}→{t}: speech uses the macOS voice but '{t}' has none")
+        from .translate import MT_MODELS
+
+        if pair.translator not in ("offline", "google", *MT_MODELS):
+            raise ValueError(f"PAIRS: {s}→{t}: unknown translator '{pair.translator}'")
         from .asr import ASR_HINT_CHOICES
 
         if pair.asr_hints not in ASR_HINT_CHOICES:

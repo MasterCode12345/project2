@@ -416,11 +416,19 @@ class MacSayTTS:
     The text goes into a UTF-8 file (``say -f``, so no text is ever read as an option), ``say``
     writes 16-bit little-endian PCM WAV at the voice's own rate (22.05 kHz for Linh and Samantha),
     read back with ``wave``; the playout resamples it to the device rate as it does Edge's 24 kHz.
-    ``run`` is ``subprocess.run`` (tests pass a fake)."""
+    ``run`` is ``subprocess.run`` (tests pass a fake).
+
+    ``locale`` (``fr_FR``): only the voice of that region counts, and it is called by its full listed
+    name (``say_name``, found by ``check``). The multilingual voices need it: ``say -v Eddy`` alone
+    is the US English one, also for French text, and the full name is translated by macOS
+    ("Eddy (Tiếng Pháp (Pháp))"). None = any region of ``lang``, called by the bare name."""
 
     def __init__(self, voice: str = "Linh", lang: str = "vi", *, command: str = "say", timeout_s: float = 10.0,
-                 run: Callable[..., subprocess.CompletedProcess] | None = None) -> None:
+                 run: Callable[..., subprocess.CompletedProcess] | None = None, locale: str | None = None,
+                 say_name: str | None = None) -> None:
         self.voice, self.lang, self.command, self.timeout_s = voice, lang, command, timeout_s
+        self.locale = locale
+        self.say_name = say_name
         self._run = run or subprocess.run
 
     def supports(self, lang: str) -> bool:
@@ -443,15 +451,24 @@ class MacSayTTS:
         except SayError as exc:
             return f"the macOS 'say' command is not available ({exc})"
         for name, locale in found:
-            if (name == self.voice or name.startswith(self.voice + " (")) and locale.split("_")[0] == self.lang:
+            if name != self.voice and not name.startswith(self.voice + " ("):
+                continue
+            if self.locale is not None and locale == self.locale:
+                self.say_name = name
                 return None
-        return f"macOS has no '{self.voice}' voice for '{self.lang}'"
+            if self.locale is None and locale.split("_")[0] == self.lang:
+                return None
+        return f"macOS has no '{self.voice}' voice for '{self.locale or self.lang}'"
 
     def synthesize(self, text: str) -> tuple[np.ndarray, int]:
+        if self.locale is not None and self.say_name is None:
+            why = self.check()
+            if why is not None:
+                raise SayError(why)
         with tempfile.TemporaryDirectory(prefix="audio-translator-say-") as d:
             src, out = Path(d) / "text.txt", Path(d) / "speech.wav"
             src.write_text(text, encoding="utf-8")
-            cmd = [self.command, "-v", self.voice, "-f", str(src), "-o", str(out), "--file-format=WAVE",
+            cmd = [self.command, "-v", self.say_name or self.voice, "-f", str(src), "-o", str(out), "--file-format=WAVE",
                    "--data-format=LEI16"]
             try:
                 r = self._run(cmd, capture_output=True, text=True, timeout=self.timeout_s)

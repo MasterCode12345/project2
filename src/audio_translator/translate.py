@@ -30,6 +30,8 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Protocol
 from urllib.parse import urlparse
 
+from .script_text import tidy_spaces
+
 
 class Translator(Protocol):
     def translate(self, text: str) -> str: ...
@@ -43,12 +45,13 @@ def _mt_code(code: str, backend: str) -> str | None:
 
 
 class GoogleTranslator:
-    """Google Translate via ``deep-translator`` (network)."""
+    """Google Translate via ``deep-translator`` (network). ``source``/``target`` are app codes: Google's
+    own code comes from the language table (Chinese is ``zh-CN``; it refuses ``zh``)."""
 
     def __init__(self, source: str = "vi", target: str = "en") -> None:
         from deep_translator import GoogleTranslator as _DT
 
-        self._impl = _DT(source=source, target=target)
+        self._impl = _DT(source=_mt_code(source, "google") or source, target=_mt_code(target, "google") or target)
 
     @staticmethod
     def supports(src: str, tgt: str) -> bool:
@@ -72,6 +75,9 @@ _REQUIRED = (
     "model/config.json",
     "model/shared_vocabulary.json",
 )
+# Packages of 2021 (en→ja, en→ko 1.1): a text vocabulary and no config.json, as CTranslate2 wrote
+# them then; today's CTranslate2 still loads them.
+_REQUIRED_OLD = (*_REQUIRED[:3], "model/shared_vocabulary.txt")
 
 
 def _default_opener(url: str):
@@ -83,7 +89,7 @@ def _default_opener(url: str):
 
 
 def _check_package(pkg: Path, source: str, target: str) -> None:
-    for rel in _REQUIRED:
+    for rel in _REQUIRED_OLD if (pkg / _REQUIRED_OLD[-1]).is_file() else _REQUIRED:
         if not (pkg / rel).is_file():
             raise PackageError(f"package is missing {rel}")
     try:
@@ -181,6 +187,8 @@ _SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
 
 
 def split_sentences(text: str) -> list[str]:
+    """Sentences of a translator's *input*: Vietnamese, or English (also the middle step of a pivot).
+    Chinese and Japanese end marks (。！？, no space after) are not split: they are never an input."""
     return [s for s in (p.strip() for p in _SENTENCE_END.split(text.strip())) if s]
 
 
@@ -194,6 +202,18 @@ def _spm_factory(model_file: str):
     import sentencepiece
 
     return sentencepiece.SentencePieceProcessor(model_file=model_file)
+
+
+# Directions decoded exactly as they were measured first (plan-mt-eval.md, plan-pair-en-vi.md).
+_PLAIN_DECODING = frozenset({("vi", "en"), ("en", "vi")})
+_UNKNOWN = re.compile(r"\s?(?:<unk>|⁇)")
+
+
+def _clean(piece: str, plain: bool, target: str | None) -> str:
+    """A decoded sentence: no unknown-token mark left (never shown or spoken), spaces as the script has them."""
+    if not plain:
+        piece = _UNKNOWN.sub("", piece)
+    return tidy_spaces(" ".join(piece.split()), target)
 
 
 class OfflineTranslator:
@@ -214,15 +234,22 @@ class OfflineTranslator:
         self._model = None
         self._sp = None
         self._lock = threading.Lock()
+        meta = self._meta()
+        self.target = meta.get("to_code")  # Argos code; None without a readable metadata.json
+        # A character the target vocabulary lacks (the Q of "ZQX1" in en→zh) is copied from the source
+        # instead of written "<unk>"; vi→en and en→vi keep their decoding.
+        self._plain = self.target is None or (meta.get("from_code"), self.target) in _PLAIN_DECODING
 
-    def supports(self, src: str, tgt: str) -> bool:
-        """The installed package translates exactly ``src``→``tgt`` (its ``metadata.json``)."""
+    def _meta(self) -> dict:
         try:
             meta = json.loads((self.package_dir / "metadata.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            return False
-        if not isinstance(meta, dict):
-            return False
+            return {}
+        return meta if isinstance(meta, dict) else {}
+
+    def supports(self, src: str, tgt: str) -> bool:
+        """The installed package translates exactly ``src``→``tgt`` (its ``metadata.json``)."""
+        meta = self._meta()
         a, b = _mt_code(src, "argos"), _mt_code(tgt, "argos")
         return a is not None and b is not None and meta.get("from_code") == a and meta.get("to_code") == b
 
@@ -239,14 +266,15 @@ class OfflineTranslator:
             return ""
         self.load()
         batch = [self._sp.encode(s, out_type=str) for s in sentences]
-        results = self._model.translate_batch(batch, beam_size=self.beam_size)
+        extra = {} if self._plain else {"replace_unknowns": True}
+        results = self._model.translate_batch(batch, beam_size=self.beam_size, **extra)
         out = []
         for r in results:
             tokens = r.hypotheses[0] if r.hypotheses else []
-            piece = "".join(tokens).replace("▁", " ").strip()
+            piece = _clean("".join(tokens).replace("▁", " "), self._plain, self.target)
             if piece:
-                out.append(" ".join(piece.split()))
-        return " ".join(out)
+                out.append(piece)
+        return tidy_spaces(" ".join(out), self.target)
 
 
 # ------------------------------------------------- multilingual CT2 models
@@ -348,17 +376,21 @@ class CT2MultilingualTranslator:
             return ""
         self.load()
         batch = [[self._src_tok, *self._sp.encode(s, out_type=str), "</s>"] for s in sentences]
+        # NLLB's vocabulary lacks many Chinese characters: without disable_unk 17 of 60 FLEURS sentences
+        # held "<unk>" (plan-pairs-vi-x.md). vi→en and en→vi keep their decoding.
+        plain = (self.source, self.target) in _PLAIN_DECODING
+        extra = {} if plain else {"disable_unk": True}
         results = self._model.translate_batch(batch, target_prefix=[[self._tgt_tok]] * len(batch),
-                                              beam_size=self.beam_size)
+                                              beam_size=self.beam_size, **extra)
         out = []
         for r in results:
             tokens = list(r.hypotheses[0]) if r.hypotheses else []
             if tokens and tokens[0] == self._tgt_tok:
                 tokens = tokens[1:]
-            piece = "".join(tokens).replace("▁", " ").strip()
+            piece = _clean("".join(tokens).replace("▁", " "), plain, self.target)
             if piece:
-                out.append(" ".join(piece.split()))
-        return " ".join(out)
+                out.append(piece)
+        return tidy_spaces(" ".join(out), self.target)
 
 
 class FallbackTranslator:

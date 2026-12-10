@@ -15,6 +15,8 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
+from .script_text import count_units
+
 PLAYED = "played"
 DROPPED = "dropped"
 
@@ -50,7 +52,9 @@ DURATIONS = [
 # the light showed in that time, in order, each once ("vàng: … | vàng: …"); glossary: the glossary
 # terms used for that segment (";"-joined), "fallback" (placeholders lost: translated without it), or "".
 # text_vi / text_en / n_words_vi / n_words_en keep their names for older logs and reports: they hold
-# the source and target text of the session's pair (the "pair" column); words are split on spaces.
+# the source and target text of the session's pair (the "pair" column). Words are split on spaces; for a
+# Chinese or Japanese target n_words_en counts characters (script_text.count_units): compare it between
+# rows of one pair only.
 COLUMNS = (["wall_time", "session_id", "segment_id", "status", "reason", "detail", "health_max", "health_reason",
             "health_reasons", "glossary",
             *SESSION_FIELDS,
@@ -95,7 +99,7 @@ class LatencyLog:
                "forced_cut": "" if forced_cut is None else int(bool(forced_cut)),
                "audio_s": "" if audio_s is None else f"{audio_s:.3f}",
                "n_words_vi": len(text_vi.split()) if text_vi else 0,
-               "n_words_en": len(text_en.split()) if text_en else 0,
+               "n_words_en": count_units(text_en, str(session.get("pair", "")).rpartition("-")[2]) if text_en else 0,
                **{k: f"{ts[k]:.6f}" for k in STAMPS if k in ts},
                **{k: f"{v:.1f}" for k, v in durations(ts).items()},
                "text_vi": text_vi, "text_en": text_en,

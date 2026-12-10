@@ -24,6 +24,9 @@
   with terms is translated with placeholders, which must each come back exactly once, and are
   then replaced by the target terms. Otherwise the sentence is translated again without the
   glossary (a "fallback"). No placeholder ever reaches the output.
+* A target in Han, kana or Hangul is written without spaces around the placeholder ("我是ZQX1的学生"):
+  ``latin_target=False`` bounds it by ASCII letters and digits instead of ``\\w``, and reads
+  full-width forms (ＺＱＸ１) as ASCII (plan-pairs-vi-x.md §4).
 
 plan-glossary.md.
 """
@@ -222,10 +225,22 @@ INLINE = "inline"
 _RESIDUE = {
     "x": re.compile(r"(?<![\w-])X\d+(?!\w)"),
     "zqx": re.compile(r"ZQX|ZQ\s*X", re.IGNORECASE),
-    "bracket": re.compile(r"\[\s*\d+\s*\]"),
+    "bracket": re.compile(r"\[\s*\d+|\d+\s*\]"),  # also half of one: "[1"
     "under": re.compile(r"__|(?<![\w])T\d+__"),
     INLINE: None,
 }
+# The same for a target in Han, kana or Hangul (text folded by _FULLWIDTH): those letters are \w too, so
+# only ASCII ones bound a placeholder; any remains of ZQX and an unknown-token mark count as well.
+_A = "A-Za-z0-9_"
+_RESIDUE_CJK = {
+    "x": re.compile(rf"(?<![{_A}-])X\s?\d+(?![{_A}])|<unk>"),
+    "zqx": re.compile(r"Z\s?Q|Q\s?X|Z\s?<unk>|<unk>\s?X", re.IGNORECASE),
+    "bracket": re.compile(r"[\[【]\s*\d+|\d+\s*[\]】]"),
+    "under": re.compile(rf"__|(?<![{_A}])T\d+__|_T\d|<unk>"),
+    INLINE: None,
+}
+# Full-width ASCII (Ａ, １, ＿, ［) -> ASCII, one character for one: positions stay the same.
+_FULLWIDTH = {c: c - 0xFEE0 for c in range(0xFF01, 0xFF5F)}
 
 
 def protect(text: str, found: list[tuple[int, int, Entry]], form: str) -> tuple[str, list[tuple[str, Entry]]]:
@@ -241,9 +256,37 @@ def protect(text: str, found: list[tuple[int, int, Entry]], form: str) -> tuple[
     return "".join(out), slots
 
 
-def restore(translated: str, slots: list[tuple[str, Entry]], form: str) -> str | None:
+def _restore_cjk(translated: str, slots: list[tuple[str, Entry]], form: str) -> str | None:
+    """``restore`` for a target in Han, kana or Hangul script."""
+    folded = translated.translate(_FULLWIDTH)
+    spans = []
+    for ph, e in slots:
+        hits = list(re.finditer(re.escape(ph) if form == "bracket" else rf"(?<![{_A}]){re.escape(ph)}(?![{_A}])",
+                                folded, re.IGNORECASE if form == INLINE else 0))
+        if len(hits) != 1:
+            return None
+        spans.append((hits[0].start(), hits[0].end(), e.target))
+    spans.sort()
+    kept, out, pos = [], [], 0
+    for a, b, target in spans:
+        if a < pos:  # one inline term inside another: not two placeholders
+            return None
+        kept.append(folded[pos:a])
+        out += [translated[pos:a], target]
+        pos = b
+    kept.append(folded[pos:])
+    residue = _RESIDUE_CJK.get(form)
+    # looked for in the model's own text only, joined by a line break: a term never hides or makes one
+    if residue is not None and residue.search("\n".join(kept)):
+        return None
+    return "".join([*out, translated[pos:]])
+
+
+def restore(translated: str, slots: list[tuple[str, Entry]], form: str, *, latin_target: bool = True) -> str | None:
     """The translation with placeholders replaced by target terms, or None when any placeholder is
     missing, repeated or deformed (the caller then falls back)."""
+    if not latin_target:
+        return _restore_cjk(translated, slots, form)
     out = translated
     for ph, e in slots:
         pat = re.compile(rf"(?<!\w){re.escape(ph)}(?!\w)" if form != "bracket" else re.escape(ph),
@@ -262,12 +305,13 @@ class GlossaryTranslator:
     """Wraps a translator with the glossary. ``last`` = what the last call did: "" (no term), the
     source terms used (``;``-joined), or ``"fallback"``. ``stats`` counts calls."""
 
-    def __init__(self, inner, glossary: Glossary, form: str = "x") -> None:
+    def __init__(self, inner, glossary: Glossary, form: str = "x", *, latin_target: bool = True) -> None:
         if form not in FORMS and form != INLINE:
             raise ValueError(f"unknown placeholder form {form!r}")
         self.inner = inner
         self.glossary = glossary
         self.form = form
+        self.latin_target = latin_target
         self.last = ""
         self.stats = {"calls": 0, "with_terms": 0, "fallbacks": 0}
 
@@ -282,7 +326,7 @@ class GlossaryTranslator:
             return self.inner.translate(text)  # unchanged input: identical output
         self.stats["with_terms"] += 1
         protected, slots = protect(text, found, self.form)
-        result = restore(self.inner.translate(protected) or "", slots, self.form)
+        result = restore(self.inner.translate(protected) or "", slots, self.form, latin_target=self.latin_target)
         if result is None:
             self.stats["fallbacks"] += 1
             self.last = "fallback"

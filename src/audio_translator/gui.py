@@ -31,7 +31,7 @@ from .asr import LOCAL_MODELS
 from .config import ANTI_STALL_PRESETS, Settings, anti_stall_preset, apply_anti_stall_preset, glossary_settings
 from .gui_strings import (MODEL_NOT_CONVERTED, MODEL_NOT_DOWNLOADED, MODEL_STATUS, NOISE, TRANSLATOR_SHORT,
                           TRANSLATORS, VI, VOICES, error_headline, is_google_fallback, lang_name, model_event_text,
-                          pair_label, pair_short, status_text)
+                          pair_label, pair_short, status_text, voice_tip)
 from .languages import asr_model_supports, pair_profile, ready_pairs
 from .gui_widgets import Banner, CollapsibleSection, CompactWindow, LightWidget, TranscriptView
 from .models import (ERROR, HEALTH, IDLE, INFO, MODEL, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING,
@@ -150,6 +150,10 @@ class MainWindow(QMainWindow):
         self.translator_combo = QComboBox()
         for value, label in TRANSLATORS:
             self.translator_combo.addItem(label, value)
+        # like the speech below: the selected pair's translator until the user picks one
+        self.translator_combo.setToolTip(VI["translator_tip"])
+        self.translator_combo.activated.connect(self._on_translator_activated)
+        self._translator_choice: str | None = None
         self.noise_combo = QComboBox()
         for value, label in NOISE:
             self.noise_combo.addItem(label, value)
@@ -158,7 +162,7 @@ class MainWindow(QMainWindow):
         self.voice_combo = QComboBox()
         for value, label in VOICES:
             self.voice_combo.addItem(label, value)
-        self.voice_combo.setToolTip(VI["voice_tip"])
+        self.voice_combo.setToolTip(voice_tip([pair_profile(*p) for p in ready_pairs()]))
         self.voice_combo.activated.connect(self._on_voice_activated)
         self._voice_choice: str | None = None
         # Anti-stall (experimental, off by default): checked = preset c4b. ``clicked`` fires only on
@@ -228,8 +232,7 @@ class MainWindow(QMainWindow):
         ``--translator nllb-600m``, ``--asr-anti-stall c4b``)."""
         s = self._orch_settings()
         pair = f"{getattr(s, 'source_lang', '')}-{getattr(s, 'target_lang', '')}"
-        for combo, value in ((self.translator_combo, getattr(s, "translator", None)),
-                             (self.noise_combo, getattr(s, "ns_mode", None)),
+        for combo, value in ((self.noise_combo, getattr(s, "ns_mode", None)),
                              (self.pair_combo, pair)):
             idx = combo.findData(value)
             if idx >= 0:
@@ -239,6 +242,7 @@ class MainWindow(QMainWindow):
         self.anti_stall_check.setChecked(anti_stall_preset(s) != "off")
         self._anti_stall_clicked = False
         self._voice_choice = getattr(s, "tts_engine", None)  # --tts-engine counts as a pick
+        self._translator_choice = getattr(s, "translator", None)  # and so does --translator
         self._update_pair_tip()
 
     @Slot()
@@ -253,19 +257,25 @@ class MainWindow(QMainWindow):
     def _on_voice_activated(self, index: int) -> None:
         self._voice_choice = self.voice_combo.itemData(index)
 
+    @Slot(int)
+    def _on_translator_activated(self, index: int) -> None:
+        self._translator_choice = self.translator_combo.itemData(index)
+
     def _update_pair_tip(self) -> None:
         pair = self.selected_pair()
         if pair:
             self.pair_combo.setToolTip(VI["pair_tip"].format(source=lang_name(pair[0]), target=lang_name(pair[1])))
-        self._sync_voice_combo()
+        self._sync_pair_defaults()
 
-    def _sync_voice_combo(self) -> None:
-        """The user's pick, else the selected pair's default engine."""
+    def _sync_pair_defaults(self) -> None:
+        """Speech and translator dropdowns: the user's pick, else the selected pair's default."""
         pair = self.selected_pair()
-        value = self._voice_choice or (pair_profile(*pair).tts_engine if pair else None)
-        idx = self.voice_combo.findData(value)
-        if idx >= 0:
-            self.voice_combo.setCurrentIndex(idx)
+        prof = pair_profile(*pair) if pair else None
+        for combo, value in ((self.voice_combo, self._voice_choice or (prof.tts_engine if prof else None)),
+                             (self.translator_combo, self._translator_choice or (prof.translator if prof else None))):
+            idx = combo.findData(value)
+            if idx >= 0:
+                combo.setCurrentIndex(idx)
 
     def _write_pair(self, s) -> None:
         pair = self.selected_pair()
@@ -326,7 +336,7 @@ class MainWindow(QMainWindow):
         if s is None:
             return
         self._write_pair(s)
-        s.translator = self.translator_combo.currentData()
+        s.translator = self._translator_choice  # None: the pair's translator
         s.ns_mode = self.noise_combo.currentData()
         s.tts_engine = self._voice_choice  # None: the pair's engine
         if self._anti_stall_clicked:  # untouched: whatever the settings had (e.g. c4a) stays
@@ -498,6 +508,10 @@ class MainWindow(QMainWindow):
                 key = "voice_missing" if "tts_engine_unavailable" in ev.data else "backup_missing"
                 self.warn_banner.show_message(VI[key].format(voice=ev.data.get("voice") or "?",
                                                              instead=ev.data.get("instead", "")), ev.message)
+            elif ev.kind == WARNING and ev.data.get("translator_fallback"):
+                name = ev.data["translator_fallback"]
+                self.warn_banner.show_message(VI["mt_argos"].format(translator=TRANSLATOR_SHORT.get(name, name)),
+                                              ev.message)
             elif ev.kind == WARNING and is_google_fallback(ev.message):
                 value = self.translator_combo.currentData()
                 label = TRANSLATOR_SHORT.get(value, self.translator_combo.currentText())
@@ -559,7 +573,7 @@ def parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
     p.add_argument("--latency-log", default=None, metavar="PATH",
                    help="append one CSV row per segment to PATH (see eval/latency_report.py)")
     p.add_argument("--translator", default=d.translator, choices=["offline", "google", *MT_MODELS],
-                   help="initial translation backend (can be changed in Cài đặt while stopped)")
+                   help="initial translation backend (default: the pair's; can be changed in Cài đặt while stopped)")
     p.add_argument("--ns", default=d.ns_mode, choices=list(NS_MODES),
                    help="initial noise suppression (can be changed in Cài đặt while stopped)")
     from .asr import ASR_HINT_CHOICES

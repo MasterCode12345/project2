@@ -1,4 +1,4 @@
-"""Replay recordings through a real session and compare two code trees (vi->en must not change).
+"""Replay recordings through a real session and compare two code trees (vi->en and en->vi must not change).
 
 ``run`` feeds clips to the real ``Orchestrator`` (Silero VAD, ModelManager + the pair's model, ASR
 filter, restorer, glossary, Argos from the app's cache); only the devices and the TTS are fakes, and
@@ -8,6 +8,9 @@ the session's configuration and the latency log. ``compare`` diffs two such runs
 * ``asr``: VIVOS test utterances (round-robin over speakers, sorted ids) as audio;
 * ``mt``: the sentences of ``eval/data/mt_custom_vi_en.tsv`` through the same MT chain (scripted ASR,
   energy VAD on a tone).
+
+``--pair en-vi`` replays English instead: FLEURS en test recordings as audio, the sentences of
+``eval/data/mt_glossary_en_vi.tsv`` as text.
 
 The fake mic feeds only the queued frames, never filler silence: Silero scores 512-sample windows,
 so extra 480-sample frames would shift them and the segments would differ between runs.
@@ -150,7 +153,23 @@ def silence(seconds: float) -> list[np.ndarray]:
     return [np.zeros(FRAME, dtype=np.int16) for _ in range(int(seconds * 1000 / 30))]
 
 
-def run(mode: str, out_dir: Path, vivos: Path, n_clips: int) -> int:
+def fleurs_clips(root: Path, n: int) -> list[tuple[str, np.ndarray]]:
+    """The first recording of each of the first ``n`` sentence ids of a FLEURS ``test.tsv``."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import denoise_bench as db
+
+    seen, out = set(), []
+    for line in (root / "test.tsv").read_text(encoding="utf-8").splitlines():
+        cols = line.split("\t")
+        if cols[0] not in seen and len(out) < n:
+            seen.add(cols[0])
+            pcm = np.clip(np.rint(db.read_wav(root / "test" / cols[1])), -32768, 32767).astype(np.int16)
+            out.append((cols[1], pcm))
+    return out
+
+
+def run(mode: str, out_dir: Path, vivos: Path, n_clips: int, pair: str = "vi-en",
+        fleurs_en: Path = Path("~/data/fleurs_en")) -> int:
     import audio_translator
     from audio_translator.config import Settings
     from audio_translator.devices import DeviceInfo
@@ -175,7 +194,9 @@ def run(mode: str, out_dir: Path, vivos: Path, n_clips: int) -> int:
               device_resolver=resolver, on_event=on_event, synthesizer=FakeTTS(),
               google_translator_factory=lambda s, t: NoGoogle())
     # the fake mic stays quiet between clips: the device watchdog must not take that for an unplugged mic
-    s = Settings(latency_log=str(out_dir / f"latency_{mode}.csv"), device_watchdog_s=1e6)
+    source, target = pair.split("-")
+    s = Settings(latency_log=str(out_dir / f"latency_{mode}.csv"), device_watchdog_s=1e6, source_lang=source,
+                 target_lang=target)
     asr = None
     if mode == "mt":
         asr = ScriptedASR()
@@ -189,10 +210,13 @@ def run(mode: str, out_dir: Path, vivos: Path, n_clips: int) -> int:
             raise SystemExit("session did not start")
         time.sleep(0.05)
 
-    if mode == "asr":
+    if mode == "asr" and source == "en":
+        items = [(uid, frames_of(pcm)) for uid, pcm in fleurs_clips(fleurs_en.expanduser(), n_clips)]
+    elif mode == "asr":
         items = [(uid, frames_of(read_wav(vivos, uid))) for uid in vivos_clips(vivos, n_clips)]
     else:
-        rows = [line.split("\t") for line in (REPO / "eval/data/mt_custom_vi_en.tsv").read_text(encoding="utf-8")
+        sentences = "mt_custom_vi_en.tsv" if source == "vi" else "mt_glossary_en_vi.tsv"
+        rows = [line.split("\t") for line in (REPO / "eval/data" / sentences).read_text(encoding="utf-8")
                 .splitlines() if line and not line.startswith("#") and not line.startswith("id\t")]
         tone = [(8000 * np.sin(2 * np.pi * 220 * (np.arange(FRAME) + i * FRAME) / 16000)).astype(np.int16)
                 for i in range(15)]
@@ -252,13 +276,14 @@ def run(mode: str, out_dir: Path, vivos: Path, n_clips: int) -> int:
     orch.stop()
     orch.wait_until_stopped(10)
     orch.shutdown()
-    o2 = Orchestrator(Settings(), asr=ScriptedASR(), translator=NoGoogle())
+    o2 = Orchestrator(Settings(source_lang=source, target_lang=target), asr=ScriptedASR(), translator=NoGoogle())
     try:
         o2._components()
     except TypeError:  # since feat/lang-pairs the pair profile is passed
         from audio_translator.languages import pair_profile
-        o2._components(pair_profile("vi", "en"))
+        o2._components(pair_profile(source, target))
     conf["tts_voice"] = o2._synth.voice
+    conf["speech"] = str(getattr(o2, "_speech", None))
     conf["warnings_without_segment"] = [e.message for e in events if e.kind == WARNING and e.segment_id is None]
     (out_dir / f"{mode}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (out_dir / f"config_{mode}.json").write_text(json.dumps(conf, indent=1, ensure_ascii=False) + "\n")
@@ -319,12 +344,14 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("out_dir", type=Path)
     r.add_argument("--vivos-dir", type=Path, default=Path("~/data/vivos/test"), help="VIVOS test dir")
     r.add_argument("--clips", type=int, default=50)
+    r.add_argument("--pair", choices=["vi-en", "en-vi"], default="vi-en")
+    r.add_argument("--fleurs-en", type=Path, default=Path("~/data/fleurs_en"), help="recordings of --pair en-vi")
     c = sub.add_parser("compare", help="diff two runs (0 = same)")
     c.add_argument("a", type=Path)
     c.add_argument("b", type=Path)
     args = p.parse_args(argv)
     if args.cmd == "run":
-        return run(args.mode, args.out_dir, args.vivos_dir.expanduser(), args.clips)
+        return run(args.mode, args.out_dir, args.vivos_dir.expanduser(), args.clips, args.pair, args.fleurs_en)
     return compare(args.a, args.b)
 
 

@@ -647,7 +647,10 @@ def test_multilingual_model_segment_error_falls_back_to_google(harness):
 
 
 def test_default_translator_is_still_argos():
-    assert Settings().translator == "offline"
+    from audio_translator.languages import pair_profile
+
+    assert Settings().translator is None  # = the pair's
+    assert pair_profile("vi", "en").translator == pair_profile("en", "vi").translator == "offline"
 
 
 # ------------------------------------------------- M4b casing/punctuation restoration
@@ -731,7 +734,7 @@ def test_unknown_restorer_names_are_rejected(harness):
 def test_auto_restore_is_the_default_and_uses_a_converted_model(harness, tmp_path, monkeypatch):
     import audio_translator.restore as restore
 
-    assert Settings().restore == "auto" and Settings().translator == "offline"
+    assert Settings().restore == "auto" and Settings().translator is None
     monkeypatch.setattr(restore, "MT_MODELS_DIR", tmp_path / "models")
     (tmp_path / "models" / "vibert-capu-ct2").mkdir(parents=True)
     (tmp_path / "models" / "vibert-capu-ct2" / "model.bin").write_text("x")

@@ -46,9 +46,13 @@ VI = {
     "translator": "Bộ dịch:",
     "noise": "Lọc nhiễu:",
     "voice": "Giọng đọc:",
-    "voice_tip": ("Giọng đọc bản dịch. Ban đầu theo mặc định của cặp (Anh → Việt: giọng máy tính Linh; "
-                  "Việt → Anh: giọng cloud Aria, mất mạng thì giọng máy tính Samantha đọc thay). "
+    "voice_tip": ("Giọng đọc bản dịch. Ban đầu theo mặc định của cặp ({defaults}). "
                   "Đã chọn thì áp dụng cho mọi cặp. Có hiệu lực từ lần Bắt đầu tiếp theo."),
+    "voice_tip_macos": "giọng máy tính {voice}",
+    "voice_tip_edge": "giọng cloud {voice}, lỗi thì giọng máy tính {backup} đọc thay",
+    "voice_tip_edge_alone": "giọng cloud {voice}",
+    "translator_tip": ("Ban đầu theo mặc định của cặp. Đã chọn thì áp dụng cho mọi cặp. "
+                       "Có hiệu lực từ lần Bắt đầu tiếp theo."),
     "anti_stall": "Chống kẹt nhận dạng (thử nghiệm)",
     "anti_stall_tip": ("Giảm thời gian kẹt nhận dạng lâu nhất (khoảng 36 s xuống khoảng 7,5–8,3 s trong bench), "
                        "nhưng trong nhiễu rất nặng có thể mất vài câu. Có hiệu lực từ lần Bắt đầu tiếp theo."),
@@ -63,6 +67,8 @@ VI = {
     "model_fallback": ("Model '{model}' chưa được convert, đang dùng tạm '{fallback}'. "
                        "Convert một lần bằng: {command}"),
     "model_language": "Model '{model}' không nhận dạng được {language}, phiên này dùng '{fallback}'",
+    "mt_argos": "{translator} chưa được convert trên máy này: đang dịch bằng Argos (offline). "
+                "Lệnh convert nằm trong Nhật ký kỹ thuật",
     "mt_google": "Đang dịch bằng Google (cần mạng) vì {translator} chưa sẵn sàng",
     "glossary_problem": "File thuật ngữ có dòng lỗi, đã bỏ qua: {where}",
     "voice_missing": "Máy này không có giọng {voice} của macOS: đang đọc bằng giọng cloud {instead} (cần mạng)",
@@ -76,7 +82,8 @@ VI = {
 }
 
 # Language names in the pair dropdown and messages (app code -> Vietnamese name).
-LANG_NAMES = {"vi": "Tiếng Việt", "en": "Tiếng Anh"}
+LANG_NAMES = {"vi": "Tiếng Việt", "en": "Tiếng Anh", "fr": "Tiếng Pháp", "zh": "Tiếng Trung (giản thể)",
+              "ja": "Tiếng Nhật", "ko": "Tiếng Hàn"}
 
 
 def lang_name(code: str) -> str:
@@ -88,12 +95,28 @@ def pair_label(source: str, target: str) -> str:
     return f"{lang_name(source)} → {lang_name(target)}"
 
 
-LANG_SHORT = {"vi": "Việt", "en": "Anh"}
+LANG_SHORT = {"vi": "Việt", "en": "Anh", "fr": "Pháp", "zh": "Trung", "ja": "Nhật", "ko": "Hàn"}
 
 
 def pair_short(source: str, target: str) -> str:
     """``Anh → Việt``: the divider of the translation pane after a pair switch."""
     return f"{LANG_SHORT.get(source, source)} → {LANG_SHORT.get(target, target)}"
+
+
+def voice_tip(profiles) -> str:
+    """Tooltip of the speech dropdown: the default voice of each offered pair (``PairProfile`` list)."""
+    parts = []
+    for p in profiles:
+        edge = p.tts_voice.split("-")[-1].removesuffix("Neural")  # en-US-AriaNeural -> Aria
+        if p.tts_engine == "macos":
+            text = VI["voice_tip_macos"].format(voice=p.macos_voice)
+        elif p.tts_fallback == "macos":
+            text = VI["voice_tip_edge"].format(voice=edge, backup=p.macos_voice)
+        else:
+            text = VI["voice_tip_edge_alone"].format(voice=edge)
+        parts.append(f"{pair_short(p.source, p.target)}: {text}")
+    return VI["voice_tip"].format(defaults="; ".join(parts))
+
 
 STATE_TEXT = {
     IDLE: "Đã dừng",

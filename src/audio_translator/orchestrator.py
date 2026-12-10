@@ -113,6 +113,9 @@ class Orchestrator:
         self._offline_tr = None  # (route URLs, loaded Argos translator) of the current session
         # Loaded Argos routes, most recent last: switching pairs back and forth reloads nothing.
         self._offline_cache: OrderedDict[tuple, Any] = OrderedDict()
+        # package URL -> loaded Argos leg of a kept route: vi->en is the first leg of several pairs
+        self._argos_legs: dict[str, Any] = {}
+        self._mt_name = ""  # the session's translation backend: the user's, else the pair's
         self._package_preparer = package_preparer
         self._offline_factory = offline_translator_factory
         self._google_factory = google_translator_factory
@@ -132,6 +135,7 @@ class Orchestrator:
         self._fallback_fixed = fallback_synthesizer
         self._fallback_synth = None
         self._macos_checked: dict[tuple[str, str], str | None] = {}
+        self._macos_names: dict[tuple[str, str], str | None] = {}  # its full listed name (MacSayTTS.say_name)
         self._macos_warned: set[tuple[str, str, str]] = set()  # (voice, lang, role): warned once per run
         self._speech: SpeechPlan | None = None  # how the current / last session speaks
         # Language pair of the current / last session (languages.pair_profile, read once per start).
@@ -488,10 +492,11 @@ class Orchestrator:
         voice = self._macos_voice_name(prof)
         if voice is None:
             return None, f"no macOS voice is set for '{prof.target}'"
-        synth = MacSayTTS(voice, prof.target)
         key = (voice, prof.target)
+        synth = MacSayTTS(voice, prof.target, locale=prof.macos_locale, say_name=self._macos_names.get(key))
         if key not in self._macos_checked:
             self._macos_checked[key] = synth.check()
+            self._macos_names[key] = synth.say_name
         why = self._macos_checked[key]
         return (None, why) if why else (synth, None)
 
@@ -702,12 +707,15 @@ class Orchestrator:
     def _prepare_translator(self, prof: PairProfile | None = None) -> None:
         """Pick the MT backend for this session (runs in the session-start thread).
 
-        The backend is the user's (``Settings.translator``); the pair only gives the Argos route.
+        The backend is the user's (``Settings.translator``) or else the pair's (``Pair.translator``); the
+        pair also gives the Argos route.
         Offline mode downloads/loads the pair's Argos package(s) once (one = direct, two = through
         English with ``PivotTranslator``) and wraps them with a per-segment Google fallback; if a
         package cannot be obtained or loaded, or the pair has none, the session uses Google with a
         warning (and offline is retried next start). A multilingual model (``translate.MT_MODELS``,
-        converted once by ``scripts/convert_mt_model.py``) is loaded the same way, never downloaded.
+        converted once by ``scripts/convert_mt_model.py``) is loaded the same way, never downloaded;
+        when it is the pair's choice, not the user's, and cannot be loaded, the pair's Argos route is
+        used instead of Google, so the session stays offline (plan-pairs-vi-x.md §1).
         """
         prof = prof or self._current_profile()
         if self._translator_fixed:
@@ -716,8 +724,9 @@ class Orchestrator:
         from .translate import MT_MODELS
 
         choices = ("offline", "google", *MT_MODELS)
-        if s.translator not in choices:
-            raise ValueError(f"Unknown translator '{s.translator}' (use one of {', '.join(choices)})")
+        name = self._mt_name = prof.translator if s.translator is None else s.translator
+        if name not in choices:
+            raise ValueError(f"Unknown translator '{name}' (use one of {', '.join(choices)})")
 
         def google():
             if self._google_factory is not None:
@@ -726,7 +735,7 @@ class Orchestrator:
 
             return GoogleTranslator(s.source_lang, s.target_lang)
 
-        if s.translator == "google":
+        if name == "google":
             self._translator = google()
             return
 
@@ -737,11 +746,11 @@ class Orchestrator:
             self._emit(Event(WARNING, f"Offline translation failed ({exc}); "
                                       "using Google Translate for this segment"))
 
-        if s.translator in MT_MODELS:
-            key = (s.translator, s.source_lang, s.target_lang)
+        if name in MT_MODELS:
+            key = (name, s.source_lang, s.target_lang)
             if self._mt_model is None or self._mt_model[0] != key:
                 try:
-                    base = self._mt_models.get(s.translator)
+                    base = self._mt_models.get(name)
                     if base is not None and hasattr(base, "for_pair"):
                         model = base.for_pair(s.source_lang, s.target_lang)  # same weights, no reload
                     else:
@@ -749,15 +758,20 @@ class Orchestrator:
                         load = getattr(model, "load", None)
                         if load is not None:
                             load()
-                        self._mt_models = {s.translator: model}  # one model name kept loaded
+                        self._mt_models = {name: model}  # one model name kept loaded
                     self._mt_model = (key, model)
                 except Exception as exc:
-                    self._emit(Event(WARNING, f"Offline translation model {s.translator} unavailable ({exc}); "
-                                              "using Google Translate"))
-                    self._translator = google()
-                    return
-            self._translator = FallbackTranslator(self._mt_model[1], google, on_fallback)
-            return
+                    if s.translator is not None or not prof.argos_route:
+                        self._emit(Event(WARNING, f"Offline translation model {name} unavailable ({exc}); "
+                                                  "using Google Translate"))
+                        self._translator = google()
+                        return
+                    self._emit(Event(WARNING, f"Offline translation model {name} unavailable ({exc}); using Argos "
+                                              "(offline) instead", data={"translator_fallback": name}))
+                    name = self._mt_name = "offline"
+            if name in MT_MODELS:
+                self._translator = FallbackTranslator(self._mt_model[1], google, on_fallback)
+                return
 
         route = prof.argos_route
         if not route:
@@ -774,6 +788,10 @@ class Orchestrator:
                 prepare = self._package_preparer or ensure_argos_package
                 legs = []
                 for pkg in route:
+                    if pkg.url in self._argos_legs:
+                        legs.append(self._argos_legs[pkg.url])
+                        continue
+
                     def on_download(_pkg=pkg):
                         self._emit(Event(STATUS, f"Downloading translation model (~{_pkg.size_mb} MB)…",
                                          data={"state": STARTING}))
@@ -788,8 +806,11 @@ class Orchestrator:
                 offline = legs[0] if len(legs) == 1 else PivotTranslator(legs[0], legs[1], pivot=route[0].target)
                 self._offline_tr = (key, offline)
                 self._offline_cache[key] = offline  # reused whenever this route comes back
+                self._argos_legs.update({pkg.url: leg for pkg, leg in zip(route, legs)})
                 while len(self._offline_cache) > OFFLINE_ROUTES_KEPT:
                     self._offline_cache.popitem(last=False)
+                kept = {url for urls in self._offline_cache for url in urls}
+                self._argos_legs = {url: leg for url, leg in self._argos_legs.items() if url in kept}
             except Exception as exc:
                 self._emit(Event(WARNING, f"Offline translation unavailable ({exc}); "
                                           "using Google Translate"))
@@ -838,7 +859,7 @@ class Orchestrator:
             self._glossary = gl
             # the pair's placeholder form when it has one (plan-pair-en-vi.md §4), else the global one
             form = prof.glossary_placeholder or s.glossary_placeholder
-            self._mt = GlossaryTranslator(self._translator, gl, form)
+            self._mt = GlossaryTranslator(self._translator, gl, form, latin_target=prof.target_script == "latin")
             self._emit(Event(INFO, f"Glossary: {len(gl)} term(s)", data={"glossary_terms": len(gl)}))
 
     def _prepare_hints(self, prof: PairProfile, rec) -> None:
@@ -1034,7 +1055,7 @@ class Orchestrator:
             "vad": s.vad_backend if self._vad_factory is None else "injected",
             "asr_filter": "on" if filt is not None else ("off" if hasattr(asr, "segment_filter") else ""),
             "restore": restore,
-            "translator": s.translator if not self._translator_fixed else type(self._translator).__name__,
+            "translator": self._mt_name if not self._translator_fixed else type(self._translator).__name__,
             "pair": self._profile.key if self._profile is not None else "",
             "asr_hint": getattr(self, "_asr_hint", "off"),  # name hint really set (off/hotwords/prompt)
         }

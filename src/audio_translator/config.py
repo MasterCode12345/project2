@@ -28,7 +28,9 @@ class Settings:
 
     # M5 MT: "offline" (Argos vi->en model via CTranslate2, Google as fallback)
     # or "google" (Google Translate only, network).
-    translator: str = "offline"  # offline (Argos) | google | a translate.MT_MODELS name (nllb-600m, m2m100-418m)
+    # offline (Argos) | google | a translate.MT_MODELS name (nllb-600m, m2m100-418m); None = the pair's
+    # (languages.Pair.translator: offline for vi->en and en->vi).
+    translator: str | None = None
     # M4b casing/punctuation restoration of the transcript before MT (restore.APP_RESTORERS):
     # auto (a converted model for the source language if there is one, else nothing) | off |
     # sent (capital + final period) | vibert-capu (converted once, Vietnamese only).

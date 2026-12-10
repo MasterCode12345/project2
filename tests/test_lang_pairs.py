@@ -81,7 +81,8 @@ def test_settings_defaults_match_the_vi_en_profile():
     s, p = Settings(), pair_profile("vi", "en")
     assert (s.source_lang, s.target_lang) == ("vi", "en")
     assert (s.model_size, s.asr_fallback_model, s.tts_voice) == (p.asr_model, p.asr_fallback, p.tts_voice)
-    assert s.restore == "auto" and s.glossary is True and s.translator == "offline"
+    assert s.restore == "auto" and s.glossary is True
+    assert s.translator is None and p.translator == "offline"  # the translator is the pair's (plan-pairs-vi-x.md)
     assert not hasattr(s, "argos_vi_en_url")  # moved to languages.ARGOS_PACKAGES
 
 
@@ -99,8 +100,8 @@ def test_vi_en_argos_package_keeps_url_version_and_cache_dir():
 def test_vi_en_and_en_vi_are_ready():
     # en->vi is ready since its measurements were approved (stop 2, 2026-12-06, plan-pair-en-vi.md)
     assert ready_pairs() == [("vi", "en"), ("en", "vi")]
-    assert list(PAIRS) == [("vi", "en"), ("en", "vi")] and PAIRS[("en", "vi")].ready
-    assert set(LANGUAGES) == {"vi", "en"}
+    assert list(PAIRS)[:2] == [("vi", "en"), ("en", "vi")] and PAIRS[("en", "vi")].ready
+    assert set(LANGUAGES) == {"vi", "en", "fr", "zh", "ja", "ko"}
     assert SOURCE_SCRIPTS == ("latin",)  # Chinese / Japanese / Korean sources not supported
 
 
@@ -369,7 +370,7 @@ def test_pivot_route_runs_both_packages_and_follows_the_pair(harness, french):
         assert ev.message.startswith("[1] VI: ") and " | FR: " in ev.message
         h.orch.stop()
         h.log.wait_state(STOPPED, after=n)
-    assert prepared == [("vi", "en"), ("vi", "en"), ("en", "fr")]
+    assert prepared == [("vi", "en"), ("en", "fr")]  # the loaded vi->en leg is shared by both routes
     assert google.calls == []
 
 
@@ -446,7 +447,7 @@ def test_cli_list_pairs(capsys, french):
     assert cli.main(["--list-pairs"]) == 0
     out = capsys.readouterr().out
     assert "vi -> en  Vietnamese -> English  ready" in out
-    assert "vi -> fr  Vietnamese -> French  not ready" in out and "Chinese, Japanese, Korean" in out
+    assert "vi -> fr  Vietnamese -> French  not ready" in out and "Chinese, Japanese and Korean" in out
 
 
 def test_cli_passes_the_pair_and_keeps_the_users_choices():

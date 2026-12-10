@@ -98,7 +98,7 @@ def test_cli_main_exits_nonzero_on_error(capsys):
 
     assert cli.main(["--model", "small"], orchestrator_factory=factory) == 1
     assert made[0].settings.model_size == "small" and made[0].settings.output_device == "BlackHole"
-    assert made[0].settings.translator == "offline"
+    assert made[0].settings.translator is None  # the pair's (vi->en: offline)
     assert made[0].shut
     assert "not found" in capsys.readouterr().out
 
@@ -203,8 +203,9 @@ def test_cli_rejects_model_outside_catalog():
         cli.build_parser().parse_args(["--model", "large-v2"])
 
 
-def test_cli_translator_option_defaults_to_offline():
-    assert cli.build_parser().parse_args([]).translator == "offline"
+def test_cli_translator_option_defaults_to_the_pairs():
+    assert cli.build_parser().parse_args([]).translator is None
+    assert cli.build_parser().parse_args(["--translator", "offline"]).translator == "offline"
     assert cli.build_parser().parse_args(["--translator", "google"]).translator == "google"
     for name in ("nllb-600m", "m2m100-418m"):
         assert cli.build_parser().parse_args(["--translator", name]).translator == name
