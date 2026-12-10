@@ -124,3 +124,54 @@ def test_compare_calls_equal_backends_equal():
     refs = [f"une phrase numéro {i} à comparer" for i in range(20)]
     rows = [{"backend": b, "id": str(i), "reference": r, "hypothesis": r} for b in "ab" for i, r in enumerate(refs)]
     assert {r["same_as_best"] for r in mc.compare("fr", rows, 50)} == {"yes"}
+
+
+def test_replay_tells_the_kept_attempt_from_the_final_temperature(monkeypatch, tmp_path, capsys):
+    """All attempts failed: faster-whisper reports the last temperature but may keep the beam's text."""
+    import types
+    from types import SimpleNamespace
+
+    import numpy as np
+    import session_replay as sr
+
+    from audio_translator.asr import WhisperASR
+
+    results = [SimpleNamespace(sequences_ids=[[1, 2]], scores=[-0.5]), SimpleNamespace(sequences_ids=[[3]], scores=[-2.0])]
+
+    class Raw:
+        def generate(self, *a, **kw):
+            return [results[1 if kw.get("sampling_temperature") else 0]]
+
+    class FakeWhisper:
+        def generate_with_fallback(self, encoder_output, prompt, tokenizer, options):
+            self.model.generate(beam_size=5)
+            self.model.generate(sampling_temperature=0.2)
+            return results[0], -0.4, 0.2, 1.0
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=FakeWhisper))
+    model, raw = FakeWhisper(), Raw()
+    model.model = raw
+    tok = SimpleNamespace(decode=lambda ids: f"ids {ids}")
+    monkeypatch.setattr(WhisperASR, "transcribe_segments",
+                        lambda self, audio, rate, prompting=None: model.generate_with_fallback(None, [], tok, None))
+    plain = WhisperASR.transcribe_segments
+    probe = sr.DecodeProbe()
+    probe.install()
+    try:
+        probe.clip = "a.wav"
+        out = WhisperASR("small.en", language="en").transcribe_segments(np.zeros(160, dtype=np.int16), 16000)
+    finally:
+        probe.uninstall()
+    assert out[0] is results[0] and model.model is raw and WhisperASR.transcribe_segments is plain
+    (row,) = probe.rows
+    assert (row["n_attempts"], row["final_temperature"], row["kept_temperature"]) == (2, "0.2", "0.0")
+    assert row["attempts"] == "0.0:2:-0.333 0.2:1:-1.000" and row["samples"] == 160
+
+    for name, end in (("main", "."), ("branch", ",")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "asr.tsv").write_text(f"a.wav\t1\tplayed\trugby{end}\tx\nb.wav\t1\tplayed\tsame\tx\n", encoding="utf-8")
+        probe.write(tmp_path / name / "decode_asr.tsv")
+    sr.main(["decodes", str(tmp_path / "main"), str(tmp_path / "branch")])
+    told = capsys.readouterr().out
+    assert "1 with a different text ['a.wav']" in told and "0 where the recogniser got different audio" in told
+    assert told.count("final T 0.2 kept T 0.0") == 2

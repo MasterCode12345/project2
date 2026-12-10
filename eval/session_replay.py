@@ -12,6 +12,13 @@ the session's configuration and the latency log. ``compare`` diffs two such runs
 ``--pair en-vi`` replays English instead: FLEURS en test recordings as audio, the sentences of
 ``eval/data/mt_glossary_en_vi.tsv`` as text.
 
+An ``asr`` run also writes ``decode_asr.tsv``: for every decoded window the hash of the audio given to
+the recogniser, every attempt (temperature, tokens, average log-prob), the final temperature (the last
+attempt) and the temperature of the attempt whose text was kept. They can differ: when every attempt
+fails, faster-whisper keeps the best one and reports the last temperature. Temperature 0 is a beam
+search; above 0 the text is sampled with a random seed, so it can differ between two runs of one tree.
+``decodes A B …`` prints, for the clips whose text differs between the runs, those values per run.
+
 The fake mic feeds only the queued frames, never filler silence: Silero scores 512-sample windows,
 so extra 480-sample frames would shift them and the segments would differ between runs.
 
@@ -99,6 +106,79 @@ class FakeTTS:
 
     def synthesize(self, text):
         return np.full(2400, 0.1, dtype=np.float32), 24000
+
+
+DECODE_COLUMNS = ["clip", "call", "window", "hotwords", "audio_sha1", "samples", "n_attempts", "attempts",
+                  "final_temperature", "kept_temperature", "text"]
+
+
+class DecodeProbe:
+    """Records faster-whisper's decoding attempts from outside (no change to the code under test)."""
+
+    def __init__(self) -> None:
+        self.clip, self.rows = "", []
+        self._call, self._window, self._audio, self._undo = 0, 0, ("", 0, ""), []
+
+    def install(self) -> None:
+        from faster_whisper import WhisperModel
+
+        from audio_translator.asr import WhisperASR
+
+        probe, segs, gen = self, WhisperASR.transcribe_segments, WhisperModel.generate_with_fallback
+
+        def transcribe_segments(self, audio, sample_rate, *a, **kw):
+            probe._call, probe._window = probe._call + 1, 0
+            prompting = a[0] if a else kw.get("prompting")
+            hot = getattr(self._prompting if prompting is None else prompting, "hotwords", None)
+            probe._audio = (hashlib.sha1(audio.tobytes()).hexdigest()[:12], len(audio), "yes" if hot else "no")
+            return segs(self, audio, sample_rate, *a, **kw)
+
+        def generate_with_fallback(self, encoder_output, prompt, tokenizer, options):
+            attempts, inner = [], self.model
+
+            class Tap:
+                def __getattr__(self, name):
+                    return getattr(inner, name)
+
+                def generate(self, *a, **kw):
+                    out = inner.generate(*a, **kw)
+                    attempts.append((float(kw.get("sampling_temperature", 0.0) or 0.0), out[0]))
+                    return out
+
+            self.model = Tap()
+            try:
+                out = gen(self, encoder_output, prompt, tokenizer, options)
+            finally:
+                self.model = inner
+            probe.add(attempts, out, tokenizer)
+            return out
+
+        WhisperASR.transcribe_segments, WhisperModel.generate_with_fallback = transcribe_segments, generate_with_fallback
+        self._undo = [(WhisperASR, "transcribe_segments", segs), (WhisperModel, "generate_with_fallback", gen)]
+
+    def uninstall(self) -> None:
+        for owner, name, value in self._undo:
+            setattr(owner, name, value)
+        self._undo = []
+
+    def add(self, attempts, out, tokenizer) -> None:
+        self._window += 1
+        sha, samples, hot = self._audio
+        told = []
+        for t, r in attempts:
+            n = len(r.sequences_ids[0])
+            told.append(f"{t:.1f}:{n}:{r.scores[0] * n / (n + 1):.3f}")
+        kept = next((t for t, r in attempts if r is out[0]), None)
+        text = " ".join(tokenizer.decode(out[0].sequences_ids[0]).split())
+        self.rows.append(dict(zip(DECODE_COLUMNS, [
+            self.clip, self._call, self._window, hot, sha, samples, len(attempts), " ".join(told),
+            f"{out[2]:.1f}", "" if kept is None else f"{kept:.1f}", text])))
+
+    def write(self, path: Path) -> None:
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, DECODE_COLUMNS, delimiter="\t")
+            w.writeheader()
+            w.writerows(self.rows)
 
 
 class NoGoogle:
@@ -201,6 +281,9 @@ def run(mode: str, out_dir: Path, vivos: Path, n_clips: int, pair: str = "vi-en"
     if mode == "mt":
         asr = ScriptedASR()
         kw.update(asr=asr, vad_factory=lambda aggr: energy_vad)
+    probe = DecodeProbe()
+    if mode == "asr":
+        probe.install()
     orch = Orchestrator(s, **kw)
     assert orch.start(None, "BlackHole")
     t0 = time.monotonic()
@@ -228,6 +311,7 @@ def run(mode: str, out_dir: Path, vivos: Path, n_clips: int, pair: str = "vi-en"
         if mode == "mt":
             asr.next = item[1]
         start_seg = orch._seg_counter
+        probe.clip = uid
         q.extend(silence(1.0) + frames + silence(1.2))
         t0 = time.monotonic()
         while True:
@@ -286,8 +370,41 @@ def run(mode: str, out_dir: Path, vivos: Path, n_clips: int, pair: str = "vi-en"
     conf["speech"] = str(getattr(o2, "_speech", None))
     conf["warnings_without_segment"] = [e.message for e in events if e.kind == WARNING and e.segment_id is None]
     (out_dir / f"{mode}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if mode == "asr":
+        probe.uninstall()
+        probe.write(out_dir / "decode_asr.tsv")
     (out_dir / f"config_{mode}.json").write_text(json.dumps(conf, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(conf, ensure_ascii=False))
+    return 0
+
+
+def decodes(runs: list[Path]) -> int:
+    """The clips whose transcript or translation is not the same in every run, with their attempts."""
+    text, deco = {}, {}
+    for d in runs:
+        by = collections.defaultdict(list)
+        for line in (d / "asr.tsv").read_text(encoding="utf-8").splitlines():
+            by[line.split("\t")[0]].append(line)
+        text[d] = by
+        with open(d / "decode_asr.tsv", newline="", encoding="utf-8") as f:
+            rows = collections.defaultdict(list)
+            for r in csv.DictReader(f, delimiter="\t"):
+                rows[r["clip"]].append(r)
+        deco[d] = rows
+    clips = list(dict.fromkeys(c for d in runs for c in text[d]))
+    differ = [c for c in clips if len({tuple(text[d][c]) for d in runs}) > 1]
+    retried = [c for c in clips if any(float(r["final_temperature"]) > 0 for d in runs for r in deco[d][c])]
+    audio = [c for c in clips if len({tuple(r["audio_sha1"] for r in deco[d][c] if r["window"] == "1") for d in runs}) > 1]
+    print(f"{len(clips)} clips, {len(runs)} runs: {len(differ)} with a different text {differ}; "
+          f"{len(retried)} decoded again at a temperature > 0 in some run {retried}; "
+          f"{len(audio)} where the recogniser got different audio {audio}")
+    for c in dict.fromkeys(differ + retried):
+        print(f"== {c}{' (text differs)' if c in differ else ''}")
+        for d in runs:
+            for r in deco[d][c]:
+                print(f"  {d.name:16} call {r['call']} window {r['window']} audio {r['audio_sha1']} "
+                      f"attempts {r['n_attempts']} [{r['attempts']}] final T {r['final_temperature']} "
+                      f"kept T {r['kept_temperature']} | {r['text'][-60:]}")
     return 0
 
 
@@ -349,7 +466,11 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("compare", help="diff two runs (0 = same)")
     c.add_argument("a", type=Path)
     c.add_argument("b", type=Path)
+    d = sub.add_parser("decodes", help="the decoding attempts of the clips that differ between several asr runs")
+    d.add_argument("runs", type=Path, nargs="+")
     args = p.parse_args(argv)
+    if args.cmd == "decodes":
+        return decodes(args.runs)
     if args.cmd == "run":
         return run(args.mode, args.out_dir, args.vivos_dir.expanduser(), args.clips, args.pair, args.fleurs_en)
     return compare(args.a, args.b)
