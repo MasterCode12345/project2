@@ -19,8 +19,16 @@ audio 2.5 s, cap 5 s per request) + the macOS backup voice (Linh); ``e`` = the m
 the engine (``--tts-engine macos``, no request to Edge). vi->en always runs as today (Edge Aria,
 one plain request). The report keys en->vi by configuration (``en-vi/d``, ``en-vi/e``).
 
+``--pairs vi-en,en-vi,vi-fr,…`` (plan-pairs-vi-x.md §6) runs these pairs instead, each exactly as the app
+would (every translator and speech setting left to the pair, ``languages.PAIRS``), one session per pair
+and round, the order rotating from round to round; every Vietnamese-source pair plays the same
+recordings. The report adds each pair's p50 against vi->en's and anything like a placeholder in a
+translation.
+
     caffeinate -i uv run --group eval python eval/pair_latency_bench.py --rounds 4 --clips 10 \\
         --out-dir results/pair_latency_m6
+    caffeinate -i uv run --group eval python eval/pair_latency_bench.py --rounds 4 --clips 10 \\
+        --pairs vi-en,en-vi,vi-fr,vi-zh,vi-ja,vi-ko --out-dir results/pair_latency_six_m6
 """
 
 from __future__ import annotations
@@ -29,6 +37,7 @@ import argparse
 import collections
 import csv
 import json
+import re
 import resource
 import sys
 import threading
@@ -73,6 +82,23 @@ TTS_CONFIGS = {
 def plan_round(configs: list[str]) -> list[tuple[tuple[str, str], str]]:
     """The sessions of one round: vi->en as today, then en->vi once per speech configuration."""
     return [(("vi", "en"), "edge")] + [(("en", "vi"), c) for c in configs]
+
+
+# The speech settings as the app starts them: everything decided by the pair.
+TTS_CONFIGS["pair"] = {k: None for k in ("tts_engine", "tts_policy", "tts_call_timeout_s", "tts_fallback")}
+PLACEHOLDER = re.compile(r"ZQ|QX|ＺＱ|<unk>|\[\d+\]|__T?\d*|(?<![A-Za-z0-9-])X\d+(?![A-Za-z0-9])", re.IGNORECASE)
+
+
+def plan_pairs(pairs: list[tuple[str, str]], round_no: int) -> list[tuple[tuple[str, str], str]]:
+    """One session per pair with the pair's own configuration; each round starts one pair later."""
+    k = round_no % len(pairs)
+    return [(p, "pair") for p in pairs[k:] + pairs[:k]]
+
+
+def against_vi_en(summary: dict) -> dict:
+    """p50 of the processing latency / vi->en's p50, per pair (the limit is 1.2)."""
+    base = summary.get("vi-en", {}).get("processing_ms", {}).get("p50")
+    return {p: round(v["processing_ms"]["p50"] / base, 3) for p, v in summary.items() if base and v["processing_ms"]}
 
 
 def apply_tts(settings, config: str) -> None:
@@ -131,8 +157,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--en-vi-tts", default="edge",
                    help="comma list of the en->vi speech configurations: edge (today), d (hedge + macOS backup), "
                         "e (macOS engine); each is a session of its own on the same recordings")
+    p.add_argument("--pairs", default="", help="comma list of pairs (vi-en,en-vi,vi-fr…), each with its own "
+                   "defaults; replaces --en-vi-tts")
     p.add_argument("--out-dir", type=Path, required=True)
     args = p.parse_args(argv)
+    pairs = [tuple(x.strip().split("-")) for x in args.pairs.split(",") if x.strip()]
     configs = [c.strip() for c in args.en_vi_tts.split(",") if c.strip()]
     if not configs or not set(configs) <= set(TTS_CONFIGS):
         raise SystemExit(f"--en-vi-tts: choose from {', '.join(TTS_CONFIGS)}")
@@ -147,8 +176,9 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     log_path = out_dir / "latency.csv"
     n = args.rounds * args.clips
-    data = {("vi", "en"): clips_of(args.fleurs_vi.expanduser(), n, args.offset),
-            ("en", "vi"): clips_of(args.fleurs_en.expanduser(), n, args.offset)}
+    speech = {"vi": clips_of(args.fleurs_vi.expanduser(), n, args.offset),
+              "en": clips_of(args.fleurs_en.expanduser(), n, args.offset)}
+    data = {p: speech[p[0]] for p in {("vi", "en"), ("en", "vi"), *pairs}}
 
     q = collections.deque()
     lock = threading.Lock()
@@ -189,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     t_start = time.monotonic()
     first = True
     for r in range(args.rounds):
-        for pair, config in plan_round(configs):
+        for pair, config in plan_pairs(pairs, r) if pairs else plan_round(configs):
             label = f"{pair[0]}-{pair[1]}" + (f"/{config}" if pair == ("en", "vi") and len(configs) > 1 else "")
             mark = len(events)
             t_sw = time.monotonic()
@@ -234,6 +264,18 @@ def main(argv: list[str] | None = None) -> int:
               "en_vi_tts": {c: TTS_CONFIGS[c] for c in configs}, "wall_s": round(time.monotonic() - t_start),
               "peak_rss_mb": round(rss_mb()), "switches": rss, "pairs": summarize(rows),
               "per_round_p50_ms": per_round(rows, rounds_of_session)}
+    if pairs:
+        from audio_translator.languages import pair_profile
+
+        report["en_vi_tts"] = None
+        report["processing_p50_vs_vi_en"] = against_vi_en(report["pairs"])
+        report["defaults"] = {f"{a}-{b}": {"translator": (pr := pair_profile(a, b)).translator, "engine": pr.tts_engine,
+                                           "voice": pr.macos_voice if pr.tts_engine == "macos" else pr.tts_voice}
+                              for a, b in pairs}
+        report["placeholders_seen"] = [[x["pair"], x["text_en"]] for x in rows if PLACEHOLDER.search(x.get("text_en") or "")]
+        report["glossary"] = {f"{a}-{b}": dict(collections.Counter(x["glossary"] for x in rows if x["pair"] == f"{a}-{b}"))
+                              for a, b in pairs}
+        report["google_fallbacks"] = sum("using Google" in e.message for e in events)
     (out_dir / "summary.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=1, ensure_ascii=False))
     return 0

@@ -1,0 +1,43 @@
+# Câu tiếng Việt có tên trong bảng thuật ngữ, thêm cho eval/glossary_bench.py ở các cặp vi -> fr/zh/ja/ko
+# (chỉ đo giữ chỗ còn nguyên và đúng tên; không có câu tham chiếu). Do Claude soạn, chưa được duyệt (reviewed=no).
+id	category	reviewed	src
+e01	term	no	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.
+e02	term	no	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?
+e03	term	no	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?
+e04	term	no	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.
+e05	term	no	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.
+e06	term	no	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.
+e07	term	no	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.
+e08	term	no	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.
+e09	term	no	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?
+e10	term	no	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.
+e11	term	no	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.
+e12	term	no	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.
+e13	term	no	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.
+e14	term	no	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.
+e15	term	no	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.
+e16	term	no	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.
+e17	term	no	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.
+e18	term	no	Đại học Quốc gia Hà Nội có nhiều trường thành viên.
+e19	term	no	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.
+e20	term	no	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.
+e21	term	no	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.
+e22	term	no	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.
+e23	term	no	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.
+e24	term	no	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.
+e25	term	no	Bạn có số điện thoại của Trần Trung Nghĩa không?
+e26	term	no	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.
+e27	term	no	Email này do Trần Hải Anh gửi lúc tối qua.
+e28	term	no	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.
+e29	term	no	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.
+e30	term	no	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.
+e31	term	no	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.
+e32	term	no	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.
+e33	term	no	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.
+e34	term	no	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.
+e35	term	no	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.
+e36	term	no	tôi đang đứng trước cổng đại học bách khoa hà nội
+e37	term	no	hôm qua trần trung nghĩa bị ốm nên không đi học
+e38	term	no	em là sinh viên trường công nghệ thông tin và truyền thông
+e39	term	no	thầy trần hải anh có ở văn phòng không ạ
+e40	term	no	đại học quốc gia hà nội cách đây khoảng năm cây số

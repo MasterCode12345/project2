@@ -49,6 +49,17 @@ translator's input against the normalised source. Latency times each
 source language), as a session of that pair; Argos defaults to the pair's
 package in the app's cache.
 
+BLEU of a Chinese target counts Han characters (``zh``), of a Japanese or Korean one every character
+(``char``): not comparable with the word BLEU of the other languages; chrF is the figure to compare
+(it ignores spaces). ``--common-tsv`` (repeatable) keeps only the ids of those ``test.tsv`` files too,
+so several targets are measured on the same sentences (plan-pairs-vi-x.md §2); ``eval/mt_compare.py``
+then compares the backends sentence by sentence from the samples files (``--n-samples`` = all).
+
+    uv run --group eval python eval/mt_bench.py --src vi --tgt zh --fleurs-src-dir ~/data/fleurs_vi \\
+        --fleurs-tgt-tsv ~/data/fleurs_zh/test.tsv --common-tsv ~/data/fleurs_ja/test.tsv \\
+        --backends argos,nllb-600m,m2m100-418m --conditions text,asr_seg --asr-models phowhisper-small \\
+        --restore off,vibert-capu --limit 100 --n-samples 100 --out results/mt_vi_zh.csv
+
     uv run --group eval python eval/mt_bench.py --src en --tgt vi \\
         --fleurs-src-dir ~/data/fleurs_en --fleurs-tgt-tsv ~/data/fleurs_vi/test.tsv \\
         --asr-models small --asr-cache results/mt_asr_cache_en.tsv --out results/mt_en_vi.csv
@@ -79,7 +90,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import denoise_bench as db  # noqa: E402
 
-from audio_translator.languages import ARGOS_PACKAGES, LANGUAGES, get_language, mt_code, normalize  # noqa: E402
+from audio_translator.languages import LANGUAGES, get_language, mt_code, normalize  # noqa: E402
 from audio_translator.translate import PivotTranslator, plan_route  # noqa: E402
 
 COLUMNS = ["corpus", "src_lang", "tgt_lang", "backend", "condition", "asr_model", "restore", "n_sents",
@@ -130,7 +141,8 @@ def _read_fleurs_tsv(path: Path) -> dict[str, tuple[str, list[str]]]:
     return out
 
 
-def load_fleurs_pairs(src_dir: Path, tgt_tsv: Path, log: Callable[[str], None] = print) -> list[Pair]:
+def load_fleurs_pairs(src_dir: Path, tgt_tsv: Path, log: Callable[[str], None] = print,
+                      common_tsvs: list[Path] = ()) -> list[Pair]:
     src_tsv = src_dir / "test.tsv"
     for p in (src_tsv, tgt_tsv):
         if not p.is_file():
@@ -139,6 +151,13 @@ def load_fleurs_pairs(src_dir: Path, tgt_tsv: Path, log: Callable[[str], None] =
     common = sorted(src.keys() & tgt.keys(), key=_id_key)
     log(f"FLEURS: {len(src)} source ids, {len(tgt)} target ids -> {len(common)} pairs "
         f"({len(src.keys() - tgt.keys())} source-only and {len(tgt.keys() - src.keys())} target-only dropped)")
+    for p in common_tsvs:
+        if not p.is_file():
+            raise FileNotFoundError(f"FLEURS transcript not found: {p}")
+        ids = _read_fleurs_tsv(p).keys()
+        common = [i for i in common if i in ids]
+    if common_tsvs:
+        log(f"FLEURS: {len(common)} pairs also in {len(common_tsvs)} other list(s)")
     if not common:
         raise ValueError(f"no sentence id in common between {src_tsv} and {tgt_tsv}")
     return [Pair(i, src[i][0], tgt[i][0], src_dir / "test" / min(src[i][1])) for i in common]
@@ -573,6 +592,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tgt", default="en", help="target language")
     p.add_argument("--fleurs-src-dir", type=Path, help="FLEURS source-language dir (test.tsv + test/*.wav)")
     p.add_argument("--fleurs-tgt-tsv", type=Path, help="FLEURS target-language test.tsv")
+    p.add_argument("--common-tsv", type=Path, action="append", default=[],
+                   help="keep only the ids this FLEURS test.tsv has too (repeatable)")
     p.add_argument("--custom-tsv", type=Path, help="hand-written sentences (id, category, reviewed, src, ref)")
     p.add_argument("--backends", default="argos,google",
                    help="comma list of argos, google, nllb-600m, m2m100-418m (converted models only)")
@@ -659,7 +680,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         asr_models = _csv_list(args.asr_models) if {"asr", "asr_seg"} & set(conditions) else []
         try:
-            pairs = subset(load_fleurs_pairs(args.fleurs_src_dir.expanduser(), args.fleurs_tgt_tsv.expanduser(), log),
+            pairs = subset(load_fleurs_pairs(args.fleurs_src_dir.expanduser(), args.fleurs_tgt_tsv.expanduser(), log,
+                                             [p.expanduser() for p in args.common_tsv]),
                            args.limit or None, args.seed)
             corpora = [Corpus(f"fleurs_{src_lang.fleurs}", pairs, True)]
             if args.custom_tsv is not None:
@@ -687,8 +709,11 @@ def main(argv: list[str] | None = None) -> int:
         backends = []
         for b in wanted:
             if b == "argos":
-                default = [default_argos_package(args.src, args.tgt)] if (args.src, args.tgt) in ARGOS_PACKAGES \
-                    else [default_argos_package()]
+                from audio_translator.languages import pair_profile
+
+                # the pair's route: one package, or two through English
+                default = [default_argos_package(a.source, a.target)
+                           for a in pair_profile(args.src, args.tgt).argos_route] or [default_argos_package()]
                 pkgs = [p.expanduser() for p in (args.argos_package or default)]
                 log(f"argos packages: {[str(p) for p in pkgs if p.is_dir()] or 'none installed'}")
                 backends.append(argos_backend(pkgs))
