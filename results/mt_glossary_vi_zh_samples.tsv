@@ -1,0 +1,901 @@
+backend	form	corpus	src	before	after	glossary
+argos	x	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河内大学是越南最大的工程学校.	Hanoi University of Science and Technology是越南最大的工程学校.	Đại học Bách khoa Hà Nội
+argos	x	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	曾任河内大学百科全书系高职.	我是Hanoi University of Science and Technology的高级学生。	Đại học Bách khoa Hà Nội
+argos	x	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	曾就读于学术大学高级专业.	我是Hanoi University of Science and Technology的高级学生。	Đại học Bách khoa Hà Nội
+argos	x	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年河内大学开设了三个新的课程。	Hanoi University of Science and Technology去年开设了三个新节目.	Trường Đại học Bách khoa Hà Nội
+argos	x	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也曾就读于河内百科全书.	我的朋友也在Hanoi University of Science and Technology学习.	Bách khoa Hà Nội
+argos	x	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	在内分泌学,电子学系学习.	我在Hanoi University of Science and Technology学习电子学	Bách khoa Hà Nội
+argos	x	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息与传媒学院的六年级学生	我是School of Information and Communication Technology,六年级	Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息与传媒学校拥有许多实验室.	School of Information and Communication Technology拥有许多实验室.	Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	信息与媒体研究所以前有三套科目.	School of Information and Communication Technology之前有3个科目.	Viện Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科全书大学信息技术与传媒学院.	School of Information and Communication Technology为Hanoi University of Science and Technology.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+argos	x	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的讲师是先生陈海.	我的讲师是先生 Tran Hai Anh. (韩语).	Trần Hải Anh
+argos	x	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	英国陈将下星期评分球队计划.	Tran Hai Anh下星期会给球队计划分级.	Trần Hải Anh
+argos	x	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我给您发了一份报告	我给您发了一份报告	fallback
+argos	x	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	嗨,我的名字是陈毅。	嗨,我的名字是Tran Trung Nghia号。	Trần Trung Nghĩa
+argos	x	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	"你可以叫我凡人说""凡人"""	你可以叫我Tran Trung Nghia号.	Trần Trung Nghĩa
+argos	x	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈毅在先生的指使下立案. 陈海.	Tran Trung Nghia使项目在Tran Hai Anh大师之下.	Trần Trung Nghĩa;Trần Hải Anh
+argos	x	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国立大学和河内百科全书大学都在首都.	Vietnam National University, Hanoi和Hanoi University of Science and Technology都位于首都.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+argos	x	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年从一所乡村大学毕业	我姐姐去年从Vietnam National University, Hanoi毕业	Đại học Quốc gia Hà Nội
+argos	x	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是新闻传媒学院的陈一恩.	我是Tran Trung Nghia,学生School of Information and Communication Technology。	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英大师在河内百科全书大学任教多年.	Tran Hai Anh大师在Hanoi University of Science and Technology任教多年.	Trần Hải Anh;Đại học Bách khoa Hà Nội
+argos	x	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	我今天去河内大学立案	我今天去Hanoi University of Science and Technology报到	Đại học Bách khoa Hà Nội
+argos	x	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你去过河内大学百科全书的图书馆吗?	你去过Hanoi University of Science and Technology的图书馆吗?	Đại học Bách khoa Hà Nội
+argos	x	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河内大学有多少国际学生?.	Hanoi University of Science and Technology有多少国际学生?.	Đại học Bách khoa Hà Nội
+argos	x	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	次周会议将于上午9点在学术大学举行.	下周的会议将于上午9点在Hanoi University of Science and Technology举行.	Đại học Bách khoa Hà Nội
+argos	x	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与河内大学签署了一项伙伴关系协议。	我们刚和Hanoi University of Science and Technology签了协议	Đại học Bách khoa Hà Nội
+argos	x	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我通过了河内大学百科全书,那我就搬到首都去。	我若过Hanoi University of Science and Technology,便迁京城.	Đại học Bách khoa Hà Nội
+argos	x	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	哥哥在赴法国前曾任教于河内大学研究院.	我哥哥在去法国前曾经在Hanoi University of Science and Technology教书.	Trường Đại học Bách khoa Hà Nội
+argos	x	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河内学术大学位于美国. 越南大学.	Hanoi University of Science and Technology位于英国大街.	Trường Đại học Bách khoa Hà Nội
+argos	x	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	河内百科全书前32路公交车停靠了吗?.	Hanoi University of Science and Technology前面有32号公交车吗?	Bách khoa Hà Nội
+argos	x	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	"今年,""学术百科全书""招收了约八千名新生."	今年Hanoi University of Science and Technology新招学生约8000人.	Bách khoa Hà Nội
+argos	x	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我在河内百科全书上见过我妻子	在Hanoi University of Science and Technology的时候我遇见了我妻子	Bách khoa Hà Nội
+argos	x	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术与媒体学院于次月主办了人工智能会议.	School of Information and Communication Technology于次月主办了人工智能会议.	Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	实验室位于信息与媒体学院.	实验室是School of Information and Communication Technology	Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想注册为信息与媒体学院的硕士。	我想注册为School of Information and Communication Technology的主人公。	Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息技术和媒体学校校长将首次讲话。	School of Information and Communication Technology校长将致开幕词。	Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息与媒体研究所由信息技术部创建.	School of Information and Communication Technology由信息技术部创建.	Viện Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	"人们曾称其为""信息与媒体研究所""."	人们曾称其为School of Information and Communication Technology.	Viện Công nghệ Thông tin và Truyền thông
+argos	x	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	河内国立大学拥有许多会员学校.	Vietnam National University, Hanoi拥有众多会员学校.	Đại học Quốc gia Hà Nội
+argos	x	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她曾任国立河内大学教授.	她曾在Vietnam National University, Hanoi担任教授.	Đại học Quốc gia Hà Nội
+argos	x	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	想知道河内国立大学与河内百科全书大学之间.	我想知道Vietnam National University, Hanoi和Hanoi University of Science and Technology之间	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+argos	x	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	河内国立大学学生被无偿借书.	学生Vietnam National University, Hanoi是借来的免费书籍.	Đại học Quốc gia Hà Nội
+argos	x	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	女士们,先生们,这是先生。陈'介绍.	女士们,先生们,这是先生。 Tran Trung Nghia的介绍.	Trần Trung Nghĩa
+argos	x	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢,先生。陈.	谢谢,先生。 Tran Hai Anh,全面观察报告.	Trần Hải Anh
+argos	x	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	英国人陈说这次的结果比上次好.	Tran Hai Anh表示这次的结果比前一次要好.	Trần Hải Anh
+argos	x	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈毅的号码吗?	你有Tran Trung Nghia号码吗?	Trần Trung Nghĩa
+argos	x	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗户旁边的人是陈毅.	坐在窗户旁边的人是Tran Trung Nghia.	Trần Trung Nghĩa
+argos	x	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封邮件是陈海昨晚寄来的	这封邮件是Tran Hai Anh昨晚发的	Trần Hải Anh
+argos	x	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈毅和陈海英国写了同样的文章.	Tran Trung Nghia和Tran Hai Anh共同撰写了这篇文章.	Trần Trung Nghĩa;Trần Hải Anh
+argos	x	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈某组完成语音识别.	Tran Trung Nghia的组合完成了语音识别.	Trần Trung Nghĩa
+argos	x	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	有问题请联系陈海或陈毅.	有问题请联系Tran Hai Anh或Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+argos	x	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	英国人陈 Chen认为,这一数据不足以得出结论.	Tran Hai Anh认为,这一数据不足以得出结论.	Trần Hải Anh
+argos	x	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	姓陈氏,今二十一岁.	我的名字是Tran Trung Nghia,今年21岁。	Trần Trung Nghĩa
+argos	x	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中 Yi在河内百科全书学习,其妹妹则在河内国民大学学习.	Tran Trung Nghia在Hanoi University of Science and Technology学习,妹妹在Vietnam National University, Hanoi学习.	Trần Trung Nghĩa;Bách khoa Hà Nội;Đại học Quốc gia Hà Nội
+argos	x	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	劳伦斯先生陈海曾先后在信息传媒学院,学术百科大学工作.	Tran Hai Anh师傅在School of Information and Communication Technology,Hanoi University of Science and Technology服务.	Trần Hải Anh;Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+argos	x	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈一唐项目获信息技术与传媒学院奖.	Tran Trung Nghia的项目由School of Information and Communication Technology授予.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在仪器大学入口处	我在Hanoi University of Science and Technology传送门前	Đại học Bách khoa Hà Nội
+argos	x	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	我昨天生病了,我昨天生病了,我昨天生病了,我生病了我没有去上学。	Tran Trung Nghia昨天生病了,所以他没有去上学.	Trần Trung Nghĩa
+argos	x	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息与媒体学校的学生。	我是一个School of Information and Communication Technology学生。	Trường Công nghệ Thông tin và Truyền thông
+argos	x	glossary	thầy trần hải anh có ở văn phòng không ạ	劳伦斯先生陈,你在你的办公室吗?	劳伦斯先生 Tran Hai Anh在办公室里	Trần Hải Anh
+argos	x	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	国立大学距离约5公里.	Vietnam National University, Hanoi距离约5公里.	Đại học Quốc gia Hà Nội
+argos	zqx	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河内大学是越南最大的工程学校.	Hanoi University of Science and Technology是越南最大的工程学校.	Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	曾任河内大学百科全书系高职.	我是Hanoi University of Science and Technology的高级学生。	Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	曾就读于学术大学高级专业.	我是Hanoi University of Science and Technology的高级学生。	Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年河内大学开设了三个新的课程。	Hanoi University of Science and Technology去年开设了三个新节目.	Trường Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也曾就读于河内百科全书.	我的朋友也在Hanoi University of Science and Technology学习.	Bách khoa Hà Nội
+argos	zqx	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	在内分泌学,电子学系学习.	我在Hanoi University of Science and Technology学习电子学	Bách khoa Hà Nội
+argos	zqx	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息与传媒学院的六年级学生	我是信息与传媒学院的六年级学生	fallback
+argos	zqx	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息与传媒学校拥有许多实验室.	信息与传媒学校拥有许多实验室.	fallback
+argos	zqx	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	信息与媒体研究所以前有三套科目.	School of Information and Communication Technology以前有3个科目.	Viện Công nghệ Thông tin và Truyền thông
+argos	zqx	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科全书大学信息技术与传媒学院.	School of Information and Communication Technology为Hanoi University of Science and Technology.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的讲师是先生陈海.	我的讲师是Tran Hai Anh。	Trần Hải Anh
+argos	zqx	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	英国陈将下星期评分球队计划.	英国陈将下星期评分球队计划.	fallback
+argos	zqx	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我给您发了一份报告	我给您发了一份报告	fallback
+argos	zqx	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	嗨,我的名字是陈毅。	嗨,我的名字是Tran Trung Nghia。	Trần Trung Nghĩa
+argos	zqx	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	"你可以叫我凡人说""凡人"""	你可以叫我Tran Trung Nghia号.	Trần Trung Nghĩa
+argos	zqx	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈毅在先生的指使下立案. 陈海.	Tran Trung Nghia制作项目由Tran Hai Anh大师负责.	Trần Trung Nghĩa;Trần Hải Anh
+argos	zqx	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国立大学和河内百科全书大学都在首都.	Vietnam National University, Hanoi和Hanoi University of Science and Technology均在首都.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年从一所乡村大学毕业	我姐姐去年从一所乡村大学毕业	fallback
+argos	zqx	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是新闻传媒学院的陈一恩.	我是Tran Trung Nghia学生School of Information and Communication Technology.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+argos	zqx	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英大师在河内百科全书大学任教多年.	Tran Hai Anh大师在Hanoi University of Science and Technology任教多年.	Trần Hải Anh;Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	我今天去河内大学立案	我今天去河内大学立案	fallback
+argos	zqx	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你去过河内大学百科全书的图书馆吗?	你去过Hanoi University of Science and Technology图书馆吗?	Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河内大学有多少国际学生?.	河内大学有多少国际学生?.	fallback
+argos	zqx	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	次周会议将于上午9点在学术大学举行.	下周的会议将于上午9点在Hanoi University of Science and Technology举行。	Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与河内大学签署了一项伙伴关系协议。	我们刚刚与河内大学签署了一项伙伴关系协议。	fallback
+argos	zqx	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我通过了河内大学百科全书,那我就搬到首都去。	如果我通过Hanoi University of Science and Technology,我会搬到首都。	Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	哥哥在赴法国前曾任教于河内大学研究院.	哥哥在赴法国前曾任教于河内大学研究院.	fallback
+argos	zqx	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河内学术大学位于美国. 越南大学.	Hanoi University of Science and Technology位于越南大学.	Trường Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	河内百科全书前32路公交车停靠了吗?.	公交车32号在Hanoi University of Science and Technology门户前停靠了吗?.	Bách khoa Hà Nội
+argos	zqx	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	"今年,""学术百科全书""招收了约八千名新生."	"今年,""学术百科全书""招收了约八千名新生."	fallback
+argos	zqx	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我在河内百科全书上见过我妻子	我在河内百科全书上见过我妻子	fallback
+argos	zqx	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术与媒体学院于次月主办了人工智能会议.	School of Information and Communication Technology于次月主办了人工智能会议.	Trường Công nghệ Thông tin và Truyền thông
+argos	zqx	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	实验室位于信息与媒体学院.	实验室是School of Information and Communication Technology的一部分.	Trường Công nghệ Thông tin và Truyền thông
+argos	zqx	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想注册为信息与媒体学院的硕士。	我想注册为信息与媒体学院的硕士。	fallback
+argos	zqx	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息技术和媒体学校校长将首次讲话。	School of Information and Communication Technology校长将致开幕词。	Trường Công nghệ Thông tin và Truyền thông
+argos	zqx	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息与媒体研究所由信息技术部创建.	School of Information and Communication Technology由信息技术部创建.	Viện Công nghệ Thông tin và Truyền thông
+argos	zqx	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	"人们曾称其为""信息与媒体研究所""."	人们曾称其为School of Information and Communication Technology.	Viện Công nghệ Thông tin và Truyền thông
+argos	zqx	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	河内国立大学拥有许多会员学校.	Vietnam National University, Hanoi拥有众多的会员学校.	Đại học Quốc gia Hà Nội
+argos	zqx	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她曾任国立河内大学教授.	她曾经是Vietnam National University, Hanoi的教授.	Đại học Quốc gia Hà Nội
+argos	zqx	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	想知道河内国立大学与河内百科全书大学之间.	想知道河内国立大学与河内百科全书大学之间.	fallback
+argos	zqx	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	河内国立大学学生被无偿借书.	河内国立大学学生被无偿借书.	fallback
+argos	zqx	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	女士们,先生们,这是先生。陈'介绍.	女士们,先生们,这是先生。 Tran Trung Nghia的介绍.	Trần Trung Nghĩa
+argos	zqx	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢,先生。陈.	谢谢,先生。 Tran Hai Anh非常仔细地评论了这份报告。	Trần Hải Anh
+argos	zqx	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	英国人陈说这次的结果比上次好.	英国人陈说这次的结果比上次好.	fallback
+argos	zqx	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈毅的号码吗?	你有Tran Trung Nghia的号码吗?	Trần Trung Nghĩa
+argos	zqx	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗户旁边的人是陈毅.	坐在窗户旁边的人是Tran Trung Nghia.	Trần Trung Nghĩa
+argos	zqx	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封邮件是陈海昨晚寄来的	这封邮件是陈海昨晚寄来的	fallback
+argos	zqx	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈毅和陈海英国写了同样的文章.	Tran Trung Nghia和Tran Hai Anh共同撰写了这篇文章。	Trần Trung Nghĩa;Trần Hải Anh
+argos	zqx	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈某组完成语音识别.	陈某组完成语音识别.	fallback
+argos	zqx	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	有问题请联系陈海或陈毅.	如有问题,请联系Tran Hai Anh或Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+argos	zqx	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	英国人陈 Chen认为,这一数据不足以得出结论.	Tran Hai Anh称,这一数据不足以得出结论.	Trần Hải Anh
+argos	zqx	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	姓陈氏,今二十一岁.	我的名字是Tran Trung Nghia,今年21岁。	Trần Trung Nghĩa
+argos	zqx	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中 Yi在河内百科全书学习,其妹妹则在河内国民大学学习.	Tran Trung Nghia在Hanoi University of Science and Technology学习,妹妹在Vietnam National University, Hanoi学习.	Trần Trung Nghĩa;Bách khoa Hà Nội;Đại học Quốc gia Hà Nội
+argos	zqx	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	劳伦斯先生陈海曾先后在信息传媒学院,学术百科大学工作.	Tran Hai Anh大师在School of Information and Communication Technology,Hanoi University of Science and Technology.	Trần Hải Anh;Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+argos	zqx	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈一唐项目获信息技术与传媒学院奖.	Tran Trung Nghia的项目由School of Information and Communication Technology授予.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+argos	zqx	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在仪器大学入口处	我站在仪器大学入口处	fallback
+argos	zqx	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	我昨天生病了,我昨天生病了,我昨天生病了,我生病了我没有去上学。	我昨天生病了,我昨天生病了,我昨天生病了,我生病了我没有去上学。	fallback
+argos	zqx	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息与媒体学校的学生。	我是一个信息与媒体学校的学生。	fallback
+argos	zqx	glossary	thầy trần hải anh có ở văn phòng không ạ	劳伦斯先生陈,你在你的办公室吗?	劳伦斯先生陈,你在你的办公室吗?	fallback
+argos	zqx	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	国立大学距离约5公里.	国立大学距离约5公里.	fallback
+argos	bracket	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河内大学是越南最大的工程学校.	Hanoi University of Science and Technology是越南最大的工程学校.	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	曾任河内大学百科全书系高职.	我当过高年级Hanoi University of Science and Technology.	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	曾就读于学术大学高级专业.	我当过高年级Hanoi University of Science and Technology.	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年河内大学开设了三个新的课程。	去年Hanoi University of Science and Technology开设了三个新节目.	Trường Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也曾就读于河内百科全书.	我的朋友也在Hanoi University of Science and Technology学习.	Bách khoa Hà Nội
+argos	bracket	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	在内分泌学,电子学系学习.	我在学习Hanoi University of Science and Technology,电子学.	Bách khoa Hà Nội
+argos	bracket	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息与传媒学院的六年级学生	我属于School of Information and Communication Technology,6级.	Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息与传媒学校拥有许多实验室.	School of Information and Communication Technology有许多实验室.	Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	信息与媒体研究所以前有三套科目.	之前School of Information and Communication Technology有三门学科.	Viện Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科全书大学信息技术与传媒学院.	School of Information and Communication Technology属于Hanoi University of Science and Technology.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的讲师是先生陈海.	我的讲师是老师Tran Hai Anh.	Trần Hải Anh
+argos	bracket	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	英国陈将下星期评分球队计划.	Tran Hai Anh 下周将标出集团的计划.	Trần Hải Anh
+argos	bracket	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我给您发了一份报告	我给您发了一份报告Tran Hai Anh.	Trần Hải Anh
+argos	bracket	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	嗨,我的名字是陈毅。	嗨,我的名字是Tran Trung Nghia。	Trần Trung Nghĩa
+argos	bracket	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	"你可以叫我凡人说""凡人"""	你可以打电话给我Tran Trung Nghia。	Trần Trung Nghĩa
+argos	bracket	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈毅在先生的指使下立案. 陈海.	Tran Trung Nghia在老师的指导下编成案件Tran Hai Anh.	Trần Trung Nghĩa;Trần Hải Anh
+argos	bracket	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国立大学和河内百科全书大学都在首都.	Vietnam National University, Hanoi和Hanoi University of Science and Technology均在京城.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年从一所乡村大学毕业	姐姐去年毕业Vietnam National University, Hanoi.	Đại học Quốc gia Hà Nội
+argos	bracket	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是新闻传媒学院的陈一恩.	我是Tran Trung Nghia,学生School of Information and Communication Technology.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英大师在河内百科全书大学任教多年.	教师Tran Hai Anh在Hanoi University of Science and Technology任教多年.	Trần Hải Anh;Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	我今天去河内大学立案	(原始内容存档于2018-09-21). Today I came to Hanoi University of Science and Technology to file.	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你去过河内大学百科全书的图书馆吗?	你去过图书馆Hanoi University of Science and Technology吗?	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河内大学有多少国际学生?.	Hanoi University of Science and Technology 有多少国际学生?	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	次周会议将于上午9点在学术大学举行.	次周会议将于Hanoi University of Science and Technology上午9点举行.	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与河内大学签署了一项伙伴关系协议。	我们刚签了一份合作协议Hanoi University of Science and Technology.	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我通过了河内大学百科全书,那我就搬到首都去。	我若过Hanoi University of Science and Technology,便迁京城.	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	哥哥在赴法国前曾任教于河内大学研究院.	我哥哥在去法国前曾教书Hanoi University of Science and Technology.	Trường Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河内学术大学位于美国. 越南大学.	Hanoi University of Science and Technology 位于英国大街.	Trường Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	河内百科全书前32路公交车停靠了吗?.	三十二号公交车停在大门前Hanoi University of Science and Technology吗?.	Bách khoa Hà Nội
+argos	bracket	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	"今年,""学术百科全书""招收了约八千名新生."	今年Hanoi University of Science and Technology新招学生约八千人.	Bách khoa Hà Nội
+argos	bracket	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我在河内百科全书上见过我妻子	两人在Hanoi University of Science and Technology时结识了妻子.	Bách khoa Hà Nội
+argos	bracket	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术与媒体学院于次月主办了人工智能会议.	School of Information and Communication Technology 次月召开人工智能大会.	Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	实验室位于信息与媒体学院.	这个实验室属于School of Information and Communication Technology.	Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想注册为信息与媒体学院的硕士。	我想在School of Information and Communication Technology 招生为主.	Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息技术和媒体学校校长将首次讲话。	校长School of Information and Communication Technology将发表就职演说.	Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息与媒体研究所由信息技术部创建.	School of Information and Communication Technology 由信息技术部创建.	Viện Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	"人们曾称其为""信息与媒体研究所""."	人们常称之为School of Information and Communication Technology.	Viện Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	河内国立大学拥有许多会员学校.	Vietnam National University, Hanoi有许多会员学校.	Đại học Quốc gia Hà Nội
+argos	bracket	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她曾任国立河内大学教授.	她是Vietnam National University, Hanoi的教授.	Đại học Quốc gia Hà Nội
+argos	bracket	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	想知道河内国立大学与河内百科全书大学之间.	我不知道Vietnam National University, Hanoi和Hanoi University of Science and Technology之间.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	河内国立大学学生被无偿借书.	学生Vietnam National University, Hanoi被借入免费书籍.	Đại học Quốc gia Hà Nội
+argos	bracket	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	女士们,先生们,这是先生。陈'介绍.	女士们,先生们,这是你们的演讲Tran Trung Nghia.	Trần Trung Nghĩa
+argos	bracket	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢,先生。陈.	Tran Hai Anh感谢大家对报告进行了透彻的观察.	Trần Hải Anh
+argos	bracket	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	英国人陈说这次的结果比上次好.	Tran Hai Anh说这次的结果比上次要好.	Trần Hải Anh
+argos	bracket	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈毅的号码吗?	你有号码吗Tran Trung Nghia?	Trần Trung Nghĩa
+argos	bracket	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗户旁边的人是陈毅.	坐在窗户旁边的人是Tran Trung Nghia.	Trần Trung Nghĩa
+argos	bracket	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封邮件是陈海昨晚寄来的	这封邮件是昨晚Tran Hai Anh发来的.	Trần Hải Anh
+argos	bracket	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈毅和陈海英国写了同样的文章.	Tran Trung Nghia和Tran Hai Anh共同撰写了这篇文章.	Trần Trung Nghĩa;Trần Hải Anh
+argos	bracket	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈某组完成语音识别.	Tran Trung Nghia组完成语音识别.	Trần Trung Nghĩa
+argos	bracket	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	有问题请联系陈海或陈毅.	有问题请联系Tran Hai Anh或Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+argos	bracket	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	英国人陈 Chen认为,这一数据不足以得出结论.	根据Tran Hai Anh,这一数据不足以得出结论.	Trần Hải Anh
+argos	bracket	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	姓陈氏,今二十一岁.	我的名字是Tran Trung Nghia,今年是二十一年.	Trần Trung Nghĩa
+argos	bracket	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中 Yi在河内百科全书学习,其妹妹则在河内国民大学学习.	Tran Trung Nghia在Hanoi University of Science and Technology学习,妹妹在Vietnam National University, Hanoi学习.	Trần Trung Nghĩa;Bách khoa Hà Nội;Đại học Quốc gia Hà Nội
+argos	bracket	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	劳伦斯先生陈海曾先后在信息传媒学院,学术百科大学工作.	教师Tran Hai Anh服务于School of Information and Communication Technology,Hanoi University of Science and Technology.	Trần Hải Anh;Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+argos	bracket	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈一唐项目获信息技术与传媒学院奖.	Tran Trung Nghia的项目被授予School of Information and Communication Technology.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在仪器大学入口处	我站在大门Hanoi University of Science and Technology	Đại học Bách khoa Hà Nội
+argos	bracket	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	我昨天生病了,我昨天生病了,我昨天生病了,我生病了我没有去上学。	昨天Tran Trung Nghia生病了,没有上学	Trần Trung Nghĩa
+argos	bracket	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息与媒体学校的学生。	我是学生School of Information and Communication Technology	Trường Công nghệ Thông tin và Truyền thông
+argos	bracket	glossary	thầy trần hải anh có ở văn phòng không ạ	劳伦斯先生陈,你在你的办公室吗?	师曰Tran Hai Anh在办公室.	Trần Hải Anh
+argos	bracket	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	国立大学距离约5公里.	Vietnam National University, Hanoi 离这里约5公里	Đại học Quốc gia Hà Nội
+argos	under	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河内大学是越南最大的工程学校.	河内大学是越南最大的工程学校.	fallback
+argos	under	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	曾任河内大学百科全书系高职.	曾任河内大学百科全书系高职.	fallback
+argos	under	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	曾就读于学术大学高级专业.	曾就读于学术大学高级专业.	fallback
+argos	under	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年河内大学开设了三个新的课程。	去年河内大学开设了三个新的课程。	fallback
+argos	under	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也曾就读于河内百科全书.	我的朋友也曾就读于河内百科全书.	fallback
+argos	under	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	在内分泌学,电子学系学习.	在内分泌学,电子学系学习.	fallback
+argos	under	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息与传媒学院的六年级学生	我是信息与传媒学院的六年级学生	fallback
+argos	under	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息与传媒学校拥有许多实验室.	信息与传媒学校拥有许多实验室.	fallback
+argos	under	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	信息与媒体研究所以前有三套科目.	信息与媒体研究所以前有三套科目.	fallback
+argos	under	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科全书大学信息技术与传媒学院.	河内百科全书大学信息技术与传媒学院.	fallback
+argos	under	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的讲师是先生陈海.	我的讲师是先生陈海.	fallback
+argos	under	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	英国陈将下星期评分球队计划.	英国陈将下星期评分球队计划.	fallback
+argos	under	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我给您发了一份报告	我给您发了一份报告	fallback
+argos	under	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	嗨,我的名字是陈毅。	嗨,我的名字是陈毅。	fallback
+argos	under	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	"你可以叫我凡人说""凡人"""	"你可以叫我凡人说""凡人"""	fallback
+argos	under	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈毅在先生的指使下立案. 陈海.	陈毅在先生的指使下立案. 陈海.	fallback
+argos	under	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国立大学和河内百科全书大学都在首都.	河内国立大学和河内百科全书大学都在首都.	fallback
+argos	under	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年从一所乡村大学毕业	我姐姐去年从一所乡村大学毕业	fallback
+argos	under	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是新闻传媒学院的陈一恩.	我是新闻传媒学院的陈一恩.	fallback
+argos	under	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英大师在河内百科全书大学任教多年.	陈海英大师在河内百科全书大学任教多年.	fallback
+argos	under	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	我今天去河内大学立案	我今天去河内大学立案	fallback
+argos	under	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你去过河内大学百科全书的图书馆吗?	你去过河内大学百科全书的图书馆吗?	fallback
+argos	under	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河内大学有多少国际学生?.	河内大学有多少国际学生?.	fallback
+argos	under	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	次周会议将于上午9点在学术大学举行.	次周会议将于上午9点在学术大学举行.	fallback
+argos	under	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与河内大学签署了一项伙伴关系协议。	我们刚刚与河内大学签署了一项伙伴关系协议。	fallback
+argos	under	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我通过了河内大学百科全书,那我就搬到首都去。	如果我通过了河内大学百科全书,那我就搬到首都去。	fallback
+argos	under	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	哥哥在赴法国前曾任教于河内大学研究院.	哥哥在赴法国前曾任教于河内大学研究院.	fallback
+argos	under	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河内学术大学位于美国. 越南大学.	河内学术大学位于美国. 越南大学.	fallback
+argos	under	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	河内百科全书前32路公交车停靠了吗?.	河内百科全书前32路公交车停靠了吗?.	fallback
+argos	under	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	"今年,""学术百科全书""招收了约八千名新生."	"今年,""学术百科全书""招收了约八千名新生."	fallback
+argos	under	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我在河内百科全书上见过我妻子	我在河内百科全书上见过我妻子	fallback
+argos	under	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术与媒体学院于次月主办了人工智能会议.	信息技术与媒体学院于次月主办了人工智能会议.	fallback
+argos	under	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	实验室位于信息与媒体学院.	实验室位于信息与媒体学院.	fallback
+argos	under	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想注册为信息与媒体学院的硕士。	我想注册为信息与媒体学院的硕士。	fallback
+argos	under	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息技术和媒体学校校长将首次讲话。	信息技术和媒体学校校长将首次讲话。	fallback
+argos	under	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息与媒体研究所由信息技术部创建.	信息与媒体研究所由信息技术部创建.	fallback
+argos	under	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	"人们曾称其为""信息与媒体研究所""."	"人们曾称其为""信息与媒体研究所""."	fallback
+argos	under	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	河内国立大学拥有许多会员学校.	河内国立大学拥有许多会员学校.	fallback
+argos	under	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她曾任国立河内大学教授.	她曾任国立河内大学教授.	fallback
+argos	under	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	想知道河内国立大学与河内百科全书大学之间.	想知道河内国立大学与河内百科全书大学之间.	fallback
+argos	under	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	河内国立大学学生被无偿借书.	河内国立大学学生被无偿借书.	fallback
+argos	under	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	女士们,先生们,这是先生。陈'介绍.	女士们,先生们,这是先生。陈'介绍.	fallback
+argos	under	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢,先生。陈.	谢谢,先生。陈.	fallback
+argos	under	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	英国人陈说这次的结果比上次好.	英国人陈说这次的结果比上次好.	fallback
+argos	under	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈毅的号码吗?	你有陈毅的号码吗?	fallback
+argos	under	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗户旁边的人是陈毅.	坐在窗户旁边的人是陈毅.	fallback
+argos	under	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封邮件是陈海昨晚寄来的	这封邮件是陈海昨晚寄来的	fallback
+argos	under	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈毅和陈海英国写了同样的文章.	陈毅和陈海英国写了同样的文章.	fallback
+argos	under	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈某组完成语音识别.	陈某组完成语音识别.	fallback
+argos	under	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	有问题请联系陈海或陈毅.	有问题请联系陈海或陈毅.	fallback
+argos	under	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	英国人陈 Chen认为,这一数据不足以得出结论.	英国人陈 Chen认为,这一数据不足以得出结论.	fallback
+argos	under	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	姓陈氏,今二十一岁.	姓陈氏,今二十一岁.	fallback
+argos	under	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中 Yi在河内百科全书学习,其妹妹则在河内国民大学学习.	陈中 Yi在河内百科全书学习,其妹妹则在河内国民大学学习.	fallback
+argos	under	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	劳伦斯先生陈海曾先后在信息传媒学院,学术百科大学工作.	劳伦斯先生陈海曾先后在信息传媒学院,学术百科大学工作.	fallback
+argos	under	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈一唐项目获信息技术与传媒学院奖.	陈一唐项目获信息技术与传媒学院奖.	fallback
+argos	under	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在仪器大学入口处	我站在仪器大学入口处	fallback
+argos	under	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	我昨天生病了,我昨天生病了,我昨天生病了,我生病了我没有去上学。	我昨天生病了,我昨天生病了,我昨天生病了,我生病了我没有去上学。	fallback
+argos	under	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息与媒体学校的学生。	我是一个信息与媒体学校的学生。	fallback
+argos	under	glossary	thầy trần hải anh có ở văn phòng không ạ	劳伦斯先生陈,你在你的办公室吗?	劳伦斯先生陈,你在你的办公室吗?	fallback
+argos	under	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	国立大学距离约5公里.	国立大学距离约5公里.	fallback
+argos	inline	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河内大学是越南最大的工程学校.	河内大学是越南最大的工程学校.	fallback
+argos	inline	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	曾任河内大学百科全书系高职.	曾任河内大学百科全书系高职.	fallback
+argos	inline	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	曾就读于学术大学高级专业.	曾就读于学术大学高级专业.	fallback
+argos	inline	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年河内大学开设了三个新的课程。	去年河内大学开设了三个新的课程。	fallback
+argos	inline	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也曾就读于河内百科全书.	我的朋友也曾就读于河内百科全书.	fallback
+argos	inline	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	在内分泌学,电子学系学习.	在内分泌学,电子学系学习.	fallback
+argos	inline	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息与传媒学院的六年级学生	我是信息与传媒学院的六年级学生	fallback
+argos	inline	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息与传媒学校拥有许多实验室.	信息与传媒学校拥有许多实验室.	fallback
+argos	inline	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	信息与媒体研究所以前有三套科目.	信息与媒体研究所以前有三套科目.	fallback
+argos	inline	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科全书大学信息技术与传媒学院.	河内百科全书大学信息技术与传媒学院.	fallback
+argos	inline	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的讲师是先生陈海.	我的讲师是先生陈海.	fallback
+argos	inline	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	英国陈将下星期评分球队计划.	英国陈将下星期评分球队计划.	fallback
+argos	inline	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我给您发了一份报告	我给您发了一份报告	fallback
+argos	inline	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	嗨,我的名字是陈毅。	嗨,我的名字是陈毅。	fallback
+argos	inline	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	"你可以叫我凡人说""凡人"""	"你可以叫我凡人说""凡人"""	fallback
+argos	inline	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈毅在先生的指使下立案. 陈海.	陈毅在先生的指使下立案. 陈海.	fallback
+argos	inline	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国立大学和河内百科全书大学都在首都.	河内国立大学和河内百科全书大学都在首都.	fallback
+argos	inline	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年从一所乡村大学毕业	我姐姐去年从一所乡村大学毕业	fallback
+argos	inline	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是新闻传媒学院的陈一恩.	我是新闻传媒学院的陈一恩.	fallback
+argos	inline	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英大师在河内百科全书大学任教多年.	陈海英大师在河内百科全书大学任教多年.	fallback
+argos	inline	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	我今天去河内大学立案	我今天去河内大学立案	fallback
+argos	inline	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你去过河内大学百科全书的图书馆吗?	你去过河内大学百科全书的图书馆吗?	fallback
+argos	inline	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河内大学有多少国际学生?.	河内大学有多少国际学生?.	fallback
+argos	inline	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	次周会议将于上午9点在学术大学举行.	次周会议将于上午9点在学术大学举行.	fallback
+argos	inline	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与河内大学签署了一项伙伴关系协议。	我们刚刚与河内大学签署了一项伙伴关系协议。	fallback
+argos	inline	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我通过了河内大学百科全书,那我就搬到首都去。	如果我通过了河内大学百科全书,那我就搬到首都去。	fallback
+argos	inline	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	哥哥在赴法国前曾任教于河内大学研究院.	哥哥在赴法国前曾任教于河内大学研究院.	fallback
+argos	inline	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河内学术大学位于美国. 越南大学.	河内学术大学位于美国. 越南大学.	fallback
+argos	inline	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	河内百科全书前32路公交车停靠了吗?.	河内百科全书前32路公交车停靠了吗?.	fallback
+argos	inline	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	"今年,""学术百科全书""招收了约八千名新生."	"今年,""学术百科全书""招收了约八千名新生."	fallback
+argos	inline	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我在河内百科全书上见过我妻子	我在河内百科全书上见过我妻子	fallback
+argos	inline	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术与媒体学院于次月主办了人工智能会议.	信息技术与媒体学院于次月主办了人工智能会议.	fallback
+argos	inline	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	实验室位于信息与媒体学院.	实验室位于信息与媒体学院.	fallback
+argos	inline	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想注册为信息与媒体学院的硕士。	我想注册为信息与媒体学院的硕士。	fallback
+argos	inline	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息技术和媒体学校校长将首次讲话。	信息技术和媒体学校校长将首次讲话。	fallback
+argos	inline	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息与媒体研究所由信息技术部创建.	信息与媒体研究所由信息技术部创建.	fallback
+argos	inline	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	"人们曾称其为""信息与媒体研究所""."	"人们曾称其为""信息与媒体研究所""."	fallback
+argos	inline	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	河内国立大学拥有许多会员学校.	河内国立大学拥有许多会员学校.	fallback
+argos	inline	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她曾任国立河内大学教授.	她曾任国立河内大学教授.	fallback
+argos	inline	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	想知道河内国立大学与河内百科全书大学之间.	想知道河内国立大学与河内百科全书大学之间.	fallback
+argos	inline	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	河内国立大学学生被无偿借书.	河内国立大学学生被无偿借书.	fallback
+argos	inline	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	女士们,先生们,这是先生。陈'介绍.	女士们,先生们,这是先生。陈'介绍.	fallback
+argos	inline	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢,先生。陈.	谢谢,先生。陈.	fallback
+argos	inline	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	英国人陈说这次的结果比上次好.	英国人陈说这次的结果比上次好.	fallback
+argos	inline	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈毅的号码吗?	你有陈毅的号码吗?	fallback
+argos	inline	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗户旁边的人是陈毅.	坐在窗户旁边的人是陈毅.	fallback
+argos	inline	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封邮件是陈海昨晚寄来的	这封邮件是陈海昨晚寄来的	fallback
+argos	inline	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈毅和陈海英国写了同样的文章.	陈毅和陈海英国写了同样的文章.	fallback
+argos	inline	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈某组完成语音识别.	陈某组完成语音识别.	fallback
+argos	inline	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	有问题请联系陈海或陈毅.	有问题请联系陈海或陈毅.	fallback
+argos	inline	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	英国人陈 Chen认为,这一数据不足以得出结论.	英国人陈 Chen认为,这一数据不足以得出结论.	fallback
+argos	inline	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	姓陈氏,今二十一岁.	姓陈氏,今二十一岁.	fallback
+argos	inline	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中 Yi在河内百科全书学习,其妹妹则在河内国民大学学习.	陈中 Yi在河内百科全书学习,其妹妹则在河内国民大学学习.	fallback
+argos	inline	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	劳伦斯先生陈海曾先后在信息传媒学院,学术百科大学工作.	劳伦斯先生陈海曾先后在信息传媒学院,学术百科大学工作.	fallback
+argos	inline	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈一唐项目获信息技术与传媒学院奖.	陈一唐项目获信息技术与传媒学院奖.	fallback
+argos	inline	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在仪器大学入口处	我站在仪器大学入口处	fallback
+argos	inline	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	我昨天生病了,我昨天生病了,我昨天生病了,我生病了我没有去上学。	我昨天生病了,我昨天生病了,我昨天生病了,我生病了我没有去上学。	fallback
+argos	inline	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息与媒体学校的学生。	我是一个信息与媒体学校的学生。	fallback
+argos	inline	glossary	thầy trần hải anh có ở văn phòng không ạ	劳伦斯先生陈,你在你的办公室吗?	劳伦斯先生陈,你在你的办公室吗?	fallback
+argos	inline	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	国立大学距离约5公里.	国立大学距离约5公里.	fallback
+nllb-600m	x	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河南百科大学是越南最大的技术学院.	Hanoi University of Science and Technology是越南最大的技术学院.	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈诺大学的最后一年生.	我是Hanoi University of Science and Technology的最后一年生.	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是内核生物学大学的最后一年生.	我是Hanoi University of Science and Technology的最后一年生.	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,哈诺基百科大学开设了三个新课程.	去年,Hanoi University of Science and Technology推出了三个新项目.	Trường Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在哈诺伊百科.	我的朋友也在Hanoi University of Science and Technology上学了.	Bách khoa Hà Nội
+nllb-600m	x	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我正在学习核生物学,电子学.	我在Hanoi University of Science and Technology电子学院学习.	Bách khoa Hà Nội
+nllb-600m	x	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院的第六十六年级.	我是School of Information and Communication Technology,锁66号.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息和通信技术学院有很多实验室.	School of Information and Communication Technology有很多实验室.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	之前,信息和通信技术学院有三个部门.	之前,School of Information and Communication Technology有三个分类.	Viện Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科大学的信息和通信技术学院.	School of Information and Communication Technology是 Hanoi University of Science and Technology 的.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海英先生.	我的教师是Tran Hai Anh.	Trần Hải Anh
+nllb-600m	x	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将下周完成团队的计划.	Tran Hai Anh将在下周完成团队的计划.	Trần Hải Anh
+nllb-600m	x	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我已经向你的海上师生发了报道.	我已经给了Tran Hai Anh一个报告.	Trần Hải Anh
+nllb-600m	x	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	您好,我的名字是中文字幕.	你好,我的名字是Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	x	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以叫我一个诚实的裸体.	你可以叫我Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	x	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中明在陈海英先生的指导下做了这个项目.	在Tran Hai Anh的指导下,Tran Trung Nghia设计了这个项目.	Trần Trung Nghĩa;Trần Hải Anh
+nllb-600m	x	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	哈诺伊国家大学和哈诺伊百科大学都在首都.	Vietnam National University, Hanoi和Hanoi University of Science and Technology都在首都.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年毕业于国家大学.	我姐姐去年毕业于Vietnam National University, Hanoi.	Đại học Quốc gia Hà Nội
+nllb-600m	x	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈明,我来自信息和通信技术学院.	我是一个Tran Trung Nghia,一个School of Information and Communication Technology学生.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英先生多年来一直在哈诺大学教授.	陈海英先生多年来一直在哈诺大学教授.	fallback
+nllb-600m	x	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天我去了哈诺伊百科大学申请.	今天我到Hanoi University of Science and Technology做了申请.	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你曾经去过哈诺伊大学的图书馆吗?	你有没有进入过Hanoi University of Science and Technology的图书馆?	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河南百科大学有多少国际学生?	Hanoi University of Science and Technology有多少国际学生?	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	下周的会议将于9点在哈诺伊百科大学举行.	下周的会议将在Hanoi University of Science and Technology上举行,	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与哈诺伊百科大学签署了合作协议.	我们刚刚与Hanoi University of Science and Technology签署合作协议.	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我停了下来,我会搬到首都.	如果停车Hanoi University of Science and Technology,我会搬到首都.	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	在去法国之前,我哥哥曾在哈诺伊理工大学教授.	在法国之前,我哥哥曾在Hanoi University of Science and Technology教授.	Trường Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河南百科大学位于越南大陆路上.	Hanoi University of Science and Technology位于越南大路上.	Trường Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	三十二号巴士在河内百科门口停车吗?	第三十二号巴士在Hanoi University of Science and Technology门前停车吗?	Bách khoa Hà Nội
+nllb-600m	x	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年,河南百科招收了大约八千名新生.	今年Hanoi University of Science and Technology招收了大约八千名新生.	Bách khoa Hà Nội
+nllb-600m	x	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我认识我的妻子,当时他们都在哈诺伊百科.	我认识我的妻子,当时他们都在Hanoi University of Science and Technology上学.	Bách khoa Hà Nội
+nllb-600m	x	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息和通信技术学院将在下个月举行人工智能研讨会.	School of Information and Communication Technology下个月举办了一个人工智能研讨会.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	这个实验室属于信息和通信技术学院.	这个实验室属于School of Information and Communication Technology.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我希望在信息和通讯技术学院获得博士学位.	我想要在School of Information and Communication Technology上报名.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息和通信技术学院主任将发表演讲.	总监School of Information and Communication Technology将发表演讲.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息和通信技术学院是由信息技术学院成立的.	School of Information and Communication Technology由信息技术学院成立.	Viện Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们还称之为信息和通信技术学院.	以前,人们称之为School of Information and Communication Technology.	Viện Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	哈诺伊国家大学有多个成员学校.	Vietnam National University, Hanoi有多个成员学校.	Đại học Quốc gia Hà Nội
+nllb-600m	x	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是哈诺伊国家大学的教授.	她是Vietnam National University, Hanoi的教授.	Đại học Quốc gia Hà Nội
+nllb-600m	x	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我在哈诺伊国家大学和哈诺伊百科大学之间进行了分歧.	我在Vietnam National University, Hanoi和Hanoi University of Science and Technology之间进行了排序.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	学生可以免费借书.	学生可以免费借书.	fallback
+nllb-600m	x	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	各位,下面是陈明先生的演讲部分.	各位,以下是您的Tran Trung Nghia演讲部分.	Trần Trung Nghĩa
+nllb-600m	x	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海英先生对报告进行了非常仔细的评论.	谢谢Tran Hai Anh先生对报告进行了非常仔细的评论.	Trần Hải Anh
+nllb-600m	x	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海英说,这次的结果比上次更好.	Tran Hai Anh说这次的结果比上次更好.	Trần Hải Anh
+nllb-600m	x	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有没有中王的电话号码?	你有没有Tran Trung Nghia的电话号码?	Trần Trung Nghĩa
+nllb-600m	x	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗边的人是陈明明.	坐在窗边的人是Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	x	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是我昨晚发来的.	这是昨晚Tran Hai Anh发来的电子邮件.	Trần Hải Anh
+nllb-600m	x	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈明明和陈海英共同撰写了这篇文章.	Tran Trung Nghia和Tran Hai Anh共同撰写了这篇文章.	Trần Trung Nghĩa;Trần Hải Anh
+nllb-600m	x	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中明的团队完成了语音识别.	Tran Trung Nghia的团队已经完成了语音识别.	Trần Trung Nghĩa
+nllb-600m	x	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何问题,请联系中英或中英.	如果有任何问题,请联系Tran Hai Anh或Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+nllb-600m	x	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海英,这些数据不足以得出结论.	根据Tran Hai Anh,这些数据不足以得出结论.	Trần Hải Anh
+nllb-600m	x	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字是陈明,今年我21岁.	我叫Tran Trung Nghia,今年我21岁.	Trần Trung Nghĩa
+nllb-600m	x	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中学在哈诺伊百科,她的妹妹在哈诺伊国家大学.	Tran Trung Nghia在Hanoi University of Science and Technology上学,妹妹在Vietnam National University, Hanoi上学.	Trần Trung Nghĩa;Bách khoa Hà Nội;Đại học Quốc gia Hà Nội
+nllb-600m	x	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在河南百科大学的信息和通信技术学院工作.	陈海英教授在河南百科大学的信息和通信技术学院工作.	fallback
+nllb-600m	x	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中明的项目得到了信息和通信技术学院的奖励.	Tran Trung Nghia的项目得到了School of Information and Communication Technology的奖励.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学的门口.	我站在Hanoi University of Science and Technology门前.	Đại học Bách khoa Hà Nội
+nllb-600m	x	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,我的老公很生病,所以没有上学.	昨天,Tran Trung Nghia生病了,所以他没有上学.	Trần Trung Nghĩa
+nllb-600m	x	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息和通信技术学院的学生.	我是School of Information and Communication Technology的学生.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	x	glossary	thầy trần hải anh có ở văn phòng không ạ	你在办公室吗?	Tran Hai Anh先生在办公室吗?	Trần Hải Anh
+nllb-600m	x	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	大约是5公里前.	Vietnam National University, Hanoi是5公里左右的.	Đại học Quốc gia Hà Nội
+nllb-600m	zqx	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河南百科大学是越南最大的技术学院.	Hanoi University of Science and Technology是越南最大的技术学院.	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈诺大学的最后一年生.	我是Hanoi University of Science and Technology的最后一年生.	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是内核生物学大学的最后一年生.	我是Hanoi University of Science and Technology的最后一年生.	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,哈诺基百科大学开设了三个新课程.	去年,Hanoi University of Science and Technology推出了三个新项目.	Trường Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在哈诺伊百科.	我的朋友也在Hanoi University of Science and Technology上学.	Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我正在学习核生物学,电子学.	我正在Hanoi University of Science and Technology电子学院学习.	Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院的第六十六年级.	我是School of Information and Communication Technology的.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息和通信技术学院有很多实验室.	School of Information and Communication Technology有很多实验室.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	之前,信息和通信技术学院有三个部门.	在此之前,School of Information and Communication Technology有三个分组.	Viện Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科大学的信息和通信技术学院.	这就是School of Information and Communication Technology的Hanoi University of Science and Technology.	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海英先生.	我的教师是Tran Hai Anh.	Trần Hải Anh
+nllb-600m	zqx	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将下周完成团队的计划.	Tran Hai Anh将在下周完成团队的计划.	Trần Hải Anh
+nllb-600m	zqx	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我已经向你的海上师生发了报道.	我已经给了Tran Hai Anh报告.	Trần Hải Anh
+nllb-600m	zqx	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	您好,我的名字是中文字幕.	您好,我的名字是Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	zqx	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以叫我一个诚实的裸体.	你可以叫我Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	zqx	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中明在陈海英先生的指导下做了这个项目.	陈中明在陈海英先生的指导下做了这个项目.	fallback
+nllb-600m	zqx	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	哈诺伊国家大学和哈诺伊百科大学都在首都.	哈诺伊国家大学和哈诺伊百科大学都在首都.	fallback
+nllb-600m	zqx	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年毕业于国家大学.	我姐姐去年毕业于Vietnam National University, Hanoi.	Đại học Quốc gia Hà Nội
+nllb-600m	zqx	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈明,我来自信息和通信技术学院.	我是Tran Trung Nghia,我是School of Information and Communication Technology.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英先生多年来一直在哈诺大学教授.	陈海英先生多年来一直在哈诺大学教授.	fallback
+nllb-600m	zqx	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天我去了哈诺伊百科大学申请.	今天我到Hanoi University of Science and Technology提交申请.	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你曾经去过哈诺伊大学的图书馆吗?	你有没有见过Hanoi University of Science and Technology的图书馆?	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河南百科大学有多少国际学生?	Hanoi University of Science and Technology有多少国际学生?	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	下周的会议将于9点在哈诺伊百科大学举行.	下周的会议将在Hanoi University of Science and Technology举行,	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与哈诺伊百科大学签署了合作协议.	我们刚刚与Hanoi University of Science and Technology签署合作协议.	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我停了下来,我会搬到首都.	如果停车Hanoi University of Science and Technology,我会搬到首都.	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	在去法国之前,我哥哥曾在哈诺伊理工大学教授.	在法国之前,我弟弟曾在Hanoi University of Science and Technology教授.	Trường Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河南百科大学位于越南大陆路上.	河南百科大学位于越南大陆路上.	fallback
+nllb-600m	zqx	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	三十二号巴士在河内百科门口停车吗?	第三十二号巴士在Hanoi University of Science and Technology门前停车吗?	Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年,河南百科招收了大约八千名新生.	今年,Hanoi University of Science and Technology招收了大约八千名新生.	Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我认识我的妻子,当时他们都在哈诺伊百科.	我认识我的妻子,当时他们都在Hanoi University of Science and Technology上学.	Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息和通信技术学院将在下个月举行人工智能研讨会.	下个月,School of Information and Communication Technology将举办人工智能研讨会.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	这个实验室属于信息和通信技术学院.	这个实验室属于School of Information and Communication Technology.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我希望在信息和通讯技术学院获得博士学位.	我想要在School of Information and Communication Technology上报名.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息和通信技术学院主任将发表演讲.	现在,School of Information and Communication Technology的首席执行官将发表演讲.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息和通信技术学院是由信息技术学院成立的.	School of Information and Communication Technology是由信息技术学院建立的.	Viện Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们还称之为信息和通信技术学院.	以前,人们还称之为School of Information and Communication Technology.	Viện Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	哈诺伊国家大学有多个成员学校.	Vietnam National University, Hanoi有很多成员学校.	Đại học Quốc gia Hà Nội
+nllb-600m	zqx	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是哈诺伊国家大学的教授.	她是Vietnam National University, Hanoi的教授.	Đại học Quốc gia Hà Nội
+nllb-600m	zqx	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我在哈诺伊国家大学和哈诺伊百科大学之间进行了分歧.	我在Vietnam National University, Hanoi和Hanoi University of Science and Technology之间进行了排序.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	学生可以免费借书.	学生可以免费借书.	fallback
+nllb-600m	zqx	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	各位,下面是陈明先生的演讲部分.	各位,以下是您的Tran Trung Nghia介绍部分.	Trần Trung Nghĩa
+nllb-600m	zqx	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海英先生对报告进行了非常仔细的评论.	谢谢Tran Hai Anh先生对报告进行了非常仔细的评论.	Trần Hải Anh
+nllb-600m	zqx	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海英说,这次的结果比上次更好.	Tran Hai Anh表示,这次的结果比前一次更好.	Trần Hải Anh
+nllb-600m	zqx	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有没有中王的电话号码?	你有没有Tran Trung Nghia的电话号码?	Trần Trung Nghĩa
+nllb-600m	zqx	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗边的人是陈明明.	那个坐在窗边的人是Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	zqx	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是我昨晚发来的.	这是Tran Hai Anh昨晚发来的电子邮件.	Trần Hải Anh
+nllb-600m	zqx	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈明明和陈海英共同撰写了这篇文章.	这篇文章是由Tran Trung Nghia和Tran Hai Anh共同撰写的.	Trần Trung Nghĩa;Trần Hải Anh
+nllb-600m	zqx	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中明的团队完成了语音识别.	Tran Trung Nghia的团队完成了语音识别.	Trần Trung Nghĩa
+nllb-600m	zqx	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何问题,请联系中英或中英.	如果有任何问题,请联系Tran Hai Anh或Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+nllb-600m	zqx	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海英,这些数据不足以得出结论.	根据Tran Hai Anh,这些数据还不足以得出结论.	Trần Hải Anh
+nllb-600m	zqx	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字是陈明,今年我21岁.	我叫Tran Trung Nghia,今年我21岁.	Trần Trung Nghĩa
+nllb-600m	zqx	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中学在哈诺伊百科,她的妹妹在哈诺伊国家大学.	在Tran Trung Nghia上学在Hanoi University of Science and Technology,而她的妹妹在Vietnam National University, Hanoi上学.	Trần Trung Nghĩa;Bách khoa Hà Nội;Đại học Quốc gia Hà Nội
+nllb-600m	zqx	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在河南百科大学的信息和通信技术学院工作.	陈海英教授在河南百科大学的信息和通信技术学院工作.	fallback
+nllb-600m	zqx	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中明的项目得到了信息和通信技术学院的奖励.	Tran Trung Nghia的项目得到了School of Information and Communication Technology的奖励.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学的门口.	我站在Hanoi University of Science and Technology门前.	Đại học Bách khoa Hà Nội
+nllb-600m	zqx	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,我的老公很生病,所以没有上学.	昨天,Tran Trung Nghia生病了,所以他没有上学.	Trần Trung Nghĩa
+nllb-600m	zqx	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息和通信技术学院的学生.	我是一名School of Information and Communication Technology学生.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	zqx	glossary	thầy trần hải anh có ở văn phòng không ạ	你在办公室吗?	Tran Hai Anh先生在办公室吗?	Trần Hải Anh
+nllb-600m	zqx	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	大约是5公里前.	距离Vietnam National University, Hanoi大约是5公里.	Đại học Quốc gia Hà Nội
+nllb-600m	bracket	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河南百科大学是越南最大的技术学院.	Hanoi University of Science and Technology是越南最大的技术学院.	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈诺大学的最后一年生.	我是最后一年的学生 Hanoi University of Science and Technology.	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是内核生物学大学的最后一年生.	我是最后一年的学生 Hanoi University of Science and Technology.	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,哈诺基百科大学开设了三个新课程.	去年,哈诺基百科大学开设了三个新课程.	fallback
+nllb-600m	bracket	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在哈诺伊百科.	我的朋友也在 Hanoi University of Science and Technology.	Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我正在学习核生物学,电子学.	我正在学习核生物学,电子学.	fallback
+nllb-600m	bracket	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院的第六十六年级.	我是信息和通信技术学院的第六十六年级.	fallback
+nllb-600m	bracket	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息和通信技术学院有很多实验室.	School of Information and Communication Technology有很多实验室.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	之前,信息和通信技术学院有三个部门.	之前,信息和通信技术学院有三个部门.	fallback
+nllb-600m	bracket	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科大学的信息和通信技术学院.	School of Information and Communication Technology属于 Hanoi University of Science and Technology .	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海英先生.	我的教师是老师 Tran Hai Anh.	Trần Hải Anh
+nllb-600m	bracket	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将下周完成团队的计划.	Tran Hai Anh将在下周点击团队的计划.	Trần Hải Anh
+nllb-600m	bracket	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我已经向你的海上师生发了报道.	我已经向你的海上师生发了报道.	fallback
+nllb-600m	bracket	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	您好,我的名字是中文字幕.	您好,我的名字是 Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	bracket	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以叫我一个诚实的裸体.	你可以叫我 Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	bracket	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中明在陈海英先生的指导下做了这个项目.	Tran Trung Nghia在教师的指导下做了项目Tran Hai Anh.	Trần Trung Nghĩa;Trần Hải Anh
+nllb-600m	bracket	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	哈诺伊国家大学和哈诺伊百科大学都在首都.	Vietnam National University, Hanoi和Hanoi University of Science and Technology都在首都.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年毕业于国家大学.	我姐姐去年就毕业了Vietnam National University, Hanoi.	Đại học Quốc gia Hà Nội
+nllb-600m	bracket	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈明,我来自信息和通信技术学院.	我是一个Tran Trung Nghia,学生School of Information and Communication Technology.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英先生多年来一直在哈诺大学教授.	我Tran Hai Anh在Hanoi University of Science and Technology教了很多年.	Trần Hải Anh;Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天我去了哈诺伊百科大学申请.	今天我来 Hanoi University of Science and Technology提交申请.	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你曾经去过哈诺伊大学的图书馆吗?	你有没有进入过 Hanoi University of Science and Technology 的图书馆?	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河南百科大学有多少国际学生?	Hanoi University of Science and Technology有多少国际学生?	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	下周的会议将于9点在哈诺伊百科大学举行.	下周的会议将在Hanoi University of Science and Technology上午9点举行.	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与哈诺伊百科大学签署了合作协议.	我们刚刚签署了合作协议Hanoi University of Science and Technology.	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我停了下来,我会搬到首都.	如果停车Hanoi University of Science and Technology,我会搬到生活的首都.	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	在去法国之前,我哥哥曾在哈诺伊理工大学教授.	在法国之前,我哥哥曾在Hanoi University of Science and Technology 教授.	Trường Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河南百科大学位于越南大陆路上.	Hanoi University of Science and Technology位于越南大湖路上.	Trường Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	三十二号巴士在河内百科门口停车吗?	三十二号巴士是否停在门口前Hanoi University of Science and Technology?	Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年,河南百科招收了大约八千名新生.	今年,河南百科招收了大约八千名新生.	fallback
+nllb-600m	bracket	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我认识我的妻子,当时他们都在哈诺伊百科.	我遇到了我的妻子,当他们都在Hanoi University of Science and Technology.	Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息和通信技术学院将在下个月举行人工智能研讨会.	School of Information and Communication Technology在下个月举行了人工智能研讨会.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	这个实验室属于信息和通信技术学院.	该实验室属于 School of Information and Communication Technology.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我希望在信息和通讯技术学院获得博士学位.	我希望在 School of Information and Communication Technology.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息和通信技术学院主任将发表演讲.	校长School of Information and Communication Technology将发表演讲.	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息和通信技术学院是由信息技术学院成立的.	School of Information and Communication Technology由信息技术学院成立.	Viện Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们还称之为信息和通信技术学院.	过去人们还称之为 School of Information and Communication Technology.	Viện Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	哈诺伊国家大学有多个成员学校.	Vietnam National University, Hanoi有多个成员学校.	Đại học Quốc gia Hà Nội
+nllb-600m	bracket	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是哈诺伊国家大学的教授.	她是Vietnam National University, Hanoi的教授.	Đại học Quốc gia Hà Nội
+nllb-600m	bracket	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我在哈诺伊国家大学和哈诺伊百科大学之间进行了分歧.	我在 Vietnam National University, Hanoi 和 Hanoi University of Science and Technology 之间进行了排序.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	学生可以免费借书.	学生Vietnam National University, Hanoi可以免费借书籍.	Đại học Quốc gia Hà Nội
+nllb-600m	bracket	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	各位,下面是陈明先生的演讲部分.	各位,以下是您的演讲部分 Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	bracket	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海英先生对报告进行了非常仔细的评论.	谢谢陈海英先生对报告进行了非常仔细的评论.	fallback
+nllb-600m	bracket	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海英说,这次的结果比上次更好.	Tran Hai Anh说这次的结果比上次更好.	Trần Hải Anh
+nllb-600m	bracket	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有没有中王的电话号码?	你有没有Tran Trung Nghia 的电话号码?	Trần Trung Nghĩa
+nllb-600m	bracket	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗边的人是陈明明.	坐在窗边的人是 Tran Trung Nghia.	Trần Trung Nghĩa
+nllb-600m	bracket	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是我昨晚发来的.	这封电子邮件来自Tran Hai Anh昨晚.	Trần Hải Anh
+nllb-600m	bracket	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈明明和陈海英共同撰写了这篇文章.	Tran Trung Nghia和Tran Hai Anh共同撰写了这篇文章.	Trần Trung Nghĩa;Trần Hải Anh
+nllb-600m	bracket	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中明的团队完成了语音识别.	该团队Tran Trung Nghia完成了语音识别部分.	Trần Trung Nghĩa
+nllb-600m	bracket	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何问题,请联系中英或中英.	如果有任何问题,请联系 Tran Hai Anh或 Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+nllb-600m	bracket	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海英,这些数据不足以得出结论.	根据Tran Hai Anh,这些数据不足以得出结论.	Trần Hải Anh
+nllb-600m	bracket	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字是陈明,今年我21岁.	我的名字是 Tran Trung Nghia,今年我二十一岁.	Trần Trung Nghĩa
+nllb-600m	bracket	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中学在哈诺伊百科,她的妹妹在哈诺伊国家大学.	Tran Trung Nghia在Hanoi University of Science and Technology学习,而妹妹在 Vietnam National University, Hanoi.	Trần Trung Nghĩa;Bách khoa Hà Nội;Đại học Quốc gia Hà Nội
+nllb-600m	bracket	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在河南百科大学的信息和通信技术学院工作.	教授 Tran Hai Anh 在 School of Information and Communication Technology, Hanoi University of Science and Technology工作.	Trần Hải Anh;Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中明的项目得到了信息和通信技术学院的奖励.	Tran Trung Nghia的作品得到了School of Information and Communication Technology奖励.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学的门口.	我站在门口前Hanoi University of Science and Technology	Đại học Bách khoa Hà Nội
+nllb-600m	bracket	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,我的老公很生病,所以没有上学.	昨天Tran Trung Nghia生病,所以没有上学.	Trần Trung Nghĩa
+nllb-600m	bracket	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息和通信技术学院的学生.	我是一名学生School of Information and Communication Technology	Trường Công nghệ Thông tin và Truyền thông
+nllb-600m	bracket	glossary	thầy trần hải anh có ở văn phòng không ạ	你在办公室吗?	你在办公室吗?	fallback
+nllb-600m	bracket	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	大约是5公里前.	Vietnam National University, Hanoi大约5公里前	Đại học Quốc gia Hà Nội
+nllb-600m	under	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河南百科大学是越南最大的技术学院.	河南百科大学是越南最大的技术学院.	fallback
+nllb-600m	under	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈诺大学的最后一年生.	我是哈诺大学的最后一年生.	fallback
+nllb-600m	under	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是内核生物学大学的最后一年生.	我是内核生物学大学的最后一年生.	fallback
+nllb-600m	under	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,哈诺基百科大学开设了三个新课程.	去年,哈诺基百科大学开设了三个新课程.	fallback
+nllb-600m	under	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在哈诺伊百科.	我的朋友也在哈诺伊百科.	fallback
+nllb-600m	under	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我正在学习核生物学,电子学.	我正在学习核生物学,电子学.	fallback
+nllb-600m	under	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院的第六十六年级.	我是信息和通信技术学院的第六十六年级.	fallback
+nllb-600m	under	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息和通信技术学院有很多实验室.	信息和通信技术学院有很多实验室.	fallback
+nllb-600m	under	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	之前,信息和通信技术学院有三个部门.	之前,信息和通信技术学院有三个部门.	fallback
+nllb-600m	under	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科大学的信息和通信技术学院.	河内百科大学的信息和通信技术学院.	fallback
+nllb-600m	under	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海英先生.	我的老师是陈海英先生.	fallback
+nllb-600m	under	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将下周完成团队的计划.	陈海英将下周完成团队的计划.	fallback
+nllb-600m	under	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我已经向你的海上师生发了报道.	我已经向你的海上师生发了报道.	fallback
+nllb-600m	under	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	您好,我的名字是中文字幕.	您好,我的名字是中文字幕.	fallback
+nllb-600m	under	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以叫我一个诚实的裸体.	你可以叫我一个诚实的裸体.	fallback
+nllb-600m	under	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中明在陈海英先生的指导下做了这个项目.	陈中明在陈海英先生的指导下做了这个项目.	fallback
+nllb-600m	under	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	哈诺伊国家大学和哈诺伊百科大学都在首都.	哈诺伊国家大学和哈诺伊百科大学都在首都.	fallback
+nllb-600m	under	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年毕业于国家大学.	我姐姐去年毕业于国家大学.	fallback
+nllb-600m	under	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈明,我来自信息和通信技术学院.	我是陈明,我来自信息和通信技术学院.	fallback
+nllb-600m	under	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英先生多年来一直在哈诺大学教授.	陈海英先生多年来一直在哈诺大学教授.	fallback
+nllb-600m	under	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天我去了哈诺伊百科大学申请.	今天我去了哈诺伊百科大学申请.	fallback
+nllb-600m	under	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你曾经去过哈诺伊大学的图书馆吗?	你曾经去过哈诺伊大学的图书馆吗?	fallback
+nllb-600m	under	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河南百科大学有多少国际学生?	河南百科大学有多少国际学生?	fallback
+nllb-600m	under	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	下周的会议将于9点在哈诺伊百科大学举行.	下周的会议将于9点在哈诺伊百科大学举行.	fallback
+nllb-600m	under	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与哈诺伊百科大学签署了合作协议.	我们刚刚与哈诺伊百科大学签署了合作协议.	fallback
+nllb-600m	under	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我停了下来,我会搬到首都.	如果我停了下来,我会搬到首都.	fallback
+nllb-600m	under	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	在去法国之前,我哥哥曾在哈诺伊理工大学教授.	在去法国之前,我哥哥曾在哈诺伊理工大学教授.	fallback
+nllb-600m	under	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河南百科大学位于越南大陆路上.	河南百科大学位于越南大陆路上.	fallback
+nllb-600m	under	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	三十二号巴士在河内百科门口停车吗?	三十二号巴士在河内百科门口停车吗?	fallback
+nllb-600m	under	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年,河南百科招收了大约八千名新生.	今年,河南百科招收了大约八千名新生.	fallback
+nllb-600m	under	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我认识我的妻子,当时他们都在哈诺伊百科.	我认识我的妻子,当时他们都在哈诺伊百科.	fallback
+nllb-600m	under	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息和通信技术学院将在下个月举行人工智能研讨会.	信息和通信技术学院将在下个月举行人工智能研讨会.	fallback
+nllb-600m	under	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	这个实验室属于信息和通信技术学院.	这个实验室属于信息和通信技术学院.	fallback
+nllb-600m	under	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我希望在信息和通讯技术学院获得博士学位.	我希望在信息和通讯技术学院获得博士学位.	fallback
+nllb-600m	under	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息和通信技术学院主任将发表演讲.	信息和通信技术学院主任将发表演讲.	fallback
+nllb-600m	under	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息和通信技术学院是由信息技术学院成立的.	信息和通信技术学院是由信息技术学院成立的.	fallback
+nllb-600m	under	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们还称之为信息和通信技术学院.	以前,人们还称之为信息和通信技术学院.	fallback
+nllb-600m	under	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	哈诺伊国家大学有多个成员学校.	哈诺伊国家大学有多个成员学校.	fallback
+nllb-600m	under	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是哈诺伊国家大学的教授.	她是哈诺伊国家大学的教授.	fallback
+nllb-600m	under	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我在哈诺伊国家大学和哈诺伊百科大学之间进行了分歧.	我把Vietnam National University, Hanoi和Hanoi University of Science and Technology分为一个.	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+nllb-600m	under	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	学生可以免费借书.	学生可以免费借书.	fallback
+nllb-600m	under	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	各位,下面是陈明先生的演讲部分.	各位,下面是陈明先生的演讲部分.	fallback
+nllb-600m	under	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海英先生对报告进行了非常仔细的评论.	谢谢陈海英先生对报告进行了非常仔细的评论.	fallback
+nllb-600m	under	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海英说,这次的结果比上次更好.	陈海英说,这次的结果比上次更好.	fallback
+nllb-600m	under	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有没有中王的电话号码?	你有没有中王的电话号码?	fallback
+nllb-600m	under	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗边的人是陈明明.	坐在窗边的人是陈明明.	fallback
+nllb-600m	under	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是我昨晚发来的.	这封电子邮件是我昨晚发来的.	fallback
+nllb-600m	under	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈明明和陈海英共同撰写了这篇文章.	陈明明和陈海英共同撰写了这篇文章.	fallback
+nllb-600m	under	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中明的团队完成了语音识别.	陈中明的团队完成了语音识别.	fallback
+nllb-600m	under	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何问题,请联系中英或中英.	如果有任何问题,请联系Tran Hai Anh或Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+nllb-600m	under	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海英,这些数据不足以得出结论.	根据陈海英,这些数据不足以得出结论.	fallback
+nllb-600m	under	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字是陈明,今年我21岁.	我的名字是陈明,今年我21岁.	fallback
+nllb-600m	under	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中学在哈诺伊百科,她的妹妹在哈诺伊国家大学.	陈中学在哈诺伊百科,她的妹妹在哈诺伊国家大学.	fallback
+nllb-600m	under	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在河南百科大学的信息和通信技术学院工作.	陈海英教授在河南百科大学的信息和通信技术学院工作.	fallback
+nllb-600m	under	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中明的项目得到了信息和通信技术学院的奖励.	陈中明的项目得到了信息和通信技术学院的奖励.	fallback
+nllb-600m	under	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学的门口.	我站在大学的门口.	fallback
+nllb-600m	under	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,我的老公很生病,所以没有上学.	昨天,我的老公很生病,所以没有上学.	fallback
+nllb-600m	under	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息和通信技术学院的学生.	我是一个信息和通信技术学院的学生.	fallback
+nllb-600m	under	glossary	thầy trần hải anh có ở văn phòng không ạ	你在办公室吗?	你在办公室吗?	fallback
+nllb-600m	under	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	大约是5公里前.	大约是5公里前.	fallback
+nllb-600m	inline	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	河南百科大学是越南最大的技术学院.	河南百科大学是越南最大的技术学院.	fallback
+nllb-600m	inline	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈诺大学的最后一年生.	我是哈诺大学的最后一年生.	fallback
+nllb-600m	inline	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是内核生物学大学的最后一年生.	我是内核生物学大学的最后一年生.	fallback
+nllb-600m	inline	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,哈诺基百科大学开设了三个新课程.	去年,哈诺基百科大学开设了三个新课程.	fallback
+nllb-600m	inline	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在哈诺伊百科.	我的朋友也在哈诺伊百科.	fallback
+nllb-600m	inline	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我正在学习核生物学,电子学.	我正在学习核生物学,电子学.	fallback
+nllb-600m	inline	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院的第六十六年级.	我是信息和通信技术学院的第六十六年级.	fallback
+nllb-600m	inline	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息和通信技术学院有很多实验室.	信息和通信技术学院有很多实验室.	fallback
+nllb-600m	inline	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	之前,信息和通信技术学院有三个部门.	之前,信息和通信技术学院有三个部门.	fallback
+nllb-600m	inline	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	河内百科大学的信息和通信技术学院.	河内百科大学的信息和通信技术学院.	fallback
+nllb-600m	inline	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海英先生.	我的老师是陈海英先生.	fallback
+nllb-600m	inline	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将下周完成团队的计划.	陈海英将下周完成团队的计划.	fallback
+nllb-600m	inline	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我已经向你的海上师生发了报道.	我已经向你的海上师生发了报道.	fallback
+nllb-600m	inline	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	您好,我的名字是中文字幕.	您好,我的名字是中文字幕.	fallback
+nllb-600m	inline	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以叫我一个诚实的裸体.	你可以叫我一个诚实的裸体.	fallback
+nllb-600m	inline	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中明在陈海英先生的指导下做了这个项目.	陈中明在陈海英先生的指导下做了这个项目.	fallback
+nllb-600m	inline	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	哈诺伊国家大学和哈诺伊百科大学都在首都.	哈诺伊国家大学和哈诺伊百科大学都在首都.	fallback
+nllb-600m	inline	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我姐姐去年毕业于国家大学.	我姐姐去年毕业于国家大学.	fallback
+nllb-600m	inline	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈明,我来自信息和通信技术学院.	我是陈明,我来自信息和通信技术学院.	fallback
+nllb-600m	inline	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海英先生多年来一直在哈诺大学教授.	陈海英先生多年来一直在哈诺大学教授.	fallback
+nllb-600m	inline	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天我去了哈诺伊百科大学申请.	今天我去了哈诺伊百科大学申请.	fallback
+nllb-600m	inline	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你曾经去过哈诺伊大学的图书馆吗?	你曾经去过哈诺伊大学的图书馆吗?	fallback
+nllb-600m	inline	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	河南百科大学有多少国际学生?	河南百科大学有多少国际学生?	fallback
+nllb-600m	inline	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	下周的会议将于9点在哈诺伊百科大学举行.	下周的会议将于9点在哈诺伊百科大学举行.	fallback
+nllb-600m	inline	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚与哈诺伊百科大学签署了合作协议.	我们刚刚与哈诺伊百科大学签署了合作协议.	fallback
+nllb-600m	inline	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	如果我停了下来,我会搬到首都.	如果我停了下来,我会搬到首都.	fallback
+nllb-600m	inline	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	在去法国之前,我哥哥曾在哈诺伊理工大学教授.	在去法国之前,我哥哥曾在哈诺伊理工大学教授.	fallback
+nllb-600m	inline	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	河南百科大学位于越南大陆路上.	河南百科大学位于越南大陆路上.	fallback
+nllb-600m	inline	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	三十二号巴士在河内百科门口停车吗?	三十二号巴士在河内百科门口停车吗?	fallback
+nllb-600m	inline	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年,河南百科招收了大约八千名新生.	今年,河南百科招收了大约八千名新生.	fallback
+nllb-600m	inline	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我认识我的妻子,当时他们都在哈诺伊百科.	我认识我的妻子,当时他们都在哈诺伊百科.	fallback
+nllb-600m	inline	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息和通信技术学院将在下个月举行人工智能研讨会.	信息和通信技术学院将在下个月举行人工智能研讨会.	fallback
+nllb-600m	inline	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	这个实验室属于信息和通信技术学院.	这个实验室属于信息和通信技术学院.	fallback
+nllb-600m	inline	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我希望在信息和通讯技术学院获得博士学位.	我希望在信息和通讯技术学院获得博士学位.	fallback
+nllb-600m	inline	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	信息和通信技术学院主任将发表演讲.	信息和通信技术学院主任将发表演讲.	fallback
+nllb-600m	inline	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息和通信技术学院是由信息技术学院成立的.	信息和通信技术学院是由信息技术学院成立的.	fallback
+nllb-600m	inline	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们还称之为信息和通信技术学院.	以前,人们还称之为信息和通信技术学院.	fallback
+nllb-600m	inline	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	哈诺伊国家大学有多个成员学校.	哈诺伊国家大学有多个成员学校.	fallback
+nllb-600m	inline	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是哈诺伊国家大学的教授.	她是哈诺伊国家大学的教授.	fallback
+nllb-600m	inline	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我在哈诺伊国家大学和哈诺伊百科大学之间进行了分歧.	我在哈诺伊国家大学和哈诺伊百科大学之间进行了分歧.	fallback
+nllb-600m	inline	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	学生可以免费借书.	学生可以免费借书.	fallback
+nllb-600m	inline	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	各位,下面是陈明先生的演讲部分.	各位,下面是陈明先生的演讲部分.	fallback
+nllb-600m	inline	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海英先生对报告进行了非常仔细的评论.	谢谢陈海英先生对报告进行了非常仔细的评论.	fallback
+nllb-600m	inline	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海英说,这次的结果比上次更好.	陈海英说,这次的结果比上次更好.	fallback
+nllb-600m	inline	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有没有中王的电话号码?	你有没有中王的电话号码?	fallback
+nllb-600m	inline	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗边的人是陈明明.	坐在窗边的人是陈明明.	fallback
+nllb-600m	inline	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是我昨晚发来的.	这封电子邮件是我昨晚发来的.	fallback
+nllb-600m	inline	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈明明和陈海英共同撰写了这篇文章.	陈明明和陈海英共同撰写了这篇文章.	fallback
+nllb-600m	inline	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中明的团队完成了语音识别.	陈中明的团队完成了语音识别.	fallback
+nllb-600m	inline	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何问题,请联系中英或中英.	如果有任何问题,请联系中英或中英.	fallback
+nllb-600m	inline	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海英,这些数据不足以得出结论.	根据陈海英,这些数据不足以得出结论.	fallback
+nllb-600m	inline	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字是陈明,今年我21岁.	我的名字是陈明,今年我21岁.	fallback
+nllb-600m	inline	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中学在哈诺伊百科,她的妹妹在哈诺伊国家大学.	陈中学在哈诺伊百科,她的妹妹在哈诺伊国家大学.	fallback
+nllb-600m	inline	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在河南百科大学的信息和通信技术学院工作.	陈海英教授在河南百科大学的信息和通信技术学院工作.	fallback
+nllb-600m	inline	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中明的项目得到了信息和通信技术学院的奖励.	陈中明的项目得到了信息和通信技术学院的奖励.	fallback
+nllb-600m	inline	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学的门口.	我站在大学的门口.	fallback
+nllb-600m	inline	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,我的老公很生病,所以没有上学.	昨天,我的老公很生病,所以没有上学.	fallback
+nllb-600m	inline	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是一个信息和通信技术学院的学生.	我是一个信息和通信技术学院的学生.	fallback
+nllb-600m	inline	glossary	thầy trần hải anh có ở văn phòng không ạ	你在办公室吗?	你在办公室吗?	fallback
+nllb-600m	inline	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	大约是5公里前.	大约是5公里前.	fallback
+m2m100-418m	x	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	汉诺大学是越南最大的工程学院。	Hanoi University of Science and Technology是越南最大的工程学校。	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈尼大学的最后一年学生。	我是Hanoi University of Science and Technology的最后一年学生。	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是公立大学的最后一年学生。	我是Hanoi University of Science and Technology的最后一年学生。	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,高中开设了三项新项目。	去年,Hanoi University of Science and Technology开设了三个新节目。	Trường Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在科學中學了。	我的朋友也在Hanoi University of Science and Technology学习。	Bách khoa Hà Nội
+m2m100-418m	x	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我在电气学,电气学。	我在Hanoi University of Science and Technology上学,电子学。	Bách khoa Hà Nội
+m2m100-418m	x	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院,关闭六十六。	我属于School of Information and Communication Technology,锁六十六。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息技术和媒体学院拥有许多实验室。	School of Information and Communication Technology 有很多实验室。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	此前,信息和通信技术学院有三个学科。	此前,School of Information and Communication Technology有三个分类。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	信息和通信技术学院属于哈尼政治大学。	School of Information and Communication Technology 属于 Hanoi University of Science and Technology。	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海先生。	我的老师是Tran Hai Anh先生。	Trần Hải Anh
+m2m100-418m	x	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将于下周对该团队进行审判。	Tran Hai Anh 将于下周发布团队评分。	Trần Hải Anh
+m2m100-418m	x	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我把这份报告交给了海军。	我已经向Tran Hai Anh发送了一份报告。	Trần Hải Anh
+m2m100-418m	x	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	你好,我的名字叫陈。	你好,我的名字是Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	x	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以把我称为真诚。	你可以叫我Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	x	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中意在陈海英先生的指导下进行审判。	Tran Trung Nghia 按 Tran Hai Anh 先生的指示进行审判。	Trần Trung Nghĩa;Trần Hải Anh
+m2m100-418m	x	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国家大学和河内政治大学都位于首都。	Vietnam National University, Hanoi和Hanoi University of Science and Technology都在首都。	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我的妹妹去年毕业。	我的妹妹毕业于去年Vietnam National University, Hanoi。	Đại học Quốc gia Hà Nội
+m2m100-418m	x	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈 Trung Nghĩa,信息和通信技术学院的学生。	我是Tran Trung Nghia的学生,School of Information and Communication Technology的学生。	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海恩先生多年来在汉诺大学教授。	Tran Hai Anh教授在Hanoi University of Science and Technology多年来。	Trần Hải Anh;Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天,我去高中提交文件。	今天我去Hanoi University of Science and Technology提交文件。	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你有没有去过大学文学图书馆?	你有没有去过Hanoi University of Science and Technology的图书馆?	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	大学有多少名国际学生?	Hanoi University of Science and Technology 有多少国际学生?	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	接下来的会议将于明天早上9点在哈尼大学举行。	下周会议将于上午9点在Hanoi University of Science and Technology举行。	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚签署了一项与海南大学的合作协议。	我们刚刚与Hanoi University of Science and Technology签署了合作协议。	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	假如我去公立大学,我会搬到首都。	如果Hanoi University of Science and Technology停车,我会搬到首都。	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	我的哥哥在去法国之前曾在哈尼政治大学教授。	我的哥哥在法国去之前在Hanoi University of Science and Technology教授。	Trường Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	哈尼大学政治学位位于越南大道上。	Hanoi University of Science and Technology 位于越南大道上。	Trường Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	第32号公交车停在门口吗?	第32号公交车停在Hanoi University of Science and Technology门前吗?	Bách khoa Hà Nội
+m2m100-418m	x	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年校园招募约8000名新学生。	今年Hanoi University of Science and Technology招募了大约8000名新学生。	Bách khoa Hà Nội
+m2m100-418m	x	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我遇见了我的妻子,当他们两人在公立大学学习时。	我遇到了我的妻子,当他们都在Hanoi University of Science and Technology上学时。	Bách khoa Hà Nội
+m2m100-418m	x	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术和通信学院将在下个月举办人工智能研讨会。	School of Information and Communication Technology将在下个月举办人工智能研讨会。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	该实验室属于信息和通信技术学院。	该实验室属于School of Information and Communication Technology。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想在信息和通信技术学院注册硕士学位。	我想在School of Information and Communication Technology上注册硕士学位。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	通讯和信息技术校长将发表开幕演讲。	主持人School of Information and Communication Technology将发表开幕演讲。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息技术和通信学院由信息技术系创立。	School of Information and Communication Technology由信息技术系创立。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们仍然被称为信息和通信技术研究所。	以前,人们仍然称之为School of Information and Communication Technology。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	国立大学有许多成员。	Vietnam National University, Hanoi 有多个成员学校。	Đại học Quốc gia Hà Nội
+m2m100-418m	x	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是汉诺国家大学的教授。	她是Vietnam National University, Hanoi的教授。	Đại học Quốc gia Hà Nội
+m2m100-418m	x	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我分离了汉诺国家大学和汉诺政治大学。	我在Vietnam National University, Hanoi和Hanoi University of Science and Technology之间分裂。	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	国立大学的学生可以免费借书。	Vietnam National University, Hanoi学生可以免费借书。	Đại học Quốc gia Hà Nội
+m2m100-418m	x	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	亲爱的朋友们,下面是陈中意的介绍。	亲爱的朋友们,以下是Tran Trung Nghia的介绍。	Trần Trung Nghĩa
+m2m100-418m	x	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海恩先生,非常仔细地评论了这份报告。	谢谢Tran Hai Anh先生仔细评论报告。	Trần Hải Anh
+m2m100-418m	x	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海恩说,这一次的结果比上次更好。	Tran Hai Anh表示,这一次的结果比上次更好。	Trần Hải Anh
+m2m100-418m	x	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈中的电话号码吗?	你有Tran Trung Nghia的电话号码吗?	Trần Trung Nghĩa
+m2m100-418m	x	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗口旁边的人是陈中意。	窗口旁边的人是Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	x	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是昨天晚上发送的。	此电子邮件由Tran Hai Anh昨天晚上发送。	Trần Hải Anh
+m2m100-418m	x	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈中 Nghĩa和陈海 Anh一起写这篇文章。	Tran Trung Nghia 和 Tran Hai Anh 一起写了这篇文章。	Trần Trung Nghĩa;Trần Hải Anh
+m2m100-418m	x	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中意的团队已经完成了声音识别部分。	Tran Trung Nghia 组完成了语音识别部分。	Trần Trung Nghĩa
+m2m100-418m	x	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何疑问,请联系陈海英或陈中定。	如果您有任何疑问,请联系 Tran Hai Anh 或 Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+m2m100-418m	x	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海恩的说法,这些数据不足以得出结论。	根据Tran Hai Anh的说法,这些数据不足以得出结论。	Trần Hải Anh
+m2m100-418m	x	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字叫陈,今年二十岁。	我的名字是Tran Trung Nghia,今年我二十岁。	Trần Trung Nghĩa
+m2m100-418m	x	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中纪念学在政治学汉内,妹妹在国立大学汉内。	Tran Trung Nghia在Hanoi University of Science and Technology上学,妹妹在Vietnam National University, Hanoi上学。	Trần Trung Nghĩa;Bách khoa Hà Nội;Đại học Quốc gia Hà Nội
+m2m100-418m	x	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在信息技术和通信学院,汉诺伊政治学大学工作。	Tran Hai Anh先生在School of Information and Communication Technology工作,Hanoi University of Science and Technology工作。	Trần Hải Anh;Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中意的项目获得了信息技术和通信学院的奖项。	Tran Trung Nghia的项目获得School of Information and Communication Technology的奖项。	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学门口。	我站在Hanoi University of Science and Technology门口。	Đại học Bách khoa Hà Nội
+m2m100-418m	x	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,他生病了,所以不去上学。	昨天,Tran Trung Nghia生病了,所以不去上学。	Trần Trung Nghĩa
+m2m100-418m	x	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是通讯和信息技术学院的学生。	我是School of Information and Communication Technology的学生。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	x	glossary	thầy trần hải anh có ở văn phòng không ạ	海洋先生,你在办公室吗?	Tran Hai Anh在办公室里。	Trần Hải Anh
+m2m100-418m	x	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	國內大學大約5公里前	Vietnam National University, Hanoi 約 5 公里前	Đại học Quốc gia Hà Nội
+m2m100-418m	zqx	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	汉诺大学是越南最大的工程学院。	Hanoi University of Science and Technology是越南最大的工程学校。	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈尼大学的最后一年学生。	我是Hanoi University of Science and Technology的最后一年学生。	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是公立大学的最后一年学生。	我是Hanoi University of Science and Technology的最后一年学生。	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,高中开设了三项新项目。	去年,Hanoi University of Science and Technology开设了三个新节目。	Trường Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在科學中學了。	我的朋友也在Hanoi University of Science and Technology学习。	Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我在电气学,电气学。	我在Hanoi University of Science and Technology学习,电子学科。	Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院,关闭六十六。	我属于School of Information and Communication Technology,锁六十六。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息技术和媒体学院拥有许多实验室。	School of Information and Communication Technology 有很多实验室。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	此前,信息和通信技术学院有三个学科。	School of Information and Communication Technology 以前有 3 個分類。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	信息和通信技术学院属于哈尼政治大学。	School of Information and Communication Technology 属于 Hanoi University of Science and Technology。	Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海先生。	我的老师是Tran Hai Anh先生。	Trần Hải Anh
+m2m100-418m	zqx	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将于下周对该团队进行审判。	Tran Hai Anh将于下周发布团队评分图。	Trần Hải Anh
+m2m100-418m	zqx	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我把这份报告交给了海军。	我已经向Tran Hai Anh发送了一份报告。	Trần Hải Anh
+m2m100-418m	zqx	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	你好,我的名字叫陈。	你好,我的名字是Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以把我称为真诚。	你可以叫我Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中意在陈海英先生的指导下进行审判。	Tran Trung Nghia 按照 Tran Hai Anh 先生的指示进行审判。	Trần Trung Nghĩa;Trần Hải Anh
+m2m100-418m	zqx	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国家大学和河内政治大学都位于首都。	Vietnam National University, Hanoi和Hanoi University of Science and Technology都在首都。	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我的妹妹去年毕业。	我的妹妹毕业于Vietnam National University, Hanoi去年。	Đại học Quốc gia Hà Nội
+m2m100-418m	zqx	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈 Trung Nghĩa,信息和通信技术学院的学生。	我是Tran Trung Nghia,学生School of Information and Communication Technology.	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海恩先生多年来在汉诺大学教授。	Tran Hai Anh教授在Hanoi University of Science and Technology多年来。	Trần Hải Anh;Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天,我去高中提交文件。	今天我去Hanoi University of Science and Technology提交文件。	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你有没有去过大学文学图书馆?	你有没有去过Hanoi University of Science and Technology的图书馆?	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	大学有多少名国际学生?	Hanoi University of Science and Technology 有多少国际学生?	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	接下来的会议将于明天早上9点在哈尼大学举行。	接下来的会议将在Hanoi University of Science and Technology上午9点举行。	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚签署了一项与海南大学的合作协议。	我们刚刚与Hanoi University of Science and Technology签署合作协议。	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	假如我去公立大学,我会搬到首都。	如果 Hanoi University of Science and Technology 停车,我会搬到首都生活。	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	我的哥哥在去法国之前曾在哈尼政治大学教授。	我的哥哥在前往法国之前曾在Hanoi University of Science and Technology教授。	Trường Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	哈尼大学政治学位位于越南大道上。	Hanoi University of Science and Technology位于大哥越大街上。	Trường Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	第32号公交车停在门口吗?	第32号公交车停在Hanoi University of Science and Technology门口吗?	Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年校园招募约8000名新学生。	Hanoi University of Science and Technology今年招募了大约8000名新学生。	Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我遇见了我的妻子,当他们两人在公立大学学习时。	我遇到了我的妻子,当他们在Hanoi University of Science and Technology学习时。	Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术和通信学院将在下个月举办人工智能研讨会。	School of Information and Communication Technology将在下个月举办人工智能研讨会。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	该实验室属于信息和通信技术学院。	该实验室属于School of Information and Communication Technology。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想在信息和通信技术学院注册硕士学位。	我想在School of Information and Communication Technology注册硕士学位。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	通讯和信息技术校长将发表开幕演讲。	School of Information and Communication Technology将发表开幕演讲。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息技术和通信学院由信息技术系创立。	School of Information and Communication Technology由信息技术系创立。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们仍然被称为信息和通信技术研究所。	以前,人们仍然称之为School of Information and Communication Technology。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	国立大学有许多成员。	Vietnam National University, Hanoi 有多个会员学校。	Đại học Quốc gia Hà Nội
+m2m100-418m	zqx	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是汉诺国家大学的教授。	她是Vietnam National University, Hanoi的教授。	Đại học Quốc gia Hà Nội
+m2m100-418m	zqx	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我分离了汉诺国家大学和汉诺政治大学。	我在Vietnam National University, Hanoi和Hanoi University of Science and Technology之间分裂。	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	国立大学的学生可以免费借书。	Vietnam National University, Hanoi学生可以免费借书。	Đại học Quốc gia Hà Nội
+m2m100-418m	zqx	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	亲爱的朋友们,下面是陈中意的介绍。	您好,以下是您 Tran Trung Nghia 的介绍部分。	Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海恩先生,非常仔细地评论了这份报告。	谢谢 Tran Hai Anh 非常仔细评论报告。	Trần Hải Anh
+m2m100-418m	zqx	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海恩说,这一次的结果比上次更好。	Tran Hai Anh表示,这一次的结果比上次更好。	Trần Hải Anh
+m2m100-418m	zqx	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈中的电话号码吗?	你有Tran Trung Nghia的电话号码吗?	Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗口旁边的人是陈中意。	窗口旁边的座位是Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是昨天晚上发送的。	此电子邮件由 Tran Hai Anh 昨天晚上发送。	Trần Hải Anh
+m2m100-418m	zqx	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈中 Nghĩa和陈海 Anh一起写这篇文章。	Tran Trung Nghia 和 Tran Hai Anh 一起写了这篇文章。	Trần Trung Nghĩa;Trần Hải Anh
+m2m100-418m	zqx	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中意的团队已经完成了声音识别部分。	Tran Trung Nghia的团队已经完成了声音识别部分。	Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何疑问,请联系陈海英或陈中定。	如果您有任何疑问,请联系 Tran Hai Anh 或 Tran Trung Nghia.	Trần Hải Anh;Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海恩的说法,这些数据不足以得出结论。	根据Tran Hai Anh的说法,这些数据不足以得出结论。	Trần Hải Anh
+m2m100-418m	zqx	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字叫陈,今年二十岁。	我的名字是Tran Trung Nghia,今年我二十岁。	Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中纪念学在政治学汉内,妹妹在国立大学汉内。	Tran Trung Nghia在Hanoi University of Science and Technology学习,妹妹在Vietnam National University, Hanoi学习。	Trần Trung Nghĩa;Bách khoa Hà Nội;Đại học Quốc gia Hà Nội
+m2m100-418m	zqx	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在信息技术和通信学院,汉诺伊政治学大学工作。	Tran Hai Anh教授在School of Information and Communication Technology工作,Hanoi University of Science and Technology工作。	Trần Hải Anh;Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中意的项目获得了信息技术和通信学院的奖项。	Tran Trung Nghia的项目获得了School of Information and Communication Technology奖项。	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学门口。	我站在Hanoi University of Science and Technology门口。	Đại học Bách khoa Hà Nội
+m2m100-418m	zqx	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,他生病了,所以不去上学。	昨天,Tran Trung Nghia病了,所以不去上学。	Trần Trung Nghĩa
+m2m100-418m	zqx	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是通讯和信息技术学院的学生。	我是School of Information and Communication Technology的学生	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	zqx	glossary	thầy trần hải anh có ở văn phòng không ạ	海洋先生,你在办公室吗?	Tran Hai Anh在办公室里吗?	Trần Hải Anh
+m2m100-418m	zqx	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	國內大學大約5公里前	Vietnam National University, Hanoi 約 5 公里前	Đại học Quốc gia Hà Nội
+m2m100-418m	bracket	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	汉诺大学是越南最大的工程学院。	Hanoi University of Science and Technology是越南最大的技术学校。	Đại học Bách khoa Hà Nội
+m2m100-418m	bracket	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈尼大学的最后一年学生。	我是哈尼大学的最后一年学生。	fallback
+m2m100-418m	bracket	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是公立大学的最后一年学生。	我是公立大学的最后一年学生。	fallback
+m2m100-418m	bracket	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,高中开设了三项新项目。	去年,高中开设了三项新项目。	fallback
+m2m100-418m	bracket	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在科學中學了。	我的朋友也在科學中學了。	fallback
+m2m100-418m	bracket	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我在电气学,电气学。	我在电气学,电气学。	fallback
+m2m100-418m	bracket	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院,关闭六十六。	我是信息和通信技术学院,关闭六十六。	fallback
+m2m100-418m	bracket	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息技术和媒体学院拥有许多实验室。	信息技术和媒体学院拥有许多实验室。	fallback
+m2m100-418m	bracket	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	此前,信息和通信技术学院有三个学科。	此前,信息和通信技术学院有三个学科。	fallback
+m2m100-418m	bracket	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	信息和通信技术学院属于哈尼政治大学。	信息和通信技术学院属于哈尼政治大学。	fallback
+m2m100-418m	bracket	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海先生。	我的老师是陈海先生。	fallback
+m2m100-418m	bracket	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将于下周对该团队进行审判。	陈海英将于下周对该团队进行审判。	fallback
+m2m100-418m	bracket	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我把这份报告交给了海军。	我把这份报告交给了海军。	fallback
+m2m100-418m	bracket	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	你好,我的名字叫陈。	你好,我的名字叫陈。	fallback
+m2m100-418m	bracket	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以把我称为真诚。	你可以把我称为真诚。	fallback
+m2m100-418m	bracket	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中意在陈海英先生的指导下进行审判。	陈中意在陈海英先生的指导下进行审判。	fallback
+m2m100-418m	bracket	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国家大学和河内政治大学都位于首都。	河内国家大学和河内政治大学都位于首都。	fallback
+m2m100-418m	bracket	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我的妹妹去年毕业。	我的妹妹去年毕业。	fallback
+m2m100-418m	bracket	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈 Trung Nghĩa,信息和通信技术学院的学生。	我是陈 Trung Nghĩa,信息和通信技术学院的学生。	fallback
+m2m100-418m	bracket	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海恩先生多年来在汉诺大学教授。	陈海恩先生多年来在汉诺大学教授。	fallback
+m2m100-418m	bracket	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天,我去高中提交文件。	今天,我去高中提交文件。	fallback
+m2m100-418m	bracket	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你有没有去过大学文学图书馆?	你有没有去过大学文学图书馆?	fallback
+m2m100-418m	bracket	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	大学有多少名国际学生?	Hanoi University of Science and Technology有多少个国际学生?	Đại học Bách khoa Hà Nội
+m2m100-418m	bracket	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	接下来的会议将于明天早上9点在哈尼大学举行。	接下来的会议将于明天早上9点在哈尼大学举行。	fallback
+m2m100-418m	bracket	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚签署了一项与海南大学的合作协议。	我们刚刚签署了一项与海南大学的合作协议。	fallback
+m2m100-418m	bracket	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	假如我去公立大学,我会搬到首都。	假如我去公立大学,我会搬到首都。	fallback
+m2m100-418m	bracket	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	我的哥哥在去法国之前曾在哈尼政治大学教授。	我的哥哥在去法国之前曾在哈尼政治大学教授。	fallback
+m2m100-418m	bracket	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	哈尼大学政治学位位于越南大道上。	哈尼大学政治学位位于越南大道上。	fallback
+m2m100-418m	bracket	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	第32号公交车停在门口吗?	第32号公交车停在门口吗?	fallback
+m2m100-418m	bracket	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年校园招募约8000名新学生。	今年校园招募约8000名新学生。	fallback
+m2m100-418m	bracket	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我遇见了我的妻子,当他们两人在公立大学学习时。	我遇见了我的妻子,当他们两人在公立大学学习时。	fallback
+m2m100-418m	bracket	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术和通信学院将在下个月举办人工智能研讨会。	信息技术和通信学院将在下个月举办人工智能研讨会。	fallback
+m2m100-418m	bracket	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	该实验室属于信息和通信技术学院。	该实验室属于 School of Information and Communication Technology。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	bracket	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想在信息和通信技术学院注册硕士学位。	我想在信息和通信技术学院注册硕士学位。	fallback
+m2m100-418m	bracket	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	通讯和信息技术校长将发表开幕演讲。	通讯和信息技术校长将发表开幕演讲。	fallback
+m2m100-418m	bracket	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息技术和通信学院由信息技术系创立。	School of Information and Communication Technology由信息技术系创立。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	bracket	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们仍然被称为信息和通信技术研究所。	以前,人们仍然被称为信息和通信技术研究所。	fallback
+m2m100-418m	bracket	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	国立大学有许多成员。	国立大学有许多成员。	fallback
+m2m100-418m	bracket	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是汉诺国家大学的教授。	她是汉诺国家大学的教授。	fallback
+m2m100-418m	bracket	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我分离了汉诺国家大学和汉诺政治大学。	我分离了汉诺国家大学和汉诺政治大学。	fallback
+m2m100-418m	bracket	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	国立大学的学生可以免费借书。	国立大学的学生可以免费借书。	fallback
+m2m100-418m	bracket	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	亲爱的朋友们,下面是陈中意的介绍。	亲爱的朋友们,下面是陈中意的介绍。	fallback
+m2m100-418m	bracket	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海恩先生,非常仔细地评论了这份报告。	谢谢陈海恩先生,非常仔细地评论了这份报告。	fallback
+m2m100-418m	bracket	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海恩说,这一次的结果比上次更好。	陈海恩说,这一次的结果比上次更好。	fallback
+m2m100-418m	bracket	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈中的电话号码吗?	你有陈中的电话号码吗?	fallback
+m2m100-418m	bracket	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗口旁边的人是陈中意。	坐在窗口旁边的人是陈中意。	fallback
+m2m100-418m	bracket	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是昨天晚上发送的。	这封电子邮件是昨天晚上发送的。	fallback
+m2m100-418m	bracket	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈中 Nghĩa和陈海 Anh一起写这篇文章。	陈中 Nghĩa和陈海 Anh一起写这篇文章。	fallback
+m2m100-418m	bracket	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中意的团队已经完成了声音识别部分。	组的 Tran Trung Nghia 完成了声音识别部分。	Trần Trung Nghĩa
+m2m100-418m	bracket	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何疑问,请联系陈海英或陈中定。	如果有任何疑问,请联系 Tran Hai Anh 或 Tran Trung Nghia。	Trần Hải Anh;Trần Trung Nghĩa
+m2m100-418m	bracket	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海恩的说法,这些数据不足以得出结论。	根据 Tran Hai Anh,这些数据不足以得出结论。	Trần Hải Anh
+m2m100-418m	bracket	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字叫陈,今年二十岁。	我的名字叫陈,今年二十岁。	fallback
+m2m100-418m	bracket	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中纪念学在政治学汉内,妹妹在国立大学汉内。	陈中纪念学在政治学汉内,妹妹在国立大学汉内。	fallback
+m2m100-418m	bracket	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在信息技术和通信学院,汉诺伊政治学大学工作。	陈海英教授在信息技术和通信学院,汉诺伊政治学大学工作。	fallback
+m2m100-418m	bracket	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中意的项目获得了信息技术和通信学院的奖项。	陈中意的项目获得了信息技术和通信学院的奖项。	fallback
+m2m100-418m	bracket	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学门口。	我站在大学门口。	fallback
+m2m100-418m	bracket	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,他生病了,所以不去上学。	昨天,他生病了,所以不去上学。	fallback
+m2m100-418m	bracket	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是通讯和信息技术学院的学生。	我是通讯和信息技术学院的学生。	fallback
+m2m100-418m	bracket	glossary	thầy trần hải anh có ở văn phòng không ạ	海洋先生,你在办公室吗?	海洋先生,你在办公室吗?	fallback
+m2m100-418m	bracket	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	國內大學大約5公里前	國內大學大約5公里前	fallback
+m2m100-418m	under	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	汉诺大学是越南最大的工程学院。	汉诺大学是越南最大的工程学院。	fallback
+m2m100-418m	under	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈尼大学的最后一年学生。	我是 Hanoi University of Science and Technology的最后一年学生。	Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是公立大学的最后一年学生。	我是 Hanoi University of Science and Technology的最后一年学生。	Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,高中开设了三项新项目。	去年,高中开设了三项新项目。	fallback
+m2m100-418m	under	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在科學中學了。	我的朋友也学习在 Hanoi University of Science and Technology。	Bách khoa Hà Nội
+m2m100-418m	under	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我在电气学,电气学。	我在电气学,电气学。	fallback
+m2m100-418m	under	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院,关闭六十六。	我属于 School of Information and Communication Technology,锁六十六。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	under	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息技术和媒体学院拥有许多实验室。	信息技术和媒体学院拥有许多实验室。	fallback
+m2m100-418m	under	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	此前,信息和通信技术学院有三个学科。	此前,信息和通信技术学院有三个学科。	fallback
+m2m100-418m	under	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	信息和通信技术学院属于哈尼政治大学。	信息和通信技术学院属于哈尼政治大学。	fallback
+m2m100-418m	under	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海先生。	我的老师是陈海先生。	fallback
+m2m100-418m	under	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将于下周对该团队进行审判。	Tran Hai Anh 将于下周对团队进行评分。	Trần Hải Anh
+m2m100-418m	under	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我把这份报告交给了海军。	我把这份报告交给了海军。	fallback
+m2m100-418m	under	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	你好,我的名字叫陈。	你好,我的名字是 Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	under	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以把我称为真诚。	你可以叫我 Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	under	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中意在陈海英先生的指导下进行审判。	陈中意在陈海英先生的指导下进行审判。	fallback
+m2m100-418m	under	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国家大学和河内政治大学都位于首都。	Vietnam National University, Hanoi和 Hanoi University of Science and Technology都位于首都。	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我的妹妹去年毕业。	我的妹妹去年毕业。	fallback
+m2m100-418m	under	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈 Trung Nghĩa,信息和通信技术学院的学生。	我是 Tran Trung Nghia,学生 School of Information and Communication Technology。	Trần Trung Nghĩa;Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	under	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海恩先生多年来在汉诺大学教授。	陈海恩先生多年来在汉诺大学教授。	fallback
+m2m100-418m	under	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天,我去高中提交文件。	今天我去 Hanoi University of Science and Technology 提交文件。	Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你有没有去过大学文学图书馆?	您是否曾經進入 Hanoi University of Science and Technology 圖書館?	Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	大学有多少名国际学生?	大学有多少名国际学生?	fallback
+m2m100-418m	under	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	接下来的会议将于明天早上9点在哈尼大学举行。	接下来的会议将于下周9点在 Hanoi University of Science and Technology举行。	Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚签署了一项与海南大学的合作协议。	我们刚刚与 Hanoi University of Science and Technology签署合作协议。	Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	假如我去公立大学,我会搬到首都。	假如我去公立大学,我会搬到首都。	fallback
+m2m100-418m	under	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	我的哥哥在去法国之前曾在哈尼政治大学教授。	我的哥哥在去法国之前在 Hanoi University of Science and Technology 教授。	Trường Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	哈尼大学政治学位位于越南大道上。	哈尼大学政治学位位于越南大道上。	fallback
+m2m100-418m	under	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	第32号公交车停在门口吗?	三十二号公交车停在门口 Hanoi University of Science and Technology?	Bách khoa Hà Nội
+m2m100-418m	under	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年校园招募约8000名新学生。	今年校园招募约8000名新学生。	fallback
+m2m100-418m	under	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我遇见了我的妻子,当他们两人在公立大学学习时。	我遇到了我的妻子,当他们都在 Hanoi University of Science and Technology学习时。	Bách khoa Hà Nội
+m2m100-418m	under	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术和通信学院将在下个月举办人工智能研讨会。	信息技术和通信学院将在下个月举办人工智能研讨会。	fallback
+m2m100-418m	under	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	该实验室属于信息和通信技术学院。	这个实验室属于 School of Information and Communication Technology。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	under	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想在信息和通信技术学院注册硕士学位。	我想在 School of Information and Communication Technology上注册硕士学位。	Trường Công nghệ Thông tin và Truyền thông
+m2m100-418m	under	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	通讯和信息技术校长将发表开幕演讲。	通讯和信息技术校长将发表开幕演讲。	fallback
+m2m100-418m	under	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息技术和通信学院由信息技术系创立。	School of Information and Communication Technology 由信息技术系创立。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	under	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们仍然被称为信息和通信技术研究所。	以前,大家都被称为 School of Information and Communication Technology。	Viện Công nghệ Thông tin và Truyền thông
+m2m100-418m	under	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	国立大学有许多成员。	国立大学有许多成员。	fallback
+m2m100-418m	under	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是汉诺国家大学的教授。	她是汉诺国家大学的教授。	fallback
+m2m100-418m	under	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我分离了汉诺国家大学和汉诺政治大学。	我把 Vietnam National University, Hanoi 和 Hanoi University of Science and Technology 分开。	Đại học Quốc gia Hà Nội;Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	国立大学的学生可以免费借书。	国立大学的学生可以免费借书。	fallback
+m2m100-418m	under	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	亲爱的朋友们,下面是陈中意的介绍。	亲爱的朋友们,下面是陈中意的介绍。	fallback
+m2m100-418m	under	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海恩先生,非常仔细地评论了这份报告。	谢谢陈海恩先生,非常仔细地评论了这份报告。	fallback
+m2m100-418m	under	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海恩说,这一次的结果比上次更好。	陈海恩说,这一次的结果比上次更好。	fallback
+m2m100-418m	under	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈中的电话号码吗?	您有 Tran Trung Nghia 的电话号码吗?	Trần Trung Nghĩa
+m2m100-418m	under	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗口旁边的人是陈中意。	窗口旁边的人是 Tran Trung Nghia。	Trần Trung Nghĩa
+m2m100-418m	under	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是昨天晚上发送的。	此电子邮件是由 Tran Hai Anh 昨天晚上发送的。	Trần Hải Anh
+m2m100-418m	under	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈中 Nghĩa和陈海 Anh一起写这篇文章。	陈中 Nghĩa和陈海 Anh一起写这篇文章。	fallback
+m2m100-418m	under	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中意的团队已经完成了声音识别部分。	Tran Trung Nghia 组完成了语音识别部分。	Trần Trung Nghĩa
+m2m100-418m	under	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何疑问,请联系陈海英或陈中定。	如果您有任何疑问,请联系 Tran Hai Anh 或 Tran Trung Nghia。	Trần Hải Anh;Trần Trung Nghĩa
+m2m100-418m	under	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海恩的说法,这些数据不足以得出结论。	根据 Tran Hai Anh,这些数据不足以得出结论。	Trần Hải Anh
+m2m100-418m	under	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字叫陈,今年二十岁。	我的名字是 Tran Trung Nghia,今年二十岁。	Trần Trung Nghĩa
+m2m100-418m	under	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中纪念学在政治学汉内,妹妹在国立大学汉内。	陈中纪念学在政治学汉内,妹妹在国立大学汉内。	fallback
+m2m100-418m	under	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在信息技术和通信学院,汉诺伊政治学大学工作。	主人 Tran Hai Anh 工作在 School of Information and Communication Technology, Hanoi University of Science and Technology。	Trần Hải Anh;Trường Công nghệ Thông tin và Truyền thông;Đại học Bách khoa Hà Nội
+m2m100-418m	under	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中意的项目获得了信息技术和通信学院的奖项。	陈中意的项目获得了信息技术和通信学院的奖项。	fallback
+m2m100-418m	under	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学门口。	我站在大学门口。	fallback
+m2m100-418m	under	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,他生病了,所以不去上学。	昨天,他生病了,所以不去上学。	fallback
+m2m100-418m	under	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是通讯和信息技术学院的学生。	我是通讯和信息技术学院的学生。	fallback
+m2m100-418m	under	glossary	thầy trần hải anh có ở văn phòng không ạ	海洋先生,你在办公室吗?	海洋先生,你在办公室吗?	fallback
+m2m100-418m	under	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	國內大學大約5公里前	國內大學大約5公里前	fallback
+m2m100-418m	inline	glossary	Đại học Bách khoa Hà Nội là trường kỹ thuật lớn nhất Việt Nam.	汉诺大学是越南最大的工程学院。	汉诺大学是越南最大的工程学院。	fallback
+m2m100-418m	inline	glossary	Tôi là sinh viên năm cuối của Đại học Bách khoa Hà Nội.	我是哈尼大学的最后一年学生。	我是哈尼大学的最后一年学生。	fallback
+m2m100-418m	inline	glossary	Tôi là sinh viên năm cuối của đại học bách khoa hà nội.	我是公立大学的最后一年学生。	我是公立大学的最后一年学生。	fallback
+m2m100-418m	inline	glossary	Năm ngoái Trường Đại học Bách khoa Hà Nội đã mở thêm ba chương trình mới.	去年,高中开设了三项新项目。	去年,高中开设了三项新项目。	fallback
+m2m100-418m	inline	glossary	Bạn tôi cũng học ở Bách khoa Hà Nội.	我的朋友也在科學中學了。	我的朋友也在科學中學了。	fallback
+m2m100-418m	inline	glossary	Em đang học ở bách khoa hà nội, khoa điện tử.	我在电气学,电气学。	我在电气学,电气学。	fallback
+m2m100-418m	inline	glossary	Tôi thuộc Trường Công nghệ Thông tin và Truyền thông, khóa sáu mươi sáu.	我是信息和通信技术学院,关闭六十六。	我是信息和通信技术学院,关闭六十六。	fallback
+m2m100-418m	inline	glossary	Trường công nghệ thông tin và truyền thông có rất nhiều phòng thí nghiệm.	信息技术和媒体学院拥有许多实验室。	信息技术和媒体学院拥有许多实验室。	fallback
+m2m100-418m	inline	glossary	Trước đây Viện Công nghệ Thông tin và Truyền thông có ba bộ môn.	此前,信息和通信技术学院有三个学科。	此前,信息和通信技术学院有三个学科。	fallback
+m2m100-418m	inline	glossary	Trường Công nghệ Thông tin và Truyền thông thuộc Đại học Bách khoa Hà Nội.	信息和通信技术学院属于哈尼政治大学。	信息和通信技术学院属于哈尼政治大学。	fallback
+m2m100-418m	inline	glossary	Giảng viên của tôi là thầy Trần Hải Anh.	我的老师是陈海先生。	我的老师是陈海先生。	fallback
+m2m100-418m	inline	glossary	Trần Hải Anh sẽ chấm đồ án của nhóm vào tuần sau.	陈海英将于下周对该团队进行审判。	陈海英将于下周对该团队进行审判。	fallback
+m2m100-418m	inline	glossary	Em gửi báo cáo cho thầy trần hải anh rồi ạ.	我把这份报告交给了海军。	我把这份报告交给了海军。	fallback
+m2m100-418m	inline	glossary	Xin chào, tôi tên là Trần Trung Nghĩa.	你好,我的名字叫陈。	你好,我的名字叫陈。	fallback
+m2m100-418m	inline	glossary	Bạn có thể gọi tôi là trần trung nghĩa.	你可以把我称为真诚。	你可以把我称为真诚。	fallback
+m2m100-418m	inline	glossary	Trần Trung Nghĩa làm đồ án dưới sự hướng dẫn của thầy Trần Hải Anh.	陈中意在陈海英先生的指导下进行审判。	陈中意在陈海英先生的指导下进行审判。	fallback
+m2m100-418m	inline	glossary	Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội đều ở thủ đô.	河内国家大学和河内政治大学都位于首都。	河内国家大学和河内政治大学都位于首都。	fallback
+m2m100-418m	inline	glossary	Chị tôi tốt nghiệp đại học quốc gia hà nội năm ngoái.	我的妹妹去年毕业。	我的妹妹去年毕业。	fallback
+m2m100-418m	inline	glossary	Tôi là Trần Trung Nghĩa, sinh viên Trường Công nghệ Thông tin và Truyền thông.	我是陈 Trung Nghĩa,信息和通信技术学院的学生。	我是陈 Trung Nghĩa,信息和通信技术学院的学生。	fallback
+m2m100-418m	inline	glossary	Thầy Trần Hải Anh dạy ở Đại học Bách khoa Hà Nội đã nhiều năm.	陈海恩先生多年来在汉诺大学教授。	陈海恩先生多年来在汉诺大学教授。	fallback
+m2m100-418m	inline	glossary	Hôm nay tôi đến Đại học Bách khoa Hà Nội để nộp hồ sơ.	今天,我去高中提交文件。	今天,我去高中提交文件。	fallback
+m2m100-418m	inline	glossary	Bạn đã bao giờ vào thư viện của Đại học Bách khoa Hà Nội chưa?	你有没有去过大学文学图书馆?	你有没有去过大学文学图书馆?	fallback
+m2m100-418m	inline	glossary	Đại học Bách khoa Hà Nội có bao nhiêu sinh viên quốc tế?	大学有多少名国际学生?	Hanoi University of Science and Technology 有多少国际学生?	Đại học Bách khoa Hà Nội
+m2m100-418m	inline	glossary	Cuộc họp tuần sau sẽ diễn ra tại Đại học Bách khoa Hà Nội lúc chín giờ sáng.	接下来的会议将于明天早上9点在哈尼大学举行。	接下来的会议将于明天早上9点在哈尼大学举行。	fallback
+m2m100-418m	inline	glossary	Chúng tôi vừa ký thỏa thuận hợp tác với Đại học Bách khoa Hà Nội.	我们刚刚签署了一项与海南大学的合作协议。	我们刚刚签署了一项与海南大学的合作协议。	fallback
+m2m100-418m	inline	glossary	Nếu đỗ Đại học Bách khoa Hà Nội thì em sẽ chuyển ra thủ đô sống.	假如我去公立大学,我会搬到首都。	假如我去公立大学,我会搬到首都。	fallback
+m2m100-418m	inline	glossary	Anh trai tôi từng giảng dạy ở Trường Đại học Bách khoa Hà Nội trước khi sang Pháp.	我的哥哥在去法国之前曾在哈尼政治大学教授。	我的哥哥在去法国之前曾在哈尼政治大学教授。	fallback
+m2m100-418m	inline	glossary	Trường Đại học Bách khoa Hà Nội nằm trên đường Đại Cồ Việt.	哈尼大学政治学位位于越南大道上。	哈尼大学政治学位位于越南大道上。	fallback
+m2m100-418m	inline	glossary	Xe buýt số ba mươi hai có dừng trước cổng Bách khoa Hà Nội không?	第32号公交车停在门口吗?	第32号公交车停在门口吗?	fallback
+m2m100-418m	inline	glossary	Năm nay Bách khoa Hà Nội tuyển khoảng tám nghìn sinh viên mới.	今年校园招募约8000名新学生。	今年校园招募约8000名新学生。	fallback
+m2m100-418m	inline	glossary	Tôi gặp vợ tôi khi cả hai còn học ở Bách khoa Hà Nội.	我遇见了我的妻子,当他们两人在公立大学学习时。	我遇见了我的妻子,当他们两人在公立大学学习时。	fallback
+m2m100-418m	inline	glossary	Trường Công nghệ Thông tin và Truyền thông tổ chức hội thảo về trí tuệ nhân tạo vào tháng sau.	信息技术和通信学院将在下个月举办人工智能研讨会。	信息技术和通信学院将在下个月举办人工智能研讨会。	fallback
+m2m100-418m	inline	glossary	Phòng thí nghiệm này thuộc Trường Công nghệ Thông tin và Truyền thông.	该实验室属于信息和通信技术学院。	该实验室属于信息和通信技术学院。	fallback
+m2m100-418m	inline	glossary	Em muốn đăng ký học thạc sĩ ở Trường Công nghệ Thông tin và Truyền thông.	我想在信息和通信技术学院注册硕士学位。	我想在信息和通信技术学院注册硕士学位。	fallback
+m2m100-418m	inline	glossary	Hiệu trưởng Trường Công nghệ Thông tin và Truyền thông sẽ phát biểu khai mạc.	通讯和信息技术校长将发表开幕演讲。	通讯和信息技术校长将发表开幕演讲。	fallback
+m2m100-418m	inline	glossary	Viện Công nghệ Thông tin và Truyền thông được thành lập từ khoa công nghệ thông tin.	信息技术和通信学院由信息技术系创立。	信息技术和通信学院由信息技术系创立。	fallback
+m2m100-418m	inline	glossary	Ngày trước mọi người vẫn gọi là Viện Công nghệ Thông tin và Truyền thông.	以前,人们仍然被称为信息和通信技术研究所。	以前,人们仍然被称为信息和通信技术研究所。	fallback
+m2m100-418m	inline	glossary	Đại học Quốc gia Hà Nội có nhiều trường thành viên.	国立大学有许多成员。	国立大学有许多成员。	fallback
+m2m100-418m	inline	glossary	Cô ấy là giáo sư tại Đại học Quốc gia Hà Nội.	她是汉诺国家大学的教授。	她是汉诺国家大学的教授。	fallback
+m2m100-418m	inline	glossary	Tôi phân vân giữa Đại học Quốc gia Hà Nội và Đại học Bách khoa Hà Nội.	我分离了汉诺国家大学和汉诺政治大学。	我分离了汉诺国家大学和汉诺政治大学。	fallback
+m2m100-418m	inline	glossary	Sinh viên Đại học Quốc gia Hà Nội được mượn sách miễn phí.	国立大学的学生可以免费借书。	国立大学的学生可以免费借书。	fallback
+m2m100-418m	inline	glossary	Thưa quý vị, sau đây là phần trình bày của anh Trần Trung Nghĩa.	亲爱的朋友们,下面是陈中意的介绍。	亲爱的朋友们,下面是陈中意的介绍。	fallback
+m2m100-418m	inline	glossary	Cảm ơn thầy Trần Hải Anh đã nhận xét rất kỹ bản báo cáo.	谢谢陈海恩先生,非常仔细地评论了这份报告。	谢谢陈海恩先生,非常仔细地评论了这份报告。	fallback
+m2m100-418m	inline	glossary	Trần Hải Anh nói rằng kết quả lần này tốt hơn lần trước.	陈海恩说,这一次的结果比上次更好。	陈海恩说,这一次的结果比上次更好。	fallback
+m2m100-418m	inline	glossary	Bạn có số điện thoại của Trần Trung Nghĩa không?	你有陈中的电话号码吗?	你有陈中的电话号码吗?	fallback
+m2m100-418m	inline	glossary	Người ngồi cạnh cửa sổ là Trần Trung Nghĩa.	坐在窗口旁边的人是陈中意。	坐在窗口旁边的人是陈中意。	fallback
+m2m100-418m	inline	glossary	Email này do Trần Hải Anh gửi lúc tối qua.	这封电子邮件是昨天晚上发送的。	这封电子邮件是昨天晚上发送的。	fallback
+m2m100-418m	inline	glossary	Trần Trung Nghĩa và Trần Hải Anh cùng viết bài báo đó.	陈中 Nghĩa和陈海 Anh一起写这篇文章。	陈中 Nghĩa和陈海 Anh一起写这篇文章。	fallback
+m2m100-418m	inline	glossary	Nhóm của Trần Trung Nghĩa đã hoàn thành phần nhận dạng giọng nói.	陈中意的团队已经完成了声音识别部分。	陈中意的团队已经完成了声音识别部分。	fallback
+m2m100-418m	inline	glossary	Nếu có câu hỏi, xin liên hệ Trần Hải Anh hoặc Trần Trung Nghĩa.	如果有任何疑问,请联系陈海英或陈中定。	如果有任何疑问,请联系陈海英或陈中定。	fallback
+m2m100-418m	inline	glossary	Theo Trần Hải Anh, dữ liệu này chưa đủ để kết luận.	根据陈海恩的说法,这些数据不足以得出结论。	根据陈海恩的说法,这些数据不足以得出结论。	fallback
+m2m100-418m	inline	glossary	Tôi tên là Trần Trung Nghĩa, năm nay hai mươi mốt tuổi.	我的名字叫陈,今年二十岁。	我的名字叫Tran Trung Nghia,今年二十岁。	Trần Trung Nghĩa
+m2m100-418m	inline	glossary	Trần Trung Nghĩa học ở Bách khoa Hà Nội, còn em gái học ở Đại học Quốc gia Hà Nội.	陈中纪念学在政治学汉内,妹妹在国立大学汉内。	陈中纪念学在政治学汉内,妹妹在国立大学汉内。	fallback
+m2m100-418m	inline	glossary	Thầy Trần Hải Anh công tác tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.	陈海英教授在信息技术和通信学院,汉诺伊政治学大学工作。	陈海英教授在信息技术和通信学院,汉诺伊政治学大学工作。	fallback
+m2m100-418m	inline	glossary	Đồ án của Trần Trung Nghĩa được Trường Công nghệ Thông tin và Truyền thông khen thưởng.	陈中意的项目获得了信息技术和通信学院的奖项。	陈中意的项目获得了信息技术和通信学院的奖项。	fallback
+m2m100-418m	inline	glossary	tôi đang đứng trước cổng đại học bách khoa hà nội	我站在大学门口。	我站在大学门口。	fallback
+m2m100-418m	inline	glossary	hôm qua trần trung nghĩa bị ốm nên không đi học	昨天,他生病了,所以不去上学。	昨天,他生病了,所以不去上学。	fallback
+m2m100-418m	inline	glossary	em là sinh viên trường công nghệ thông tin và truyền thông	我是通讯和信息技术学院的学生。	我是通讯和信息技术学院的学生。	fallback
+m2m100-418m	inline	glossary	thầy trần hải anh có ở văn phòng không ạ	海洋先生,你在办公室吗?	海洋先生,你在办公室吗?	fallback
+m2m100-418m	inline	glossary	đại học quốc gia hà nội cách đây khoảng năm cây số	國內大學大約5公里前	國內大學大約5公里前	fallback

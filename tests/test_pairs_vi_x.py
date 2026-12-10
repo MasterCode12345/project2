@@ -325,7 +325,7 @@ def test_glossary_works_in_a_chinese_session(harness):
 
     b = Backends()
     b.offline.translate = lambda text: text.replace("Tôi là", "我是").replace(" sinh viên", "的学生")
-    h = harness(settings=Settings(source_lang="vi", target_lang="zh"), mt=b.kwargs(), tts=AnyTTS(),
+    h = harness(settings=Settings(source_lang="vi", target_lang="zh", translator="offline"), mt=b.kwargs(), tts=AnyTTS(),
                 asr=FakeASR(responses=["Tôi là Trần Hải Anh sinh viên"]))
     h.start()
     h.say(utterance(15))
@@ -420,8 +420,8 @@ def test_every_language_has_vietnamese_names_in_the_gui():
 def test_live_switch_across_all_pairs(harness):
     from test_orchestrator import Backends
 
-    b = Backends()
-    h = harness(mt=b.kwargs(), tts=AnyTTS())
+    b, mt = Backends(), _Mt()  # never the models converted on this machine
+    h = harness(mt={**b.kwargs(), "mt_model_factory": mt}, tts=AnyTTS())
     h.start()
     for t in (*TARGETS, "en"):
         n = len(h.log.events)
@@ -430,6 +430,9 @@ def test_live_switch_across_all_pairs(harness):
         h.say(utterance(15))
         ev = h.log.wait_for(lambda e: e.kind == RESULT and h.log.events.index(e) >= n)
         assert ev.data["target_lang"] == t
+        name = PAIRS[("vi", t)].translator
+        assert ev.data["text"].startswith("EN<" if name == "offline" else f"{name}<")
+    assert mt.made == [(PAIRS[("vi", t)].translator, "vi", t) for t in TARGETS if PAIRS[("vi", t)].translator != "offline"]
     # vi->en is loaded once, then one more package per target (3 routes are kept)
     assert b.prepare_calls <= 1 + len(TARGETS) + 1
 

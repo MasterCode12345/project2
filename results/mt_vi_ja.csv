@@ -1,0 +1,10 @@
+corpus,src_lang,tgt_lang,backend,condition,asr_model,restore,n_sents,src_wer,bleu,chrf,bleu_lc,chrf_lc,n_inputs,mean_words,mean_latency_ms,p95_latency_ms,restore_mean_ms,restore_p95_ms,n_failed,p50_latency_ms
+fleurs_vi_vn,vi,ja,argos+pivot:en,text,-,off,100,0.0000,27.97,24.19,27.98,24.19,100,29.5,205,324,,,0,195
+fleurs_vi_vn,vi,ja,argos+pivot:en,asr_seg,phowhisper-small,off,100,0.1512,18.27,17.46,18.27,17.46,222,13.8,116,238,,,0,96
+fleurs_vi_vn,vi,ja,argos+pivot:en,asr_seg,phowhisper-small,vibert-capu,100,0.1508,18.77,18.19,18.78,18.21,222,13.8,115,246,20,44,0,93
+fleurs_vi_vn,vi,ja,nllb-600m,text,-,off,100,0.0000,28.39,24.87,28.39,24.87,100,29.5,482,743,,,0,454
+fleurs_vi_vn,vi,ja,nllb-600m,asr_seg,phowhisper-small,off,100,0.1512,18.47,16.60,18.47,16.60,222,13.8,281,535,,,0,206
+fleurs_vi_vn,vi,ja,nllb-600m,asr_seg,phowhisper-small,vibert-capu,100,0.1508,19.39,17.60,19.39,17.60,222,13.8,252,536,20,44,0,204
+fleurs_vi_vn,vi,ja,m2m100-418m,text,-,off,100,0.0000,32.20,27.76,32.20,27.76,100,29.5,519,867,,,0,470
+fleurs_vi_vn,vi,ja,m2m100-418m,asr_seg,phowhisper-small,off,100,0.1512,21.73,19.49,21.77,19.51,222,13.8,270,605,,,0,211
+fleurs_vi_vn,vi,ja,m2m100-418m,asr_seg,phowhisper-small,vibert-capu,100,0.1508,22.67,20.37,22.71,20.39,222,13.8,264,566,20,44,0,212
