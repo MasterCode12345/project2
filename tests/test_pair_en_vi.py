@@ -456,8 +456,8 @@ def _wait(qapp, cond, timeout=5.0):
 
 def test_gui_lists_both_pairs_and_the_models_of_the_source(qapp):
     w, orch = _switch_window()
-    assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())] == [
-        "Tiếng Việt → Tiếng Anh", "Tiếng Anh → Tiếng Việt"]
+    assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())][:2] == [
+        "Tiếng Việt → Tiếng Anh", "Tiếng Anh → Tiếng Việt"]  # then vi->fr/zh/ja/ko
     assert "small.en" not in _models(w) and "phowhisper-small" in _models(w)
     w.pair_combo.setCurrentIndex(1)
     w.on_pair_activated(1)  # stopped: written into the settings, no switch call

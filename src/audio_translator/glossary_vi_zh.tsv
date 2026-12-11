@@ -1,0 +1,22 @@
+# Glossary of proper names, Vietnamese -> Chinese (simplified) (people, schools, organisations only).
+# Format and matching: see glossary_vi_en.tsv. A school has its name in the target language only when a source
+# was verified (the school's own page, or that language's Wikipedia with citations), given above the entry;
+# otherwise its official English name. Names of people: Latin letters without tone marks. plan-pairs-vi-x.md §4.
+#
+# [CẦN KIỂM TRA] no verified Chinese (simplified) name: the official English name is used.
+# Seen: 河内理工大学 (zh.wikipedia title; its only citation is not about the name), also 河内百科大学.
+Đại học Bách khoa Hà Nội	Hanoi University of Science and Technology
+Trường Đại học Bách khoa Hà Nội	Hanoi University of Science and Technology
+Bách khoa Hà Nội	Hanoi University of Science and Technology
+#
+# [CẦN KIỂM TRA] no verified Chinese (simplified) name: the official English name is used.
+Trường Công nghệ Thông tin và Truyền thông	School of Information and Communication Technology
+Viện Công nghệ Thông tin và Truyền thông	School of Information and Communication Technology
+#
+# [CẦN KIỂM TRA] no verified Chinese (simplified) name: the official English name is used.
+# Seen: 河内国家大学 and 越南国家大学河内校区 in the same zh.wikipedia article.
+Đại học Quốc gia Hà Nội	Vietnam National University, Hanoi
+#
+# People
+Trần Hải Anh	Tran Hai Anh
+Trần Trung Nghĩa	Tran Trung Nghia

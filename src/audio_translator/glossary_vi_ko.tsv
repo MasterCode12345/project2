@@ -1,0 +1,22 @@
+# Glossary of proper names, Vietnamese -> Korean (people, schools, organisations only).
+# Format and matching: see glossary_vi_en.tsv. A school has its name in the target language only when a source
+# was verified (the school's own page, or that language's Wikipedia with citations), given above the entry;
+# otherwise its official English name. Names of people: Latin letters without tone marks. plan-pairs-vi-x.md §4.
+#
+# Source: https://ko.wikipedia.org/wiki/하노이_과학기술대학교 (with citations, one of them the university's
+# own letter of 2010 about its name).
+Đại học Bách khoa Hà Nội	하노이 과학기술대학교
+Trường Đại học Bách khoa Hà Nội	하노이 과학기술대학교
+Bách khoa Hà Nội	하노이 과학기술대학교
+#
+# [CẦN KIỂM TRA] no verified Korean name: the official English name is used.
+Trường Công nghệ Thông tin và Truyền thông	School of Information and Communication Technology
+Viện Công nghệ Thông tin và Truyền thông	School of Information and Communication Technology
+#
+# [CẦN KIỂM TRA] no verified Korean name: the official English name is used.
+# Seen: 하노이 국가대학 (ko.wikipedia title) and 하노이 국립 대학교 (its citation).
+Đại học Quốc gia Hà Nội	Vietnam National University, Hanoi
+#
+# People
+Trần Hải Anh	Tran Hai Anh
+Trần Trung Nghĩa	Tran Trung Nghia

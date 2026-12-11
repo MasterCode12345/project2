@@ -1,0 +1,151 @@
+wall_time,target,voice,id,units,outcome,tts_ms,attempts,text
+2026-12-10T17:47:21,fr,fr-FR-YvetteNeural,1885,14,ok,1086,ok 1086 ms,Un incendie provoqué par des prisonniers dans la cour entre 10h00 et 11h00 GMT.
+2026-12-10T17:47:25,zh,zh-CN-XiaoxiaoNeural,1885,23,ok,1513,ok 1513 ms,被囚犯造成的火灾发生在午10点至午11点左右的夜间。
+2026-12-10T17:47:31,ja,ja-JP-NanamiNeural,1885,31,ok,2956,ok 2956 ms,捕による火災は、MDT時間の午後10時から午後11時までの間、庭で発生した。
+2026-12-10T17:47:36,ko,ko-KR-SunHiNeural,1885,12,ok,1918,ok 1918 ms,수감자들에 의해 발생한 화재는 MDT 시간에 밤 10시에서 11시 사이에 정원에서 발생했습니다.
+2026-12-10T17:47:41,en,en-US-AriaNeural,1885,18,ok,1582,ok 1582 ms,The fire was caused by prisoners in the courtyard in approximately 10:00 – 11:00 nights in MDT time.
+2026-12-10T17:47:46,zh,zh-CN-XiaoxiaoNeural,1886,33,ok,2381,ok 2381 ms,"古代文化和部落已经开始保持这些动物,以便轻松地获得牛奶,头发,肉类和皮肤。"
+2026-12-10T17:47:51,ja,ja-JP-NanamiNeural,1886,40,ok,1468,ok 1468 ms,古代の文化や部族は、牛乳、髪、肉、および皮膚を容易に取るためにこれらの動物を維持し始めた。
+2026-12-10T17:47:56,ko,ko-KR-SunHiNeural,1886,14,ok,2096,ok 2096 ms,"고대 문화와 부족은 우유, 머리카락, 고기 및 피부를 쉽게 얻기 위해이 동물을 유지하기 시작했습니다."
+2026-12-10T17:48:01,en,en-US-AriaNeural,1886,17,ok,1675,ok 1675 ms,"Ancient culture and tribe have begun to hold these animals to ease milk, hair, meat, and skin."
+2026-12-10T17:48:06,fr,fr-FR-YvetteNeural,1886,23,ok,2465,ok 2465 ms,"Les cultures et les tribus anciennes ont commencé à conserver ces animaux pour faciliter le lait, les cheveux, la viande et la peau."
+2026-12-10T17:48:11,ja,ja-JP-NanamiNeural,1887,28,ok,2206,ok 2206 ms,病院で働く間、Ligginsは早産の状態を自由な時間に調査し始めました。
+2026-12-10T17:48:15,ko,ko-KR-SunHiNeural,1887,11,ok,1120,ok 1120 ms,병원에서 일하는 동안 Liggins는 자유 시간에 초기 출산 상태를 조사하기 시작했습니다.
+2026-12-10T17:48:20,en,en-US-AriaNeural,1887,16,ok,1228,ok 1228 ms,"While working at the hospital, Lirion began investigating the state of birth in his spare time."
+2026-12-10T17:48:24,fr,fr-FR-YvetteNeural,1887,16,ok,1140,ok 1140 ms,"Pendant son travail à l'hôpital, Liggins a commencé à enquêter sur les prématurités à l'heure libre."
+2026-12-10T17:48:28,zh,zh-CN-XiaoxiaoNeural,1887,22,ok,1291,ok 1291 ms,"在医院工作期间,Liggins开始在空闲时间内调查早产状况。"
+2026-12-10T17:48:32,ko,ko-KR-SunHiNeural,1888,20,ok,1363,ok 1363 ms,"재 통합 충격은 문화 충격보다 일찍 발생합니다 (더 적은 꿀 달 기간), 더 오래, 그리고 더 심각 할 수 있습니다."
+2026-12-10T17:48:37,en,en-US-AriaNeural,1888,14,ok,1248,ok 1248 ms,"Reconstruction occurs earlier than cultural shock (lesser lunar period), longer, and possibly more serious."
+2026-12-10T17:48:41,fr,fr-FR-YvetteNeural,1888,25,ok,1343,ok 1343 ms,"Le choc de la réintégration se produit plus tôt que le choc culturel (plus petite période de lune lunaire), plus longtemps, et peut-être plus grave."
+2026-12-10T17:48:45,zh,zh-CN-XiaoxiaoNeural,1888,29,ok,1197,ok 1197 ms,"重新融入冲击发生比文化冲击更早(更少的蜜月时期),更长,可能更严重。"
+2026-12-10T17:48:50,ja,ja-JP-NanamiNeural,1888,54,ok,1948,ok 1948 ms,再合併ショックは、文化ショックよりも早く発生する(より少ない蜂蜜月の段階)、より長く、さらに深刻になる可能性があります。
+2026-12-10T17:48:54,en,en-US-AriaNeural,1889,9,ok,1014,ok 1014 ms,"It brings us trains, cars, and many other vehicles."
+2026-12-10T17:48:58,fr,fr-FR-YvetteNeural,1889,13,ok,1094,ok 1094 ms,"Il nous fournit des trains, des voitures et bien d'autres moyens de transport."
+2026-12-10T17:49:02,zh,zh-CN-XiaoxiaoNeural,1889,18,ok,944,ok 944 ms,"它带给我们火车,汽车和许多其他交通工具。"
+2026-12-10T17:49:07,ja,ja-JP-NanamiNeural,1889,31,ok,1372,ok 1372 ms,それは私たちに電車、車、およびその他の多くの交通手段をもたらします。
+2026-12-10T17:49:11,ko,ko-KR-SunHiNeural,1889,10,ok,946,ok 946 ms,"그것은 우리에게 기차, 자동차 및 다른 많은 교통 수단을 가져옵니다."
+2026-12-10T17:49:16,fr,fr-FR-YvetteNeural,1891,16,ok,2005,ok 2005 ms,Lakkha Singh a également présenté le chhappan bhog bhajan. Le chanteur Raju Khandelwal chante avec vous.
+2026-12-10T17:49:20,zh,zh-CN-XiaoxiaoNeural,1891,17,ok,1314,ok 1314 ms,Lakkha Singh 也介绍了 Chhappan bhog Bhajan。 Raju Khandelwal和他一起唱歌。
+2026-12-10T17:49:25,ja,ja-JP-NanamiNeural,1891,39,ok,1796,ok 1796 ms,ラッカ・シングもチャップパン・ブホグ・バジャンを紹介しています。 Raju Khandelwalが歌ってくれました。
+2026-12-10T17:49:30,ko,ko-KR-SunHiNeural,1891,12,ok,1964,ok 1964 ms,라카 싱은 또한 chhappan bhog bhajan을 소개합니다. Raju Khandelwal이 그와 함께 노래합니다.
+2026-12-10T17:49:34,en,en-US-AriaNeural,1891,13,ok,1517,ok 1517 ms,Lakkha Singh also presented chhappan bhog bhajan. Pillars Raju Khandelwal sings with him.
+2026-12-10T17:49:39,zh,zh-CN-XiaoxiaoNeural,1892,47,ok,1647,ok 1647 ms,"这就是英国殖民者占据了自己的工作,所以如果你正在寻找领土殖民过去的证据,那么这是一个很好的地方开始。"
+2026-12-10T17:49:44,ja,ja-JP-NanamiNeural,1892,70,ok,2302,ok 2302 ms,これはイギリスの植民地が自分の仕事を占領した場所であり、あなたが領土の植民地の過去の証拠を探しているならば、これは始めるための素晴らしい場所です。
+2026-12-10T17:49:49,ko,ko-KR-SunHiNeural,1892,19,ok,1729,ok 1729 ms,이것은 영국 식민지가 자신의 직업을 점령 한 곳이므로 영토의 식민지 과거에 대한 증거를 찾고 있다면 이것은 시작하기에 좋은 장소입니다.
+2026-12-10T17:49:54,en,en-US-AriaNeural,1892,33,ok,1629,ok 1629 ms,"This is where the British colonials took possession of themselves and so if you're looking for evidence of the colonial past of the territory, then this is a very good place to start."
+2026-12-10T17:49:58,fr,fr-FR-YvetteNeural,1892,30,ok,1333,ok 1333 ms,"C'est l'endroit où les colons britanniques ont pris leur propre travail et donc si vous cherchez des preuves sur le passé colonial du territoire, c'est un excellent point de départ."
+2026-12-10T17:50:04,ja,ja-JP-NanamiNeural,1893,56,ok,2937,ok 2937 ms,サンダルバンズは、世界最大の海岸塩の森のベルトで、80km(50マイル)に広がり、海岸からインドとベンダルデットの内部に広がります。
+2026-12-10T17:50:09,ko,ko-KR-SunHiNeural,1893,17,ok,2225,ok 2225 ms,"Sundarbans는 세계에서 가장 큰 해안 소금 숲 벨트로, 바닷가에서 빙하와 인도 내부에 80km (50마일)의 길이를 뻗어 있습니다."
+2026-12-10T17:50:13,en,en-US-AriaNeural,1893,24,ok,1290,ok 1290 ms,Sundarbans are the largest salting forest belt in the world that extends 80 km (50 mi) into the ice-latland and India from the coast.
+2026-12-10T17:50:19,fr,fr-FR-YvetteNeural,1893,31,ok,2344,ok 2344 ms,Les Sundarbans sont la plus grande chaîne de forêts côtières salées au monde qui s'étend sur 80 km (50 miles) dans le pays des Balkans et de l'Inde depuis la côte.
+2026-12-10T17:50:23,zh,zh-CN-XiaoxiaoNeural,1893,35,ok,1295,ok 1295 ms,"桑达班斯是世界上最大的海岸盐森林带,沿着80公里(50英里)进入冰岛和印度的海岸。"
+2026-12-10T17:50:28,ko,ko-KR-SunHiNeural,1895,14,ok,1644,ok 1644 ms,"그리스에 대한 이해가 붕괴되었을 때, 서방은 그리스 철학과 과학의 기원에서 자신을 분리했다는 것을 알게되었습니다."
+2026-12-10T17:50:32,en,en-US-AriaNeural,1895,19,ok,1022,ok 1022 ms,"As knowledge of Greece deteriorated, the West found himself cut off from the source of Greek philosophy and science."
+2026-12-10T17:50:36,fr,fr-FR-YvetteNeural,1895,22,ok,1317,ok 1317 ms,"Alors que la compréhension de la Grèce s'affaiblissait, l'Occident se sentait déconnecté des origines de la philosophie et de la science grecques."
+2026-12-10T17:50:40,zh,zh-CN-XiaoxiaoNeural,1895,32,ok,1196,ok 1196 ms,"当对希腊的认识崩溃时,西方意识到自己从希腊哲学和科学的起源中被切断。"
+2026-12-10T17:50:46,ja,ja-JP-NanamiNeural,1895,45,ok,2564,ok 2564 ms,ギリシャの理解が崩壊したとき、西側はギリシャの哲学と科学の起源から切り離されたことに気づいた。
+2026-12-10T17:50:50,en,en-US-AriaNeural,1896,38,ok,1215,ok 1215 ms,"The American Sports Association and USOC share the same goal - that is to make the sport, and other sports, become as safe as possible for athletes to pursue their dreams in a safe, positive, and productive environment."
+2026-12-10T17:50:55,fr,fr-FR-YvetteNeural,1896,38,ok,1938,ok 1938 ms,"L'American Sports Association et l'USOC ont un objectif commun - c'est de rendre le sport, et les autres sports, aussi sûrs que possible afin que les athlètes puissent poursuivre leurs rêves dans un environnement sûr, positif et utile."
+2026-12-10T17:51:00,zh,zh-CN-XiaoxiaoNeural,1896,58,ok,1536,ok 1536 ms,"美国体育协会和USOC有一个共同的目标 - 这是使体育,和其他运动,尽可能安全,以便运动员能够追求他们的梦想在一个安全,积极和有用的环境。"
+2026-12-10T17:51:06,ja,ja-JP-NanamiNeural,1896,92,ok,3232,ok 3232 ms,アメリカのスポーツ協会とUSOCは共通の目標を持っています - スポーツや他のスポーツは、スポーツ選手が安全でポジティブで有益な環境で彼らの夢を追求することができるように、できるだけ安全になることです。
+2026-12-10T17:51:11,ko,ko-KR-SunHiNeural,1896,29,ok,2153,ok 2153 ms,"미국 운동 협회와 USOC는 공통 목표를 가지고있다 - 그것은 운동, 그리고 다른 스포츠, 운동 선수가 안전하고 긍정적이고 유용한 환경에서 자신의 꿈을 추구 할 수 있도록 가능한 한 안전하게하는 것입니다."
+2026-12-10T17:51:15,fr,fr-FR-YvetteNeural,1897,17,ok,1224,ok 1224 ms,"Cette région est bordée par le Sahei au nord, et par l'Atlantique au sud et à l'ouest."
+2026-12-10T17:51:20,zh,zh-CN-XiaoxiaoNeural,1897,17,ok,1381,ok 1381 ms,"该地区向北接近Sahei,向南和西接近大西洋。"
+2026-12-10T17:51:24,ja,ja-JP-NanamiNeural,1897,27,ok,1578,ok 1578 ms,この地域は北にSaheiに近づき、南と西に大西洋に近づいています。
+2026-12-10T17:51:28,ko,ko-KR-SunHiNeural,1897,9,ok,1197,ok 1197 ms,이 지역은 북쪽으로 Sahei와 경계하고 남쪽과 서쪽으로 대서양을 경계합니다.
+2026-12-10T17:51:33,en,en-US-AriaNeural,1897,18,ok,1389,ok 1389 ms,"The area is flanked by Sahei to the north, and borders the Atlantic to the south and west."
+2026-12-10T17:51:38,zh,zh-CN-XiaoxiaoNeural,1898,50,ok,1827,ok 1827 ms,"“他(威尔士)从一开始就对我们说谎。首先,就好像是出于合法原因。其次,假装他正在倾听我们,他已经有令人惊叹的痕迹清除。"
+2026-12-10T17:51:42,ja,ja-JP-NanamiNeural,1898,81,ok,1769,ok 1769 ms,「彼(ウェールズ)は最初から私たちに嘘をついた。まず、正当な理由で行うかのように。もう一つは、彼が私たちに耳を傾けているように振る舞うことで、彼は驚くべき痕跡を消し去った」と語った。
+2026-12-10T17:51:48,ko,ko-KR-SunHiNeural,1898,25,ok,2886,ok 2886 ms,"“그는 처음부터 우리에게 거짓말을 했습니다. 첫째, 합법적 인 이유로 행동하는 것처럼. 둘째, 그가 우리를 듣고 있는 것처럼 행동함으로써, 그는 놀라운 흔적이 가득한 흔적을 가지고 있었다.”"
+2026-12-10T17:51:53,en,en-US-AriaNeural,1898,31,ok,1915,ok 1915 ms,"""He [Wales] from the beginning lied to us. First, by doing as if for legal reasons. The other thing, by pretending to be listening to us, he's got a spectacular eraser."""
+2026-12-10T17:51:58,fr,fr-FR-YvetteNeural,1898,30,ok,1511,ok 1511 ms,"""Il nous a menti depuis le début. Premièrement, en faisant comme si c'était pour des raisons légitimes. Deuxièmement, en faisant semblant de nous écouter, il a effacé des traces spectaculaires""."
+2026-12-10T17:52:03,ja,ja-JP-NanamiNeural,1900,51,ok,2341,ok 2341 ms,実際には、それが存在することを知っていたとしても、見つけるのは簡単ではありません。洞窟に入ると、完全に孤立した。
+2026-12-10T17:52:08,ko,ko-KR-SunHiNeural,1900,14,ok,1857,ok 1857 ms,"사실, 그것이 존재한다는 것을 알고 있더라도 찾기 쉽지 않습니다. 동굴에 들어가면 완전히 고립되어 있습니다."
+2026-12-10T17:52:12,en,en-US-AriaNeural,1900,22,ok,981,ok 981 ms,"In fact, it is not easy to find even when it is known to exist. Once in the cave, it's completely isolated."
+2026-12-10T17:52:16,fr,fr-FR-YvetteNeural,1900,24,ok,1222,ok 1222 ms,"En fait, il n'est pas facile de le trouver même si on sait qu'il existe. Une fois dans la grotte, il est complètement isolé."
+2026-12-10T17:52:20,zh,zh-CN-XiaoxiaoNeural,1900,33,ok,1315,ok 1315 ms,"事实上,它是完全不容易找到,即使人们知道它存在。一旦进入洞穴是完全隔离的。"
+2026-12-10T17:52:27,ko,ko-KR-SunHiNeural,1901,27,ok,3041,ok 3041 ms,"인공 지능 (AI)은 환상 과학 분야에서 매우 중요하지만, 인공 지능은 또한 컴퓨터 과학, 행동 처리, 학습 능력 및 민감성 및 기계 지능 시뮬레이션에서 매우 중요한 지점을 형성합니다."
+2026-12-10T17:52:31,en,en-US-AriaNeural,1901,33,ok,1980,ok 1979 ms,"Although artificial intelligence (AI) has great significance in science fiction, AI also shaped a very important branch in computer science, processing behaviors, being able to learn and sensitive and simulate intelligence in machines."
+2026-12-10T17:52:37,fr,fr-FR-YvetteNeural,1901,39,ok,2536,ok 2536 ms,"Bien que l'intelligence artificielle (IA) soit très significative dans le domaine de la science-fiction, l'IA constitue également une branche extrêmement importante de l'informatique, qui traite les comportements, a la capacité d'apprendre et de sensibiliser et de simuler l'intelligence mécanique."
+2026-12-10T17:52:41,zh,zh-CN-XiaoxiaoNeural,1901,68,ok,1435,ok 1435 ms,"虽然人工智能(AI)在幻想科学领域具有巨大的意义,但人工智能也形成了计算机科学,处理行为,具有学习能力和敏感性,并在机械中模拟智能的一个非常重要的分支。"
+2026-12-10T17:52:47,ja,ja-JP-NanamiNeural,1901,99,ok,2586,ok 2586 ms,人工知能(AI)はファンタジー科学の分野で非常に重要であるにもかかわらず、人工知能はまた、コンピュータサイエンス、行動処理、学習能力と敏感性、および機械における知能シミュレーションの非常に重要な分野を形成しています。
+2026-12-10T17:52:51,en,en-US-AriaNeural,1902,11,ok,963,ok 963 ms,He was initially hospitalized at James Paget Hospital in Great Yarmouth.
+2026-12-10T17:52:55,fr,fr-FR-YvetteNeural,1902,12,ok,1008,ok 1008 ms,Il a d'abord été hospitalisé à l'hôpital James Paget à Great Yarmouth.
+2026-12-10T17:52:59,zh,zh-CN-XiaoxiaoNeural,1902,21,ok,1088,ok 1088 ms,他曾在大雅尔莫斯的詹姆斯·帕格特医院接受治疗。
+2026-12-10T17:53:03,ja,ja-JP-NanamiNeural,1902,27,ok,1242,ok 1242 ms,彼はジェームズ・パゲット病院、グレート・ヤルムースで入院した。
+2026-12-10T17:53:08,ko,ko-KR-SunHiNeural,1902,8,ok,1112,ok 1112 ms,처음에는 그레이트 야르무스에 있는 제임스 파게트 병원에 입원했다.
+2026-12-10T17:53:12,fr,fr-FR-YvetteNeural,1903,22,ok,1407,ok 1407 ms,"Lorsque toutes les ressources existantes sont utilisées efficacement dans les départements fonctionnels d'une organisation, la créativité et le savoir-faire peuvent être développés."
+2026-12-10T17:53:16,zh,zh-CN-XiaoxiaoNeural,1903,36,ok,1182,ok 1182 ms,"当所有现有资源在整个组织的功能部门有效地使用时,创意能力和智慧可以发挥作用。"
+2026-12-10T17:53:21,ja,ja-JP-NanamiNeural,1903,51,ok,1841,ok 1841 ms,すべての既存の資源が組織の機能的な部門全体で効率的に使用されると、創造性と知能が発展する可能性があります。
+2026-12-10T17:53:26,ko,ko-KR-SunHiNeural,1903,15,ok,1916,ok 1916 ms,모든 기존 자원이 조직의 기능을 가진 부서에서 효과적으로 사용되면 창의력과 지혜가 발전 될 수 있습니다.
+2026-12-10T17:53:30,en,en-US-AriaNeural,1903,21,ok,1086,ok 1086 ms,"When all available resources are used effectively throughout the functional departments of an organization, creative ability, and ingenuity can be developed."
+2026-12-10T17:53:34,zh,zh-CN-XiaoxiaoNeural,1904,25,ok,1154,ok 1154 ms,"然而,由于通讯频道的延迟,西方风格可能会从25到30年下降。"
+2026-12-10T17:53:40,ja,ja-JP-NanamiNeural,1904,51,ok,3295,ok 3295 ms,しかし、コミュニケーションチャンネルの遅延により、西側のスタイルは25年から30年まで減少する可能性があります。
+2026-12-10T17:53:45,ko,ko-KR-SunHiNeural,1904,15,ok,1752,ok 1752 ms,그러나 커뮤니케이션 채널의 지연으로 인해 서쪽의 스타일은 25 ~ 30 년 동안 떨어질 수 있습니다.
+2026-12-10T17:53:49,en,en-US-AriaNeural,1904,19,ok,1155,ok 1155 ms,"However, due to the delay of communications, style in the West may be reduced from 25 to 30 years."
+2026-12-10T17:53:54,fr,fr-FR-YvetteNeural,1904,20,ok,1973,ok 1973 ms,"Cependant, en raison du retard des canaux de communication, le style occidental peut être retardé de 25 à 30 ans."
+2026-12-10T17:53:59,ja,ja-JP-NanamiNeural,1905,42,ok,1242,ok 1242 ms,モルドバの首都はチシネウ。地元の言語はルーマニア語ですが、ロシア語も広く使用されています。
+2026-12-10T17:54:03,ko,ko-KR-SunHiNeural,1905,9,ok,1395,ok 1395 ms,몰도바의 수도는 Chişinău입니다. 현지 언어는 루마니아어이지만 러시아어도 널리 사용됩니다.
+2026-12-10T17:54:07,en,en-US-AriaNeural,1905,17,ok,1278,ok 1278 ms,"The capital of Kuwait is Chidáinú. The local language is Romanian, but Russian is also widely used."
+2026-12-10T17:54:17,fr,fr-FR-YvetteNeural,1905,20,ok,6212,ok 6212 ms,"La capitale de la Moldavie est Chişinău. La langue locale est le roumain, mais le russe est également largement utilisé."
+2026-12-10T17:54:21,zh,zh-CN-XiaoxiaoNeural,1905,30,ok,1034,ok 1034 ms,"摩尔多瓦的首都是丘吉诺。當地語言是羅馬尼亞語,但俄語也被廣泛使用。"
+2026-12-10T17:54:25,ko,ko-KR-SunHiNeural,1906,12,ok,1865,ok 1865 ms,이것은 작별 인사가 아닙니다. 이것은 단지 한 장을 끝내고 새로운 장을 열었습니다.
+2026-12-10T17:54:30,en,en-US-AriaNeural,1906,18,ok,1341,ok 1341 ms,This won't be goodbye. This is just the end of a chapter and opens up a new chapter.
+2026-12-10T17:54:35,fr,fr-FR-YvetteNeural,1906,18,ok,2039,ok 2039 ms,Ce ne sera pas un adieu. C'est juste la fin d'un chapitre et le début d'un nouveau chapitre.
+2026-12-10T17:54:39,zh,zh-CN-XiaoxiaoNeural,1906,23,ok,1085,ok 1085 ms,"这不是告别。这只是一个章节的结束,打开一个新的章节。"
+2026-12-10T17:54:43,ja,ja-JP-NanamiNeural,1906,38,ok,1277,ok 1277 ms,これは別れではないでしょう。それは単なる章の終わりであり、新しい章を開くだけです。
+2026-12-10T17:54:47,en,en-US-AriaNeural,1908,11,ok,1115,ok 1115 ms,This is a very important way of distinguishing verb from object.
+2026-12-10T17:54:52,fr,fr-FR-YvetteNeural,1908,15,ok,1713,ok 1713 ms,C'est une façon très importante de faire la différence entre les verbes et les verbes.
+2026-12-10T17:54:56,zh,zh-CN-XiaoxiaoNeural,1908,20,ok,1042,ok 1042 ms,这是一个非常重要的方式来区分动语和新语言。
+2026-12-10T17:55:00,ja,ja-JP-NanamiNeural,1908,20,ok,1387,ok 1387 ms,これは、動力と新言語の区別の重要な方法です。
+2026-12-10T17:55:05,ko,ko-KR-SunHiNeural,1908,8,ok,1332,ok 1332 ms,이것은 동화와 새 언어를 구별하는 매우 중요한 방법입니다.
+2026-12-10T17:55:09,fr,fr-FR-YvetteNeural,1909,25,ok,1303,ok 1303 ms,"Les équipes de travail à distance doivent respecter les mêmes normes de qualité que les équipes traditionnelles, mais il y a encore de petites différences."
+2026-12-10T17:55:14,zh,zh-CN-XiaoxiaoNeural,1909,28,ok,1855,ok 1855 ms,"远程工作团队必须像传统团队一样符合质量标准,但仍然有小差异。"
+2026-12-10T17:55:19,ja,ja-JP-NanamiNeural,1909,50,ok,1663,ok 1663 ms,遠隔作業チームは、伝統的なチームチームと同様に品質基準を満たす必要がありますが、まだ小さな違いがあります。
+2026-12-10T17:55:23,ko,ko-KR-SunHiNeural,1909,13,ok,1590,ok 1590 ms,원격 작업 팀은 전통적인 팀과 같은 품질 표준을 충족해야하지만 여전히 작은 차이가 있습니다.
+2026-12-10T17:55:28,en,en-US-AriaNeural,1909,18,ok,1667,ok 1667 ms,"The remote team must meet the quality standards as the traditional team, but there are still minor differences."
+2026-12-10T17:55:32,zh,zh-CN-XiaoxiaoNeural,1910,14,ok,1166,ok 1166 ms,"著名的帕里人是自私,粗暴和傲慢。"
+2026-12-10T17:55:36,ja,ja-JP-NanamiNeural,1910,21,ok,1124,ok 1124 ms,パリの人々は、自分勝手で、残酷で、傲慢で有名です。
+2026-12-10T17:55:41,ko,ko-KR-SunHiNeural,1910,7,ok,1584,ok 1584 ms,유명한 파리 사람들은 이기적이고 잔인하고 자존심이 있습니다.
+2026-12-10T17:55:45,en,en-US-AriaNeural,1910,10,ok,1215,ok 1215 ms,"The Pari are known for their selfishness, rudeness, and pride."
+2026-12-10T17:55:49,fr,fr-FR-YvetteNeural,1910,12,ok,955,ok 955 ms,"Les Pairis sont connus pour leur égoïsme, leur grossièreté et leur orgueil."
+2026-12-10T17:55:56,ja,ja-JP-NanamiNeural,1911,63,ok,4235,ok 4235 ms,同様に、シェンゲンビザを取得することで、シェンゲン加盟国ごとに別々にビザ申請する必要はありませんので、時間、お金、登録手続きを節約します。
+2026-12-10T17:56:02,ko,ko-KR-SunHiNeural,1911,19,ok,2334,ok 2334 ms,"마찬가지로, 싱가포르 비자를 소유함으로써 각 싱가포르 회원국에 대해 별도의 비자를 신청할 필요가 없으므로 시간, 돈 및 등록 절차를 절약합니다."
+2026-12-10T17:56:06,en,en-US-AriaNeural,1911,27,ok,1402,ok 1402 ms,"Similarly, by possession of the Schengen visa, you do not need to apply for separate visas for each Schungen member nation, thus saving time, money, and records."
+2026-12-10T17:56:11,fr,fr-FR-YvetteNeural,1911,36,ok,1520,ok 1520 ms,"De même, en possédant un visa Schengen, vous n'avez pas besoin de déposer une demande de visa séparément pour chaque pays Schengen, ce qui permet de gagner du temps, de l'argent et des procédures de dossier."
+2026-12-10T17:56:15,zh,zh-CN-XiaoxiaoNeural,1911,41,ok,1540,ok 1540 ms,"同样,通过拥有申根签证,您不需要为每个申根成员国单独申请签证,从而节省时间、金钱和登记程序。"
+2026-12-10T17:56:20,ko,ko-KR-SunHiNeural,1912,14,ok,1493,ok 1493 ms,"대부분의 작은 섬은 독립 국가, 또는 프랑스와 연결되어 있으며, 고급 해변 리조트로 알려져 있습니다."
+2026-12-10T17:56:24,en,en-US-AriaNeural,1912,17,ok,1107,ok 1107 ms,"Most smaller archipelagos are independent countries, or associated with France, and are known as luxury beach resorts."
+2026-12-10T17:56:28,fr,fr-FR-YvetteNeural,1912,22,ok,1403,ok 1403 ms,"La plupart des petites îles sont des nations indépendantes, ou alliées à la France, et sont connues pour leurs luxueuses stations balnéaires."
+2026-12-10T17:56:33,zh,zh-CN-XiaoxiaoNeural,1912,29,ok,1504,ok 1504 ms,"大多数岛屿是独立国家,或与法国联系,并被称为豪华的海滩度假胜地。"
+2026-12-10T17:56:38,ja,ja-JP-NanamiNeural,1912,52,ok,2589,ok 2589 ms,ほとんどの小さな島々は、独立した国々、またはフランスに結びついており、豪華なビーチリゾートとして知られています。
+2026-12-10T17:56:42,en,en-US-AriaNeural,1913,20,ok,1053,ok 1053 ms,"The tiger's roar is not like the roar of a lion, but like a string of growls in the throat."
+2026-12-10T17:56:47,fr,fr-FR-YvetteNeural,1913,17,ok,2082,ok 2081 ms,"Ce n'est pas comme le rugissement d'un lion, mais comme une chaîne de rugissements dans la gorge."
+2026-12-10T17:56:51,zh,zh-CN-XiaoxiaoNeural,1913,28,ok,1069,ok 1069 ms,"老虎的尖叫声不像狮子的尖叫声,而是像一连串的尖叫声在脖子上。"
+2026-12-10T17:56:56,ja,ja-JP-NanamiNeural,1913,37,ok,1193,ok 1193 ms,タイガーの鳴き声はライオンの鳴き声とは違うが、喉の中の鳴き声の連鎖に似ている。
+2026-12-10T17:57:01,ko,ko-KR-SunHiNeural,1913,11,ok,1873,ok 1873 ms,호랑이의 울음소리는 사자의 울음소리와 같지 않지만 목구멍 속의 울음소리의 일련과 같다.
+2026-12-10T17:57:05,fr,fr-FR-YvetteNeural,1914,20,ok,1204,ok 1204 ms,Des études du XXe siècle ont montré qu'il y avait deux groupes de mutations génétiques: la plongée et la sécrétion.
+2026-12-10T17:57:09,zh,zh-CN-XiaoxiaoNeural,1914,21,ok,1140,ok 1140 ms,"二十世纪的研究表明,有两组遗传变异:潜水和潜水。"
+2026-12-10T17:57:14,ja,ja-JP-NanamiNeural,1914,37,ok,2249,ok 2249 ms,20世紀の研究は、遺伝的変異の2つのグループがあることを証明しました:潜水と潜水。
+2026-12-10T17:57:19,ko,ko-KR-SunHiNeural,1914,13,ok,1675,ok 1675 ms,20 세기 연구에 따르면 유전 변형의 두 그룹이 있음을 입증했습니다 : 잠수함과 잠수함.
+2026-12-10T17:57:24,en,en-US-AriaNeural,1914,15,ok,1737,ok 1737 ms,The twentieth-century studies have demonstrated that there are two genetic mutation groups: dive and dominant.
+2026-12-10T17:57:28,zh,zh-CN-XiaoxiaoNeural,1915,30,ok,1245,ok 1245 ms,您可以使用 boda-boda 来参观 Goma 动物。通常的(本地)价格是 ~500 刚果法郎的短途旅行。
+2026-12-10T17:57:32,ja,ja-JP-NanamiNeural,1915,57,ok,1503,ok 1503 ms,ゴマの動物を訪れるためにボーダボーダを使用することができます。通常の価格(地元)は、その短い旅行のための ~500 コンゴフランです。
+2026-12-10T17:57:37,ko,ko-KR-SunHiNeural,1915,18,ok,1938,ok 1938 ms,당신은 Goma 동물을 방문하기 위해 boda-boda를 사용할 수 있습니다. (지방) 가격은 일반적으로 ~500 Congo 프랑이 짧은 여행을 위해.
+2026-12-10T17:57:42,en,en-US-AriaNeural,1915,22,ok,1310,ok 1310 ms,You can use boda-boda (tropical hug) to visit Goma. The price ( local) is generally ~500 Franc Congo for that short trip.
+2026-12-10T17:57:46,fr,fr-FR-YvetteNeural,1915,21,ok,1671,ok 1671 ms,Vous pouvez utiliser le boda-boda pour visiter Goma. Le prix (localisé) est généralement d'environ 500 francs congolais pour ce court voyage.
+2026-12-10T17:57:51,ja,ja-JP-NanamiNeural,1917,44,ok,1798,ok 1798 ms,ローマの多くの場所に大きなテレビスクリーンが設置されており、人々は儀式を見ることができます。
+2026-12-10T17:57:55,ko,ko-KR-SunHiNeural,1917,13,ok,1016,ok 1016 ms,일부 대형 TV 스크린은 로마의 여러 곳에 설치되어 사람들이 행사를 볼 수 있습니다.
+2026-12-10T17:57:59,en,en-US-AriaNeural,1917,18,ok,1389,ok 1389 ms,Some large television screens were installed in various parts of Rome so that people could watch the ceremony.
+2026-12-10T17:58:04,fr,fr-FR-YvetteNeural,1917,22,ok,1135,ok 1135 ms,Plusieurs grands écrans de télévision ont été installés dans de nombreux endroits de Rome pour que les gens puissent voir la cérémonie.
+2026-12-10T17:58:08,zh,zh-CN-XiaoxiaoNeural,1917,27,ok,1314,ok 1314 ms,"一些大型电视屏幕安装在罗马的许多地方,让人们可以观看仪式。"
+2026-12-10T17:58:14,ko,ko-KR-SunHiNeural,1918,13,ok,2749,ok 2749 ms,샌더바인은 유네스코에 의해 세계 유산으로 인정되었습니다. 인도의 숲은 샌더반스 국립공원(Sundarbans National Park)이라고 불린다.
+2026-12-10T17:58:19,en,en-US-AriaNeural,1918,20,ok,1925,ok 1925 ms,Sundarbans have been recognized as the World Heritage Place. The forest area of India's territory is called Sundarban National Park.
+2026-12-10T17:58:24,fr,fr-FR-YvetteNeural,1918,25,ok,2664,ok 2664 ms,Les Sundarbans ont été reconnus par l'UNESCO comme un site du patrimoine mondial. La région forestière du territoire indien est appelée le parc national Sundarbans.
+2026-12-10T17:58:28,zh,zh-CN-XiaoxiaoNeural,1918,36,ok,1158,ok 1158 ms,桑德班被联合国教科文组织认可为世界遗产。印度的森林区被称为桑达班斯国家公园。
+2026-12-10T17:58:34,ja,ja-JP-NanamiNeural,1918,55,ok,2075,ok 2075 ms,サンダルバンはユネスコによって世界遺産として認定されています。インドの森林はサンダルバン国立公園と呼ばれています。
+2026-12-10T17:58:38,en,en-US-AriaNeural,1919,23,ok,1057,ok 1057 ms,The city is also the base for climbing the Nyiragongo volcano along with some of the cheapest Gothic Mount track devices in Africa.
+2026-12-10T17:58:42,fr,fr-FR-YvetteNeural,1919,24,ok,1340,ok 1340 ms,La ville est également la base de l'escalade du volcan Nyiragongo avec quelques-uns des instruments de surveillance des gorilles les moins chers en Afrique.
+2026-12-10T17:58:46,zh,zh-CN-XiaoxiaoNeural,1919,36,ok,1220,ok 1220 ms,"此外,这座城市还为尼拉冈火山登山的基地,以及非洲一些最便宜的戈里拉山跟踪设备。"
+2026-12-10T17:58:52,ja,ja-JP-NanamiNeural,1919,52,ok,2791,ok 2791 ms,この都市はまた、アフリカで最も安いゴリラ山の追跡装置のいくつかとともに、ニヤラゴンゴ火山に登るための基地です。
+2026-12-10T17:58:57,ko,ko-KR-SunHiNeural,1919,18,ok,1824,ok 1824 ms,이 도시는 또한 아프리카에서 가장 저렴한 고릴라 산 추적 장치 중 일부와 함께 Nyiragongo 화산에 올라갈 수있는 기초입니다.

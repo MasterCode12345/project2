@@ -28,7 +28,9 @@ class Settings:
 
     # M5 MT: "offline" (Argos vi->en model via CTranslate2, Google as fallback)
     # or "google" (Google Translate only, network).
-    translator: str = "offline"  # offline (Argos) | google | a translate.MT_MODELS name (nllb-600m, m2m100-418m)
+    # offline (Argos) | google | a translate.MT_MODELS name (nllb-600m, m2m100-418m); None = the pair's
+    # (languages.Pair.translator: offline for vi->en and en->vi).
+    translator: str | None = None
     # M4b casing/punctuation restoration of the transcript before MT (restore.APP_RESTORERS):
     # auto (a converted model for the source language if there is one, else nothing) | off |
     # sent (capital + final period) | vibert-capu (converted once, Vietnamese only).
@@ -157,9 +159,13 @@ class Settings:
     tts_first_audio_timeout_s: float = 2.5  # normal requests: first audio p99 1.25 s, max 1.7 s
     # tts_call_timeout_s caps each request on its own, from that request's start, audio started or not
     # (0 = no cap: edge-tts's own timeouts, connect 10 s / receive 60 s; a request was once held
-    # 297 s). No cap for a sentence as a whole: worst case 2 x cap for "retry", first_audio + cap for
-    # "hedge" (7.5 s with 2.5 / 5).
+    # 297 s).
     tts_call_timeout_s: float | None = None
+    # tts_sentence_timeout_s: the limit of a whole sentence, from its first request (0 = none): from then
+    # on it goes on only while a running request has audio, else the backup voice reads at once. Only with
+    # a backup voice (without one, giving up would lose the sentence). Without it a sentence that Edge
+    # could not read waited up to 10 s for the backup voice (plan-pairs-vi-x.md §15).
+    tts_sentence_timeout_s: float | None = None
     # tts_fallback: a segment whose requests all failed: "off" = dropped (reason tts_error, light
     # yellow); "macos" = read by the target language's macOS voice (tts.MacSayTTS, `say`), at once
     # after the first NoAudioReceived; logged (detail "fallback ok … backup voice …", an INFO line),

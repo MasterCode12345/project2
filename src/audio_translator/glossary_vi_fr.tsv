@@ -1,0 +1,24 @@
+# Glossary of proper names, Vietnamese -> French (people, schools, organisations only).
+# Format and matching: see glossary_vi_en.tsv. A school has its name in the target language only when a source
+# was verified (the school's own page, or that language's Wikipedia with citations), given above the entry;
+# otherwise its official English name. Names of people: Latin letters without tone marks. plan-pairs-vi-x.md §4.
+#
+# Source: the university's own letter of 2010-05-19 (the French name stays "Institut Polytechnique de Hanoi"):
+# https://web.archive.org/web/20100827025549/http://www.hut.edu.vn/c/document_library/get_file?uuid=a56977bb-c666-4872-a74b-f85741e76bd5&groupId=133689
+# https://fr.wikipedia.org/wiki/Institut_polytechnique_de_Hanoï (cites that letter). Not "Université des sciences et
+# (des) technologies de Hanoï": that is USTH, another university.
+Đại học Bách khoa Hà Nội	Institut polytechnique de Hanoï
+Trường Đại học Bách khoa Hà Nội	Institut polytechnique de Hanoï
+Bách khoa Hà Nội	Institut polytechnique de Hanoï
+#
+# [CẦN KIỂM TRA] no verified French name: the official English name is used.
+Trường Công nghệ Thông tin và Truyền thông	School of Information and Communication Technology
+Viện Công nghệ Thông tin và Truyền thông	School of Information and Communication Technology
+#
+# [CẦN KIỂM TRA] no verified French name: the official English name is used.
+# Seen: "Université nationale du Vietnam de Hanoï" (fr.wikipedia, the name itself not cited) and "… à Hanoï".
+Đại học Quốc gia Hà Nội	Vietnam National University, Hanoi
+#
+# People
+Trần Hải Anh	Tran Hai Anh
+Trần Trung Nghĩa	Tran Trung Nghia

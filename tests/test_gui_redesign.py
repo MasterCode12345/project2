@@ -133,7 +133,9 @@ def test_light_and_newest_sentence_stay_in_sync(make):
 
 def test_compact_button_stops_and_starts_with_the_current_settings(make):
     w, orch = make()
-    w.translator_combo.setCurrentIndex(w.translator_combo.findData("google"))
+    i = w.translator_combo.findData("google")
+    w.translator_combo.setCurrentIndex(i)
+    w.translator_combo.activated.emit(i)  # a user pick
     w.to_compact()
     assert w.compact.button.text() == "▶ Bắt đầu"
     w.compact.button.click()  # start from the compact window
@@ -245,7 +247,9 @@ def test_settings_locked_while_running_and_applied_at_start(make):
     w, orch = make()
     combos = (w.input_combo, w.output_combo, w.translator_combo, w.noise_combo)
     assert all(c.isEnabled() for c in combos) and w.settings_note.isHidden()
-    w.translator_combo.setCurrentIndex(w.translator_combo.findData("nllb-600m"))
+    i = w.translator_combo.findData("nllb-600m")
+    w.translator_combo.setCurrentIndex(i)
+    w.translator_combo.activated.emit(i)  # a user pick
     w.noise_combo.setCurrentIndex(w.noise_combo.findData("logmmse"))
     run(w, orch)
     assert orch.starts[-1][2:] == ("nllb-600m", "logmmse")
@@ -256,7 +260,7 @@ def test_settings_locked_while_running_and_applied_at_start(make):
     assert orch.settings.translator == "nllb-600m"  # nothing applied while running
     w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
     assert all(c.isEnabled() for c in combos)
-    assert Settings().translator == "offline" and Settings().ns_mode == "off"  # defaults unchanged
+    assert Settings().translator is None and Settings().ns_mode == "off"  # defaults unchanged (None: the pair's)
 
 
 def test_dropdowns_start_from_the_orchestrator_settings(make):

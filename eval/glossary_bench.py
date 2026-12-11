@@ -20,6 +20,11 @@ Never downloads anything.
 custom set exists, it is read with its two sides swapped), the Argos package and the BLEU
 tokenisation of the target (plan-pair-en-vi.md §4).
 
+A vi->X pair without a set of its own (plan-pairs-vi-x.md §4) uses the Vietnamese sentences of the vi->en
+set plus ``mt_glossary_vi_x_extra.tsv``; the expected names come from its glossary and there are no
+references, so that corpus has no BLEU/chrF (FLEURS has). ``leaks`` then also counts halves of a
+placeholder, full-width forms and unknown-token marks.
+
     uv run --group eval python eval/glossary_bench.py --fleurs-src-dir ~/data/fleurs_vi \\
         --fleurs-tgt-tsv ~/data/fleurs_en/test.tsv --limit 100 --out results/mt_glossary_vi_en.csv \\
         --samples results/mt_glossary_vi_en_samples.tsv
@@ -53,6 +58,25 @@ COLUMNS = ["backend", "form", "corpus", "n", "term_sents", "terms_total", "terms
            "bleu_before", "bleu_after", "chrf_before", "chrf_after", "ms_mean_before", "ms_mean_after",
            "ms_p95_before", "ms_p95_after", "failed"]
 LEAK = re.compile(r"(?<![\w-])X\d+(?!\w)|ZQX|\[\s*\d+\s*\]|__T\d+__|__", re.IGNORECASE)
+
+# New targets (folded to ASCII first): next to Han, kana or Hangul \w bounds nothing.
+LEAK_X = re.compile(r"(?<![A-Za-z0-9_-])X\s?\d+(?![A-Za-z0-9_])|Z\s?Q\s?X|ZQ|QX|[\[【]\s*\d+|\d+\s*[\]】]|__|_T\d|<unk>",
+                    re.IGNORECASE)
+_FOLD = {c: c - 0xFEE0 for c in range(0xFF01, 0xFF5F)}
+
+
+def leaked(text: str | None, new_target: bool) -> bool:
+    if not text:
+        return False
+    return bool(LEAK_X.search(text.translate(_FOLD)) if new_target else LEAK.search(text))
+
+
+def load_vi_x_set(gl: Glossary):
+    """The Vietnamese sentences with a term (and the generic ones), names expected from ``gl``."""
+    data = ROOT / "eval/data"
+    rows = load_glossary_set(data / "mt_glossary_vi_en.tsv") + load_glossary_set(data / "mt_glossary_vi_x_extra.tsv")
+    return [{"src": r["src"], "ref": None, "category": r["category"], "check": "",
+             "expect": [e.target for _a, _b, e in gl.find(r["src"])]} for r in rows if r["category"] != "phrase"]
 
 
 def load_glossary_set(path: Path):
@@ -91,7 +115,8 @@ def ms(secs):
     return f"{a.mean():.1f}", f"{np.percentile(a, 95):.1f}"
 
 
-def bench_backend(name, translator, sets, gl, forms, scorer, pause, emit, samples, log, checks=None):
+def bench_backend(name, translator, sets, gl, forms, scorer, pause, emit, samples, log, checks=None,
+                  latin_target=True, new_target=False):
     """sets: [(corpus, sources, refs, expects)]. Plain translations once, then one pass per form."""
     plain = {}
     for corpus, src, refs, _exp in sets:
@@ -105,7 +130,7 @@ def bench_backend(name, translator, sets, gl, forms, scorer, pause, emit, sample
             log(f"{name} phrase check: {want!r} {'OK' if outs[i] and want.casefold() in outs[i].casefold() else 'MISSING'}"
                 f" <- {outs[i]!r}")
     for form in forms:
-        wrapped = GlossaryTranslator(translator, gl, form)
+        wrapped = GlossaryTranslator(translator, gl, form, latin_target=latin_target)
         for corpus, src, refs, exp in sets:
             p_out, p_secs, p_fail = plain[corpus]
             g_out, g_secs, g_fail, used = [], [], 0, {}
@@ -132,11 +157,12 @@ def bench_backend(name, translator, sets, gl, forms, scorer, pause, emit, sample
                     time.sleep(pause)
             no_term = [i for i in range(len(src)) if i not in term_rows]
             identical = sum(g_out[i] == p_out[i] for i in no_term)
-            leaks = sum(bool(o and LEAK.search(o)) and not (p and LEAK.search(p)) for o, p in zip(g_out, p_out))
+            leaks = sum(leaked(o, new_target) and not leaked(p, new_target) for o, p in zip(g_out, p_out))
             tot = sum(len(e) for e in exp)
             ok_b = sum(term_hits(h, e) for h, e in zip(p_out, exp))
             ok_a = sum(term_hits(h, e) for h, e in zip(g_out, exp))
-            sb, sa = scorer.score(p_out, refs), scorer.score(g_out, refs)
+            has_refs = all(r is not None for r in refs)
+            sb, sa = (scorer.score(p_out, refs), scorer.score(g_out, refs)) if has_refs else (None, None)
             mb_, pb_ = ms(p_secs)
             if form == forms[0] or corpus == "glossary":
                 ma_, pa_ = ms(g_secs)
@@ -183,6 +209,8 @@ def main(argv=None) -> int:
                    help="default eval/data/mt_custom_<src>_<tgt>.tsv (or the reverse pair's, swapped)")
     p.add_argument("--fleurs-src-dir", type=Path)
     p.add_argument("--fleurs-tgt-tsv", type=Path)
+    p.add_argument("--common-tsv", type=Path, action="append", default=[],
+                   help="keep only the ids this FLEURS test.tsv has too (repeatable, as eval/mt_bench.py)")
     p.add_argument("--limit", type=int, default=100)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--backends", default="argos,nllb-600m,m2m100-418m,google")
@@ -197,13 +225,16 @@ def main(argv=None) -> int:
     gl, problems = Glossary.load(src, tgt, args.user_glossary)
     for x in problems:
         print("glossary:", x, flush=True)
-    gset = load_glossary_set(args.glossary_set or ROOT / f"eval/data/mt_glossary_{src}_{tgt}.tsv")
+    own_set = args.glossary_set or ROOT / f"eval/data/mt_glossary_{src}_{tgt}.tsv"
+    new_target = src == "vi" and not own_set.is_file()
+    gset = load_vi_x_set(gl) if new_target else load_glossary_set(own_set)
     sets = [("glossary", [r["src"] for r in gset], [r["ref"] for r in gset], [r["expect"] for r in gset])]
     custom = load_custom_for(args.custom_tsv, src, tgt)
     if custom:
         sets.append(("custom", [x.src for x in custom], [x.ref for x in custom], [[] for _ in custom]))
     if args.fleurs_src_dir and args.fleurs_tgt_tsv:
-        fl = mb.subset(mb.load_fleurs_pairs(args.fleurs_src_dir.expanduser(), args.fleurs_tgt_tsv.expanduser()),
+        fl = mb.subset(mb.load_fleurs_pairs(args.fleurs_src_dir.expanduser(), args.fleurs_tgt_tsv.expanduser(),
+                                            common_tsvs=[x.expanduser() for x in args.common_tsv]),
                        args.limit, args.seed)
         sets.append(("fleurs", [x.src for x in fl], [x.ref for x in fl], [[] for _ in fl]))
     for corpus, texts, *_ in sets:  # not ``src``: that is the source language
@@ -212,7 +243,10 @@ def main(argv=None) -> int:
     generic = [r["src"] for r in gset if r["category"] == "generic"]
     assert all(not gl.find(s) for s in generic), "a generic sentence matched a glossary term"
 
-    makers = {"argos": lambda: mb.argos_backend([mb.default_argos_package(src, tgt)]),
+    from audio_translator.languages import pair_profile
+
+    prof = pair_profile(src, tgt)
+    makers = {"argos": lambda: mb.argos_backend([mb.default_argos_package(a.source, a.target) for a in prof.argos_route]),
               "google": mb.google_backend}
     forms = [f for f in args.forms.split(",") if f]
     scorer = mb.Scorer(tgt)
@@ -231,9 +265,10 @@ def main(argv=None) -> int:
         for name in [b for b in args.backends.split(",") if b]:
             try:
                 backend = makers[name]() if name in makers else mb.ct2_model_backend(name)
-                tr = backend.make(src, tgt)
-                if tr is None:
+                built = mb.build_translator(backend, src, tgt)
+                if built is None:
                     raise RuntimeError(f"no {src}->{tgt} model installed")
+                tr = built[1]
                 load = getattr(tr, "load", None)
                 if load is not None:
                     load()
@@ -243,7 +278,8 @@ def main(argv=None) -> int:
                 continue
             bench_backend(name, tr, sets, gl, forms, scorer, args.google_pause if name == "google" else 0.0,
                           emit, samples, lambda m: print(m, flush=True),
-                          checks=[(i, r["check"]) for i, r in enumerate(gset) if (r.get("check") or "").strip()])
+                          checks=[(i, r["check"]) for i, r in enumerate(gset) if (r.get("check") or "").strip()],
+                          latin_target=prof.target_script == "latin", new_target=new_target)
             measured += 1
     if samples is not None:
         with open(args.samples, "w", newline="", encoding="utf-8") as f:
@@ -251,7 +287,7 @@ def main(argv=None) -> int:
                                delimiter="\t")
             w.writeheader()
             w.writerows(samples)
-    if measured:  # sacrebleu has a signature only once it has scored something
+    if measured and scorer.scored:  # sacrebleu has a signature only once it has scored something
         print(scorer.signatures())
     return 0
 
