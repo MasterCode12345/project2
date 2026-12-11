@@ -365,7 +365,7 @@ uv run audio-translator --cli --translator google
 - **Wear headphones:** with loudspeakers, the real mic picks up the other side, and a sentence can be translated twice.
 - Translated speech is written only to BlackHole; it is never played on your own speakers, so you cannot hear it yourself. To check it, join the same call from a phone (scenario (b) in `docs/manual_test.md`).
 
-Demo checklist (preparation, a 5-minute script, troubleshooting, in Vietnamese): `docs/demo_checklist.md`.
+Demo checklist (preparation, a 7-minute script covering the six language pairs, troubleshooting, in Vietnamese): `docs/demo_checklist.md`.
 
 macOS asks for microphone permission for the app that runs the command (Terminal, iTerm, VS Code) the first time. If it was denied, turn it back on in **System Settings → Privacy & Security → Microphone**. Press Start once before a real call: the first Start downloads the translation model (about 66 MB, network needed).
 
