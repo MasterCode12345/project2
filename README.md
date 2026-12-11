@@ -174,7 +174,7 @@ uv run audio-translator
 - **Đeo tai nghe:** nếu dùng loa ngoài, micro thật thu lại tiếng người bên kia, và một câu có thể bị dịch hai lần (mục 8).
 - Giọng dịch chỉ đi vào BlackHole, không phát ra loa, nên bạn không tự nghe được nó. Muốn kiểm tra thì dùng một điện thoại vào cùng cuộc họp; xem kịch bản (b) trong [docs/manual_test.md](docs/manual_test.md).
 
-Checklist cho buổi demo (chuẩn bị, kịch bản 5 phút, xử lý sự cố): [docs/demo_checklist.md](docs/demo_checklist.md).
+Checklist cho buổi demo (chuẩn bị, kịch bản 7 phút với 6 cặp ngôn ngữ, xử lý sự cố): [docs/demo_checklist.md](docs/demo_checklist.md).
 
 ### Giao diện dùng trong cuộc gọi
 
@@ -1371,7 +1371,7 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 ├── scripts/collect_hallucinations.py   thu thập câu ma từ nhiễu không trùng với bench
 ├── results/                CSV kết quả các bench
 ├── docs/manual_test.md     kịch bản thử thật: CLI, Google Meet, môi trường ồn, đèn báo, chế độ thu gọn
-├── docs/demo_checklist.md  checklist buổi demo: chuẩn bị, kịch bản 5 phút, xử lý sự cố
+├── docs/demo_checklist.md  checklist buổi demo: chuẩn bị, kịch bản 7 phút, xử lý sự cố
 ├── _bmad-output/           các bản kế hoạch thiết kế (tiếng Anh): MVP, quản lý model, ô chọn model, dịch offline
 ├── pyproject.toml, uv.lock, .python-version
 ├── README.md               (tài liệu này)
