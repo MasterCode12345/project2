@@ -78,13 +78,13 @@ Chỉ số dùng BLEU và chrF (sacrebleu), cùng độ trễ dịch. Thêm bả
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/audio_translator/languages.py` -- `@dataclass(frozen=True) Language` gồm: `code`, `name`, `whisper`, `asr_model` (vi → `phowhisper-small`, ngôn ngữ khác → `small`), `argos`, `google`, `nllb` (vd `vie_Latn`, để dành cho 4B), `edge_voice`, `fleurs` (`vi_vn`/`en_us`), `normalizer` (tên hàm), `bleu_tokenize` (`13a`; sau này tiếng Trung là `zh`, tiếng Nhật là `ja-mecab`…). Bảng `LANGUAGES` gồm hai dòng vi và en. Thêm `get_language(code)` (ValueError nếu không có) và `normalize(text, lang)`: `vi` giữ đúng logic `normalize_vi`; `en` chuyển chữ thường, bỏ dấu câu, giữ dấu nháy trong từ (`don't`). Bảng dispatch theo tên để sau này thêm normalizer tách chữ cho ngôn ngữ châu Á -- thêm ngôn ngữ = thêm một dòng
-- [ ] `src/audio_translator/translate.py` -- thêm (không đổi hành vi cũ): `supports(src, tgt)` cho `OfflineTranslator` (theo `metadata.json` của package) và `GoogleTranslator` (theo bảng ngôn ngữ); `PivotTranslator(first, second)`; `plan_route(supports, src, tgt, pivot="en")` → `direct` | `pivot:en` | `None`. Quy tắc: chỉ dùng pivot khi không có model dịch thẳng, và luôn ghi rõ tên route
-- [ ] `eval/mt_bench.py` -- loader FLEURS ghép theo id; loader tập tự viết; `--src/--tgt/--fleurs-src-dir/--fleurs-tgt-tsv/--custom-tsv/--backends argos,google/--asr-models small,phowhisper-small/--asr-cache/--limit/--seed/--out/--samples-out/--smoke`. Độ trễ đo từng lệnh dịch (perf_counter) sau một câu khởi động không tính giờ. CSV ghi từng dòng ngay khi xong
-- [ ] `eval/data/mt_custom_vi_en.tsv` -- 25 câu có tên riêng, số, ngày giờ, đơn vị, từ mượn; cột `id, src, ref, category, reviewed=no`; ghi rõ "CẦN DUYỆT" trong header
-- [ ] `pyproject.toml` / `uv.lock` -- thêm `sacrebleu` vào group `eval`
-- [ ] `tests/test_languages.py`, `tests/test_translate.py` (bổ sung), `tests/test_mt_bench.py` -- bảng ngôn ngữ + normalizer, supports/pivot, ghép cặp (thiếu id, id mâu thuẫn), tập con tất định, n_failed của Google, smoke CSV + file mẫu, thiếu dữ liệu → exit 2
-- [ ] `README.md` -- mục "Đo chất lượng dịch": lệnh chạy, signature, bảng kết quả, hạn chế
+- [x] `src/audio_translator/languages.py` -- `@dataclass(frozen=True) Language` gồm: `code`, `name`, `whisper`, `asr_model` (vi → `phowhisper-small`, ngôn ngữ khác → `small`), `argos`, `google`, `nllb` (vd `vie_Latn`, để dành cho 4B), `edge_voice`, `fleurs` (`vi_vn`/`en_us`), `normalizer` (tên hàm), `bleu_tokenize` (`13a`; sau này tiếng Trung là `zh`, tiếng Nhật là `ja-mecab`…). Bảng `LANGUAGES` gồm hai dòng vi và en. Thêm `get_language(code)` (ValueError nếu không có) và `normalize(text, lang)`: `vi` giữ đúng logic `normalize_vi`; `en` chuyển chữ thường, bỏ dấu câu, giữ dấu nháy trong từ (`don't`). Bảng dispatch theo tên để sau này thêm normalizer tách chữ cho ngôn ngữ châu Á -- thêm ngôn ngữ = thêm một dòng
+- [x] `src/audio_translator/translate.py` -- thêm (không đổi hành vi cũ): `supports(src, tgt)` cho `OfflineTranslator` (theo `metadata.json` của package) và `GoogleTranslator` (theo bảng ngôn ngữ); `PivotTranslator(first, second)`; `plan_route(supports, src, tgt, pivot="en")` → `direct` | `pivot:en` | `None`. Quy tắc: chỉ dùng pivot khi không có model dịch thẳng, và luôn ghi rõ tên route
+- [x] `eval/mt_bench.py` -- loader FLEURS ghép theo id; loader tập tự viết; `--src/--tgt/--fleurs-src-dir/--fleurs-tgt-tsv/--custom-tsv/--backends argos,google/--asr-models small,phowhisper-small/--asr-cache/--limit/--seed/--out/--samples-out/--smoke`. Độ trễ đo từng lệnh dịch (perf_counter) sau một câu khởi động không tính giờ. CSV ghi từng dòng ngay khi xong
+- [x] `eval/data/mt_custom_vi_en.tsv` -- 25 câu có tên riêng, số, ngày giờ, đơn vị, từ mượn; cột `id, src, ref, category, reviewed=no`; ghi rõ "CẦN DUYỆT" trong header
+- [x] `pyproject.toml` / `uv.lock` -- thêm `sacrebleu` vào group `eval`
+- [x] `tests/test_languages.py`, `tests/test_translate.py` (bổ sung), `tests/test_mt_bench.py` -- bảng ngôn ngữ + normalizer, supports/pivot, ghép cặp (thiếu id, id mâu thuẫn), tập con tất định, n_failed của Google, smoke CSV + file mẫu, thiếu dữ liệu → exit 2
+- [x] `README.md` -- mục "Đo chất lượng dịch": lệnh chạy, signature, bảng kết quả, hạn chế
 
 **Acceptance Criteria:**
 - Given toàn bộ test, when `uv run --group eval pytest -q`, then tất cả pass (hiện có 195 test ở worktree bước 2; ở nhánh này là số test của main cộng test mới).
@@ -126,6 +126,10 @@ Nguồn:
 ## Implementation Notes
 
 ## Plan Change Log
+
+- 2026-12-11: the seven tasks are ticked after a check in the code on `main` (`c9b3560`); the work itself is from 01/11/2026. What differs from the task text:
+  - `Language` has one `mt` mapping (backend → language code) instead of the separate fields `argos`, `google` and `nllb`;
+  - `eval/data/mt_custom_vi_en.tsv` was written with `reviewed=no`; the author reviewed the 25 sentences on 16/11/2026, so the file now has `reviewed=yes`.
 
 ## Review Triage Log
 

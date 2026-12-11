@@ -3,7 +3,7 @@ title: 'Noise suppression phase 2 — GTCRN streaming ONNX enhancer behind the e
 type: 'feature'
 ticket: ''
 created: '2026-10-28'
-status: 'draft'
+status: 'chưa làm – hướng phát triển'
 baseline_revision: ''
 route: 'full'
 route_source: 'auto'
@@ -15,6 +15,11 @@ review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-audio-translator/plan-noise-suppression-phase1.md'
 ---
+
+> **Trạng thái (11/12/2026): CHƯA LÀM – HƯỚNG PHÁT TRIỂN.** Chưa có dòng code nào của plan này, nên mọi mục ở "Tasks & Acceptance" để trống.
+> - Kiểm tra trong code (`main` `c9b3560`): `ENHANCERS` trong `src/audio_translator/denoise.py` chỉ có `logmmse`; `--ns` chỉ nhận `off` và `logmmse`; `pyproject.toml` chưa khai báo `onnxruntime` trực tiếp. Trong test, chữ "gtcrn" chỉ là ví dụ về một tên không hợp lệ.
+> - App hiện để lọc nhiễu tắt (`ns_mode="off"`). Câu ma trong nhiễu được xử lý bằng Silero VAD và bộ lọc sau nhận dạng (`plan-guard-defaults.md`).
+> - Trước khi làm: trả lời câu hỏi ở "Open Questions" (giấy phép của file trọng số GTCRN chưa rõ), và kiểm tra lại các số dòng code trong "Code Map", vì code đã đổi nhiều từ 28/10/2026.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 

@@ -61,12 +61,12 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `scripts/convert_phowhisper.py` -- convert `vinai/PhoWhisper-{size}` @ revision ghim → `{phowhisper_dir}/phowhisper-{size}-ct2/` (ghi atomic, file `SOURCE` lưu repo + revision); hướng dẫn chạy bằng `uv run --with transformers --with torch` -- tự convert
-- [ ] `src/audio_translator/asr.py`, `model_manager.py`, `config.py`, `cli.py`, `orchestrator.py` -- model local trong catalog, trạng thái tải, lỗi rõ khi thiếu, `initial_prompt` -- tích hợp
-- [ ] `eval/asr_bench.py` -- corpus {VIVOS, FLEURS} × model × {không mồi, có mồi} × SNR {clean, 20, 10, 5, 0} × noise dir; loader FLEURS (`--fleurs-dir`); cột: `model, prompt, snr_db, n_utts, wer, cer, asr_ms_mean, asr_ms_p95, asr_rtf, load_s`; `--smoke` offline -- đo đạc
-- [ ] `tests/test_asr.py`, `tests/test_model_manager.py`, `tests/test_cli.py`, `tests/test_asr_bench.py` -- mọi dòng matrix -- regression
-- [ ] `README.md` -- PhoWhisper (nguồn, license, lệnh convert, lưu ý in-domain), `--asr-prompt`, bench ASR, bảng kết quả -- docs
-- [ ] Tải FLEURS vi_vn test về `~/data/fleurs_vi` (ngoài repo); chạy convert small/medium + bench thật: VIVOS × {DEMAND, MUSAN}, FLEURS × DEMAND (clean chạy một lần mỗi corpus), ghi `results/asr_*.csv` -- kết quả
+- [x] `scripts/convert_phowhisper.py` -- convert `vinai/PhoWhisper-{size}` @ revision ghim → `{phowhisper_dir}/phowhisper-{size}-ct2/` (ghi atomic, file `SOURCE` lưu repo + revision); hướng dẫn chạy bằng `uv run --with transformers --with torch` -- tự convert
+- [x] `src/audio_translator/asr.py`, `model_manager.py`, `config.py`, `cli.py`, `orchestrator.py` -- model local trong catalog, trạng thái tải, lỗi rõ khi thiếu, `initial_prompt` -- tích hợp
+- [x] `eval/asr_bench.py` -- corpus {VIVOS, FLEURS} × model × {không mồi, có mồi} × SNR {clean, 20, 10, 5, 0} × noise dir; loader FLEURS (`--fleurs-dir`); cột: `model, prompt, snr_db, n_utts, wer, cer, asr_ms_mean, asr_ms_p95, asr_rtf, load_s`; `--smoke` offline -- đo đạc
+- [x] `tests/test_asr.py`, `tests/test_model_manager.py`, `tests/test_cli.py`, `tests/test_asr_bench.py` -- mọi dòng matrix -- regression
+- [x] `README.md` -- PhoWhisper (nguồn, license, lệnh convert, lưu ý in-domain), `--asr-prompt`, bench ASR, bảng kết quả -- docs
+- [x] Tải FLEURS vi_vn test về `~/data/fleurs_vi` (ngoài repo); chạy convert small/medium + bench thật: VIVOS × {DEMAND, MUSAN}, FLEURS × DEMAND (clean chạy một lần mỗi corpus), ghi `results/asr_*.csv` -- kết quả
 
 **Acceptance Criteria:**
 - Given PhoWhisper small đã convert, when chạy app `--model phowhisper-small`, then một session dịch được câu tiếng Việt như với Whisper.
@@ -84,6 +84,11 @@ context: []
 - Acceptance "app session with `--model phowhisper-small`" needs a mic + BlackHole: not run here (headless); covered by the orchestrator/CLI wiring tests and a direct `WhisperASR("phowhisper-small")` transcription check.
 
 ## Plan Change Log
+
+- 2026-12-11: the six tasks are ticked after a check in the code on `main` (`c9b3560`); the work itself is from 01/11/2026. What differs from the task text:
+  - there is no `tests/test_cli.py`: the CLI tests are in `tests/test_asr.py` (`--asr-prompt`, `--model`) and `tests/test_frontends.py`;
+  - there is no `phowhisper_dir` setting: the converted models are read from a fixed folder, `asr.LOCAL_MODELS_DIR` (`~/.cache/audio-translator/models`), and the source file is `SOURCE.json`;
+  - results: `results/asr_vivos_demand.csv` (40 rows), `results/asr_vivos_musan.csv` (32 rows, the clean cell is in the DEMAND file), `results/asr_fleurs_demand.csv` (40 rows).
 
 ## Review Triage Log
 
