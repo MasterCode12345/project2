@@ -145,7 +145,7 @@ uv run --with transformers --with torch --with sentencepiece --with accelerate p
 uv run --group eval pytest -q
 ```
 - Phải có `--group eval`: thiếu nó thì 2 file test của bench dịch bị bỏ qua mà không báo lỗi.
-- Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): **899 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **897 passed, 2 skipped**.
+- Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): **901 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **899 passed, 2 skipped**.
 - Test không bao giờ gọi lệnh `say` thật hay Edge thật: `tests/conftest.py` thay `say` bằng bản giả có sẵn hai giọng Linh và Samantha.
 
 **6. Mở app:**
@@ -197,6 +197,7 @@ Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau n
 - **Hàng trạng thái:** đèn tròn, câu của đèn (lý do chính) và dòng phụ bên dưới ("Cũng: …" cho các lý do khác; khi chưa chạy là trạng thái như "Đã dừng", "Đang tải model…"), nút **Bắt đầu / Dừng** và nút **Thu gọn**.
 - **Dải chữ chạy:**
   - Mỗi câu: bản dịch chữ lớn, câu gốc chữ nhỏ màu phụ, độ trễ bên phải, đường kẻ mảnh giữa các câu.
+  - Cột chữ (câu dịch, câu gốc, độ trễ, dòng ngăn) rộng tối đa 960 px và căn trái, để dòng không kéo quá dài khi cửa sổ rất rộng (phóng to toàn màn hình; ảnh [docs/ui/wide-light.png](docs/ui/wide-light.png)). Cửa sổ hẹp hơn thì cột co giãn theo cửa sổ.
   - Tự cuộn tới câu mới, trừ khi bạn đang cuộn lên đọc lại. Giữ 200 câu gần nhất.
   - Nút **Sao chép tất cả** và **Xóa** ở góc trên bên phải.
 - **Ô số liệu** ở cuối: Câu gần nhất, Trung vị phiên, Số câu đã dịch.
@@ -1079,7 +1080,7 @@ Mỗi backend dịch có `supports(src, tgt)`; `plan_route` chọn dịch thẳn
 ```sh
 uv run --group eval pytest -q
 ```
-Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): 899 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 897 passed, 2 skipped (hai test đó cần model thật). Test giao diện chạy offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
+Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): 901 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 899 passed, 2 skipped (hai test đó cần model thật). Test giao diện chạy offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
 Các test dùng micro, Whisper, bộ dịch và TTS giả, nên chạy được mà không cần thiết bị âm thanh hay mạng. Phạm vi kiểm thử: luồng chạy bình thường, đèn báo (từng ngưỡng, chuyển mức, Start/Stop), câu dài, câu về sai thứ tự, Stop giữa chừng, quá tải, lỗi mạng, mất thiết bị, chọn và tải model, dịch offline kèm dự phòng, giao diện (cột kênh, ngăn Cài đặt, theme sáng/tối và mục Giao diện, tương phản, bàn phím, hai chế độ, đồng bộ, khóa cài đặt, không còn chữ tiếng Anh, script chụp ảnh) và CLI.
 
 ## 6. Kết quả đo
@@ -1384,7 +1385,7 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 │   ├── model_manager.py    quản lý model Whisper
 │   ├── capture.py → denoise.py → segmenter.py → asr.py → restore.py → translate.py → tts.py → playout.py → virtual_out.py   (M2 → M8)
 │   └── config.py, models.py, devices.py, languages.py   dùng chung (languages.py: bảng ngôn ngữ trung tâm)
-├── tests/                  899 test (pytest)
+├── tests/                  901 test (pytest)
 ├── eval/denoise_bench.py   bench đo lọc nhiễu (WER/CER, độ trễ, RTF)
 ├── eval/asr_bench.py       bench so model ASR / câu mồi (WER/CER, độ trễ ASR)
 ├── eval/mt_bench.py        bench dịch: BLEU/chrF, độ trễ dịch, lỗi lan truyền ASR → dịch, cắt đoạn như app, khôi phục dấu câu
@@ -1397,11 +1398,11 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 ├── scripts/convert_capu_model.py   convert bộ khôi phục chữ hoa/dấu câu vibert-capu sang CTranslate2 (chạy một lần)
 ├── scripts/collect_hallucinations.py   thu thập câu ma từ nhiễu không trùng với bench
 ├── scripts/ui_contrast.py   bảng tương phản chữ/nền của hai theme (WCAG)
-├── scripts/ui_screenshots.py   chụp 20 ảnh giao diện vào docs/ui/ (offscreen, 2x)
+├── scripts/ui_screenshots.py   chụp 21 ảnh giao diện vào docs/ui/ (offscreen, 2x)
 ├── results/                CSV kết quả các bench
 ├── docs/manual_test.md     kịch bản thử thật: CLI, Google Meet, môi trường ồn, đèn báo, chế độ thu gọn
 ├── docs/demo_checklist.md  checklist buổi demo: chuẩn bị, kịch bản 7 phút, xử lý sự cố
-├── docs/ui/                ảnh giao diện: hai theme, 4 mức đèn, ngăn Cài đặt, băng lỗi, đổi kênh, thanh thu gọn
+├── docs/ui/                ảnh giao diện: hai theme, 4 mức đèn, ngăn Cài đặt, băng lỗi, đổi kênh, thanh thu gọn, cửa sổ rất rộng
 ├── _bmad-output/           các bản kế hoạch thiết kế (tiếng Anh): MVP, quản lý model, ô chọn model, dịch offline
 ├── pyproject.toml, uv.lock, .python-version
 ├── README.md               (tài liệu này)

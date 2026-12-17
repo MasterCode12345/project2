@@ -85,6 +85,7 @@ def test_spacing_radius_and_motion_follow_the_design():
     assert gui_theme.SPACE == (4, 8, 12, 16, 24)
     assert (gui_theme.RADIUS_FRAME, gui_theme.RADIUS_BUTTON, gui_theme.RADIUS_STRIP) == (12, 6, 0)
     assert (gui_theme.SIDEBAR_WIDTH, gui_theme.DRAWER_WIDTH, gui_theme.STRIP_HEIGHT, gui_theme.DISC) == (232, 344, 6, 44)
+    assert gui_theme.TRANSCRIPT_MAX_WIDTH == 960
     assert (gui_theme.LIGHT_FADE_MS, gui_theme.DRAWER_SLIDE_MS) == (150, 180)
     sizes = {role: spec[0] for role, spec in gui_theme.TYPE.items()}
     assert (sizes["translation"], sizes["status"], sizes["channel"], sizes["source"], sizes["label"],
@@ -740,10 +741,10 @@ def test_compact_bar_keeps_its_place_and_closing_it_expands(make, qapp):
 # ------------------------------------------------------------ screenshots
 SHOTS = [*(f"full-{t}-{lv}" for t in ("light", "dark") for lv in ("off", "green", "yellow", "red")),
          "settings-light", "settings-dark", "error-light", "error-dark", "switched-light", "switched-dark",
-         *(f"compact-{t}-{lv}" for t in ("light", "dark") for lv in ("green", "yellow", "red"))]
+         *(f"compact-{t}-{lv}" for t in ("light", "dark") for lv in ("green", "yellow", "red")), "wide-light"]
 
 
-def test_screenshot_script_writes_the_twenty_pictures(tmp_path, qapp):
+def test_screenshot_script_writes_the_pictures(tmp_path, qapp):
     import subprocess
 
     from PySide6.QtGui import QImage
@@ -752,11 +753,87 @@ def test_screenshot_script_writes_the_twenty_pictures(tmp_path, qapp):
     done = subprocess.run([sys.executable, str(script), "--out", str(tmp_path)], capture_output=True, text=True,
                           timeout=180)
     assert done.returncode == 0, done.stderr[-2000:]
-    assert sorted(p.stem for p in tmp_path.glob("*.png")) == sorted(SHOTS) and len(SHOTS) == 20
+    assert sorted(p.stem for p in tmp_path.glob("*.png")) == sorted(SHOTS) and len(SHOTS) == 21
     for name in SHOTS:
         img = QImage(str(tmp_path / f"{name}.png"))
         if name.startswith("compact"):
             assert img.width() == 840 and img.height() <= 120, name  # 420 px wide, at 2x
+        elif name.startswith("wide"):
+            assert (img.width(), img.height()) == (3200, 1800), name  # 1600 x 900 at 2x: the 960 px column
         else:
             assert (img.width(), img.height()) == (1920, 1280), name  # 960 x 640 at 2x
     assert sorted(p.stem for p in (ROOT / "docs" / "ui").glob("*.png")) == sorted(SHOTS)  # the committed set
+
+
+# ------------------------------------------------------------ running text width
+LONG_EN = ("I would like to introduce our group's project: an application that listens to a Vietnamese speaker, "
+           "translates into another language, and reads the translation aloud to the person at the other end of the "
+           "call, almost instantly.")
+
+
+def _running_text(w, qapp):
+    """A short sentence, a long one and a divider; returns (short row, long row, divider row)."""
+    t = w.transcript
+    t.add("Cuộc họp sẽ bắt đầu lúc ba giờ chiều nay.", "The meeting will begin at three o'clock.", 2.8, "vi", "en")
+    t.add("Tôi xin giới thiệu đồ án của nhóm.", LONG_EN, 4.2, "vi", "en")
+    t.add_divider("Việt → Pháp")
+    qapp.processEvents()
+    return t.block(0), t.block(1), t.block(2)
+
+
+def _item_height(w, row):
+    return w.transcript.list.item(row).sizeHint().height()
+
+
+def test_running_text_keeps_a_960_px_column_left_aligned_on_a_wide_window(make, qapp):
+    w, _ = make()
+    w.resize(1600, 900)
+    w.show()
+    short, long_, divider = _running_text(w, qapp)
+    view = w.transcript.list.viewport().width()
+    assert view > 960 + 48 + 200  # really wide
+    for row in (short, long_, divider):
+        col = row.content_rect()
+        assert row.width() == view and (col.left(), col.width()) == (24, 960)  # left-aligned, capped
+    for row in (short, long_):
+        col = row.content_rect()
+        assert row.en.geometry().left() == row.vi.geometry().left() == 24
+        assert abs(row.latency.geometry().right() - col.right()) <= 1  # latency on the column's right edge
+        assert row.en.geometry().right() < row.latency.geometry().left()
+    assert long_.en.width() < 960 and long_.en.height() >= 2 * long_.en.fontMetrics().lineSpacing()  # wraps at 960
+    assert long_.en.height() >= long_.en.heightForWidth(long_.en.width())  # nothing cut
+    assert _item_height(w, 1) == long_.height()
+    col = divider.content_rect()  # the divider: centred in the column, its lines inside it
+    assert abs(divider.label.geometry().center().x() - col.center().x()) <= 1
+    from audio_translator.gui_widgets import Rule
+
+    rules = divider.findChildren(Rule)
+    assert len(rules) == 2 and all(col.left() <= r.geometry().left() and r.geometry().right() <= col.right()
+                                   for r in rules)
+    img = short.grab().toImage()  # the line under a sentence ends with the column
+    line = gui_theme.active["line"]
+    y = short.height() - 1
+    assert img.pixelColor(col.right(), y).name().upper() == line
+    assert img.pixelColor(col.right() + 8, y).name().upper() != line
+
+
+def test_running_text_still_follows_a_narrower_window(make, qapp):
+    w, _ = make()  # 960 x 640: the area is narrower than the cap
+    w.show()
+    short, long_, divider = _running_text(w, qapp)
+    view = w.transcript.list.viewport().width()
+    assert view < 960 + 48
+    for row in (short, long_, divider):
+        assert row.content_rect().width() == view - 48  # the column follows the window, as before
+    assert abs(short.latency.geometry().right() - (view - 24 - 1)) <= 1
+    narrow = _item_height(w, 1)
+    w.resize(1600, 900)  # wider: the long sentence needs fewer lines, up to the cap
+    qapp.processEvents()
+    wide = _item_height(w, 1)
+    assert wide < narrow and long_.content_rect().width() == 960
+    w.resize(2400, 900)  # wider still: nothing changes inside the column
+    qapp.processEvents()
+    assert _item_height(w, 1) == wide and long_.content_rect().width() == 960
+    w.resize(960, 640)  # and back
+    qapp.processEvents()
+    assert _item_height(w, 1) == narrow and long_.content_rect().width() == view - 48

@@ -326,10 +326,38 @@ class ElidedLabel(QLabel):
 
 
 # ------------------------------------------------------------------ running text of translations
-class SentenceRow(QWidget):
+class _Row(QWidget):
+    """A row of the running text. Its content column starts ``PAD_X`` from the left and is at most
+    ``TRANSCRIPT_MAX_WIDTH`` wide: on a wider row the right margin takes the rest (left-aligned, short lines on
+    a full-screen window); on a narrower one the column follows the row's width, as before."""
+
+    PAD_X, PAD_Y = 24, 12
+
+    def margins_for(self, width: int) -> tuple[int, int, int, int]:
+        extra = max(0, width - 2 * self.PAD_X - gui_theme.TRANSCRIPT_MAX_WIDTH)
+        return self.PAD_X, self.PAD_Y, self.PAD_X + extra, self.PAD_Y
+
+    def fit_width(self, width: int) -> int:
+        """Lays the column out for a row ``width`` wide; returns the height the row needs (word-wrapped
+        labels: the height follows the column's width, not the row's)."""
+        self.layout().setContentsMargins(*self.margins_for(width))
+        h = self.layout().heightForWidth(width)
+        return h if h > 0 else self.sizeHint().height()
+
+    def content_rect(self) -> QRect:
+        """Where the column is in this row."""
+        left, top, right, bottom = self.margins_for(self.width())
+        return QRect(left, top, max(0, self.width() - left - right), max(0, self.height() - top - bottom))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        self.layout().setContentsMargins(*self.margins_for(self.width()))
+        super().resizeEvent(event)
+
+
+class SentenceRow(_Row):
     """One sentence: the translation (20 pt) over its source (13 pt, secondary colour), the latency on the
-    right, a thin line underneath; no card, no shadow. ``vi``/``en`` are the source and translation labels
-    (named after the first pair; any pair now)."""
+    right of the column, a thin line underneath; no card, no shadow. ``vi``/``en`` are the source and
+    translation labels (named after the first pair; any pair now)."""
 
     def __init__(self, vi: str, en: str, latency: float | None, source_lang: str | None = None,
                  target_lang: str | None = None) -> None:
@@ -345,7 +373,7 @@ class SentenceRow(QWidget):
         self.latency.setFont(gui_theme.font("latency"))
         self.latency.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
         grid = QGridLayout(self)
-        grid.setContentsMargins(24, 12, 24, 12)
+        grid.setContentsMargins(*self.margins_for(0))
         grid.setHorizontalSpacing(16)
         grid.setVerticalSpacing(4)
         grid.addWidget(self.en, 0, 0)
@@ -355,18 +383,20 @@ class SentenceRow(QWidget):
 
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
         p = QPainter(self)
-        p.fillRect(QRect(24, self.height() - 1, max(0, self.width() - 48), 1), QColor(gui_theme.active["line"]))
+        col = self.content_rect()  # the line is as long as the column
+        p.fillRect(QRect(col.left(), self.height() - 1, col.width(), 1), QColor(gui_theme.active["line"]))
 
 
-class DividerRow(QWidget):
-    """The row put in when the language pair changes: "Đổi sang Việt → Pháp" between two lines."""
+class DividerRow(_Row):
+    """The row put in when the language pair changes: "Đổi sang Việt → Pháp" between two lines, centred in
+    the column."""
 
     def __init__(self, pair_text: str) -> None:
         super().__init__()
         self.label = role(QLabel(VI["divider"].format(pair=pair_text)), "accent")
         self.label.setFont(gui_theme.font("label_strong"))
         row = QHBoxLayout(self)
-        row.setContentsMargins(24, 12, 24, 12)
+        row.setContentsMargins(*self.margins_for(0))
         row.setSpacing(12)
         row.addWidget(Rule(), 1, Qt.AlignmentFlag.AlignVCenter)
         row.addWidget(self.label)
@@ -478,11 +508,11 @@ class TranscriptView(QWidget):
         if follow:
             self.list.scrollToBottom()
 
-    def _fit(self, item: QListWidgetItem, block: QWidget) -> None:
-        """Item height for the current width (word-wrapped labels need height-for-width)."""
+    def _fit(self, item: QListWidgetItem, block: "_Row") -> None:
+        """Item height for the current width: the row's column is capped (``TRANSCRIPT_MAX_WIDTH``), and
+        word-wrapped labels need height-for-width of the column."""
         width = max(self.list.viewport().width(), 200)
-        h = block.layout().heightForWidth(width)
-        item.setSizeHint(QSize(width, h if h > 0 else block.sizeHint().height()))
+        item.setSizeHint(QSize(width, block.fit_width(width)))
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
         super().resizeEvent(event)

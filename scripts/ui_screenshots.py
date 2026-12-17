@@ -1,4 +1,4 @@
-"""Screenshots of the console GUI for review (plan-ui-console.md §11): 20 PNG files, at 2x, offscreen.
+"""Screenshots of the console GUI for review (plan-ui-console.md §11): 21 PNG files, at 2x, offscreen.
 
     uv run python scripts/ui_screenshots.py [--out docs/ui]
 
@@ -52,6 +52,12 @@ SENTENCES = {  # target: (source, translation, latency s)
            ("Xin hãy xem trước khi họp và cho tôi biết ý kiến của bạn.", "请在开会之前看一下，并告诉我你的意见。", 4.1)],
 }
 CHANNEL = {"en": 0, "fr": 2, "zh": 3}  # index in the channel column (ready_pairs order)
+WIDE_SIZE = (1600, 900)  # a full-screen-like window: the running text keeps its 960 px column
+LONG = ("Tôi xin giới thiệu đồ án của nhóm: một ứng dụng nghe người nói tiếng Việt, dịch sang ngôn ngữ khác, rồi đọc "
+        "bản dịch cho người ở đầu bên kia cuộc gọi nghe, gần như ngay lập tức.",
+        "I would like to introduce our group's project: an application that listens to a Vietnamese speaker, "
+        "translates into another language, and reads the translation aloud to the person at the other end of the "
+        "call, almost instantly.", 4.2)
 
 
 class Stage:
@@ -94,7 +100,7 @@ class Shots:
         self.files: list[Path] = []
 
     # ------------------------------------------------------------ helpers
-    def window(self, theme: str, target: str = "en"):
+    def window(self, theme: str, target: str = "en", size: tuple[int, int] | None = None):
         from audio_translator.gui import DEFAULT_SIZE, MainWindow
 
         stage = Stage()
@@ -103,7 +109,7 @@ class Shots:
         w.input_combo.setCurrentIndex(w.input_combo.findText(INPUTS[0]))
         if target != "en":
             w.channels.button(CHANNEL[target]).click()
-        w.resize(*DEFAULT_SIZE)
+        w.resize(*(size or DEFAULT_SIZE))
         w.show()
         self.settle()
         return w, stage
@@ -196,6 +202,32 @@ class Shots:
         self.save(w, f"switched-{theme}")
         self.close(w)
 
+    def wide(self, theme: str) -> None:
+        """A very wide window: the sentences, their latency, lines and the divider stay in a 960 px column."""
+        w, stage = self.window(theme, size=WIDE_SIZE)
+        self.run(w, stage)
+        self.say(w, "en", count=2)
+        vi, text, latency = LONG
+        w.on_event(Event(RESULT, "", 1, 1, data={"source_text": vi, "text": text, "latency": latency,
+                                                 "source_lang": "vi", "target_lang": "en"}))
+        w.channels.button(CHANNEL["fr"]).click()
+        end = time.monotonic() + 5
+        while not stage.switched.is_set():
+            if time.monotonic() > end:
+                raise SystemExit("the pair switch did not happen")
+            self.app.processEvents()
+            time.sleep(0.01)
+        for ev in (Event(STATUS, "Stopped", 1, data={"state": STOPPED}),
+                   Event(INFO, "switched", data={"pair_switched": "vi-fr", "previous_pair": "vi-en", "restart": True}),
+                   Event(STATUS, "Starting", 2, data={"state": STARTING}),
+                   Event(STATUS, "Listening", 2, data={"state": RUNNING})):
+            w.on_event(ev)
+        stage.current_session = 2
+        self.say(w, "fr", sid=2, count=1)
+        self.light(w, "green", sid=2)
+        self.save(w, f"wide-{theme}")
+        self.close(w)
+
     def compact(self, theme: str) -> None:
         for level in ("green", "yellow", "red"):
             w, stage = self.window(theme, "fr")
@@ -223,6 +255,7 @@ def main(argv: list[str] | None = None) -> int:
         shots.error(theme)
         shots.switched(theme)
         shots.compact(theme)
+    shots.wide("light")
     print(f"{len(shots.files)} files in {args.out}")
     return 0
 

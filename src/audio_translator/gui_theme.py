@@ -67,6 +67,9 @@ SIDEBAR_WIDTH = 232
 DRAWER_WIDTH = 344
 STRIP_HEIGHT, COMPACT_STRIP_HEIGHT = 6, 4
 DISC, HALO = 44, 56
+# The running text's content column (translation, source, latency, divider) is at most this wide, left-aligned:
+# on a very wide (full-screen) window a line stays short enough to read. Narrower, it follows the window.
+TRANSCRIPT_MAX_WIDTH = 960
 # Motion only when the user or the state changes something (never a running effect). Read at each change,
 # so the screenshot script can set them to 0.
 LIGHT_FADE_MS = 150

@@ -559,6 +559,7 @@ uv run audio-translator
 8. **Bàn phím:** bấm vào nền cửa sổ rồi bấm **Tab** nhiều lần: viền focus đi qua 6 kênh, Cài đặt, Nhật ký kỹ thuật, Bắt đầu, Thu gọn, Sao chép tất cả, Xóa. Đứng ở một kênh, bấm **Space**: kênh được chọn. Đứng ở Cài đặt, bấm Space: ngăn mở, Tab đi tiếp qua các ô trong ngăn; bấm **Esc**: ngăn đóng, focus về nút Cài đặt.
 9. **Cửa sổ Nhật ký kỹ thuật:** bấm **Nhật ký kỹ thuật** ở cột trái: một cửa sổ riêng mở ra (kéo đi được, không luôn nổi), có các dòng model/INFO. Đóng nó rồi gây một lỗi (ví dụ chọn Đầu ra là "(chọn đầu ra)" rồi bấm Bắt đầu): băng đỏ hiện, bấm **Chi tiết** thì cửa sổ nhật ký mở lại.
 10. **Cỡ nhỏ nhất:** kéo cửa sổ nhỏ hết mức (760×560): đủ 6 kênh, nút Bắt đầu và Thu gọn không bị cắt, ba ô số liệu đủ chữ.
+11. **Cửa sổ rất rộng:** phóng to toàn màn hình (nút xanh lá ở góc cửa sổ) khi đã có vài câu, có một câu dài: cột chữ (câu dịch, câu gốc, độ trễ, dòng ngăn, đường kẻ) không rộng quá khoảng 960 px và căn trái, câu dài xuống dòng trong cột; bên phải để trống. Thu nhỏ lại: cột co theo cửa sổ như trước. So với `docs/ui/wide-light.png`.
 
 ---
 
@@ -695,6 +696,7 @@ Nguồn nhiễu ở (c): <...>
 | 8. Bàn phím | Tab có viền focus đúng thứ tự; Space; Esc | | |
 | 9. Nhật ký kỹ thuật | cửa sổ riêng; Chi tiết mở nó | | |
 | 10. Cỡ nhỏ nhất | không vỡ bố cục | | |
+| 11. Toàn màn hình | cột chữ khoảng 960 px, căn trái; thu nhỏ thì co theo | | |
 - Theme nào dễ nhìn hơn khi chiếu lên máy chiếu: <...>
 
 ## Nhận xét chung

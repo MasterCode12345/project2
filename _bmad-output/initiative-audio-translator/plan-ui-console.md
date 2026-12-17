@@ -82,7 +82,7 @@ Làm lại giao diện PySide6 theo bản thiết kế đã duyệt (4 ảnh: Hi
 | Các test cũ trong §10.1 | Sửa cho đúng ý nghĩa ban đầu, không xóa test nào. |
 | `scripts/ui_screenshots.py` (mới) | Chụp offscreen (`QWidget.grab`) ra `docs/ui/`. |
 | `scripts/ui_contrast.py` (mới) | In bảng tương phản của cả 2 theme (dùng `gui_theme`). |
-| `docs/ui/*.png` (mới) | 20 ảnh (§11). |
+| `docs/ui/*.png` (mới) | 20 ảnh (§11), thêm `wide-light.png` (§17, ghi chú 12). |
 | `README.md`, `README.en.md`, `docs/manual_test.md`, `docs/demo_checklist.md` | §12. |
 | plan này | Ghi trạng thái và kết quả khi xong. |
 
@@ -372,7 +372,7 @@ Tên các test cũ giữ nguyên (kể cả chữ "dropdown"), để dễ so dif
   đủ; 3 ô số liệu hiện đủ chữ.
 - **Không còn chữ tiếng Anh:** quét mọi trạng thái (dừng, chạy, lỗi, ngăn mở, cửa sổ nhật ký, thanh thu gọn),
   gồm cả `accessibleName`.
-- **Script ảnh:** chạy `scripts/ui_screenshots.py --out <thư mục tạm>` trong tiến trình con, kiểm có đủ 20 file PNG.
+- **Script ảnh:** chạy `scripts/ui_screenshots.py --out <thư mục tạm>` trong tiến trình con, kiểm có đủ 20 file PNG (21 sau ghi chú 12 ở §17).
 
 Dự kiến khoảng 40 test mới.
 
@@ -510,3 +510,10 @@ Chạy toàn bộ test trước mỗi commit.
     đọc giọng thực dùng thay cho chữ của ô chọn) và `conftest.py` (chỉ thêm: `QT_FONT_DPI=72`, fixture lưu
     `QSettings` vào thư mục tạm). So với bảng §10.1: thêm `test_gui_voice_pick_holds_for_every_pair` không đổi ý
     (chỉ chọn theo `findData`); các test còn lại đúng như bảng.
+12. **Sau lần thử trên máy thật (2026-12-17): cột chữ của dải chữ chạy rộng tối đa 960 px**
+    (`gui_theme.TRANSCRIPT_MAX_WIDTH`), căn trái. Áp dụng cho câu dịch, câu gốc, độ trễ (ở mép phải của cột), đường
+    kẻ dưới câu và dòng ngăn (nằm giữa cột). Hàng rộng hơn 960 + 2 × 24 px thì phần dư thành lề phải; chiều cao của
+    hàng tính theo chiều rộng của cột, nên câu dài xuống dòng ở 960 px. Cửa sổ hẹp hơn thì cột co giãn như trước,
+    nên 20 ảnh cũ (960 × 640) không đổi điểm ảnh nào. Thêm ảnh `wide-light.png` (cửa sổ 1600 × 900) và 2 test
+    (tổng 901 test).
+    "Sao chép tất cả", "Xóa" và ô số liệu vẫn trải theo cả vùng (ngoài phạm vi yêu cầu).
