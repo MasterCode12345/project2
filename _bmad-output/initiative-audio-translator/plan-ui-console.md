@@ -2,7 +2,7 @@
 title: 'Giao diện "bàn điều khiển cabin phiên dịch": theme sáng/tối, cột Kênh ngôn ngữ, ngăn Cài đặt, thanh thu gọn'
 type: 'feature (chỉ phần trình bày)'
 created: '2026-12-17'
-status: 'đã duyệt 2026-12-17 (Q1 = A; D1–D10, D6 chỉnh); đang làm'
+status: 'đã duyệt 2026-12-17 (Q1 = A; D1–D10, D6 chỉnh); đã làm 2026-12-17 trên feat/ui-console, chờ duyệt, chưa merge'
 baseline_revision: '1ad9e6d'
 branch: 'feat/ui-console'
 route: 'full'
@@ -463,7 +463,7 @@ Chạy toàn bộ test trước mỗi commit.
 | Fusion trông khác giao diện gốc của macOS (ô chọn, thanh cuộn) | Có chủ đích: bản thiết kế không theo giao diện gốc. Kiểm trên máy thật theo kịch bản mới trong `docs/manual_test.md` (§12). |
 | Tên font CJK khác trên máy khác hoặc hệ khác | `setFamilies` chỉ là thứ tự ưu tiên; thiếu font thì Qt tự chọn như cũ. |
 | Ảnh 2× làm repo nặng thêm khoảng 3–4 MB | Chấp nhận được, vì ảnh dùng lại cho báo cáo. Có thể chụp 1× nếu muốn nhẹ hơn. |
-| Ở cỡ tối thiểu chữ dài (câu đèn, tên thiết bị) làm vỡ hàng | Câu đèn xuống dòng; tên thiết bị cắt bằng "…"; có test ở cỡ tối thiểu, chạy ở 96 dpi (chặt hơn máy thật). |
+| Ở cỡ tối thiểu chữ dài (câu đèn, tên thiết bị) làm vỡ hàng | Câu đèn xuống dòng; tên thiết bị cắt bằng "…"; có test ở cỡ tối thiểu (xem ghi chú 1 ở §17 về dpi). |
 
 ## 16. Hướng sau
 
@@ -473,3 +473,40 @@ Chạy toàn bộ test trước mỗi commit.
   màu nhạt kèm câu gốc ở cuối dải chữ chạy; thay bằng câu dịch khi `RESULT` của cùng đoạn tới; bỏ dòng khi đoạn
   bị bỏ qua (cảnh báo của đoạn đó) hoặc khi phiên kết thúc. Cần sửa `orchestrator.py`, `cli.py` và thêm test cho
   cả ba phía.
+
+## 17. Ghi chú khi làm (2026-12-17)
+
+Đã làm đủ 6 commit của §14. Các chỗ khác với plan, hoặc plan chưa nói rõ:
+
+1. **Test chạy ở `QT_FONT_DPI=72`** (`tests/conftest.py`), không phải 96 dpi như §15 dự kiến. Ở 72 dpi, 1 pt bằng
+   1 px như trên macOS thật, nên cỡ chữ, cỡ tối thiểu 760 × 560 và ảnh chụp khớp với máy thật. Ở 96 dpi, chữ to
+   hơn máy thật khoảng một phần ba và bố cục test không còn giống thứ người dùng thấy.
+2. **Font CJK đứng đầu danh sách** khi câu là tiếng Trung, Nhật hoặc Hàn (`setFamilies([PingFang SC, Be Vietnam
+   Pro])`, không phải Be Vietnam Pro trước rồi tới font CJK). Qt nhớ font dự phòng của chữ Hán theo họ font đầu
+   tiên: để Be Vietnam Pro đầu thì câu nào vẽ trước (Nhật hay Trung) quyết định font cho câu sau, và chữ Hán của
+   câu tiếng Nhật có thể vẽ bằng PingFang. Có test vẽ ja → zh → ko → zh → ja.
+3. **Con số dùng font hệ thống** (`.AppleSystemUIFont`, tức SF Pro, có `tnum`), đúng D1.
+4. **Mũi tên của ô chọn và dấu tích của ô đánh dấu là file PNG nhỏ** do `gui_theme.glyph_file` vẽ ở 2x, ghi vào thư
+   mục tạm (`$TMPDIR/audio-translator-ui/`). Lý do: khi QSS đã tô khung ô chọn và ô đánh dấu thì style gốc không vẽ
+   mũi tên và dấu tích nữa, mà QSS chỉ nhận ảnh qua đường dẫn file. Viền ô đánh dấu dùng màu chữ phụ (đạt 3:1), có
+   trong bảng tương phản.
+5. **Thanh thu gọn giữ thanh tiêu đề của macOS** (cửa sổ thường, luôn nổi), không phải khung tự vẽ bo 12 px. Lý do:
+   kéo thanh đi chỗ khác và nhớ vị trí (hành vi cũ) cần thanh tiêu đề; khung tự vẽ phải tự làm lại việc kéo. Nội
+   dung thanh nền `desk`, dải đèn 4 px ở mép trên nội dung.
+6. **Trạng thái ngắn của thanh thu gọn (D7):** bỏ phần trong ngoặc; nếu vẫn rộng hơn 110 px thì lấy cụm trước dấu
+   phẩy ("Đang nghe, nói bình thường" → "Đang nghe", như trong ảnh thiết kế); vẫn quá dài thì cắt bằng "…". Câu
+   đầy đủ (kèm các lý do khác) ở tooltip. Mọi câu của đèn đều có dạng "cụm, lời khuyên", nên cụm trước dấu phẩy luôn
+   đọc được.
+7. **Câu đèn khi chưa chạy là "Chưa chạy"**, dòng phụ là trạng thái ("Đã dừng", "Đang tải model…"); khi đèn sáng,
+   dòng phụ là "Cũng: …" nếu có lý do khác, không có thì để trống (D7).
+8. **Ngăn Cài đặt phát tín hiệu đóng trước khi trượt ra** (không phải sau khi ẩn), để focus đang nằm trong ngăn
+   được trả về nút "Cài đặt" khi đóng bằng Esc.
+9. **Tooltip của ô Bộ dịch và Giọng đọc** đổi chữ cho khớp "Theo kênh" ("Theo kênh: mặc định của từng cặp: …").
+10. **Ảnh** (`docs/ui/`, 20 file, khoảng 2,7 MB): cửa sổ đầy đủ chụp ở 960 × 640 (ảnh 1920 × 1280); trạng thái
+    "chưa chạy" là lúc vừa mở app (chưa có câu nào). Script chạy khoảng 2 giây.
+11. Số test: 852 trên main → 899 trên nhánh (47 test mới trong `tests/test_ui_console.py`, gồm 39 hàm test và các
+    biến thể tham số). **20 test cũ được sửa, không xóa test nào** (tên giữ nguyên), cùng 2 hàm phụ của test
+    (`visible_strings` trong `test_gui_redesign.py` quét thêm `accessibleName`; `_voice` trong `test_pair_en_vi.py`
+    đọc giọng thực dùng thay cho chữ của ô chọn) và `conftest.py` (chỉ thêm: `QT_FONT_DPI=72`, fixture lưu
+    `QSettings` vào thư mục tạm). So với bảng §10.1: thêm `test_gui_voice_pick_holds_for_every_pair` không đổi ý
+    (chỉ chọn theo `findData`); các test còn lại đúng như bảng.

@@ -4,7 +4,7 @@
 
 Speak Vietnamese into your mic; the other side of a voice chat hears English. Since 2026-12-06 the
 other direction works too: speak English, the other side hears Vietnamese (pick the pair in the
-dropdown, even while running). Since 2026-12-11 a Vietnamese speaker can also be heard in **French,
+language channel column, even while running). Since 2026-12-11 a Vietnamese speaker can also be heard in **French,
 Chinese (simplified), Japanese or Korean** (one way; see "Vietnamese → French, Chinese, Japanese, Korean").
 Pipeline: mic capture → VAD segmentation → faster-whisper ASR → offline
 translation (Argos vi→en model on CTranslate2; Google Translate as fallback) → Edge TTS → resample/ordered playout → **BlackHole 2ch** (virtual mic).
@@ -81,7 +81,7 @@ The column before it, `asr_threads`, is the number of CPU threads the ASR model 
 
 **Segment merging before translation: not done** (decision 2026-11-17). It would wait for the next segment and so add latency; latency comes first (the supervisor approved the current latency) and translation quality in real use is good enough. Listed as an extension.
 
-Speaker indicator (green / yellow / red, observation only): it shows the highest of three signals: utterance length (yellow ≥ 8 s, red ≥ 12 s), ASR backlog (yellow with ≥ 1 segment queued or ASR > 3 s; red with ≥ 2 queued or ASR > 6 s), and an unclear last segment (filtered, ASR time abnormal for its length, or a temperature fallback). The GUI shows a coloured disc with an icon and text; the CLI prints a line only when the level changes; `--latency-log` adds the columns `health_max` and `health_reason`. The thresholds live in `Settings.indicator_*`.
+Speaker indicator (green / yellow / red, observation only): it shows the highest of three signals: utterance length (yellow ≥ 8 s, red ≥ 12 s), ASR backlog (yellow with ≥ 1 segment queued or ASR > 3 s; red with ≥ 2 queued or ASR > 6 s), and an unclear last segment (filtered, ASR time abnormal for its length, or a temperature fallback). The GUI shows a coloured strip and disc, always with the light's sentence and a spoken name ("Đèn đỏ"); the CLI prints a line only when the level changes; `--latency-log` adds the columns `health_max` and `health_reason`. The thresholds live in `Settings.indicator_*`.
 
 ## Models
 
@@ -171,22 +171,43 @@ uv run audio-translator --translator nllb-600m
 
 The second command opens the GUI with a different initial translator.
 
-Press **▶ Bắt đầu** (Start), speak Vietnamese, then press **■ Dừng** (Stop).
+Press **Bắt đầu** (Start), speak Vietnamese, then press **Dừng** (Stop).
 
-**Full mode**, from top to bottom:
-- a red error banner: a Vietnamese headline plus a hint. The English original is in the tooltip; **Chi tiết** (Details) opens the technical log.
-- a yellow banner when translation fell back to Google;
-- the control row: the language-pair dropdown, Start/Stop, the status, Compact. The dropdown lists only ready pairs: "Tiếng Việt → Tiếng Anh", "Tiếng Anh → Tiếng Việt", and Vietnamese to French, Chinese (simplified), Japanese and Korean. **The pair can change while running:** the session stops (the translation playing is cut, nothing more of the old session comes out) and a new one starts with the new pair on the same devices. The dropdown is locked while a session starts or stops; the first switch to a pair whose model is not loaded shows "Đang tải model…" and a grey light; later switches reload nothing (two ASR models and the Argos packages stay in memory). The translation pane gets a divider line such as "— Anh → Việt —";
-- a large speaker light;
-- the translation pane: one block per sentence (VI small grey, EN large, latency on the right). It auto-scrolls unless you scrolled up, keeps the last 200 sentences, and has copy-all / clear buttons and a line with the last / session-median latency and the sentence count;
-- **Cài đặt** (Settings, collapsed): microphone, output (virtual mic), ASR model, translator, noise suppression, **Giọng đọc** (voice: "Giọng máy tính (offline, nhanh)" = the built-in macOS voice, "Giọng cloud (tự nhiên hơn, cần mạng)" = Edge TTS; it starts at the selected pair's default and follows the pair until you pick one, then your pick holds for every pair, like `--tts-engine`). They are locked while running and apply from the next Start. The model list shows only the models that recognise the source language of the pair (PhoWhisper: Vietnamese only; `small.en`: English only), and the choice is remembered per source language. VAD, restore, ASR filter and the token cap are CLI-only.
-- **Nhật ký kỹ thuật** (Technical log, hidden).
+The window has a light and a dark theme (**Giao diện** in the settings). Pictures of every state are in
+[docs/ui/](docs/ui/); `uv run python scripts/ui_screenshots.py` makes them again.
 
-**Thu gọn** (Compact) switches to a small always-on-top window (about 360×120):
-- it shows the light, the main reason, the newest English sentence (elided; full text in the tooltip), Start/Stop and **Mở rộng** (Expand);
-- it first opens at the top-right of the screen, away from the call controls;
+![Full window, light theme, yellow light](docs/ui/full-light-yellow.png)
+
+**Full window**, from top to bottom:
+- a 6 px light strip across the top, the colour of the round light (green, yellow, red; grey when not running);
+- a red error banner: a Vietnamese headline plus a hint. The English original is in the tooltip; **Chi tiết** (Details) opens the technical log;
+- a yellow banner when translation fell back to Google (it names the translator the session really uses);
+- on the left, the **Kênh ngôn ngữ** (language channel) column: one button per ready pair ("Việt → Anh", "Anh → Việt", and Vietnamese to French, Chinese (simplified), Japanese and Korean), each with the voice it will use underneath ("Giọng cloud" / "Giọng máy tính"). **The channel can change while running:** the session stops (the translation playing is cut, nothing more of the old session comes out) and a new one starts with the new pair on the same devices; a second click during the switch is ignored. The column is locked while a session starts, stops or switches; the first switch to a pair whose model is not loaded shows "Đang tải model…" and a grey light; later switches reload nothing (two ASR models and the Argos packages stay in memory). The running text gets a divider "Đổi sang Việt → Pháp" (copy-all still writes "— Việt → Pháp —"). Under the channels: the mic and output in use, **Cài đặt** (Settings) and **Nhật ký kỹ thuật** (Technical log);
+- the status row: the round light, its sentence (main reason) and a line under it ("Cũng: …" for the other reasons, or the state such as "Đã dừng"), **Bắt đầu / Dừng** and **Thu gọn** (Compact);
+- the running text: per sentence the translation (large), the source (small, secondary colour) and the latency on the right, thin lines between sentences. It auto-scrolls unless you scrolled up, keeps the last 200 sentences, and has **Sao chép tất cả** (copy all) / **Xóa** (clear) in the top-right corner;
+- three figures at the bottom: last sentence, session median, sentences translated.
+
+**Cài đặt** (Settings) slides in from the right; the button shows pressed while it is open. Close it with ×, **Esc** or the button again.
+
+![Settings open, dark theme, running](docs/ui/settings-dark.png)
+
+- Items: microphone; output (virtual mic) with a hint to pick BlackHole 2ch as the mic in Zoom or Meet; ASR model; translator and voice; noise suppression; **Giao diện** (appearance); the anti-stall box.
+- **Bộ dịch** (translator) and **Giọng đọc** (voice) start at **"Theo kênh"** (per channel): each pair uses its own (English → Vietnamese and Vietnamese → French speak with the macOS voice, the others with Edge TTS). A line under them says what the selected channel uses, e.g. "Việt → Pháp: NLLB-600M, giọng máy tính". Picking a value makes it hold for every pair (like `--translator`, `--tts-engine`); picking "Theo kênh" again goes back to each pair's own. Voice: "Giọng máy tính (offline, nhanh)" = the built-in macOS voice, "Giọng cloud (tự nhiên hơn, cần mạng)" = Edge TTS.
+- While running, every processing item is locked and the drawer says "Đang chạy: thay đổi áp dụng từ lần Bắt đầu sau." (changes apply from the next Start). The model list shows only the models that recognise the source language of the pair (PhoWhisper: Vietnamese only; `small.en`: English only), and the choice is remembered per source language. VAD, restore, ASR filter and the token cap are CLI-only.
+- **Giao diện:** Theo hệ thống (follow macOS, the default), Sáng (light), Tối (dark). Never locked: it applies at once, also while running. "Theo hệ thống" follows macOS when its appearance changes while the app is open. The choice is saved (on macOS in `~/Library/Preferences/com.audio-translator.gui.plist`) and kept after a restart; the other settings are not saved and start from the command line each time.
+
+**Nhật ký kỹ thuật** (Technical log) is a window of its own (not always on top), opened from the left column or from **Chi tiết** on the red banner.
+
+**Thu gọn** (Compact) switches to a small always-on-top bar (about 420×52):
+
+![Compact bar, light theme, green light](docs/ui/compact-light-green.png)
+
+- a 4 px light strip, a light dot, a short status (the light's main reason without its numbers; when too long, the phrase before the comma, e.g. "Đang nghe"), the newest translation (elided; full text in the tooltip), and icon-only Start/Stop and **Mở rộng** (Expand) buttons whose Vietnamese names are in their tooltips and accessible names;
+- it first opens at the top-right of the screen, away from the call controls, and reopens where you moved it;
 - closing it returns to the full window; Cmd+Q still shuts down cleanly;
 - on macOS it may not float above an app in native full-screen (e.g. Meet in full-screen Chrome). Keep the call in a normal window; see scenario (f) in `docs/manual_test.md`.
+
+Keyboard: Tab goes through the channels and buttons with a visible focus ring, Space presses, Esc closes the settings (on macOS the app turns Tab on for every control, even when "Keyboard navigation" is off). Window size: 960×640 by default; the minimum, 760×560, is the smallest size at which the layout stays whole. Type: Be Vietnam Pro (OFL, in `src/audio_translator/assets/fonts/`), numbers in the system font with equal-width digits, Chinese, Japanese and Korean in each language's system font. Every text/background pair reaches 4.5:1 in both themes: `uv run python scripts/ui_contrast.py`.
 
 CLI:
 
@@ -411,4 +432,4 @@ segment was played (none dropped). Milliseconds, p50 / p95:
 uv run --group eval pytest -q
 ```
 
-Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-11): 852 passed when `phowhisper-small` is converted, `small.en` is downloaded and the VIVOS data is in `~/data/vivos`; on a fresh clone without them two tests are skipped: 850 passed, 2 skipped. No test runs the real `say` command (`tests/conftest.py` fakes it, with Linh and Samantha).
+Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-17, branch `feat/ui-console`): 899 passed when `phowhisper-small` is converted, `small.en` is downloaded and the VIVOS data is in `~/data/vivos`; on a fresh clone without them two tests are skipped: 897 passed, 2 skipped. GUI tests run offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. No test runs the real `say` command (`tests/conftest.py` fakes it, with Linh and Samantha).

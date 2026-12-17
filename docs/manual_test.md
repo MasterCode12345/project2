@@ -111,9 +111,9 @@ uv run audio-translator --latency-log "$LOG"
    - Speakers = tai nghe;
    - tắt *Noise cancellation* nếu có, vì nó có thể cắt mất giọng TTS.
 3. Trên điện thoại, vào cùng cuộc họp, **tắt micro** của điện thoại và đeo tai nghe (hoặc để ở phòng khác).
-4. Bấm **▶ Bắt đầu** trong GUI. Nếu thấy băng đỏ báo *"…chưa được convert…"* thì dừng lại và xem mục Chuẩn bị.
+4. Bấm **Bắt đầu** trong GUI. Nếu thấy băng đỏ báo *"…chưa được convert…"* thì dừng lại và xem mục Chuẩn bị.
 5. Đọc 10 câu dưới đây. Người cầm điện thoại ghi lại câu tiếng Anh nghe được, hoặc bạn tự ghi âm màn hình điện thoại.
-6. Bấm **■ Dừng** rồi đóng cửa sổ, sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
+6. Bấm **Dừng** rồi đóng cửa sổ, sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
 
 **10 câu (kiểu hội thoại khi gọi):**
 1. Alo, bạn có nghe rõ tôi nói không?
@@ -167,7 +167,7 @@ LOG=~/gr2_manual/latency_light_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-Dùng phòng yên tĩnh và đeo tai nghe. Có thể không cần gọi Meet. Bấm ▶ Bắt đầu.
+Dùng phòng yên tĩnh và đeo tai nghe. Có thể không cần gọi Meet. Bấm **Bắt đầu**.
 
 1. **Câu rất dài.** Đọc liền một mạch, không nghỉ, khoảng 20 giây, ví dụ: *"Hôm nay tôi muốn trình bày về đồ án tốt nghiệp của nhóm, gồm phần nhận dạng giọng nói tiếng Việt, phần dịch sang tiếng Anh, phần tổng hợp giọng nói và phần phát vào micro ảo, sau đó là kết quả đo độ trễ và chất lượng dịch trên nhiều bộ dữ liệu khác nhau…"*
 
@@ -179,7 +179,7 @@ Dùng phòng yên tĩnh và đeo tai nghe. Có thể không cần gọi Meet. B�
 2. **Nói liên tục nhiều câu.** Đọc nhanh 5 câu của (a), mỗi câu chỉ nghỉ khoảng nửa giây. Kỳ vọng: **vàng** "Đang xử lý…" khi có câu chờ, có thể **đỏ** nếu chờ từ 2 câu. Dừng lại thì đèn về xanh sau khi hệ thống xử lý xong.
 3. **Chờ phát.** Nói liền 2–3 câu dài, mỗi câu khoảng 8–10 s, rồi ngay sau đó một câu ngắn ("Cảm ơn bạn."). Bản dịch của câu dài sẽ phát lâu. Kỳ vọng: khi câu ngắn đã dịch xong nhưng còn phải chờ, đèn chuyển **vàng** (chờ > 4 s) hoặc **đỏ** (chờ > 8 s) "Đang phát bản dịch, chờ một chút", và về xanh khi câu ngắn bắt đầu phát. Một câu dài đứng một mình thì đèn không đổi màu vì chờ phát, vì không có câu nào phải chờ.
 4. **Âm thanh không rõ.** Gần micro: lẩm bẩm không thành lời, ho, gõ bàn, hoặc mở một đoạn nhạc có lời khoảng 5 giây. Kỳ vọng: **vàng** "Câu vừa rồi nghe không rõ…" trong khoảng 4 s; hoặc đỏ "Dừng nói…" nếu nhận dạng bị kẹt lâu.
-5. Bấm **■ Dừng**: đèn chuyển xám "–". Bấm ▶ Bắt đầu lại: đèn bắt đầu từ xanh.
+5. Bấm **Dừng**: dải đèn và đèn tròn chuyển xám, câu đèn ghi "Chưa chạy". Bấm **Bắt đầu** lại: đèn bắt đầu từ xanh.
 
 Sau đó chạy `uv run python eval/latency_report.py "$LOG"`. Cuối báo cáo có số đoạn theo mức đèn cao nhất.
 
@@ -204,9 +204,9 @@ uv run audio-translator --latency-log "$LOG"
 ```
 
 1. Mở **Cài đặt**: ô **Chống kẹt nhận dạng (thử nghiệm)** phải đang **tắt**. Rê chuột lên ô để đọc tooltip.
-2. **Phiên 1:** bấm **▶ Bắt đầu**, đọc 2 câu của (a), bấm **■ Dừng**. Trong lúc chạy, ô phải bị khóa (màu xám).
-3. **Phiên 2:** đánh dấu ô, bấm **▶ Bắt đầu**, đọc 2 câu, bấm **■ Dừng**. App không được nạp lại model (không có dòng "Đang tải model…").
-4. **Phiên 3:** bỏ đánh dấu, bấm **▶ Bắt đầu**, đọc 2 câu, bấm **■ Dừng**, rồi đóng app.
+2. **Phiên 1:** bấm **Bắt đầu**, đọc 2 câu của (a), bấm **Dừng**. Trong lúc chạy, ô phải bị khóa (màu xám).
+3. **Phiên 2:** đánh dấu ô, bấm **Bắt đầu**, đọc 2 câu, bấm **Dừng**. App không được nạp lại model (không có dòng "Đang tải model…").
+4. **Phiên 3:** bỏ đánh dấu, bấm **Bắt đầu**, đọc 2 câu, bấm **Dừng**, rồi đóng app.
 5. Chạy `uv run python eval/latency_report.py "$LOG"`: phải có dòng `anti-stall per session: 1=off, 2=c4b, 3=off`. Dòng `config:` của phiên 2 ghi `asr_decode=cap20+32,budget4s,reject:trunc+loop anti_stall=c4b`.
 6. Mở lại app với `--asr-anti-stall c4a`: ô phải hiện đã chọn. Bắt đầu một phiên mà không bấm vào ô thì báo cáo ghi `anti_stall=c4a`.
 
@@ -220,11 +220,11 @@ uv run audio-translator --latency-log "$LOG"
 ```
 
 1. Vào Meet bằng Chrome, chọn Microphone = **BlackHole 2ch**. Điện thoại tắt micro, để xa Mac. Đeo tai nghe.
-2. Trong app bấm **Thu gọn**. Cửa sổ nhỏ (đèn, lý do, câu tiếng Anh gần nhất, nút Bắt đầu / Mở rộng) hiện ở **góc trên bên phải** màn hình.
-3. Bấm **▶ Bắt đầu** ngay trên cửa sổ nhỏ. Nó dùng đúng các cài đặt đang chọn.
-4. **Meet ở cửa sổ thường:** bấm vào cửa sổ Meet. Cửa sổ nhỏ phải **vẫn nằm trên** Meet. Đọc 3–4 câu của (b): đèn đổi màu, câu tiếng Anh mới hiện ra, rê chuột lên để xem đủ câu.
-5. **Meet toàn màn hình:** bấm nút toàn màn hình của Chrome (hoặc Ctrl+Cmd+F), rồi đọc thêm 2 câu. Ghi lại cửa sổ nhỏ **có hiện** hay **bị che**. Trên macOS, cửa sổ nổi có thể không hiện trên ứng dụng toàn màn hình; đây là hạn chế đã biết, app không xử lý.
-6. Thoát toàn màn hình. Bấm **■ Dừng** trên cửa sổ nhỏ (nút bị khóa trong lúc đang dừng), rồi bấm **Mở rộng**: cửa sổ chính hiện lại với đủ các câu trong vùng Bản dịch.
+2. Trong app bấm **Thu gọn**. Thanh thu gọn (dải đèn, chấm đèn, trạng thái ngắn, câu dịch gần nhất, nút Bắt đầu và nút Mở rộng chỉ có icon; rê chuột lên nút thấy tên) hiện ở **góc trên bên phải** màn hình.
+3. Bấm nút Bắt đầu (icon tam giác) ngay trên thanh thu gọn. Nó dùng đúng các cài đặt đang chọn.
+4. **Meet ở cửa sổ thường:** bấm vào cửa sổ Meet. Thanh thu gọn phải **vẫn nằm trên** Meet. Đọc 3–4 câu của (b): dải đèn và chấm đổi màu, câu tiếng Anh mới hiện ra (cắt bằng "…"), rê chuột lên để xem đủ câu.
+5. **Meet toàn màn hình:** bấm nút toàn màn hình của Chrome (hoặc Ctrl+Cmd+F), rồi đọc thêm 2 câu. Ghi lại thanh thu gọn **có hiện** hay **bị che**. Trên macOS, cửa sổ nổi có thể không hiện trên ứng dụng toàn màn hình; đây là hạn chế đã biết, app không xử lý.
+6. Thoát toàn màn hình. Bấm nút Dừng (icon vuông) trên thanh thu gọn (nút bị khóa trong lúc đang dừng), rồi bấm **Mở rộng**: cửa sổ chính hiện lại với đủ các câu trong dải chữ chạy.
 7. Thử **Cmd+Q** khi đang ở chế độ thu gọn: app phải tắt hẳn, không treo.
 
 Sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
@@ -243,7 +243,7 @@ uv run audio-translator --latency-log "$LOG"
    - "Giảng viên hướng dẫn của tôi là thầy Trần Hải Anh."
    - "Tôi học ở Đại học Bách khoa Hà Nội."
    - "Bách khoa toàn thư rất hữu ích." Câu này **không** được đổi thành tên trường.
-2. Ở vùng Bản dịch, dòng tiếng Anh phải có:
+2. Ở dải chữ chạy, dòng tiếng Anh phải có:
    - "Tran Trung Nghia";
    - "School of Information and Communication Technology";
    - "Tran Hai Anh";
@@ -290,8 +290,8 @@ LOG=~/gr2_manual/latency_en_vi_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Ở ô cặp ngôn ngữ (cạnh nút Bắt đầu), chọn **Tiếng Anh → Tiếng Việt**. Mở **Cài đặt**: ô Model chỉ còn các model nghe được tiếng Anh (có `small.en`, không có `phowhisper-…`).
-2. Bấm **▶ Bắt đầu**. Lần đầu có thể thấy "Đang tải model nhận dạng…" vài giây.
+1. Ở cột **Kênh ngôn ngữ** bên trái, bấm kênh **Anh → Việt** (dòng phụ của kênh ghi "Giọng máy tính"). Mở **Cài đặt**: ô Model chỉ còn các model nghe được tiếng Anh (có `small.en`, không có `phowhisper-…`).
+2. Bấm **Bắt đầu**. Lần đầu có thể thấy "Đang tải model nhận dạng…" vài giây.
 3. Đọc 6 câu, im khoảng 2 giây giữa các câu:
    - "Hello everyone, my name is Tran Trung Nghia."
    - "I am a student at HUST, in SoICT."
@@ -299,7 +299,7 @@ uv run audio-translator --latency-log "$LOG"
    - "The meeting starts at three thirty on Friday, December twelfth."
    - "Our model reached ninety five percent accuracy on two thousand sentences."
    - "I love the hustle and bustle of Hanoi." Câu này **không** được đổi thành tên trường.
-4. Ở vùng Bản dịch, dòng tiếng Việt phải có "Trần Trung Nghĩa", "Đại học Bách khoa Hà Nội", "Trường Công nghệ Thông tin và Truyền thông", "Trần Hải Anh". Không được thấy chữ "ZQX" (hay dạng giữ chỗ khác) ở đâu cả, kể cả trong giọng đọc.
+4. Ở dải chữ chạy, dòng tiếng Việt phải có "Trần Trung Nghĩa", "Đại học Bách khoa Hà Nội", "Trường Công nghệ Thông tin và Truyền thông", "Trần Hải Anh". Không được thấy chữ "ZQX" (hay dạng giữ chỗ khác) ở đâu cả, kể cả trong giọng đọc.
 5. **Câu ngắn nói thật:** nói riêng từng câu, im 3 giây giữa các câu: "Thank you.", "Okay.", "Yes.", "No.", "Bye.", "Sorry?", "Really?", "Good morning." Mỗi câu phải được dịch và đọc ra. Câu nào bị bỏ thì ghi lại. File log ghi lý do ở cột `detail` (ví dụ `blacklist_short`).
 6. **Im lặng có tiếng ồn:** để quạt hoặc nhạc nhỏ trong 60 giây, không nói gì. Đếm số câu bị đọc ra (kỳ vọng 0).
 7. **Giọng đọc:** mặc định của cặp này là **Linh** (giọng có sẵn của macOS, offline). Mở Nhật ký kỹ thuật: phải có dòng `INFO: Speech: Linh (macOS, offline)`. Ghi lại: Linh có dễ nghe không, có câu nào bị mất không. Giọng cloud HoaiMy thử ở kịch bản (k).
@@ -312,7 +312,7 @@ uv run audio-translator --latency-log "$LOG"
 
    Giọng chỉ được dùng cho cặp có đích là tiếng Việt; cặp Việt → Anh vẫn đọc bằng giọng tiếng Anh. Hai file mẫu `results/voice_samples_vi/HoaiMy.mp3` và `NamMinh.mp3` (cùng một đoạn, có tên riêng và số) để so giọng mà không cần chạy app.
 8. Bản CLI của cùng phép thử: `uv run audio-translator --cli --source en --target vi --latency-log "$LOG"`.
-9. **Tên riêng khi nói tiếng Anh** (kiểm tra hai lượt `verify`, mặc định của Anh → Việt từ 09/12; README, mục "Tên riêng khi nhận dạng tiếng Anh"). Chạy app như ở đầu mục (không cần cờ), chọn **Tiếng Anh → Tiếng Việt**, mở **Nhật ký kỹ thuật**.
+9. **Tên riêng khi nói tiếng Anh** (kiểm tra hai lượt `verify`, mặc định của Anh → Việt từ 09/12; README, mục "Tên riêng khi nhận dạng tiếng Anh"). Chạy app như ở đầu mục (không cần cờ), bấm kênh **Anh → Việt**, mở **Nhật ký kỹ thuật**.
 
    a. **Dòng khởi động:** có `INFO: ASR hint: verify, 7 terms`.
 
@@ -354,7 +354,7 @@ uv run audio-translator --latency-log "$LOG"
       ```
       Đếm tên đúng. Muốn thử cách gợi ý đủ 7 tên, dùng `--asr-hints verify_all`. Hai cách gợi ý thẳng `hotwords` và `prompt` vẫn chọn được, nhưng đã trượt tiêu chí: chèn tên vào câu thật.
 
-   i. **Việt → Anh** (ô cặp): không có dòng `ASR hint` hay `name check`; các cột `asr_verify*` của log để trống.
+   i. **Việt → Anh** (cột Kênh ngôn ngữ): không có dòng `ASR hint` hay `name check`; các cột `asr_verify*` của log để trống.
 
 Sau đó chạy `uv run python eval/latency_report.py "$LOG"`.
 
@@ -367,17 +367,17 @@ LOG=~/gr2_manual/latency_switch_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Vào Meet như (b), Microphone = **BlackHole 2ch**, đeo tai nghe. Trong app chọn **Tiếng Việt → Tiếng Anh**, bấm **▶ Bắt đầu**, nói 2 câu tiếng Việt.
-2. Nói một câu tiếng Việt dài. **Trong lúc bản dịch tiếng Anh đang phát**, đổi ô cặp sang **Tiếng Anh → Tiếng Việt**. Kỳ vọng:
+1. Vào Meet như (b), Microphone = **BlackHole 2ch**, đeo tai nghe. Trong app bấm kênh **Việt → Anh**, bấm **Bắt đầu**, nói 2 câu tiếng Việt.
+2. Nói một câu tiếng Việt dài. **Trong lúc bản dịch tiếng Anh đang phát**, bấm kênh **Anh → Việt**. Kỳ vọng:
    - câu tiếng Anh đang phát **dừng ngay**, phần còn lại không phát nữa;
-   - ô cặp và nút Dừng bị khóa (xám) cho tới khi đổi xong;
+   - cột Kênh ngôn ngữ và nút Dừng bị khóa (mờ) cho tới khi đổi xong; bấm thêm một kênh khác lúc này thì không có gì xảy ra;
    - lần đổi đầu tiên: dòng trạng thái "Đang tải model nhận dạng…", đèn xám, rồi đèn xanh;
-   - vùng Bản dịch có một dòng ngăn "— Anh → Việt —" dưới các câu cũ.
+   - dải chữ chạy có một dòng ngăn "Đổi sang Anh → Việt" dưới các câu cũ (bấm **Sao chép tất cả** thì dòng ngăn trong chữ chép ra là "— Anh → Việt —").
 3. Nói 2 câu tiếng Anh: điện thoại phải nghe tiếng Việt.
-4. Đổi lại **Tiếng Việt → Tiếng Anh** rồi đổi tiếp qua lại thêm 2 lần, mỗi lần nói một câu. Từ lần thứ hai trở đi, việc đổi phải nhanh (không còn "Đang tải model…", vì model đã nằm trong RAM).
-5. **Rút thiết bị khi đổi:** nếu micro là tai nghe USB hoặc Bluetooth, rút (tắt) nó ra rồi đổi cặp. App phải báo đỏ, về trạng thái Đã dừng, ô cặp dùng được. Cắm lại, bấm **▶ Bắt đầu**: chạy lại bình thường với cặp đang chọn.
-6. **Giọng đi theo cặp:** sau mỗi lần đổi, Nhật ký kỹ thuật có một dòng `Speech: …` mới: Việt → Anh là `en-US-AriaNeural (Edge TTS, …, backup: Samantha (macOS))`, Anh → Việt là `Linh (macOS, offline)`. Ô **Giọng đọc** (trong Cài đặt, bị khóa khi đang chạy) đổi theo: "Giọng cloud" khi Việt → Anh, "Giọng máy tính" khi Anh → Việt.
-7. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`: mỗi lần đổi là một phiên mới, cột `pair` của file CSV ghi `vi-en` hoặc `en-vi` đúng theo phiên.
+4. Bấm lại kênh **Việt → Anh** rồi đổi tiếp qua lại thêm 2 lần, mỗi lần nói một câu. Từ lần thứ hai trở đi, việc đổi phải nhanh (không còn "Đang tải model…", vì model đã nằm trong RAM).
+5. **Rút thiết bị khi đổi:** nếu micro là tai nghe USB hoặc Bluetooth, rút (tắt) nó ra rồi đổi cặp. App phải báo đỏ, về trạng thái Đã dừng, cột kênh dùng được. Cắm lại, bấm **Bắt đầu**: chạy lại bình thường với cặp đang chọn.
+6. **Giọng đi theo cặp:** sau mỗi lần đổi, Nhật ký kỹ thuật có một dòng `Speech: …` mới: Việt → Anh là `en-US-AriaNeural (Edge TTS, …, backup: Samantha (macOS))`, Anh → Việt là `Linh (macOS, offline)`. Kênh đang chọn ghi đúng giọng ở dòng phụ ("Giọng cloud" ở Việt → Anh, "Giọng máy tính" ở Anh → Việt), và trong Cài đặt dòng dưới hai ô Bộ dịch, Giọng đọc đổi theo: "Việt → Anh: Argos, giọng cloud", "Anh → Việt: Argos, giọng máy tính". Hai ô vẫn ghi "Theo kênh" (bị khóa khi đang chạy).
+7. Bấm **Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`: mỗi lần đổi là một phiên mới, cột `pair` của file CSV ghi `vi-en` hoặc `en-vi` đúng theo phiên.
 
 ## (k) Đổi giọng đọc
 
@@ -388,11 +388,11 @@ LOG=~/gr2_manual/latency_voice_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Mở **Cài đặt**. Cặp **Tiếng Việt → Tiếng Anh**: ô Giọng đọc ghi "Giọng cloud (tự nhiên hơn, cần mạng)". Đổi cặp sang **Tiếng Anh → Tiếng Việt** (khi đang dừng): ô đổi thành "Giọng máy tính (offline, nhanh)". Chưa chọn gì thì ô cứ đi theo cặp như vậy.
-2. Ở cặp Anh → Việt, chọn **Giọng cloud**. Bấm **▶ Bắt đầu**: dòng `Speech:` ghi `vi-VN-HoaiMyNeural (Edge TTS, network; hedge at 2.5 s, cap 5 s per request, backup: Linh (macOS) after 5.5 s without audio)`. Ô Giọng đọc bị khóa khi đang chạy.
+1. Mở **Cài đặt**: ô Giọng đọc ghi **"Theo kênh"**. Kênh **Việt → Anh**: dòng phụ của kênh ghi "Giọng cloud", dòng dưới hai ô ghi "Việt → Anh: Argos, giọng cloud". Bấm kênh **Anh → Việt** (khi đang dừng): dòng đổi thành "Anh → Việt: Argos, giọng máy tính". Chưa chọn gì thì mỗi kênh dùng giọng của nó.
+2. Ở kênh Anh → Việt, chọn **Giọng cloud**: mọi kênh trong cột đều ghi "Giọng cloud". Bấm **Bắt đầu**: dòng `Speech:` ghi `vi-VN-HoaiMyNeural (Edge TTS, network; hedge at 2.5 s, cap 5 s per request, backup: Linh (macOS) after 5.5 s without audio)`. Ô Giọng đọc bị khóa khi đang chạy.
 3. Nói 6–10 câu tiếng Anh. HoaiMy hay không trả âm thanh: câu đó Linh đọc thay **ngay** sau lần lỗi đầu (bench: P50 khoảng 3,5 s từ lúc dịch xong, có câu 6–7 s khi yêu cầu bị treo; trước đây khoảng 6 s), Nhật ký kỹ thuật ghi `read with the backup voice Linh (macOS)`. Đếm số câu Linh đọc thay; nghe xem đổi giọng giữa các câu có khó chịu không.
-4. Bấm **■ Dừng**, đổi cặp sang **Tiếng Việt → Tiếng Anh**: ô Giọng đọc vẫn là "Giọng cloud" (lựa chọn đã giữ). Chọn **Giọng máy tính**, bấm Bắt đầu: dòng `Speech:` ghi `Samantha (macOS, offline)`. Nói 2 câu tiếng Việt, nghe giọng Samantha.
-5. Đóng app, mở lại: ô Giọng đọc về lại mặc định của cặp (lựa chọn không được lưu qua lần mở app).
+4. Bấm **Dừng**, bấm kênh **Việt → Anh**: ô Giọng đọc vẫn là "Giọng cloud" (lựa chọn đã giữ). Chọn **Giọng máy tính**, bấm Bắt đầu: dòng `Speech:` ghi `Samantha (macOS, offline)`. Nói 2 câu tiếng Việt, nghe giọng Samantha. Bấm **Dừng**, chọn lại **Theo kênh**: dòng phụ của các kênh về mặc định (Anh → Việt và Việt → Pháp giọng máy tính, các kênh khác giọng cloud).
+5. Đóng app, mở lại: ô Giọng đọc về lại "Theo kênh" (lựa chọn không được lưu qua lần mở app; chỉ mục Giao diện được lưu, xem (s)).
 6. **Máy thiếu giọng (tùy chọn, chỉ khi máy chưa cài Linh):** chọn Anh → Việt, bấm Bắt đầu: băng vàng "Máy này không có giọng Linh của macOS: đang đọc bằng giọng cloud vi-VN-HoaiMyNeural (cần mạng)" hiện **một lần**, và dòng `Speech:` ghi HoaiMy. Dừng rồi Bắt đầu lại: băng không hiện lại. Máy đã có Linh thì bỏ qua bước này.
 
 ## (l) Rút mạng giữa chừng
@@ -404,15 +404,15 @@ LOG=~/gr2_manual/latency_offline_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Cặp **Tiếng Việt → Tiếng Anh**, giọng mặc định. Bấm **▶ Bắt đầu**, nói 2 câu tiếng Việt: Aria đọc.
+1. Kênh **Việt → Anh**, giọng "Theo kênh". Bấm **Bắt đầu**, nói 2 câu tiếng Việt: Aria đọc.
 2. **Tắt Wi-Fi** (và rút cáp mạng nếu có). Nói 4 câu tiếng Việt, im khoảng 3 giây giữa các câu. Kỳ vọng:
    - mỗi câu vẫn được đọc, bằng giọng **Samantha**; Nhật ký kỹ thuật ghi `read with the backup voice Samantha (macOS)`;
    - đèn không chuyển vàng vì giọng đọc (người nghe vẫn nghe được câu);
    - bản dịch vẫn có (Argos offline). Nếu thấy băng "Đang dịch bằng Google…" thì ghi lại.
    Ghi lại mỗi câu mất bao lâu từ lúc nói xong tới lúc nghe Samantha. Phần giọng đọc của một câu không được chờ quá khoảng 5,5 giây cộng thời gian Samantha đọc (cột `tts_ms` dưới 7500 ms).
-3. Vẫn tắt mạng, đổi cặp sang **Tiếng Anh → Tiếng Việt** (đang chạy cũng được). Nói 4 câu tiếng Anh: Linh đọc như thường, không có cảnh báo về giọng, độ trễ như khi có mạng.
-4. **Bật lại Wi-Fi**, đổi về **Tiếng Việt → Tiếng Anh**, nói 2 câu: Aria đọc lại (không còn dòng "backup voice").
-5. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `detail` của các câu lúc mất mạng có `backup voice Samantha (macOS)`.
+3. Vẫn tắt mạng, bấm kênh **Anh → Việt** (đang chạy cũng được). Nói 4 câu tiếng Anh: Linh đọc như thường, không có cảnh báo về giọng, độ trễ như khi có mạng.
+4. **Bật lại Wi-Fi**, bấm kênh **Việt → Anh**, nói 2 câu: Aria đọc lại (không còn dòng "backup voice").
+5. Bấm **Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `detail` của các câu lúc mất mạng có `backup voice Samantha (macOS)`.
 
 ---
 
@@ -448,7 +448,7 @@ LOG=~/gr2_manual/latency_vi_fr_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Chọn **Tiếng Việt → Tiếng Pháp**. Mở **Cài đặt**: ô Bộ dịch ghi **NLLB-600M**, ô Giọng đọc ghi **Giọng máy tính**. Bấm **▶ Bắt đầu**.
+1. Bấm kênh **Việt → Pháp** (dòng phụ ghi "Giọng máy tính"). Mở **Cài đặt**: hai ô Bộ dịch và Giọng đọc ghi "Theo kênh", dòng dưới ghi **"Việt → Pháp: NLLB-600M, giọng máy tính"**. Bấm **Bắt đầu**.
 2. Nhật ký kỹ thuật có dòng `Speech:` `Thomas (macOS, offline)`. Không có băng vàng. Nếu thấy "NLLB-600M chưa được convert trên máy này", dừng lại và convert (README mục 4, bước 4).
 3. Đọc 8 câu, im khoảng 2 giây giữa các câu. **Bốn kịch bản (n)–(q) dùng chung 8 câu này:**
    1. "Xin chào mọi người, tôi tên là Trần Trung Nghĩa."
@@ -466,7 +466,7 @@ uv run audio-translator --latency-log "$LOG"
 5. Nghe: câu nào cũng được đọc, đúng giọng máy tính, đọc hết câu.
 6. Để ý riêng cặp này: nghe xem có mạo từ sai quanh tên trường không (“le Institut…”): đây là hạn chế đã biết, chỉ cần ghi lại.
 7. Nhờ một người biết tiếng Pháp đọc bản dịch (nút **Sao chép tất cả**), cho điểm từng câu: hiểu đúng / hiểu được phần chính / sai nghĩa.
-8. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-fr`, `translator` là `nllb-600m`.
+8. Bấm **Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-fr`, `translator` là `nllb-600m`.
 
 ## (o) Việt → Trung (giản thể)
 
@@ -475,7 +475,7 @@ LOG=~/gr2_manual/latency_vi_zh_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Chọn **Tiếng Việt → Tiếng Trung (giản thể)**. Mở **Cài đặt**: ô Bộ dịch ghi **M2M100**, ô Giọng đọc ghi **Giọng cloud**. Bấm **▶ Bắt đầu**.
+1. Bấm kênh **Việt → Trung** (dòng phụ ghi "Giọng cloud"). Mở **Cài đặt**: hai ô ghi "Theo kênh", dòng dưới ghi **"Việt → Trung: M2M100-418M, giọng cloud"**. Bấm **Bắt đầu**.
 2. Nhật ký kỹ thuật có dòng `Speech:` `zh-CN-XiaoxiaoNeural (Edge TTS, …, backup: Tingting (macOS) after 5.5 s without audio)`. Không có băng vàng. Nếu thấy "M2M100-418M chưa được convert trên máy này", dừng lại và convert (README mục 4, bước 4).
 3. Đọc 8 câu ở bước 3 của kịch bản (n).
 4. Kiểm tra trên màn hình:
@@ -485,7 +485,7 @@ uv run audio-translator --latency-log "$LOG"
 5. Nghe: câu nào cũng được đọc, đúng giọng cloud, đọc hết câu.
 6. Để ý riêng cặp này: tìm chữ phồn thể lẫn trong bản dịch (ví dụ 這, 們, 國, 與). Hạn chế đã biết, khoảng 5/100 câu; chỉ ảnh hưởng chữ hiện trên màn hình. Ghi lại câu nào bị, và nghe xem giọng có đọc bình thường không.
 7. Nhờ một người biết tiếng Trung đọc bản dịch (nút **Sao chép tất cả**), cho điểm từng câu: hiểu đúng / hiểu được phần chính / sai nghĩa.
-8. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-zh`, `translator` là `m2m100-418m`.
+8. Bấm **Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-zh`, `translator` là `m2m100-418m`.
 
 ## (p) Việt → Nhật
 
@@ -494,7 +494,7 @@ LOG=~/gr2_manual/latency_vi_ja_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Chọn **Tiếng Việt → Tiếng Nhật**. Mở **Cài đặt**: ô Bộ dịch ghi **M2M100**, ô Giọng đọc ghi **Giọng cloud**. Bấm **▶ Bắt đầu**.
+1. Bấm kênh **Việt → Nhật** (dòng phụ ghi "Giọng cloud"). Mở **Cài đặt**: hai ô ghi "Theo kênh", dòng dưới ghi **"Việt → Nhật: M2M100-418M, giọng cloud"**. Bấm **Bắt đầu**.
 2. Nhật ký kỹ thuật có dòng `Speech:` `ja-JP-NanamiNeural (Edge TTS, …, backup: Kyoko (macOS) after 5.5 s without audio)`. Không có băng vàng. Nếu thấy "M2M100-418M chưa được convert trên máy này", dừng lại và convert (README mục 4, bước 4).
 3. Đọc 8 câu ở bước 3 của kịch bản (n).
 4. Kiểm tra trên màn hình:
@@ -504,7 +504,7 @@ uv run audio-translator --latency-log "$LOG"
 5. Nghe: câu nào cũng được đọc, đúng giọng cloud, đọc hết câu.
 6. Để ý riêng cặp này: Kyoko (giọng dự phòng) đánh vần “Anh” thành A-N-H; nghe xem Nanami đọc tên người thế nào.
 7. Nhờ một người biết tiếng Nhật đọc bản dịch (nút **Sao chép tất cả**), cho điểm từng câu: hiểu đúng / hiểu được phần chính / sai nghĩa.
-8. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-ja`, `translator` là `m2m100-418m`.
+8. Bấm **Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-ja`, `translator` là `m2m100-418m`.
 
 ## (q) Việt → Hàn
 
@@ -513,7 +513,7 @@ LOG=~/gr2_manual/latency_vi_ko_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Chọn **Tiếng Việt → Tiếng Hàn**. Mở **Cài đặt**: ô Bộ dịch ghi **M2M100**, ô Giọng đọc ghi **Giọng cloud**. Bấm **▶ Bắt đầu**.
+1. Bấm kênh **Việt → Hàn** (dòng phụ ghi "Giọng cloud"). Mở **Cài đặt**: hai ô ghi "Theo kênh", dòng dưới ghi **"Việt → Hàn: M2M100-418M, giọng cloud"**. Bấm **Bắt đầu**.
 2. Nhật ký kỹ thuật có dòng `Speech:` `ko-KR-SunHiNeural (Edge TTS, …, backup: Yuna (macOS) after 5.5 s without audio)`. Không có băng vàng. Nếu thấy "M2M100-418M chưa được convert trên máy này", dừng lại và convert (README mục 4, bước 4).
 3. Đọc 8 câu ở bước 3 của kịch bản (n).
 4. Kiểm tra trên màn hình:
@@ -523,7 +523,7 @@ uv run audio-translator --latency-log "$LOG"
 5. Nghe: câu nào cũng được đọc, đúng giọng cloud, đọc hết câu.
 6. Để ý riêng cặp này: tiểu từ sau tên trường (은/는, 이/가, 을/를) hay sai: hạn chế đã biết, chỉ cần ghi lại.
 7. Nhờ một người biết tiếng Hàn đọc bản dịch (nút **Sao chép tất cả**), cho điểm từng câu: hiểu đúng / hiểu được phần chính / sai nghĩa.
-8. Bấm **■ Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-ko`, `translator` là `m2m100-418m`.
+8. Bấm **Dừng**, chạy `uv run python eval/latency_report.py "$LOG"`. Cột `pair` là `vi-ko`, `translator` là `m2m100-418m`.
 
 ## (r) Đổi qua lại giữa các cặp mới khi đang chạy
 
@@ -534,12 +534,31 @@ LOG=~/gr2_manual/latency_six_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
 uv run audio-translator --latency-log "$LOG"
 ```
 
-1. Bắt đầu với **Tiếng Việt → Tiếng Anh**, nói một câu. Lần lượt đổi sang Pháp, Trung, Nhật, Hàn, rồi Anh → Việt, mỗi cặp nói một câu đúng ngôn ngữ nguồn. Không bấm Dừng.
-2. Sau mỗi lần đổi: câu đang phát dừng ngay, vùng Bản dịch có dòng ngăn mới ("— Việt → Pháp —"…), câu tiếp theo được đọc bằng ngôn ngữ của cặp mới.
+1. Bắt đầu với kênh **Việt → Anh**, nói một câu. Lần lượt đổi sang Pháp, Trung, Nhật, Hàn, rồi Anh → Việt, mỗi cặp nói một câu đúng ngôn ngữ nguồn. Không bấm Dừng.
+2. Sau mỗi lần đổi: câu đang phát dừng ngay, dải chữ chạy có dòng ngăn mới ("Đổi sang Việt → Pháp"…), câu tiếp theo được đọc bằng ngôn ngữ của cặp mới.
 3. Lần đầu đổi sang Pháp (nạp NLLB) và sang Trung (nạp M2M100) có thể mất khoảng một giây. Trung → Nhật → Hàn gần như tức thì vì dùng chung M2M100.
-4. Ô **Bộ dịch** và **Giọng đọc** trong Cài đặt đổi theo cặp: Pháp là NLLB-600M và giọng máy tính; Trung, Nhật, Hàn là M2M100 và giọng cloud.
+4. Dòng dưới hai ô **Bộ dịch** và **Giọng đọc** trong Cài đặt đổi theo kênh: "Việt → Pháp: NLLB-600M, giọng máy tính"; Trung, Nhật, Hàn là M2M100-418M và giọng cloud. Dòng phụ của mỗi kênh trong cột ghi đúng giọng đó.
 5. **Mất mạng:** ở cặp Việt → Trung, tắt Wi-Fi, nói 2 câu: Tingting đọc thay, mỗi câu chờ không quá khoảng 5,5 giây cộng thời gian đọc. Đổi sang Việt → Pháp: Thomas đọc như thường. Bật lại Wi-Fi.
-6. Bấm **■ Dừng**. Trong file log, cột `pair` có đủ sáu giá trị.
+6. Bấm **Dừng**. Trong file log, cột `pair` có đủ sáu giá trị.
+
+## (s) Giao diện (theme), bàn phím, cửa sổ Nhật ký kỹ thuật
+
+Mục đích: mục **Giao diện** trong Cài đặt đổi được theme sáng và tối, đi theo macOS khi chọn "Theo hệ thống", và lựa chọn được lưu; dùng được app bằng bàn phím. Không cần Meet và không cần nói. Ảnh để so: `docs/ui/` (ví dụ `full-light-green.png`, `full-dark-green.png`, `settings-dark.png`).
+
+```sh
+uv run audio-translator
+```
+
+1. Mở **Cài đặt**: mục Giao diện có ba nút **Theo hệ thống / Sáng / Tối**, "Theo hệ thống" đang chọn (lần đầu chạy). App có màu giống chế độ hiện tại của macOS.
+2. Bấm **Tối**: cả cửa sổ đổi sang nền tối ngay, chữ vẫn đọc rõ (kể cả chữ xám ở dòng phụ, nút **Sao chép tất cả**, dòng khóa màu vàng khi đang chạy). Bấm **Sáng**: về nền sáng.
+3. Bấm **Theo hệ thống**. Mở **Cài đặt hệ thống → Giao diện** của macOS, đổi Sáng ↔ Tối **trong lúc app đang mở**: app đổi theo ngay, không cần mở lại. Chọn **Sáng** trong app rồi đổi macOS sang Tối: app phải **giữ** sáng.
+4. **Đổi khi đang chạy:** bấm **Bắt đầu**, mở Cài đặt. Các ô Micro, Đầu ra, Model, Bộ dịch, Giọng đọc, Lọc nhiễu, Chống kẹt bị khóa, có dòng "Đang chạy: thay đổi áp dụng từ lần Bắt đầu sau." Mục Giao diện vẫn bấm được và đổi theme ngay; đèn và câu dịch không bị gián đoạn. Bấm **Dừng**.
+5. **Lưu lựa chọn:** chọn **Tối**, đóng app (Cmd+Q), mở lại: app mở bằng theme tối, Cài đặt ghi Tối. (Lựa chọn nằm trong `~/Library/Preferences/com.audio-translator.gui.plist`.) Chọn lại **Theo hệ thống** khi thử xong.
+6. **Thanh thu gọn theo theme:** ở theme tối, bấm **Thu gọn**: thanh cũng nền tối. Bấm **Mở rộng**.
+7. **Ngăn Cài đặt:** bấm **Cài đặt**: ngăn trượt ra từ bên phải, nút Cài đặt hiện ở trạng thái đang bấm. Đóng lần lượt bằng nút ×, phím **Esc**, và bấm lại nút Cài đặt. Kéo nhỏ cửa sổ: ngăn vẫn bám mép phải.
+8. **Bàn phím:** bấm vào nền cửa sổ rồi bấm **Tab** nhiều lần: viền focus đi qua 6 kênh, Cài đặt, Nhật ký kỹ thuật, Bắt đầu, Thu gọn, Sao chép tất cả, Xóa. Đứng ở một kênh, bấm **Space**: kênh được chọn. Đứng ở Cài đặt, bấm Space: ngăn mở, Tab đi tiếp qua các ô trong ngăn; bấm **Esc**: ngăn đóng, focus về nút Cài đặt.
+9. **Cửa sổ Nhật ký kỹ thuật:** bấm **Nhật ký kỹ thuật** ở cột trái: một cửa sổ riêng mở ra (kéo đi được, không luôn nổi), có các dòng model/INFO. Đóng nó rồi gây một lỗi (ví dụ chọn Đầu ra là "(chọn đầu ra)" rồi bấm Bắt đầu): băng đỏ hiện, bấm **Chi tiết** thì cửa sổ nhật ký mở lại.
+10. **Cỡ nhỏ nhất:** kéo cửa sổ nhỏ hết mức (760×560): đủ 6 kênh, nút Bắt đầu và Thu gọn không bị cắt, ba ô số liệu đủ chữ.
 
 ---
 
@@ -588,7 +607,7 @@ Nguồn nhiễu ở (c): <...>
 | Bước | Kỳ vọng | Thực tế | Đúng? |
 |---|---|---|---|
 | 2. Vị trí lần đầu | góc trên bên phải, không che thanh điều khiển Meet | | |
-| 4. Meet cửa sổ thường | cửa sổ nhỏ vẫn nằm trên Meet | | |
+| 4. Meet cửa sổ thường | thanh thu gọn vẫn nằm trên Meet | | |
 | 5. Meet toàn màn hình | (ghi lại: hiện / bị che) | | |
 | 6. Dừng / Mở rộng | dừng được, cửa sổ chính có đủ câu | | |
 | 7. Cmd+Q khi thu gọn | app tắt hẳn | | |
@@ -622,22 +641,22 @@ Nguồn nhiễu ở (c): <...>
 ## (j) Đổi cặp
 | Bước | Kỳ vọng | Thực tế | Đúng? |
 |---|---|---|---|
-| 2. Đổi khi đang phát | câu đang phát dừng ngay; ô cặp khóa; dòng ngăn | | |
+| 2. Đổi khi đang phát | câu đang phát dừng ngay; cột kênh khóa; dòng ngăn "Đổi sang …" | | |
 | 2. Lần đổi đầu | "Đang tải model…", đèn xám rồi xanh | | |
 | 3. Câu tiếng Anh | điện thoại nghe tiếng Việt | | |
 | 4. Đổi qua lại | nhanh, không tải lại model | | |
 | 5. Rút thiết bị | báo đỏ, Đã dừng, chạy lại được | | |
-| 6. Dòng `Speech:` và ô Giọng đọc | Aria + Samantha / Linh theo cặp | | |
+| 6. Dòng `Speech:`, dòng phụ của kênh, dòng trong Cài đặt | Aria + Samantha / Linh theo cặp | | |
 | 7. `latency_report` / cột `pair` | mỗi phiên đúng cặp | | |
 
 ## (k) Đổi giọng đọc
 | Bước | Kỳ vọng | Thực tế | Đúng? |
 |---|---|---|---|
-| 1. Ô theo cặp khi chưa chọn | Việt → Anh: cloud; Anh → Việt: máy tính | | |
+| 1. "Theo kênh" khi chưa chọn | Việt → Anh: cloud; Anh → Việt: máy tính | | |
 | 2. Giọng cloud ở Anh → Việt | `Speech:` HoaiMy + backup Linh; ô khóa khi chạy | | |
 | 3. Linh đọc thay | số câu = <n>; mỗi câu khoảng 3,5 s, có câu 6–7 s | | |
 | 4. Lựa chọn giữ khi đổi cặp; giọng máy tính ở Việt → Anh | Samantha | | |
-| 5. Mở lại app | về mặc định của cặp | | |
+| 5. Mở lại app | về "Theo kênh" | | |
 | 6. Thiếu giọng (tùy chọn) | băng vàng một lần | | |
 - Đổi giọng giữa các câu (HoaiMy ↔ Linh) có khó chịu không: <...>
 
@@ -662,8 +681,21 @@ Nguồn nhiễu ở (c): <...>
 |---|---|---|---|
 | 2. Mỗi lần đổi | câu đang phát dừng; câu sau đúng ngôn ngữ | | |
 | 3. Thời gian đổi | lần đầu khoảng 1 s, sau đó tức thì | | |
-| 4. Ô Bộ dịch, Giọng đọc | đi theo cặp | | |
+| 4. Dòng "{cặp}: {bộ dịch}, {giọng}" | đi theo kênh | | |
 | 5. Mất mạng | Tingting đọc thay, chờ tối đa khoảng 5,5 s | | |
+
+## (s) Giao diện, bàn phím, nhật ký
+| Bước | Kỳ vọng | Thực tế | Đúng? |
+|---|---|---|---|
+| 2. Sáng / Tối | đổi ngay, chữ đọc rõ ở cả hai | | |
+| 3. Theo hệ thống | đổi theo macOS khi app đang mở; Sáng thì giữ sáng | | |
+| 4. Đổi khi đang chạy | các ô xử lý khóa, Giao diện vẫn đổi được | | |
+| 5. Mở lại app | giữ lựa chọn | | |
+| 7. Ngăn Cài đặt | trượt ra; đóng bằng ×, Esc, nút Cài đặt | | |
+| 8. Bàn phím | Tab có viền focus đúng thứ tự; Space; Esc | | |
+| 9. Nhật ký kỹ thuật | cửa sổ riêng; Chi tiết mở nó | | |
+| 10. Cỡ nhỏ nhất | không vỡ bố cục | | |
+- Theme nào dễ nhìn hơn khi chiếu lên máy chiếu: <...>
 
 ## Nhận xét chung
 - Câu bị lặp hai lần (vòng lặp âm thanh)? <có/không>
