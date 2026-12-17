@@ -28,9 +28,6 @@ VI = {
     "light_others": "Cũng: {}",
     # the light in words, for screen readers (the colour is never the only sign)
     "light_names": {"green": "Đèn xanh", "yellow": "Đèn vàng", "red": "Đèn đỏ", "off": "Đèn tắt"},
-    "level_green": "XANH",
-    "level_yellow": "VÀNG",
-    "level_red": "ĐỎ",
     # language channels (left column)
     "channels_title": "Kênh ngôn ngữ",
     "channel_name": "{pair}, {voice}",

@@ -350,7 +350,7 @@ class MainWindow(QMainWindow):
         self.settings_button.setIcon(gui_theme.icon("gear", t["text"]))
         self.log_button.setIcon(gui_theme.icon("list", t["text"]))
         self._set_button_icon()
-        for w in (self.error_label, self.warn_banner, self.drawer):
+        for w in (self.error_label, self.warn_banner, self.drawer, self.compact):
             w.retheme()
         for root in (self, self.compact, self.log_window):
             for w in root.findChildren(QWidget):
@@ -705,7 +705,7 @@ class MainWindow(QMainWindow):
         tip = "\n".join([reason, *others]) if reason else ""
         for w in (self.light_widget, self.light_text, self.light_others):
             w.setToolTip(tip)
-        self.compact.light.set_light(level, reason, others)
+        self.compact.set_light(level, reason, others)
         self._update_subline()
 
     def _update_subline(self) -> None:
@@ -728,7 +728,7 @@ class MainWindow(QMainWindow):
         self._set_button_icon()
         for b in (self.button, self.compact.button):
             b.setEnabled(state != STOPPING and not switching)
-        self.compact.button.setText(VI["stop"] if running_like else VI["start"])
+        self.compact.set_running(running_like)
         stopped = state in (STOPPED, IDLE)
         # the pair can also change while running (a live switch), never while starting/stopping
         self.channels.setEnabled(state in (STOPPED, IDLE, RUNNING) and not switching)

@@ -8,12 +8,13 @@ They only display what ``gui.MainWindow`` hands them; none talks to the orchestr
 
 from __future__ import annotations
 
+import re
 import statistics
 from typing import Callable
 
 from PySide6.QtCore import (QEasingCurve, QEvent, QObject, QPropertyAnimation, QRect, QRectF, QSize, Qt,
                             QVariantAnimation, Signal)
-from PySide6.QtGui import QColor, QFontMetrics, QGuiApplication, QPainter, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import (
     QAbstractButton,
     QApplication,
@@ -36,13 +37,6 @@ from PySide6.QtWidgets import (
 from . import gui_theme
 from .gui_strings import VI, fmt_seconds
 
-# Speaker indicator: colour + icon + words (never colour alone). "off" = no session.
-LIGHT = {
-    "green": ("#2e7d32", "✓", VI["level_green"]),
-    "yellow": ("#f9a825", "⚠", VI["level_yellow"]),
-    "red": ("#c62828", "✋", VI["level_red"]),
-    "off": ("#9e9e9e", "–", ""),
-}
 MAX_SENTENCES = 200
 LEVELS = ("green", "yellow", "red", "off")
 
@@ -158,50 +152,6 @@ class StatusLight(QWidget):
         p.setBrush(self.fader.color)
         off = (self.halo - self.disc) / 2
         p.drawEllipse(QRectF(off, off, self.disc, self.disc))
-
-
-class LightWidget(QWidget):
-    """Coloured disc with an icon, the main reason, and (optionally) the other active reasons."""
-
-    def __init__(self, size: int = 72, *, show_others: bool = True, text_pt: int = 16) -> None:
-        super().__init__()
-        self.size_px = size
-        self.disc = QLabel()
-        self.disc.setFixedSize(size, size)
-        self.disc.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.text = QLabel()
-        self.text.setWordWrap(True)
-        self.text.setStyleSheet(f"font-size: {text_pt}pt; font-weight: bold;")
-        self.others = QLabel()
-        self.others.setWordWrap(True)
-        self.others.setStyleSheet("color: #757575;")
-        self.others.setVisible(show_others)
-        self.show_others = show_others
-        texts = QVBoxLayout()
-        texts.setContentsMargins(0, 0, 0, 0)
-        texts.addWidget(self.text)
-        texts.addWidget(self.others)
-        row = QHBoxLayout(self)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.addWidget(self.disc, 0, Qt.AlignmentFlag.AlignVCenter)
-        row.addLayout(texts, 1)
-        row.setAlignment(texts, Qt.AlignmentFlag.AlignVCenter)
-        self.level = "off"
-        self.set_light("off")
-
-    def set_light(self, level: str, reason: str = "", others: list[str] | None = None) -> None:
-        color, icon, word = LIGHT.get(level, LIGHT["off"])
-        self.level = level if level in LIGHT else "off"
-        self.disc.setText(icon)
-        self.disc.setStyleSheet(f"background-color: {color}; color: white; border-radius: {self.size_px // 2}px; "
-                                f"font-size: {max(12, self.size_px * 2 // 5)}pt; font-weight: bold;")
-        self.disc.setToolTip(word)
-        self.text.setText(f"{word}: {reason}" if word and reason else (reason or VI["light_off"]))
-        others = others or []
-        self.others.setText(VI["light_others"].format("; ".join(others)) if others and self.show_others else "")
-        tip = "\n".join([reason, *others]) if reason else ""
-        self.text.setToolTip(tip)
-        self.others.setToolTip(tip)
 
 
 # ------------------------------------------------------------------ language channels
@@ -802,46 +752,115 @@ class LogWindow(QWidget):
 
 
 # ------------------------------------------------------------------ compact window
-class CompactWindow(QWidget):
-    """Small always-on-top window: light + main reason, newest EN sentence, Start/Stop, Expand.
+def short_status(reason: str, font: QFont, width: int) -> str:
+    """The light's main reason for the compact bar: without its bracketed numbers; still too wide, the phrase
+    before its first comma ("Đang nghe, nói bình thường" -> "Đang nghe"); the full reason is in the tooltip."""
+    text = re.sub(r"\s*\([^)]*\)", "", reason).strip()
+    metrics = QFontMetrics(font)
+    if metrics.horizontalAdvance(text) > width and "," in text:
+        text = text.split(",", 1)[0].strip()
+    return text
 
-    Not a ``Qt.Tool`` window: on macOS a tool window hides as soon as the app is inactive,
-    i.e. when the user clicks into Meet/Zoom. Closing it expands back to the main window.
+
+class CompactWindow(QWidget):
+    """The compact bar, always on top: a 4 px light strip, a light dot, the short status, the newest
+    translation (cut with "…", whole in the tooltip), an icon-only Start/Stop and an icon-only Expand.
+
+    Not a ``Qt.Tool`` window: on macOS a tool window hides as soon as the app is inactive, i.e. when the user
+    clicks into Meet/Zoom. It keeps the system title bar (to move it; its position is kept). Closing it expands
+    back to the main window.
     """
 
-    EN_WIDTH = 180
+    STATUS_WIDTH = 110
     TOP_OFFSET = 80  # below Chrome's toolbar and its "⋮" menu (real Meet test, 2026-11-14)
     RIGHT_MARGIN = 16
+    SIZE = (420, 52)
 
     def __init__(self, on_button: Callable[[], None], on_expand: Callable[[], None]) -> None:
         super().__init__(None, Qt.WindowType.Window | Qt.WindowType.WindowStaysOnTopHint)
+        self.setObjectName("compact")
         self.setWindowTitle(VI["compact_title"])
-        self.light = LightWidget(40, show_others=False, text_pt=12)
-        self.en = QLabel(VI["compact_no_sentence"])
-        self.en.setFixedWidth(self.EN_WIDTH)
-        self.en.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        self.strip = SignalStrip(gui_theme.COMPACT_STRIP_HEIGHT)
+        self.dot = StatusLight(12, 12)
+        self.status = ElidedLabel()
+        self.status.setFont(gui_theme.font("label_strong"))
+        self.status.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)  # its own width (set_light)
+        self.en = ElidedLabel()
+        self.en.setFont(gui_theme.font("label"))
         self.full_en = ""
-        self.button = QPushButton(VI["start"])
+        self.button = QPushButton()
+        self.button.setObjectName("iconPrimary")
         self.button.clicked.connect(on_button)
-        self.expand_button = QPushButton(VI["expand"])
+        self.expand_button = QPushButton()
+        self.expand_button.setObjectName("icon")
+        self.expand_button.setAccessibleName(VI["expand"])
+        self.expand_button.setToolTip(VI["expand"])
         self.expand_button.clicked.connect(on_expand)
+        for b in (self.button, self.expand_button):
+            b.setFixedSize(32, 28)
+            b.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self._on_expand = on_expand
-        bottom = QHBoxLayout()
-        bottom.addWidget(self.en, 1)
-        bottom.addWidget(self.button)
-        bottom.addWidget(self.expand_button)
+        row = QHBoxLayout()
+        row.setContentsMargins(12, 8, 8, 8)
+        row.setSpacing(8)
+        row.addWidget(self.dot, 0, Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.status)
+        row.addSpacing(4)
+        row.addWidget(self.en, 1)
+        row.addWidget(self.button)
+        row.addWidget(self.expand_button)
         col = QVBoxLayout(self)
-        col.setContentsMargins(8, 6, 8, 6)
-        col.addWidget(self.light)
-        col.addLayout(bottom)
-        self.resize(360, 120)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(0)
+        col.addWidget(self.strip)
+        col.addLayout(row, 1)
+        self.resize(*self.SIZE)
+        self.layout().activate()  # laid out while still hidden: the sentence is cut to its real width
+        # Keyboard focus starts on the bar itself, not on Stop: no focus ring until the user presses Tab.
+        self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.setFocus()
         self._placed = False
+        self._running = False
+        self.set_sentence("")
+        self.set_light("off")
+        self.set_running(False)
+
+    @property
+    def level(self) -> str:
+        return self.dot.level
+
+    def set_light(self, level: str, reason: str = "", others: list[str] | None = None) -> None:
+        self.strip.set_level(level)
+        self.dot.set_level(level)
+        text = short_status(reason, self.status.font(), self.STATUS_WIDTH) if reason else VI["light_off"]
+        self.status.setFixedWidth(min(self.STATUS_WIDTH, self.status.fontMetrics().horizontalAdvance(text) + 2))
+        self.status.set_full_text(text)
+        tip = "\n".join([reason, *(others or [])]) if reason else VI["light_off"]
+        for w in (self.status, self.dot, self.strip):
+            w.setToolTip(tip)
 
     def set_sentence(self, en: str, lang: str | None = None) -> None:
+        """The newest translation, in the target language's font; none yet: a grey placeholder."""
         self.full_en = en
-        metrics = QFontMetrics(self.en.font())
-        self.en.setText(metrics.elidedText(f"“{en}”", Qt.TextElideMode.ElideRight, self.EN_WIDTH))
+        role(self.en, "" if en else "sub")
+        self.en.style().unpolish(self.en)  # the colour of the new role; before the font, which polish resets
+        self.en.style().polish(self.en)
+        self.en.setFont(gui_theme.font("label", lang))
+        self.en.set_full_text(en or VI["compact_no_sentence"])
         self.en.setToolTip(en)
+
+    def set_running(self, running: bool) -> None:
+        """Start or Stop: the icon, and the same words for the screen reader and the tooltip."""
+        self._running = running
+        word = VI["stop"] if running else VI["start"]
+        self.button.setAccessibleName(word)
+        self.button.setToolTip(word)
+        self.retheme()
+
+    def retheme(self) -> None:
+        t = gui_theme.active
+        self.button.setIcon(gui_theme.icon("stop" if self._running else "play", t["on_accent"], 14))
+        self.expand_button.setIcon(gui_theme.icon("expand", t["text"], 14))
 
     def place_top_right(self) -> None:
         """First show: top-right, TOP_OFFSET below the top edge (clear of the browser toolbar), away

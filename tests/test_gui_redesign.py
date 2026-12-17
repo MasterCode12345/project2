@@ -121,18 +121,20 @@ def test_light_and_newest_sentence_stay_in_sync(make):
     # full window: colour (strip and disc) + words; compact window: the same level and reason
     assert w.light_widget.level == w.strip.level == "red" and w.light_text.text() == "Dừng lại một chút (câu 12,4 s)"
     assert w.light_widget.accessibleName() == "Đèn đỏ"
-    lw = w.compact.light
-    assert lw.level == "red" and lw.disc.text() == "✋" and lw.text.text() == "ĐỎ: Dừng lại một chút (câu 12,4 s)"
-    assert w.light_others.text() == "Cũng: Đang xử lý, nói chậm lại" and w.compact.light.others.isHidden()
+    c = w.compact  # the bar: the same level (strip, dot and its name) and the reason, short, whole in the tooltip
+    assert c.level == c.strip.level == "red" and c.dot.accessibleName() == "Đèn đỏ"
+    assert c.status.full_text() == "Dừng lại một chút"
+    assert c.status.toolTip() == "Dừng lại một chút (câu 12,4 s)\nĐang xử lý, nói chậm lại"
+    assert w.light_others.text() == "Cũng: Đang xử lý, nói chậm lại"  # the bar has no line for the others
     long_en = "I would like to talk today about the group's graduation project, speech recognition and translation."
     result(w, long_en)
     assert w.transcript.block(0).en.text() == long_en and w.compact.full_en == long_en
     assert w.compact.en.toolTip() == long_en and w.compact.en.text().endswith("…")
     assert len(w.compact.en.text()) < len(long_en)
     w.on_event(Event(HEALTH, "", 99, data={"level": "yellow", "reason": "old session"}))  # stale: ignored
-    assert w.light_widget.level == "red" and w.compact.light.level == "red"
+    assert w.light_widget.level == "red" and w.compact.level == "red"
     w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
-    assert w.light_widget.level == "off" and w.compact.light.level == "off"
+    assert w.light_widget.level == "off" and w.compact.level == "off"
 
 
 def test_compact_button_stops_and_starts_with_the_current_settings(make):
@@ -141,10 +143,11 @@ def test_compact_button_stops_and_starts_with_the_current_settings(make):
     w.translator_combo.setCurrentIndex(i)
     w.translator_combo.activated.emit(i)  # a user pick
     w.to_compact()
-    assert w.compact.button.text() == "Bắt đầu"
+    b = w.compact.button  # icon only: its name and tooltip say what it does
+    assert b.text() == "" and b.accessibleName() == b.toolTip() == "Bắt đầu"
     w.compact.button.click()  # start from the compact window
     assert orch.starts == [(None, "BlackHole 2ch", "google", "off")]
-    assert w.compact.button.text() == "Dừng"
+    assert b.accessibleName() == b.toolTip() == "Dừng"
     orch.current_session = 1
     w.on_event(Event(STATUS, "Listening", 1, data={"state": RUNNING}))
     w.compact.button.click()
@@ -153,7 +156,7 @@ def test_compact_button_stops_and_starts_with_the_current_settings(make):
     w.on_event(Event(STATUS, "Stopping…", 1, data={"state": STOPPING}))
     assert not w.compact.button.isEnabled()
     w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
-    assert w.compact.button.text() == "Bắt đầu" and w.compact.button.isEnabled()
+    assert w.compact.button.accessibleName() == "Bắt đầu" and w.compact.button.isEnabled()
 
 
 # ------------------------------------------------------------ translation pane

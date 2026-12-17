@@ -342,11 +342,12 @@ def test_strip_and_disc_take_the_light_colour_with_a_short_fade(make, qapp, leve
     run(w, orch)
     health(w, level, "Câu dài, hãy ngắt nghỉ (câu 9,1 s)")
     want = SIGNAL[level]
-    for wdg in (w.strip, w.light_widget):
+    lights = (w.strip, w.light_widget, w.compact.strip, w.compact.dot)  # both windows, one update path
+    for wdg in lights:
         assert wdg.level == level and wdg.target_color().name().upper() == want  # the target at once
-    _wait(qapp, lambda: all(x.color().name().upper() == want for x in (w.strip, w.light_widget)), 2.0)
+    _wait(qapp, lambda: all(x.color().name().upper() == want for x in lights), 2.0)
     w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
-    assert w.strip.target_color().name().upper() == SIGNAL["off"] == w.light_widget.target_color().name().upper()
+    assert {x.target_color().name().upper() for x in lights} == {SIGNAL["off"]}
 
 
 def test_no_effect_runs_by_itself(make, qapp):
@@ -493,7 +494,9 @@ def test_minimum_size_keeps_the_layout_whole(make, qapp):
 
 
 def test_gui_sets_no_stylesheet_of_its_own():
-    assert "setStyleSheet" not in (SRC / "gui.py").read_text()
+    for name in ("gui.py", "gui_widgets.py"):  # every colour comes from gui_theme's application stylesheet
+        text = (SRC / name).read_text()
+        assert ".setStyleSheet(" not in text and "QGraphicsEffect" not in text, name
 
 
 # ------------------------------------------------------------ settings drawer
@@ -666,3 +669,69 @@ def test_no_output_opens_the_drawer_with_the_red_band(make):
     w.button.click()
     assert not orch.starts and w.drawer.is_open and w.settings_button.isChecked()
     assert w.error_label.text().startswith("Chưa chọn đầu ra")
+
+
+# ------------------------------------------------------------ compact bar
+def test_short_status_drops_the_numbers_and_keeps_the_phrase_that_fits(qapp):
+    from audio_translator.gui_widgets import CompactWindow, short_status
+    from audio_translator.health import MESSAGES, OK_MESSAGE
+
+    font = gui_theme.font("label_strong")
+    width = CompactWindow.STATUS_WIDTH
+    assert short_status("Dừng lại một chút (câu 12,4 s)", font, width) == "Dừng lại một chút"
+    assert short_status(OK_MESSAGE, font, width) == "Đang nghe"  # green: as in the design
+    metrics = QFontMetricsF(font)
+    for message in {*MESSAGES.values(), OK_MESSAGE}:
+        short = short_status(f"{message} (chờ 4,2 s)", font, width)
+        assert "(" not in short and message.startswith(short)
+        assert metrics.horizontalAdvance(short) <= width or "," not in short  # fits, or one phrase cut with …
+
+
+def test_compact_bar_strip_dot_short_status_sentence_and_icon_buttons(make, qapp):
+    w, orch = make()
+    c = w.compact
+    assert c.windowFlags() & Qt.WindowType.WindowStaysOnTopHint and c.windowType() == Qt.WindowType.Window
+    assert c.strip.height() == 4 and (c.dot.width(), c.dot.height()) == (12, 12)
+    assert c.status.full_text() == "Chưa chạy" and c.dot.accessibleName() == "Đèn tắt"
+    assert c.en.full_text() == "Chưa có câu nào" and c.en.property("role") == "sub" and c.en.toolTip() == ""
+    for b, name in ((c.button, "Bắt đầu"), (c.expand_button, "Mở rộng")):
+        assert b.text() == "" and not b.icon().isNull() and b.accessibleName() == b.toolTip() == name
+    w.to_compact()
+    qapp.processEvents()
+    assert c.width() <= 420 and c.height() <= 60
+    assert not c.button.hasFocus() and not c.expand_button.hasFocus()  # no focus ring until Tab
+    c.button.click()  # start from the bar
+    assert orch.starts and c.button.accessibleName() == "Dừng"
+    orch.current_session = 1
+    w.on_event(Event(STATUS, "Listening", 1, data={"state": RUNNING}))
+    health(w, "green", "Đang nghe, nói bình thường")
+    assert c.status.full_text() == "Đang nghe" and c.status.toolTip() == "Đang nghe, nói bình thường"
+    assert c.status.width() <= c.STATUS_WIDTH
+    zh = "我明天早上会把报告发给你，请你在会议之前看一下并告诉我你的意见。"
+    w.on_event(Event(RESULT, "", 1, 1, data={"source_text": "Tôi sẽ gửi báo cáo cho bạn vào sáng mai.", "text": zh,
+                                             "latency": 2.9, "source_lang": "vi", "target_lang": "zh"}))
+    qapp.processEvents()
+    assert c.full_en == zh and c.en.toolTip() == zh and c.en.text().endswith("…") and c.en.property("role") == ""
+    if sys.platform == "darwin":
+        assert c.en.font().families()[0] == "PingFang SC"  # the language's own font first
+    left = [c.dot, c.status, c.en, c.button, c.expand_button]  # in a row, nothing on top of another
+    for a, b in zip(left, left[1:]):
+        assert a.geometry().right() < b.geometry().left(), (a, b)
+    assert c.expand_button.geometry().right() <= c.width()
+    w.theme_control.button("dark").click()  # the bar follows the theme too
+    assert gui_theme.active["desk"] == "#232D39"
+
+
+def test_compact_bar_keeps_its_place_and_closing_it_expands(make, qapp):
+    w, _ = make()
+    w.to_compact()
+    c = w.compact
+    g = (c.screen() or QApplication.primaryScreen()).availableGeometry()
+    assert (c.x() + c.width(), c.y()) == (g.x() + g.width() - 16, g.y() + 80)
+    c.move(g.x() + 40, g.y() + 300)
+    c.expand_button.click()
+    assert w.isVisible() and not c.isVisible()
+    w.to_compact()
+    assert c.pos().y() == g.y() + 300  # remembered
+    c.close()
+    assert w.isVisible() and not c.isVisible()
