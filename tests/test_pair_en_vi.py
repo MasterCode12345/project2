@@ -561,7 +561,8 @@ def test_glossary_bench_measures_the_pair_it_is_given(tmp_path, monkeypatch):
 
 # ------------------------------------------------------------ voice selector (stop 2)
 def _voice(w):
-    return w.voice_combo.currentData()
+    """The voice a session of the selected channel gets (the dropdown shows the pick, or "Theo kênh")."""
+    return w.effective_voice()
 
 
 def test_gui_voice_follows_the_pair_until_picked_and_is_locked_while_running(qapp):
@@ -569,10 +570,12 @@ def test_gui_voice_follows_the_pair_until_picked_and_is_locked_while_running(qap
 
     w, orch = _switch_window()
     assert [w.voice_combo.itemText(i) for i in range(w.voice_combo.count())] == [
-        "Giọng máy tính (offline, nhanh)", "Giọng cloud (tự nhiên hơn, cần mạng)"]
-    assert _voice(w) == "edge"  # vi->en: Aria
+        "Theo kênh", "Giọng máy tính (offline, nhanh)", "Giọng cloud (tự nhiên hơn, cần mạng)"]
+    assert w.voice_combo.currentText() == "Theo kênh"
+    assert _voice(w) == "edge" and w.channels.subtitle(0) == "Giọng cloud"  # vi->en: Aria
     w.channels.button(1).click()
-    assert _voice(w) == "macos"  # en->vi: Linh
+    assert _voice(w) == "macos" and w.voice_combo.currentText() == "Theo kênh"  # en->vi: Linh
+    assert w.channel_uses.text() == "Anh → Việt: Argos, giọng máy tính"
     w.button.click()
     assert orch.settings.tts_engine is None  # untouched: the pair's own
     w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
@@ -590,7 +593,7 @@ def test_gui_voice_pick_holds_for_every_pair(qapp):
     w._on_voice_activated(i)  # the cloud voice on en->vi: HoaiMy with way (d)
     for index in (0, 1):
         w.channels.button(index).click()
-        assert _voice(w) == "edge"
+        assert _voice(w) == "edge" and w.voice_combo.currentData() == "edge"
     w.button.click()
     assert orch.settings.tts_engine == "edge"
     w.shutdown()

@@ -11,7 +11,8 @@ from __future__ import annotations
 import statistics
 from typing import Callable
 
-from PySide6.QtCore import QEvent, QObject, QRect, QRectF, QSize, Qt, QVariantAnimation, Signal
+from PySide6.QtCore import (QEasingCurve, QEvent, QObject, QPropertyAnimation, QRect, QRectF, QSize, Qt,
+                            QVariantAnimation, Signal)
 from PySide6.QtGui import QColor, QFontMetrics, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -618,9 +619,50 @@ class Banner(QFrame):
 
 
 # ------------------------------------------------------------------ settings drawer
+class SegmentedControl(QWidget):
+    """A row of joined, exclusive buttons (``QPushButton[segment=first|mid|last]`` in the stylesheet); the
+    checked one has the accent background. ``changed`` carries the value of a click."""
+
+    changed = Signal(str)
+
+    def __init__(self, items: list[tuple[str, str]], parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        self.group = QButtonGroup(self)
+        self.group.setExclusive(True)
+        self.buttons: list[QPushButton] = []
+        self._values = [value for value, _ in items]
+        for i, (_value, text) in enumerate(items):
+            b = QPushButton(text)
+            b.setCheckable(True)
+            b.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+            b.setFont(gui_theme.font("body"))
+            b.setProperty("segment", "first" if i == 0 else "last" if i == len(items) - 1 else "mid")
+            b.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            self.group.addButton(b, i)
+            self.buttons.append(b)
+            row.addWidget(b)
+        self.group.idClicked.connect(lambda i: self.changed.emit(self._values[i]))
+
+    def value(self) -> str | None:
+        i = self.group.checkedId()
+        return self._values[i] if i >= 0 else None
+
+    def set_value(self, value: str) -> None:
+        """Checks the button of ``value`` without emitting ``changed``."""
+        if value in self._values:
+            self.buttons[self._values.index(value)].setChecked(True)
+
+    def button(self, value: str) -> QPushButton:
+        return self.buttons[self._values.index(value)]
+
+
 class SettingsDrawer(QFrame):
-    """Slides out from the right over the desk (``DRAWER_WIDTH`` wide, the desk's height): a title, a close
-    button, and the settings in a scroll area (``add_row``)."""
+    """Slides in from the right over the desk (``DRAWER_WIDTH`` wide, the desk's height; ``DRAWER_SLIDE_MS``,
+    out-cubic) and slides out before it hides: a title, a close button, and the settings in a scroll area
+    (``add_row``). ``is_open`` and ``toggled`` follow the request at once, not the end of the slide."""
 
     toggled = Signal(bool)
 
@@ -656,6 +698,9 @@ class SettingsDrawer(QFrame):
         col.addLayout(head)
         col.addWidget(self.scroll, 1)
         self._open = False
+        self.slide = QPropertyAnimation(self, b"pos", self)
+        self.slide.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.slide.finished.connect(self._slide_done)
         host.installEventFilter(self)
         self.retheme()
         self.hide()
@@ -680,32 +725,54 @@ class SettingsDrawer(QFrame):
         return self._open
 
     def _rect(self, open_: bool) -> QRect:
+        """Open: against the host's right edge. Closed: just past it (out of sight, the host clips it)."""
         host = self.parentWidget()
         w = min(gui_theme.DRAWER_WIDTH, host.width())
         return QRect(host.width() - (w if open_ else 0), 0, w, host.height())
+
+    def _slide_to(self, open_: bool) -> None:
+        self.slide.stop()
+        if open_ and self.isHidden():  # (isVisible is False too while the window is not shown)
+            self.setGeometry(self._rect(False))
+            self.show()
+        self.raise_()
+        end = self._rect(open_)
+        self.resize(end.size())
+        if gui_theme.DRAWER_SLIDE_MS <= 0 or self.pos() == end.topLeft():
+            self.move(end.topLeft())
+            self._slide_done()
+            return
+        self.slide.setDuration(gui_theme.DRAWER_SLIDE_MS)
+        self.slide.setStartValue(self.pos())
+        self.slide.setEndValue(end.topLeft())
+        self.slide.start()
+
+    def _slide_done(self) -> None:
+        if not self._open:
+            self.hide()
 
     def open_drawer(self) -> None:
         if self._open:
             return
         self._open = True
-        self.setGeometry(self._rect(True))
-        self.show()
-        self.raise_()
+        self._slide_to(True)
         self.toggled.emit(True)
 
     def close_drawer(self) -> None:
         if not self._open:
             return
         self._open = False
-        self.hide()
-        self.toggled.emit(False)
+        self.toggled.emit(False)  # before it hides: the focus can still be found inside and handed back
+        self._slide_to(False)
 
     def set_open(self, on: bool) -> None:
         self.open_drawer() if on else self.close_drawer()
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt API)
-        if obj is self.parentWidget() and event.type() == QEvent.Type.Resize and self._open:
-            self.setGeometry(self._rect(True))
+        if obj is self.parentWidget() and event.type() == QEvent.Type.Resize and not self.isHidden():
+            self.slide.stop()  # a new size: straight to where the drawer belongs
+            self.setGeometry(self._rect(self._open))
+            self._slide_done()
         return False
 
 

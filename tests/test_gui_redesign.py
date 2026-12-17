@@ -276,8 +276,9 @@ def test_settings_locked_while_running_and_applied_at_start(make):
 def test_dropdowns_start_from_the_orchestrator_settings(make):
     w, _ = make(Settings(translator="nllb-600m", ns_mode="logmmse"))
     assert w.translator_combo.currentData() == "nllb-600m" and w.noise_combo.currentData() == "logmmse"
-    w2, _ = make()
-    assert w2.translator_combo.currentData() == "offline" and w2.noise_combo.currentData() == "off"
+    w2, _ = make()  # no flag: the dropdown shows "Theo kênh" and the channel's own translator (vi->en: offline) is used
+    assert w2.translator_combo.currentText() == "Theo kênh" and w2.translator_combo.currentData() == ""
+    assert w2.effective_translator() == "offline" and w2.noise_combo.currentData() == "off"
     from audio_translator.gui import parse_args
 
     args, _ = parse_args(["--translator", "nllb-600m", "--ns", "logmmse"])

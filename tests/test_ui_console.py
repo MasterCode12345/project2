@@ -203,7 +203,7 @@ def test_unknown_saved_choice_falls_back_to_system(qapp):
 # ------------------------------------------------------------ main window
 from audio_translator.config import Settings  # noqa: E402
 from audio_translator.models import (  # noqa: E402
-    ERROR, HEALTH, INFO, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING, Event,
+    ERROR, HEALTH, INFO, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING, WARNING, Event,
 )
 
 
@@ -494,3 +494,175 @@ def test_minimum_size_keeps_the_layout_whole(make, qapp):
 
 def test_gui_sets_no_stylesheet_of_its_own():
     assert "setStyleSheet" not in (SRC / "gui.py").read_text()
+
+
+# ------------------------------------------------------------ settings drawer
+def _box(w, x):
+    from PySide6.QtCore import QRect
+
+    return QRect(x.mapTo(w, x.rect().topLeft()), x.size())
+
+
+def _key(qapp, widget, key):
+    from PySide6.QtTest import QTest
+
+    QTest.keyClick(widget, key)
+    qapp.processEvents()
+
+
+def test_settings_drawer_slides_in_over_the_desk_and_closes_three_ways(make, qapp):
+    from PySide6.QtTest import QTest
+
+    w, _ = make()
+    w.show()
+    assert QTest.qWaitForWindowActive(w)
+    d = w.drawer
+    assert d.parentWidget() is w.desk and d.isHidden() and not d.is_open
+    assert not w.esc_shortcut.isEnabled()
+    w.settings_button.click()  # opens: the button shows pressed (D6) while it is open
+    assert d.is_open and w.settings_button.isChecked() and w.settings_button.text() == "Cài đặt"
+    assert d.slide.state() == d.slide.State.Running and d.slide.duration() == 180
+    assert d.slide.easingCurve().type() == d.slide.easingCurve().Type.OutCubic
+    _wait(qapp, lambda: d.slide.state() == d.slide.State.Stopped)
+    assert (d.width(), d.x(), d.y(), d.height()) == (344, w.desk.width() - 344, 0, w.desk.height())
+    assert d.title.text() == "Cài đặt" and d.close_button.accessibleName() == "Đóng cài đặt"
+    w.resize(900, 600)  # a new size: the drawer stays against the right edge at once
+    qapp.processEvents()
+    assert (d.x(), d.height()) == (w.desk.width() - 344, w.desk.height())
+
+    d.close_button.click()  # 1: the close button; slides out, then hides
+    assert not d.is_open and not w.settings_button.isChecked() and not d.isHidden()
+    _wait(qapp, d.isHidden)
+    w.settings_button.click()
+    _wait(qapp, lambda: d.slide.state() == d.slide.State.Stopped)
+    assert w.esc_shortcut.isEnabled()
+    _key(qapp, w, Qt.Key.Key_Escape)  # 2: Esc
+    assert not d.is_open and not w.esc_shortcut.isEnabled()
+    _wait(qapp, d.isHidden)
+    w.settings_button.click()
+    w.settings_button.click()  # 3: the button again, even mid-slide
+    assert not d.is_open
+    _wait(qapp, d.isHidden)
+    assert d.x() >= w.desk.width()  # slid out of sight before hiding
+
+
+def test_drawer_items_in_order_and_the_lock_while_running(make, qapp, monkeypatch):
+    from PySide6.QtWidgets import QLabel
+
+    monkeypatch.setattr(gui_theme, "DRAWER_SLIDE_MS", 0)
+    w, orch = make()
+    w.show()
+    w.open_settings()
+    qapp.processEvents()
+    captions = [lb.text() for lb in sorted(
+        (lb for lb in w.drawer.body.findChildren(QLabel) if lb.property("role") == "sub" and lb.isVisible()
+         and lb not in (w.output_help, w.channel_uses)), key=lambda lb: (_box(w, lb).y(), _box(w, lb).x()))]
+    assert captions == ["Micro", "Đầu ra (micro ảo)", "Model nhận dạng", "Bộ dịch", "Giọng đọc", "Lọc nhiễu",
+                        "Giao diện"]
+    assert _box(w, w.translator_combo).y() == _box(w, w.voice_combo).y()  # side by side
+    assert _box(w, w.translator_combo).right() < _box(w, w.voice_combo).left()
+    assert _box(w, w.channel_uses).y() > _box(w, w.voice_combo).bottom()
+    assert _box(w, w.anti_stall_check).y() > _box(w, w.theme_control).bottom()
+    assert w.output_help.text() == "Trong Zoom hoặc Meet, chọn micro là BlackHole 2ch."
+    for x in (w.input_combo, w.voice_combo, w.theme_control, w.anti_stall_check):
+        assert _box(w, x).right() <= _box(w, w.drawer).right() - 16  # inside the drawer, nothing cut
+    note = w.settings_note
+    assert note.isHidden() and note.text() == "Đang chạy: thay đổi áp dụng từ lần Bắt đầu sau."
+
+    processing = [w.input_combo, w.output_combo, w.model_combo, w.translator_combo, w.voice_combo,
+                  w.noise_combo, w.anti_stall_check]
+    run(w, orch)
+    assert not note.isHidden() and not any(x.isEnabled() for x in processing)
+    assert all(b.isEnabled() for b in w.theme_control.buttons)  # Giao diện is never locked
+    w.theme_control.button("dark").click()  # and applies at once, while running
+    assert w.theme.name == "dark" and gui_theme.active["desk"] == "#232D39"
+    assert qapp.palette().window().color().name().upper() == "#1A222C"
+    w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
+    assert note.isHidden() and all(x.isEnabled() for x in processing if x is not w.model_combo)
+
+
+def test_theme_segments_and_the_choice_saved_for_the_next_window(make, qapp):
+    w, _ = make()
+    tc = w.theme_control
+    assert [b.text() for b in tc.buttons] == ["Theo hệ thống", "Sáng", "Tối"]
+    assert [b.property("segment") for b in tc.buttons] == ["first", "mid", "last"]
+    assert tc.value() == "system" and tc.buttons[0].isChecked()
+    assert all(b.focusPolicy() == Qt.FocusPolicy.TabFocus for b in tc.buttons)
+    tc.button("light").click()
+    assert tc.value() == "light" and not tc.buttons[0].isChecked()  # one at a time
+    tc.button("dark").click()
+    assert gui_theme.open_prefs().value("ui/theme") == "dark"
+    w.show()
+    w.open_settings()
+    qapp.processEvents()
+    b = tc.button("dark")  # the chosen segment has the accent background
+    assert b.grab().toImage().pixelColor(b.width() // 2, 3).name().upper() == THEMES["dark"]["accent"]
+    w2, _ = make()  # the next launch opens dark
+    assert (w2.theme_control.value(), w2.theme.name) == ("dark", "dark")
+
+
+def test_system_choice_in_the_window_follows_macos(make, qapp):
+    w, _ = make()
+    hints = qapp.styleHints()
+    hints.colorSchemeChanged.emit(Qt.ColorScheme.Dark)
+    assert w.theme.name == "dark" and qapp.palette().window().color().name().upper() == "#1A222C"
+    assert w.theme_control.value() == "system"
+    hints.colorSchemeChanged.emit(Qt.ColorScheme.Light)
+    assert w.theme.name == "light" and qapp.palette().window().color().name().upper() == "#EEF1F3"
+
+
+def test_by_channel_is_the_default_and_the_line_says_what_the_channel_uses(make):
+    w, orch = make()
+    for combo in (w.translator_combo, w.voice_combo):
+        assert (combo.itemText(0), combo.itemData(0), combo.currentIndex()) == ("Theo kênh", "", 0)
+    assert w.channel_uses.text() == "Việt → Anh: Argos, giọng cloud"
+    w.channels.button(2).click()
+    assert w.channel_uses.text() == "Việt → Pháp: NLLB-600M, giọng máy tính"
+    i = w.translator_combo.findData("google")  # a pick holds for every channel
+    w.translator_combo.setCurrentIndex(i)
+    w.translator_combo.activated.emit(i)
+    w.channels.button(3).click()
+    assert w.channel_uses.text() == "Việt → Trung: Google, giọng cloud"
+    assert w.translator_combo.currentText() == "Google (cần mạng)"
+    run(w, orch)
+    assert orch.settings.translator == "google"
+    w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
+    w.translator_combo.setCurrentIndex(0)  # "Theo kênh" again: back to each channel's own
+    w.translator_combo.activated.emit(0)
+    assert w.channel_uses.text() == "Việt → Trung: M2M100-418M, giọng cloud"
+    run(w, orch, sid=2)
+    assert orch.settings.translator is None
+    # the Google band names the translator really used, never the dropdown's "Theo kênh"
+    w.on_event(Event(WARNING, "Offline translation failed (x); using Google Translate for this segment", 2))
+    assert "M2M100-418M chưa sẵn sàng" in w.warn_banner.text() and "Theo kênh" not in w.warn_banner.text()
+
+
+def test_tab_goes_into_the_open_drawer_and_esc_gives_the_focus_back(make, qapp, monkeypatch):
+    from PySide6.QtTest import QTest
+
+    monkeypatch.setattr(gui_theme, "DRAWER_SLIDE_MS", 0)
+    w, _ = make()
+    w.show()
+    assert QTest.qWaitForWindowActive(w)
+    w.settings_button.setFocus(Qt.FocusReason.TabFocusReason)
+    _key(qapp, w.settings_button, Qt.Key.Key_Space)  # Space presses the button
+    assert w.drawer.is_open and w.settings_button.hasFocus()
+    chain = [w.transcript.clear_button, w.drawer.close_button, w.input_combo, w.output_combo, w.translator_combo,
+             w.voice_combo, w.noise_combo, *w.theme_control.buttons, w.anti_stall_check]  # model: fixed, skipped
+    seen, wdg = [], chain[0]
+    for _ in range(len(chain) - 1):
+        wdg = wdg.nextInFocusChain()
+        while not (wdg.isVisible() and wdg.isEnabled() and wdg.focusPolicy() & Qt.FocusPolicy.TabFocus):
+            wdg = wdg.nextInFocusChain()
+        seen.append(wdg)
+    assert seen == chain[1:]
+    w.noise_combo.setFocus(Qt.FocusReason.TabFocusReason)
+    _key(qapp, w.noise_combo, Qt.Key.Key_Escape)
+    assert not w.drawer.is_open and w.settings_button.hasFocus()
+
+
+def test_no_output_opens_the_drawer_with_the_red_band(make):
+    w, orch = make(outs=("Speakers",))
+    w.button.click()
+    assert not orch.starts and w.drawer.is_open and w.settings_button.isChecked()
+    assert w.error_label.text().startswith("Chưa chọn đầu ra")

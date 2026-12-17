@@ -409,9 +409,15 @@ def test_gui_lists_ready_pairs_and_follows_each_pairs_defaults(qapp, monkeypatch
     def pick(pair):
         w.channels.button(data.index(pair)).click()
 
-    assert (w.translator_combo.currentData(), w.voice_combo.currentData()) == ("offline", "edge")
+    def used():  # what a session of the selected channel gets; both dropdowns show "Theo kênh" until a pick
+        assert (w.translator_combo.currentText(), w.voice_combo.currentText()) == ("Theo kênh", "Theo kênh")
+        return w.effective_translator(), w.effective_voice()
+
+    assert used() == ("offline", "edge")
     pick("vi-ja")
-    assert (w.translator_combo.currentData(), w.voice_combo.currentData()) == ("nllb-600m", "macos")
+    assert used() == ("nllb-600m", "macos")
+    assert w.channel_uses.text() == "Việt → Nhật: NLLB-600M, giọng máy tính"
+    assert w.channels.subtitle(data.index("vi-ja")) == "Giọng máy tính"
     w._apply_settings()
     assert s.translator is None and s.tts_engine is None  # the pair decides, nothing written
     i = w.translator_combo.findData("google")

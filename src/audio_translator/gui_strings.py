@@ -48,7 +48,7 @@ VI = {
     "compact_no_sentence": "Chưa có câu nào",
     # settings
     "settings": "Cài đặt",
-    "settings_locked": "Đang chạy: dừng lại để đổi cài đặt (có hiệu lực từ lần Bắt đầu tiếp theo).",
+    "settings_locked": "Đang chạy: thay đổi áp dụng từ lần Bắt đầu sau.",
     "mic": "Micro",
     "output": "Đầu ra (micro ảo)",
     "output_help": "Trong Zoom hoặc Meet, chọn micro là BlackHole 2ch.",
@@ -56,13 +56,19 @@ VI = {
     "translator": "Bộ dịch",
     "noise": "Lọc nhiễu",
     "voice": "Giọng đọc",
-    "voice_tip": ("Giọng đọc bản dịch. Ban đầu theo mặc định của cặp:\n{defaults}\n"
-                  "Đã chọn thì áp dụng cho mọi cặp. Có hiệu lực từ lần Bắt đầu tiếp theo."),
+    # first item of the translator and voice dropdowns: each channel's own (Settings value None)
+    "by_channel": "Theo kênh",
+    # under the two: what the selected channel uses ("Việt → Pháp: NLLB-600M, giọng máy tính")
+    "channel_uses": "{pair}: {translator}, {voice}",
+    "theme": "Giao diện",
+    "theme_names": {"system": "Theo hệ thống", "light": "Sáng", "dark": "Tối"},
+    "voice_tip": ("Giọng đọc bản dịch. Theo kênh: mặc định của từng cặp:\n{defaults}\n"
+                  "Chọn một giọng thì giọng đó áp dụng cho mọi cặp. Có hiệu lực từ lần Bắt đầu tiếp theo."),
     "voice_tip_macos": "giọng máy tính {voice}",
     "voice_tip_edge": "giọng cloud {voice}, lỗi thì giọng máy tính {backup} đọc thay",
     "voice_tip_edge_alone": "giọng cloud {voice}",
-    "translator_tip": ("Ban đầu theo mặc định của cặp:\n{defaults}\n"
-                       "Đã chọn thì áp dụng cho mọi cặp. Có hiệu lực từ lần Bắt đầu tiếp theo.\n"
+    "translator_tip": ("Theo kênh: mặc định của từng cặp:\n{defaults}\n"
+                       "Chọn một bộ dịch thì bộ đó áp dụng cho mọi cặp. Có hiệu lực từ lần Bắt đầu tiếp theo.\n"
                        "NLLB và M2M100 chưa convert trên máy này thì cặp đó dịch bằng Argos."),
     "anti_stall": "Chống kẹt nhận dạng (thử nghiệm)",
     "anti_stall_tip": ("Giảm thời gian kẹt nhận dạng lâu nhất (khoảng 36 s xuống khoảng 7,5–8,3 s trong bench), "

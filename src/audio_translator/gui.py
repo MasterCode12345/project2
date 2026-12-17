@@ -15,6 +15,7 @@ import sys
 import threading
 
 from PySide6.QtCore import QObject, Qt, Signal, Slot
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -36,8 +37,8 @@ from .gui_strings import (MODEL_NOT_CONVERTED, MODEL_NOT_DOWNLOADED, MODEL_STATU
                           TRANSLATORS, VI, VOICES, error_headline, is_google_fallback, lang_name, model_event_text,
                           pair_label, pair_short, status_text, translator_tip, voice_tip)
 from .gui_theme import ThemeController
-from .gui_widgets import (Banner, ChannelList, CompactWindow, ElidedLabel, LogWindow, Rule, SettingsDrawer,
-                          SignalStrip, StatusLight, TranscriptView, label, role)
+from .gui_widgets import (Banner, ChannelList, CompactWindow, ElidedLabel, LogWindow, Rule, SegmentedControl,
+                          SettingsDrawer, SignalStrip, StatusLight, TranscriptView, label, role)
 from .languages import asr_model_supports, pair_profile, ready_pairs
 from .models import (ERROR, HEALTH, IDLE, INFO, MODEL, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING,
                      WARNING, Event)
@@ -166,19 +167,21 @@ class MainWindow(QMainWindow):
             self.model_combo.activated.connect(self.on_model_activated)
         else:
             self.model_combo.addItem(FIXED_MODEL, "")
+        # Translator and speech: "Theo kênh" (data "", Settings value None: each pair's own, languages.PAIRS)
+        # until the user picks one (``activated`` fires only on user interaction); a pick, or --translator /
+        # --tts-engine, then holds for every pair; picking "Theo kênh" again goes back to each pair's own.
         self.translator_combo = QComboBox()
+        self.translator_combo.addItem(VI["by_channel"], "")
         for value, text in TRANSLATORS:
             self.translator_combo.addItem(text, value)
-        # like the speech below: the selected pair's translator until the user picks one
         self.translator_combo.setToolTip(translator_tip([pair_profile(*p) for p in ready_pairs()]))
         self.translator_combo.activated.connect(self._on_translator_activated)
         self._translator_choice: str | None = None
         self.noise_combo = QComboBox()
         for value, text in NOISE:
             self.noise_combo.addItem(text, value)
-        # Speech: the selected pair's default (languages.PAIRS) until the user picks one (``activated``
-        # fires only on user interaction); a pick, or --tts-engine, then holds for every pair.
         self.voice_combo = QComboBox()
+        self.voice_combo.addItem(VI["by_channel"], "")
         for value, text in VOICES:
             self.voice_combo.addItem(text, value)
         self.voice_combo.setToolTip(voice_tip([pair_profile(*p) for p in ready_pairs()]))
@@ -195,8 +198,13 @@ class MainWindow(QMainWindow):
             if isinstance(w, QComboBox):  # as wide as the drawer, not as the longest item (device names…)
                 w.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
                 w.setMinimumContentsLength(8)
+        self.channel_uses = label("", "label", "sub", wrap=True)  # what the selected channel uses
         self.settings_note = label(VI["settings_locked"], "body", wrap=True)
         self.settings_note.setObjectName("lockNote")
+        # Appearance: applies at once and is never locked (it is not a processing setting); saved by the controller.
+        self.theme_control = SegmentedControl([(c, VI["theme_names"][c]) for c in gui_theme.CHOICES])
+        self.theme_control.set_value(self.theme.choice)
+        self.theme_control.changed.connect(self.theme.set_choice)
 
         # ---- technical log: a window of its own
         self.log_window = LogWindow(self)
@@ -303,18 +311,35 @@ class MainWindow(QMainWindow):
         d.add_row(VI["mic"], self.input_combo)
         d.add_row(VI["output"], self.output_combo, self.output_help)
         d.add_row(VI["model"], self.model_combo)
-        d.add_row(VI["translator"], self.translator_combo)
-        d.add_row(VI["voice"], self.voice_combo)
+        pair = QWidget()  # Bộ dịch and Giọng đọc side by side, what the channel uses under both
+        grid = QGridLayout(pair)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(4)
+        grid.addWidget(label(VI["translator"], "label", "sub"), 0, 0)
+        grid.addWidget(label(VI["voice"], "label", "sub"), 0, 1)
+        grid.addWidget(self.translator_combo, 1, 0)
+        grid.addWidget(self.voice_combo, 1, 1)
+        grid.addWidget(self.channel_uses, 2, 0, 1, 2)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        d.add_row(None, pair)
         d.add_row(VI["noise"], self.noise_combo)
+        d.add_row(VI["theme"], self.theme_control)
         d.add_row(None, self.anti_stall_check, gap=16)
         d.rows.addStretch(1)
         d.toggled.connect(self._on_drawer_toggled)
+        # Esc closes the drawer (an open dropdown list takes the first Esc itself); on only while it is open.
+        self.esc_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
+        self.esc_shortcut.setContext(Qt.ShortcutContext.WindowShortcut)
+        self.esc_shortcut.setEnabled(False)
+        self.esc_shortcut.activated.connect(d.close_drawer)
 
     def _tab_order(self) -> None:
         chain = [*self.channels.buttons, self.settings_button, self.log_button, self.button, self.compact_button,
                  self.transcript.copy_button, self.transcript.clear_button, self.drawer.close_button,
                  self.input_combo, self.output_combo, self.model_combo, self.translator_combo, self.voice_combo,
-                 self.noise_combo, self.anti_stall_check]
+                 self.noise_combo, *self.theme_control.buttons, self.anti_stall_check]
         for a, b in zip(chain, chain[1:]):
             QWidget.setTabOrder(a, b)
 
@@ -346,9 +371,15 @@ class MainWindow(QMainWindow):
 
     @Slot(bool)
     def _on_drawer_toggled(self, on: bool) -> None:
+        """The "Cài đặt" button shows pressed while the drawer is open (D6); Esc works only then. Closed with
+        the keyboard inside it, the focus goes back to the button that opens it."""
         self.settings_button.blockSignals(True)
         self.settings_button.setChecked(on)
         self.settings_button.blockSignals(False)
+        self.esc_shortcut.setEnabled(on)
+        focus = QApplication.focusWidget()
+        if not on and focus is not None and self.drawer.isAncestorOf(focus):
+            self.settings_button.setFocus(Qt.FocusReason.OtherFocusReason)
 
     @Slot()
     def open_log(self) -> None:
@@ -387,12 +418,12 @@ class MainWindow(QMainWindow):
 
     @Slot(int)
     def _on_voice_activated(self, index: int) -> None:
-        self._voice_choice = self.voice_combo.itemData(index)
+        self._voice_choice = self.voice_combo.itemData(index) or None  # "Theo kênh": None
         self._pair_views()
 
     @Slot(int)
     def _on_translator_activated(self, index: int) -> None:
-        self._translator_choice = self.translator_combo.itemData(index)
+        self._translator_choice = self.translator_combo.itemData(index) or None
         self._pair_views()
 
     def effective_voice(self, pair: tuple[str, str] | None = None) -> str | None:
@@ -410,12 +441,21 @@ class MainWindow(QMainWindow):
         self.channels.set_subtitles(lambda pair: VI["voice_short"].get(self.effective_voice(pair) or "", ""))
 
     def _sync_pair_defaults(self) -> None:
-        """Speech and translator dropdowns: the user's pick, else the selected pair's default."""
-        for combo, value in ((self.voice_combo, self.effective_voice()),
-                             (self.translator_combo, self.effective_translator())):
-            idx = combo.findData(value)
+        """Speech and translator dropdowns: the user's pick, else "Theo kênh"; under them, what the selected
+        channel uses ("Việt → Pháp: NLLB-600M, giọng máy tính")."""
+        for combo, value in ((self.voice_combo, self._voice_choice),
+                             (self.translator_combo, self._translator_choice)):
+            idx = combo.findData(value or "")
             if idx >= 0:
                 combo.setCurrentIndex(idx)
+        pair = self.selected_pair()
+        if not pair:
+            self.channel_uses.clear()
+            return
+        translator, voice = self.effective_translator(), self.effective_voice()
+        self.channel_uses.setText(VI["channel_uses"].format(
+            pair=pair_short(*pair), translator=TRANSLATOR_SHORT.get(translator, translator),
+            voice=VI["voice_short"].get(voice, voice or "").lower()))
 
     def _write_pair(self, s) -> None:
         pair = self.selected_pair()
