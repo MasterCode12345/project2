@@ -148,6 +148,7 @@ Không bấm Dừng. Bấm thẳng vào kênh ở cột Kênh ngôn ngữ; phiê
 | **Anh → Việt** | "Hello everyone, nice to meet you." | Xin chào mọi người, rất vui được gặp mọi người. |
 | | "I am a student at Hanoi University of Science and Technology." | Tôi là sinh viên tại Đại học Bách khoa Hà Nội. |
 
+- Ba ô số liệu ở đáy đếm tiếp qua các lần đổi kênh: "Số câu đã dịch" là số câu từ lúc bấm Bắt đầu, "Trung vị" gồm mọi kênh.
 - Giải thích: mỗi cặp có bộ dịch và giọng đọc riêng, chọn theo số đo. Thomas (Pháp) và Linh (Việt) là giọng có sẵn trên máy, Xiaoxiao (Trung) là giọng cloud.
 - Câu dự phòng tiếng Trung: "Cảm ơn mọi người, hẹn gặp lại tuần sau." → 谢谢大家,下周再见。
 - Câu dự phòng tiếng Anh: "Could you speak a little more slowly, please?" → Làm ơn nói chậm lại một chút được không?

@@ -532,7 +532,7 @@ class MainWindow(QMainWindow):
             self.error_label.clear()
             self.warn_banner.clear()
             self._apply_settings()
-            self.transcript.new_session()
+            self.transcript.new_run()  # the figures count from here, across pair switches
             self._apply_state(STARTING)
             # start() is asynchronous: model loading happens off the UI thread.
             if not self.orch.start(None if inp == DEFAULT_INPUT else inp, out):
@@ -652,11 +652,11 @@ class MainWindow(QMainWindow):
         elif ev.kind in (WARNING, INFO):
             self.log.appendPlainText(f"{ev.kind}: {ev.message}")
             if ev.data.get("pair_switched"):
-                # emitted after the old session stopped: every sentence of it is already above the line
+                # emitted after the old session stopped: every sentence of it is already above the line.
+                # The figures go on: they count the run from "Bắt đầu", every channel.
                 pair = tuple(ev.data["pair_switched"].split("-", 1))
                 self._show_pair(pair)
                 self.transcript.add_divider(pair_short(*pair))
-                self.transcript.new_session()
                 self._fill_model_combo()
                 if ev.data.get("restart"):
                     self._switch_restarted = True

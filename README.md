@@ -145,7 +145,7 @@ uv run --with transformers --with torch --with sentencepiece --with accelerate p
 uv run --group eval pytest -q
 ```
 - Phải có `--group eval`: thiếu nó thì 2 file test của bench dịch bị bỏ qua mà không báo lỗi.
-- Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): **903 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **901 passed, 2 skipped**.
+- Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): **907 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **905 passed, 2 skipped**.
 - Test không bao giờ gọi lệnh `say` thật hay Edge thật: `tests/conftest.py` thay `say` bằng bản giả có sẵn hai giọng Linh và Samantha.
 
 **6. Mở app:**
@@ -200,7 +200,7 @@ Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau n
   - Cột chữ (câu dịch, câu gốc, độ trễ, dòng ngăn) rộng tối đa 960 px và căn trái, để dòng không kéo quá dài khi cửa sổ rất rộng (phóng to toàn màn hình; ảnh [docs/ui/wide-light.png](docs/ui/wide-light.png)). Hàng nút **Sao chép tất cả** / **Xóa** và ba ô số liệu cũng thẳng theo cột đó (nút theo mép phải của cột, ba ô chia đều chiều rộng cột). Cửa sổ hẹp hơn thì cột co giãn theo cửa sổ, nút và ô số liệu giữ như cũ.
   - Tự cuộn tới câu mới, trừ khi bạn đang cuộn lên đọc lại. Giữ 200 câu gần nhất.
   - Nút **Sao chép tất cả** và **Xóa** ở góc trên bên phải.
-- **Ô số liệu** ở cuối: Câu gần nhất, Trung vị phiên, Số câu đã dịch.
+- **Ô số liệu** ở cuối: Câu gần nhất, Trung vị, Số câu đã dịch. Ba ô tính cả lượt chạy từ lúc bấm **Bắt đầu**, gồm mọi kênh: đổi kênh không đặt lại, chỉ bấm **Bắt đầu** hoặc **Xóa** mới đặt lại (rê chuột lên ô Trung vị để xem tooltip "Tính từ lúc bấm Bắt đầu, gồm mọi kênh"). Bấm **Dừng** thì số liệu vẫn còn trên màn hình. Latency log vẫn ghi theo từng phiên của orchestrator như trước.
 
 **Ngăn Cài đặt** trượt ra từ bên phải khi bấm **Cài đặt**; trong lúc ngăn mở, nút này hiện ở trạng thái đang bấm. Đóng bằng nút ×, phím **Esc** hoặc bấm lại **Cài đặt**.
 
@@ -1080,7 +1080,7 @@ Mỗi backend dịch có `supports(src, tgt)`; `plan_route` chọn dịch thẳn
 ```sh
 uv run --group eval pytest -q
 ```
-Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): 903 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 901 passed, 2 skipped (hai test đó cần model thật). Test giao diện chạy offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
+Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): 907 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 905 passed, 2 skipped (hai test đó cần model thật). Test giao diện chạy offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
 Các test dùng micro, Whisper, bộ dịch và TTS giả, nên chạy được mà không cần thiết bị âm thanh hay mạng. Phạm vi kiểm thử: luồng chạy bình thường, đèn báo (từng ngưỡng, chuyển mức, Start/Stop), câu dài, câu về sai thứ tự, Stop giữa chừng, quá tải, lỗi mạng, mất thiết bị, chọn và tải model, dịch offline kèm dự phòng, giao diện (cột kênh, ngăn Cài đặt, theme sáng/tối và mục Giao diện, tương phản, bàn phím, hai chế độ, đồng bộ, khóa cài đặt, không còn chữ tiếng Anh, script chụp ảnh) và CLI.
 
 ## 6. Kết quả đo
@@ -1385,7 +1385,7 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 │   ├── model_manager.py    quản lý model Whisper
 │   ├── capture.py → denoise.py → segmenter.py → asr.py → restore.py → translate.py → tts.py → playout.py → virtual_out.py   (M2 → M8)
 │   └── config.py, models.py, devices.py, languages.py   dùng chung (languages.py: bảng ngôn ngữ trung tâm)
-├── tests/                  903 test (pytest)
+├── tests/                  907 test (pytest)
 ├── eval/denoise_bench.py   bench đo lọc nhiễu (WER/CER, độ trễ, RTF)
 ├── eval/asr_bench.py       bench so model ASR / câu mồi (WER/CER, độ trễ ASR)
 ├── eval/mt_bench.py        bench dịch: BLEU/chrF, độ trễ dịch, lỗi lan truyền ASR → dịch, cắt đoạn như app, khôi phục dấu câu

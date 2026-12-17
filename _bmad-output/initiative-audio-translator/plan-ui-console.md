@@ -178,7 +178,7 @@ script tương phản chốt, và test bắt buộc chúng đạt ngưỡng:
 │  …                  │ ─────────────── Đổi sang Việt → Pháp ───────────────      │
 │                     │ …                                                        │
 │ Micro   AirPods Pro │ ───────────────────────────────────────────────────────── │
-│ Đầu ra  BlackHole…  │ Câu gần nhất     Trung vị phiên     Số câu đã dịch        │
+│ Đầu ra  BlackHole…  │ Câu gần nhất     Trung vị           Số câu đã dịch        │
 │ [⚙ Cài đặt        ] │ 3,0 s            2,9 s              4                    │
 │ [≡ Nhật ký kỹ thuật]│                                                          │
 └─────────────────────┴──────────────────────────────────────────────────────────┘
@@ -203,7 +203,7 @@ script tương phản chốt, và test bắt buộc chúng đạt ngưỡng:
 | Dòng ngăn khi đổi cặp | `DividerRow`: đường kẻ, chữ "Đổi sang Việt → Pháp" (12 pt, `accent_text`), đường kẻ. Chữ khi sao chép giữ dạng cũ "— Việt → Pháp —" (D9). |
 | "Đang dịch…" | Không làm trong nhánh này (Q1 = A, §16). |
 | Sao chép tất cả, Xóa | Hai nút phẳng nhỏ (12 pt) ở góc trên bên phải của dải chữ, trên một hàng mảnh. Hành vi giữ nguyên. |
-| 3 ô số liệu | `StatsBar` ở chân mặt bàn, có đường kẻ phía trên. Ba cột, mỗi cột là nhãn 12 pt chữ phụ ("Câu gần nhất", "Trung vị phiên", "Số câu đã dịch") và giá trị 15 pt `tnum`. Cách tính giữ nguyên: số liệu theo phiên, đặt lại khi Bắt đầu. |
+| 3 ô số liệu | `StatsBar` ở chân mặt bàn, có đường kẻ phía trên. Ba cột, mỗi cột là nhãn 12 pt chữ phụ ("Câu gần nhất", "Trung vị", "Số câu đã dịch") và giá trị 15 pt `tnum`. Cách tính: cả lượt chạy từ lúc bấm Bắt đầu, gồm mọi kênh; đặt lại khi Bắt đầu hoặc Xóa (đổi theo ghi chú 14; trước đó: theo phiên, đổi kênh cũng đặt lại). |
 
 Cỡ cửa sổ: mặc định 960 × 640. **Đề xuất tối thiểu 760 × 560** (`setMinimumSize`). Tính nhẩm: mặt bàn cần
 khoảng 512 px cho hàng trạng thái (đèn 56, cột chữ tối thiểu 160, nút chính khoảng 120, nút Thu gọn khoảng 96,
@@ -304,7 +304,7 @@ Chuỗi mới hoặc đổi chữ, đều tiếng Việt, chỉ viết hoa chữ
 | `output_help` | Trong Zoom hoặc Meet, chọn micro là BlackHole 2ch. |
 | `theme` | Giao diện |
 | `theme_system` / `theme_light` / `theme_dark` | Theo hệ thống / Sáng / Tối |
-| `stat_last` / `stat_median` / `stat_count` | Câu gần nhất / Trung vị phiên / Số câu đã dịch |
+| `stat_last` / `stat_median` / `stat_count` | Câu gần nhất / Trung vị / Số câu đã dịch (ghi chú 14); `stat_median_tip`: Tính từ lúc bấm Bắt đầu, gồm mọi kênh |
 | `divider` | Đổi sang {cặp} |
 | `light_name_*` | Đèn xanh / Đèn vàng / Đèn đỏ / Đèn tắt |
 | `device_mic` / `device_out` | Micro / Đầu ra |
@@ -522,3 +522,13 @@ Chạy toàn bộ test trước mỗi commit.
     Cửa sổ hẹp hơn thì giữ như cũ (lề phải 16 px của hàng nút, 24 px của ô số liệu). Đường kẻ trên ô số liệu
     vẫn chạy hết vùng, như đường kẻ dưới hàng trạng thái. Chụp lại `wide-light.png`, thêm 2 test; 20 ảnh
     khác không đổi điểm ảnh nào. Tổng 903 test.
+14. **(2026-12-18) Ba ô số liệu tính cả lượt chạy từ lúc bấm Bắt đầu, gồm mọi kênh.** Trước đó `gui.py` đặt lại
+    số liệu khi nhận sự kiện `pair_switched` (có từ main, commit 270d290), nên sau khi đổi kênh "Số câu đã dịch"
+    chỉ đếm câu của kênh mới (ảnh `wide-light.png` cũ: 1 trong khi có 4 câu). Nay chỉ bấm Bắt đầu
+    (`TranscriptView.new_run`) và Xóa mới đặt lại; Dừng giữ số liệu trên màn hình. Nhãn "Trung vị phiên" thành
+    "Trung vị", nhãn và giá trị có tooltip "Tính từ lúc bấm Bắt đầu, gồm mọi kênh". Thanh thu gọn không hiện số
+    liệu nên không đổi. Orchestrator, phiên của nó, latency log và CLI không đổi. "Số câu đã dịch" vẫn chỉ đếm câu
+    có độ trễ đo được, như trước. Sửa 1 test cũ (`test_sentence_blocks_and_statistics`: nhãn "Trung vị"), thêm
+    4 test (nhãn và tooltip; đổi kênh không đặt lại; Xóa đặt lại; Bắt đầu đặt lại). Chụp lại 15 ảnh cửa sổ đầy
+    đủ (chữ "phiên" mất khỏi nhãn; `switched-*` hiện 3 câu, `wide-light` hiện 4); 6 ảnh thanh thu gọn không đổi.
+    Tổng 907 test.

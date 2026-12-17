@@ -404,7 +404,9 @@ class DividerRow(_Row):
 
 
 class StatsBar(QFrame):
-    """Three figures at the foot of the desk: last latency, session median, sentences translated."""
+    """Three figures at the foot of the desk: last latency, median, sentences translated. They count the run
+    from "Bắt đầu", every channel of it (a pair switch does not restart them); the median says so in its
+    tooltip."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -418,6 +420,9 @@ class StatsBar(QFrame):
             cap = label(VI[key], "label", "sub")
             val = QLabel()
             val.setFont(gui_theme.font("stat"))
+            if key == "stat_median":
+                cap.setToolTip(VI["stat_median_tip"])
+                val.setToolTip(VI["stat_median_tip"])
             grid.addWidget(cap, 0, col)
             grid.addWidget(val, 1, col)
             grid.setColumnStretch(col, 1)
@@ -479,7 +484,7 @@ class TranscriptView(QWidget):
         col.addWidget(self.stats)
         # one entry per list row: ("s", source, translation, latency) or ("d", divider text)
         self._rows: list[tuple] = []
-        self.session_latencies: list[float] = []
+        self.run_latencies: list[float] = []  # since "Bắt đầu" (or "Xóa"), across pair switches
         self._clipboard = clipboard or QApplication.clipboard
         self.copy_button.clicked.connect(self.copy_all)
         self.clear_button.clicked.connect(self.clear)
@@ -497,7 +502,7 @@ class TranscriptView(QWidget):
             target_lang: str | None = None) -> None:
         self._append(SentenceRow(vi, en, latency, source_lang, target_lang), ("s", vi, en, latency))
         if latency is not None:
-            self.session_latencies.append(latency)
+            self.run_latencies.append(latency)
         self._update_stats()
 
     def add_divider(self, text: str) -> None:
@@ -551,15 +556,16 @@ class TranscriptView(QWidget):
             item = self.list.item(i)
             self._fit(item, self.list.itemWidget(item))
 
-    def new_session(self) -> None:
-        """Statistics are per session; the sentences stay on screen."""
-        self.session_latencies = []
+    def new_run(self) -> None:
+        """"Bắt đầu" pressed: the figures count from here; the sentences stay on screen. A pair switch is not
+        a new run (the orchestrator's new session is not either): the figures go on counting."""
+        self.run_latencies = []
         self._update_stats()
 
     def clear(self) -> None:
         self.list.clear()
         self._rows = []
-        self.session_latencies = []
+        self.run_latencies = []
         self._update_stats()
 
     def text_all(self) -> str:
@@ -569,7 +575,7 @@ class TranscriptView(QWidget):
         self._clipboard().setText(self.text_all())
 
     def _update_stats(self) -> None:
-        lat = self.session_latencies
+        lat = self.run_latencies
         self.stats.set_values(lat[-1] if lat else None, statistics.median(lat) if lat else None, len(lat))
 
     def block(self, row: int) -> QWidget:

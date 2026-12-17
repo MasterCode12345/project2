@@ -535,7 +535,7 @@ uv run audio-translator --latency-log "$LOG"
 ```
 
 1. Bắt đầu với kênh **Việt → Anh**, nói một câu. Lần lượt đổi sang Pháp, Trung, Nhật, Hàn, rồi Anh → Việt, mỗi cặp nói một câu đúng ngôn ngữ nguồn. Không bấm Dừng.
-2. Sau mỗi lần đổi: câu đang phát dừng ngay, dải chữ chạy có dòng ngăn mới ("Đổi sang Việt → Pháp"…), câu tiếp theo được đọc bằng ngôn ngữ của cặp mới.
+2. Sau mỗi lần đổi: câu đang phát dừng ngay, dải chữ chạy có dòng ngăn mới ("Đổi sang Việt → Pháp"…), câu tiếp theo được đọc bằng ngôn ngữ của cặp mới. Ba ô số liệu ở đáy không về 0: "Số câu đã dịch" đếm tiếp từ lúc bấm Bắt đầu.
 3. Lần đầu đổi sang Pháp (nạp NLLB) và sang Trung (nạp M2M100) có thể mất khoảng một giây. Trung → Nhật → Hàn gần như tức thì vì dùng chung M2M100.
 4. Dòng dưới hai ô **Bộ dịch** và **Giọng đọc** trong Cài đặt đổi theo kênh: "Việt → Pháp: NLLB-600M, giọng máy tính"; Trung, Nhật, Hàn là M2M100-418M và giọng cloud. Dòng phụ của mỗi kênh trong cột ghi đúng giọng đó.
 5. **Mất mạng:** ở cặp Việt → Trung, tắt Wi-Fi, nói 2 câu: Tingting đọc thay, mỗi câu chờ không quá khoảng 5,5 giây cộng thời gian đọc. Đổi sang Việt → Pháp: Thomas đọc như thường. Bật lại Wi-Fi.
@@ -560,6 +560,7 @@ uv run audio-translator
 9. **Cửa sổ Nhật ký kỹ thuật:** bấm **Nhật ký kỹ thuật** ở cột trái: một cửa sổ riêng mở ra (kéo đi được, không luôn nổi), có các dòng model/INFO. Đóng nó rồi gây một lỗi (ví dụ chọn Đầu ra là "(chọn đầu ra)" rồi bấm Bắt đầu): băng đỏ hiện, bấm **Chi tiết** thì cửa sổ nhật ký mở lại.
 10. **Cỡ nhỏ nhất:** kéo cửa sổ nhỏ hết mức (760×560): đủ 6 kênh, nút Bắt đầu và Thu gọn không bị cắt, ba ô số liệu đủ chữ.
 11. **Cửa sổ rất rộng:** phóng to toàn màn hình (nút xanh lá ở góc cửa sổ) khi đã có vài câu, có một câu dài: cột chữ (câu dịch, câu gốc, độ trễ, dòng ngăn, đường kẻ) không rộng quá khoảng 960 px và căn trái, câu dài xuống dòng trong cột; bên phải để trống. Chữ "Xóa" kết thúc thẳng với cột độ trễ; ba ô số liệu ở đáy chia đều trong chiều rộng cột. Thu nhỏ lại: cột co theo cửa sổ như trước. So với `docs/ui/wide-light.png`.
+12. **Ba ô số liệu tính cả lượt chạy:** bấm **Bắt đầu** ở kênh Việt → Anh, nói 2 câu; bấm kênh **Việt → Pháp**, nói 1 câu. Sau khi đổi kênh, ba ô không về "–" / 0; sau câu tiếng Pháp, "Số câu đã dịch" là 3 và "Trung vị" tính trên cả ba câu. Rê chuột lên ô **Trung vị**: tooltip "Tính từ lúc bấm Bắt đầu, gồm mọi kênh". Bấm **Xóa**: ba ô về "–", "–", 0; nói 1 câu: 1. Bấm **Dừng**: số liệu vẫn còn. Bấm **Bắt đầu**: ba ô về "–", "–", 0, các câu cũ vẫn còn trên dải chữ.
 
 ---
 
@@ -697,6 +698,7 @@ Nguồn nhiễu ở (c): <...>
 | 9. Nhật ký kỹ thuật | cửa sổ riêng; Chi tiết mở nó | | |
 | 10. Cỡ nhỏ nhất | không vỡ bố cục | | |
 | 11. Toàn màn hình | cột chữ khoảng 960 px, căn trái; nút và ô số liệu thẳng theo cột; thu nhỏ thì co theo | | |
+| 12. Ba ô số liệu | đổi kênh không đặt lại (3 câu ở hai kênh: 3); Xóa và Bắt đầu đặt lại; Dừng giữ nguyên | | |
 - Theme nào dễ nhìn hơn khi chiếu lên máy chiếu: <...>
 
 ## Nhận xét chung

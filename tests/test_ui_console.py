@@ -889,3 +889,77 @@ def test_corner_buttons_and_figures_stay_as_before_on_a_narrower_window(make, qa
     w.resize(960, 640)
     qapp.processEvents()
     assert t.bar.contentsMargins().right() == 16 and (t.stats.layout().contentsMargins().right()) == 24
+
+
+# ------------------------------------------------------------ figures: the run from "Bắt đầu"
+FIGURES_TIP = "Tính từ lúc bấm Bắt đầu, gồm mọi kênh"
+
+
+def said(w, text, latency, pair=("vi", "en"), sid=1, seg=1):
+    w.on_event(Event(RESULT, "", sid, seg, data={"source_text": f"câu {seg}", "text": text, "latency": latency,
+                                                 "source_lang": pair[0], "target_lang": pair[1]}))
+
+
+def switch_to(w, orch, qapp, button, pair, sid):
+    """A pair switch while running, with the events the orchestrator sends (its session restarts)."""
+    w.channels.button(button).click()
+    _wait(qapp, lambda: orch.switch_calls)
+    orch.current_session = sid
+    for ev in (Event(STATUS, "Stopped", sid - 1, data={"state": STOPPED}),
+               Event(INFO, "switched", data={"pair_switched": "-".join(pair), "previous_pair": "vi-en",
+                                             "restart": True}),
+               Event(STATUS, "Starting", sid, data={"state": STARTING}),
+               Event(STATUS, "Listening", sid, data={"state": RUNNING})):
+        w.on_event(ev)
+
+
+def test_the_median_is_called_trung_vi_and_says_what_it_counts(make):
+    w, _ = make()
+    stats = w.transcript.stats
+    assert [c.text() for c in stats.captions] == ["Câu gần nhất", "Trung vị", "Số câu đã dịch"]
+    assert stats.captions[1].toolTip() == stats.median.toolTip() == FIGURES_TIP
+
+
+def test_a_pair_switch_does_not_restart_the_figures(make, qapp):
+    w, orch = make()
+    run(w, orch)
+    t = w.transcript
+    for seg, lat in enumerate((2.0, 3.0, 4.0), 1):
+        said(w, f"Sentence {seg}.", lat, seg=seg)
+    assert t.stats.values() == ("4,0 s", "3,0 s", "3")
+    switch_to(w, orch, qapp, 2, ("vi", "fr"), sid=2)
+    assert orch.switch_calls == [("vi", "fr")] and w.selected_pair() == ("vi", "fr")
+    assert t.stats.values() == ("4,0 s", "3,0 s", "3")  # was ("–", "–", "0"): the switch restarted them
+    said(w, "Phrase 1.", 6.0, ("vi", "fr"), sid=2, seg=1)
+    assert len(t.sentences) == 4 and t.list.count() == 5  # four sentences and the divider
+    assert t.stats.values() == ("6,0 s", "3,5 s", "4")  # median of 2, 3, 4 and 6: both channels
+
+
+def test_clear_restarts_the_figures(make, qapp):
+    w, orch = make()
+    run(w, orch)
+    t = w.transcript
+    said(w, "One.", 2.0, seg=1)
+    switch_to(w, orch, qapp, 2, ("vi", "fr"), sid=2)
+    said(w, "Un.", 3.0, ("vi", "fr"), sid=2, seg=1)
+    assert t.stats.values() == ("3,0 s", "2,5 s", "2")
+    t.clear_button.click()  # "Xóa", while running
+    assert t.list.count() == 0 and t.stats.values() == ("–", "–", "0")
+    said(w, "Deux.", 5.0, ("vi", "fr"), sid=2, seg=2)
+    assert t.stats.values() == ("5,0 s", "5,0 s", "1")  # counting again from "Xóa"
+
+
+def test_start_restarts_the_figures_and_keeps_the_sentences(make, qapp):
+    w, orch = make()
+    run(w, orch)
+    t = w.transcript
+    said(w, "One.", 2.0, seg=1)
+    switch_to(w, orch, qapp, 2, ("vi", "fr"), sid=2)
+    said(w, "Un.", 4.0, ("vi", "fr"), sid=2, seg=1)
+    w.on_event(Event(STATUS, "Stopped", 2, data={"state": STOPPED}))
+    assert t.stats.values() == ("4,0 s", "3,0 s", "2")  # "Dừng" keeps them on screen
+    run(w, orch, sid=3)  # "Bắt đầu"
+    assert len(orch.starts) == 2
+    assert t.stats.values() == ("–", "–", "0") and len(t.sentences) == 2 and t.list.count() == 3
+    said(w, "Deux.", 1.5, ("vi", "fr"), sid=3, seg=1)
+    assert t.stats.values() == ("1,5 s", "1,5 s", "1")

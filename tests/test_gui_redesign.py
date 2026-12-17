@@ -165,7 +165,8 @@ def test_sentence_blocks_and_statistics(make):
     run(w, orch)
     t = w.transcript
     assert t.stats.values() == ("–", "–", "0")
-    assert [c.text() for c in t.stats.captions] == ["Câu gần nhất", "Trung vị phiên", "Số câu đã dịch"]
+    # "Trung vị phiên" became "Trung vị": the figures count the run from "Bắt đầu", every channel
+    assert [c.text() for c in t.stats.captions] == ["Câu gần nhất", "Trung vị", "Số câu đã dịch"]
     result(w, "Hello.", "xin chào", 2.95, seg=1)
     result(w, "Thank you.", "cảm ơn", None, seg=2)
     result(w, "Fine.", "ổn", 4.0, seg=3)
@@ -180,7 +181,7 @@ def test_sentence_blocks_and_statistics(make):
     assert b.vi.palette().color(b.vi.foregroundRole()).name().upper() == gui_theme.active["text_sub"]
     assert t.stats.values() == ("4,0 s", "3,5 s", "2")
     w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
-    run(w, orch, sid=2)  # new session: statistics restart, sentences stay
+    run(w, orch, sid=2)  # "Bắt đầu" again: the figures restart, the sentences stay
     assert t.list.count() == 3 and t.stats.count.text() == "0"
 
 

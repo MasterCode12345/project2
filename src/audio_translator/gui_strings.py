@@ -40,7 +40,8 @@ VI = {
     "no_latency": "–",
     "divider": "Đổi sang {pair}",
     "stat_last": "Câu gần nhất",
-    "stat_median": "Trung vị phiên",
+    "stat_median": "Trung vị",
+    "stat_median_tip": "Tính từ lúc bấm Bắt đầu, gồm mọi kênh",
     "stat_count": "Số câu đã dịch",
     "compact_no_sentence": "Chưa có câu nào",
     # settings
