@@ -12,7 +12,7 @@ import re
 import statistics
 from typing import Callable
 
-from PySide6.QtCore import (QEasingCurve, QEvent, QObject, QPropertyAnimation, QRect, QRectF, QSize, Qt,
+from PySide6.QtCore import (QEasingCurve, QEvent, QObject, QPoint, QPropertyAnimation, QRect, QRectF, QSize, Qt,
                             QVariantAnimation, Signal)
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import (
@@ -425,6 +425,12 @@ class StatsBar(QFrame):
             values.append(val)
         self.last, self.median, self.count = values
 
+    def set_column(self, left: int, width: int | None) -> None:
+        """``width`` given (a wide window): the three figures share the running text's column, from ``left``;
+        None: the whole bar, as before."""
+        right = self.width() - left - width if width is not None else 24
+        self.layout().setContentsMargins(left if width is not None else 24, 12, max(24, right), 12)
+
     def set_values(self, last: float | None, median: float | None, count: int) -> None:
         self.last.setText(fmt_seconds(last))
         self.median.setText(fmt_seconds(median))
@@ -437,7 +443,11 @@ class StatsBar(QFrame):
 class TranscriptView(QWidget):
     """The running text: sentence rows newest last, at most ``MAX_SENTENCES`` rows; follows the newest row
     unless the user scrolled up. A divider row (``add_divider``) marks a language-pair switch. "Sao chép tất
-    cả" and "Xóa" sit in the top-right corner; the session figures at the foot."""
+    cả" and "Xóa" sit in the top-right corner; the session figures at the foot. On a wide window both line up
+    with the running text's column (``TRANSCRIPT_MAX_WIDTH``)."""
+
+    BAR_RIGHT = 16  # the corner buttons' right margin: their words then end 24 px from the edge, like the column
+    FLAT_PAD_X = 8  # QPushButton#flat padding (gui_theme): the words sit this far inside the button
 
     def __init__(self, clipboard: Callable[[], object] | None = None) -> None:
         super().__init__()
@@ -447,8 +457,8 @@ class TranscriptView(QWidget):
             b.setObjectName("flat")
             b.setFont(gui_theme.font("label"))
             b.setFocusPolicy(Qt.FocusPolicy.TabFocus)
-        bar = QHBoxLayout()
-        bar.setContentsMargins(24, 8, 16, 0)
+        self.bar = bar = QHBoxLayout()
+        bar.setContentsMargins(24, 8, self.BAR_RIGHT, 0)
         bar.setSpacing(4)
         bar.addStretch(1)
         bar.addWidget(self.copy_button)
@@ -507,6 +517,7 @@ class TranscriptView(QWidget):
             self._rows.pop(0)
         if follow:
             self.list.scrollToBottom()
+        self._align_to_column()
 
     def _fit(self, item: QListWidgetItem, block: "_Row") -> None:
         """Item height for the current width: the row's column is capped (``TRANSCRIPT_MAX_WIDTH``), and
@@ -517,6 +528,23 @@ class TranscriptView(QWidget):
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
         super().resizeEvent(event)
         self.refit()
+        self._align_to_column()
+
+    def column(self) -> tuple[int, int, bool]:
+        """The running text's column in this widget: (left, width, capped). Capped: the area is wider than
+        ``TRANSCRIPT_MAX_WIDTH`` plus the rows' margins (a wide window)."""
+        view = self.list.viewport()
+        room = view.width() - 2 * _Row.PAD_X
+        left = view.mapTo(self, QPoint(0, 0)).x() + _Row.PAD_X
+        return left, max(0, min(room, gui_theme.TRANSCRIPT_MAX_WIDTH)), room > gui_theme.TRANSCRIPT_MAX_WIDTH
+
+    def _align_to_column(self) -> None:
+        """Wide window: "Xóa" ends where the column ends (as the latency does) and the three figures share the
+        column's width. Narrower: both as before (the column then spans the area anyway)."""
+        left, width, capped = self.column()
+        right = self.width() - (left + width) - self.FLAT_PAD_X if capped else self.BAR_RIGHT
+        self.bar.setContentsMargins(24, 8, right, 0)
+        self.stats.set_column(left, width if capped else None)
 
     def refit(self) -> None:
         for i in range(self.list.count()):

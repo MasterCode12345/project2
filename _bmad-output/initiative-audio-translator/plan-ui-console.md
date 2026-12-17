@@ -516,4 +516,9 @@ Chạy toàn bộ test trước mỗi commit.
     hàng tính theo chiều rộng của cột, nên câu dài xuống dòng ở 960 px. Cửa sổ hẹp hơn thì cột co giãn như trước,
     nên 20 ảnh cũ (960 × 640) không đổi điểm ảnh nào. Thêm ảnh `wide-light.png` (cửa sổ 1600 × 900) và 2 test
     (tổng 901 test).
-    "Sao chép tất cả", "Xóa" và ô số liệu vẫn trải theo cả vùng (ngoài phạm vi yêu cầu).
+    "Sao chép tất cả", "Xóa" và ô số liệu vẫn trải theo cả vùng (ngoài phạm vi yêu cầu); xem ghi chú 13.
+13. **(2026-12-18) Hàng nút và ô số liệu thẳng theo cột khi cửa sổ rộng.** Chữ "Xóa" kết thúc ở mép phải của cột
+    (đúng chỗ chữ độ trễ kết thúc; nút phẳng có lề trong 8 px), ba ô số liệu chia đều trong chiều rộng cột.
+    Cửa sổ hẹp hơn thì giữ như cũ (lề phải 16 px của hàng nút, 24 px của ô số liệu). Đường kẻ trên ô số liệu
+    vẫn chạy hết vùng, như đường kẻ dưới hàng trạng thái. Chụp lại `wide-light.png`, thêm 2 test; 20 ảnh
+    khác không đổi điểm ảnh nào. Tổng 903 test.

@@ -837,3 +837,55 @@ def test_running_text_still_follows_a_narrower_window(make, qapp):
     w.resize(960, 640)  # and back
     qapp.processEvents()
     assert _item_height(w, 1) == narrow and long_.content_rect().width() == view - 48
+
+
+def _right(widget, to, inset=0):
+    """x of the widget's last pixel column (less ``inset``), in ``to``'s coordinates."""
+    from PySide6.QtCore import QPoint
+
+    return widget.mapTo(to, QPoint(widget.width() - 1 - inset, 0)).x()
+
+
+def _left(widget, to):
+    from PySide6.QtCore import QPoint
+
+    return widget.mapTo(to, QPoint(0, 0)).x()
+
+
+def test_corner_buttons_and_figures_line_up_with_the_column_on_a_wide_window(make, qapp):
+    w, _ = make()
+    w.resize(1600, 900)
+    w.show()
+    short, _, _ = _running_text(w, qapp)
+    t = w.transcript
+    left, width, capped = t.column()
+    assert (left, width, capped) == (24, 960, True)
+    col_right = left + width - 1
+    assert _right(short.latency, t) == col_right  # the latency ends on the column's right edge…
+    assert _right(t.clear_button, t, inset=t.FLAT_PAD_X) == col_right  # …and so do the words of "Xóa"
+    assert left <= _left(t.copy_button, t) and _right(t.copy_button, t) < _left(t.clear_button, t)
+    assert t.width() - _right(t.clear_button, t) > 300  # far from the edge now (1600 px window: 376 px)
+    cells = [(_left(c, t), _right(c, t)) for c in t.stats.captions]  # the three figures share the column
+    assert cells[0][0] == left and abs(cells[-1][1] - col_right) <= 1
+    widths = [r - l + 1 for l, r in cells]
+    assert max(widths) - min(widths) <= 1
+    for cap, val in zip(t.stats.captions, (t.stats.last, t.stats.median, t.stats.count)):
+        assert _left(val, t) == _left(cap, t)  # each value under its caption
+
+
+def test_corner_buttons_and_figures_stay_as_before_on_a_narrower_window(make, qapp):
+    w, _ = make()  # 960 x 640
+    w.show()
+    _running_text(w, qapp)
+    t = w.transcript
+    assert t.column()[2] is False
+    assert t.bar.contentsMargins().right() == 16 and _right(t.clear_button, t) == t.width() - 17
+    m = t.stats.layout().contentsMargins()
+    assert (m.left(), m.right()) == (24, 24)
+    assert abs(_right(t.stats.captions[-1], t) - (t.width() - 25)) <= 1  # the figures span the whole bar
+    w.resize(1600, 900)  # wide, then back: the margins follow
+    qapp.processEvents()
+    assert t.column()[2] is True and t.bar.contentsMargins().right() > 16
+    w.resize(960, 640)
+    qapp.processEvents()
+    assert t.bar.contentsMargins().right() == 16 and (t.stats.layout().contentsMargins().right()) == 24
