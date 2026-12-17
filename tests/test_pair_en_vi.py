@@ -456,11 +456,10 @@ def _wait(qapp, cond, timeout=5.0):
 
 def test_gui_lists_both_pairs_and_the_models_of_the_source(qapp):
     w, orch = _switch_window()
-    assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())][:2] == [
-        "Tiếng Việt → Tiếng Anh", "Tiếng Anh → Tiếng Việt"]  # then vi->fr/zh/ja/ko
+    assert [w.channels.title(i) for i in range(w.channels.count())][:2] == [
+        "Việt → Anh", "Anh → Việt"]  # then vi->fr/zh/ja/ko (the channel column, was the pair dropdown)
     assert "small.en" not in _models(w) and "phowhisper-small" in _models(w)
-    w.pair_combo.setCurrentIndex(1)
-    w.on_pair_activated(1)  # stopped: written into the settings, no switch call
+    w.channels.button(1).click()  # stopped: written into the settings, no switch call
     assert (orch.settings.source_lang, orch.settings.target_lang) == ("en", "vi") and orch.switch_calls == []
     assert "small.en" in _models(w) and not {"phowhisper-small", "phowhisper-medium"} & set(_models(w))
     w.shutdown()
@@ -473,24 +472,25 @@ def test_gui_switches_the_pair_while_running(qapp):
     w.button.click()
     w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
     w.transcript.add("Xin chào", "Hello", 1.0)
-    assert w.pair_combo.isEnabled()
-    w.pair_combo.setCurrentIndex(1)
-    w.on_pair_activated(1)
+    assert w.channels.isEnabled()
+    w.channels.button(1).click()
+    w.channels.button(2).click()  # a second click at once is lost: the column is locked
     _wait(qapp, lambda: orch.switch_calls == [("en", "vi")])
-    assert not w.pair_combo.isEnabled() and not w.button.isEnabled()  # locked until the switch is done
+    assert not w.channels.isEnabled() and not w.button.isEnabled()  # locked until the switch is done
     for ev in (Event(STATUS, "Stopping…", data={"state": STOPPING}), Event(STATUS, "Stopped", data={"state": STOPPED}),
                Event(INFO, "Language pair vi→en switched to en→vi", data={
                    "pair_switched": "en-vi", "previous_pair": "vi-en", "restart": True}),
                Event(STATUS, "Starting…", data={"state": STARTING}),
                Event(STATUS, "Loading ASR model 'small'…", data={"state": STARTING})):
         w.on_event(ev)
-        assert not w.pair_combo.isEnabled()
+        assert not w.channels.isEnabled()
     assert w.status_label.text().startswith("Đang tải model") and w.light_level == "off"
     assert w.transcript.text_all() == "Xin chào\nHello\n\n— Anh → Việt —\n\n"  # the divider after the old sentences
     assert "small.en" in _models(w) and "phowhisper-small" not in _models(w)
     w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
-    assert w.pair_combo.isEnabled() and w.button.isEnabled()
-    assert w.pair_combo.currentText() == "Tiếng Anh → Tiếng Việt"
+    assert w.channels.isEnabled() and w.button.isEnabled()
+    assert w.selected_pair() == ("en", "vi") and w.channels.button(1).isChecked()
+    assert orch.switch_calls == [("en", "vi")]
     w.shutdown()
 
 
@@ -500,10 +500,9 @@ def test_gui_refused_switch_returns_to_the_running_pair(qapp):
     w, orch = _switch_window(result=False)
     w.button.click()
     w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
-    w.pair_combo.setCurrentIndex(1)
-    w.on_pair_activated(1)
-    _wait(qapp, lambda: w.pair_combo.isEnabled())
-    assert w.pair_combo.currentText() == "Tiếng Việt → Tiếng Anh" and orch.switch_calls == [("en", "vi")]
+    w.channels.button(1).click()
+    _wait(qapp, lambda: w.channels.isEnabled())
+    assert w.selected_pair() == ("vi", "en") and orch.switch_calls == [("en", "vi")]  # back to the running pair
     assert "— " not in w.transcript.text_all()
     w.shutdown()
 
@@ -514,15 +513,14 @@ def test_gui_failed_restart_unlocks_the_dropdown(qapp):
     w, orch = _switch_window()
     w.button.click()
     w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
-    w.pair_combo.setCurrentIndex(1)
-    w.on_pair_activated(1)
+    w.channels.button(1).click()
     _wait(qapp, lambda: orch.switch_calls)
     w.on_event(Event(STATUS, "Stopped", data={"state": STOPPED}))
-    assert not w.pair_combo.isEnabled()  # the old session stopped; the new one is not started yet
+    assert not w.channels.isEnabled()  # the old session stopped; the new one is not started yet
     w.on_event(Event(INFO, "switched", data={"pair_switched": "en-vi", "restart": True}))
     w.on_event(Event(STATUS, "Starting…", data={"state": STARTING}))
     w.on_event(Event(STATUS, "Stopped", data={"state": STOPPED}))  # the new start failed
-    assert w.pair_combo.isEnabled() and w.button.isEnabled() and w.button.text() == "▶ Bắt đầu"
+    assert w.channels.isEnabled() and w.button.isEnabled() and w.button.text() == "Bắt đầu"
     w.shutdown()
 
 
@@ -573,8 +571,7 @@ def test_gui_voice_follows_the_pair_until_picked_and_is_locked_while_running(qap
     assert [w.voice_combo.itemText(i) for i in range(w.voice_combo.count())] == [
         "Giọng máy tính (offline, nhanh)", "Giọng cloud (tự nhiên hơn, cần mạng)"]
     assert _voice(w) == "edge"  # vi->en: Aria
-    w.pair_combo.setCurrentIndex(1)
-    w.on_pair_activated(1)
+    w.channels.button(1).click()
     assert _voice(w) == "macos"  # en->vi: Linh
     w.button.click()
     assert orch.settings.tts_engine is None  # untouched: the pair's own
@@ -587,13 +584,12 @@ def test_gui_voice_follows_the_pair_until_picked_and_is_locked_while_running(qap
 
 def test_gui_voice_pick_holds_for_every_pair(qapp):
     w, orch = _switch_window()
-    w.pair_combo.setCurrentIndex(1)
-    w.on_pair_activated(1)
-    w.voice_combo.setCurrentIndex(1)
-    w._on_voice_activated(1)  # the cloud voice on en->vi: HoaiMy with way (d)
+    w.channels.button(1).click()
+    i = w.voice_combo.findData("edge")
+    w.voice_combo.setCurrentIndex(i)
+    w._on_voice_activated(i)  # the cloud voice on en->vi: HoaiMy with way (d)
     for index in (0, 1):
-        w.pair_combo.setCurrentIndex(index)
-        w.on_pair_activated(index)
+        w.channels.button(index).click()
         assert _voice(w) == "edge"
     w.button.click()
     assert orch.settings.tts_engine == "edge"

@@ -198,3 +198,299 @@ def test_unknown_saved_choice_falls_back_to_system(qapp):
             c.set_choice("purple")
     finally:
         c.close()
+
+
+# ------------------------------------------------------------ main window
+from audio_translator.config import Settings  # noqa: E402
+from audio_translator.models import (  # noqa: E402
+    ERROR, HEALTH, INFO, RESULT, RUNNING, STARTING, STATUS, STOPPED, STOPPING, Event,
+)
+
+
+class Orch:
+    """Orchestrator stand-in with a live pair switch (``switch_result``) and a session id."""
+
+    def __init__(self, settings=None, switch_result=True):
+        self.settings = settings if settings is not None else Settings()
+        self.on_event = None
+        self.state = STOPPED
+        self.starts = []
+        self.switch_calls = []
+        self.switch_result = switch_result
+        self.stopped = threading.Event()
+        self.shutdowns = 0
+        self.current_session = None
+
+    def start(self, inp=None, out=None):
+        self.starts.append((inp, out))
+        self.state = STARTING
+        return True
+
+    def stop(self):
+        self.stopped.set()
+
+    def switch_pair(self, source, target):
+        self.switch_calls.append((source, target))
+        if self.switch_result:
+            self.settings.source_lang, self.settings.target_lang = source, target
+        return self.switch_result
+
+    def shutdown(self):
+        self.shutdowns += 1
+
+
+@pytest.fixture
+def make(qapp):
+    made = []
+
+    def _make(settings=None, outs=("Speakers", "BlackHole 2ch"), **kw):
+        from audio_translator.gui import MainWindow
+
+        orch = Orch(settings, **kw)
+        w = MainWindow(orch, input_devices=["Mic A", "AirPods Pro"], output_devices=list(outs))
+        made.append(w)
+        return w, orch
+
+    yield _make
+    for w in made:  # explicit, ordered cleanup: Qt deletes the windows, not Python's GC
+        w.shutdown()
+        w.compact.hide()
+        w.hide()
+        w.compact.deleteLater()
+        w.deleteLater()
+    qapp.processEvents()
+
+
+def run(w, orch, sid=1):
+    w.button.click()
+    orch.current_session = sid
+    w.on_event(Event(STATUS, "Listening", sid, data={"state": RUNNING}))
+
+
+def health(w, level, reason="", others=(), sid=1):
+    w.on_event(Event(HEALTH, "", sid, data={"level": level, "reason": reason, "others": list(others)}))
+
+
+def test_channels_are_the_ready_pairs_with_the_voice_each_uses(make):
+    from audio_translator.languages import ready_pairs
+
+    w, orch = make()
+    assert w.channels.pairs == ready_pairs()
+    assert [w.channels.title(i) for i in range(w.channels.count())] == [
+        "Việt → Anh", "Anh → Việt", "Việt → Pháp", "Việt → Trung", "Việt → Nhật", "Việt → Hàn"]
+    defaults = ["Giọng cloud", "Giọng máy tính", "Giọng máy tính", "Giọng cloud", "Giọng cloud", "Giọng cloud"]
+    assert [w.channels.subtitle(i) for i in range(6)] == defaults
+    assert w.channels.button(1).accessibleName() == "Anh → Việt, giọng máy tính"
+    assert w.channels_title.text() == "Kênh ngôn ngữ"
+    assert w.channels.button(0).isChecked() and w.channels.button(0).focusPolicy() == Qt.FocusPolicy.TabFocus
+    i = w.voice_combo.findData("edge")  # the user picks the cloud voice: every channel says so
+    w.voice_combo.setCurrentIndex(i)
+    w.voice_combo.activated.emit(i)
+    assert {w.channels.subtitle(k) for k in range(6)} == {"Giọng cloud"}
+
+
+def test_channels_start_from_tts_engine_on_the_command_line(make):
+    w, _ = make(Settings(tts_engine="macos", source_lang="vi", target_lang="ja"))
+    assert w.selected_pair() == ("vi", "ja") and w.channels.button(4).isChecked()
+    assert {w.channels.subtitle(k) for k in range(6)} == {"Giọng máy tính"}
+
+
+def test_clicking_a_channel_while_stopped_writes_the_pair(make):
+    w, orch = make()
+    w.channels.button(2).click()
+    assert (orch.settings.source_lang, orch.settings.target_lang) == ("vi", "fr") and orch.switch_calls == []
+    assert w.channels.button(2).isChecked() and not w.channels.button(0).isChecked()
+
+
+def test_clicking_a_channel_while_running_switches_once_and_marks_the_running_text(make, qapp):
+    w, orch = make()
+    run(w, orch)
+    w.on_event(Event(RESULT, "", 1, 1, data={"source_text": "Tôi sẽ gửi báo cáo.", "text": "I'll send a report.",
+                                             "latency": 2.9, "source_lang": "vi", "target_lang": "en"}))
+    w.channels.button(2).click()  # Việt → Pháp
+    for i in (3, 4, 0):  # clicking on at once: the column is locked, nothing more happens
+        w.channels.button(i).click()
+    _wait(qapp, lambda: orch.switch_calls)
+    qapp.processEvents()
+    assert orch.switch_calls == [("vi", "fr")]
+    assert not w.channels.isEnabled() and not w.button.isEnabled()
+    assert w.status_label.isVisible() or not w.isVisible()
+    assert w.status_label.text() == "Đang chuyển sang Tiếng Việt → Tiếng Pháp…"
+    for ev in (Event(STATUS, "Stopped", 1, data={"state": STOPPED}),
+               Event(INFO, "switched", data={"pair_switched": "vi-fr", "previous_pair": "vi-en", "restart": True}),
+               Event(STATUS, "Starting", 2, data={"state": STARTING}),
+               Event(STATUS, "Listening", 2, data={"state": RUNNING})):
+        w.on_event(ev)
+    assert w.channels.isEnabled() and w.selected_pair() == ("vi", "fr")
+    divider = w.transcript.block(1)
+    assert divider.label.text() == "Đổi sang Việt → Pháp"
+    assert w.transcript.text_all().endswith("— Việt → Pháp —\n\n")  # copied text keeps its old form
+
+
+def test_a_refused_switch_goes_back_to_the_running_channel(make, qapp):
+    w, orch = make(switch_result=False)
+    run(w, orch)
+    w.channels.button(3).click()
+    _wait(qapp, lambda: w.channels.isEnabled())
+    assert orch.switch_calls == [("vi", "zh")] and w.selected_pair() == ("vi", "en")
+    assert w.channels.button(0).isChecked()
+
+
+@pytest.mark.parametrize("level", ["green", "yellow", "red"])
+def test_strip_and_disc_take_the_light_colour_with_a_short_fade(make, qapp, level):
+    w, orch = make()
+    run(w, orch)
+    health(w, level, "Câu dài, hãy ngắt nghỉ (câu 9,1 s)")
+    want = SIGNAL[level]
+    for wdg in (w.strip, w.light_widget):
+        assert wdg.level == level and wdg.target_color().name().upper() == want  # the target at once
+    _wait(qapp, lambda: all(x.color().name().upper() == want for x in (w.strip, w.light_widget)), 2.0)
+    w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
+    assert w.strip.target_color().name().upper() == SIGNAL["off"] == w.light_widget.target_color().name().upper()
+
+
+def test_no_effect_runs_by_itself(make, qapp):
+    from PySide6.QtCore import QAbstractAnimation
+
+    w, orch = make()
+    w.show()
+    run(w, orch)
+    health(w, "red", "Dừng lại một chút (câu 12,4 s)")
+    anims = w.findChildren(QAbstractAnimation)
+
+    def running():
+        return [a for a in anims if a.state() == QAbstractAnimation.State.Running]
+
+    assert running()  # the change fades in…
+    _wait(qapp, lambda: not running(), 2.0)  # …and stops by itself
+    end = time.monotonic() + 0.4
+    while time.monotonic() < end:  # nothing starts again on its own
+        qapp.processEvents()
+        assert not running()
+        time.sleep(0.02)
+    health(w, "red", "Dừng lại một chút (câu 13,4 s)")  # the same level, new numbers: no effect
+    assert not running()
+    for wdg in w.findChildren(type(w.light_widget).__mro__[1]):
+        assert wdg.graphicsEffect() is None  # no shadows, no effects
+
+
+def test_light_words_and_the_line_under_them(make):
+    w, orch = make()
+    assert w.light_text.text() == "Chưa chạy" and not w.status_label.isHidden() and w.light_others.isHidden()
+    assert w.status_label.text() == "Đã dừng"
+    run(w, orch)
+    health(w, "red", "Dừng lại một chút (câu 12,4 s)", ["Đang xử lý, nói chậm lại"])
+    assert w.light_text.text() == "Dừng lại một chút (câu 12,4 s)"
+    assert not w.light_others.isHidden() and w.status_label.isHidden()
+    assert w.light_others.text() == "Cũng: Đang xử lý, nói chậm lại"
+    health(w, "green", "Đang nghe, nói bình thường")
+    assert w.light_others.isHidden() and w.status_label.isHidden()  # nothing else to say
+    w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
+    assert w.light_text.text() == "Chưa chạy" and not w.status_label.isHidden()
+
+
+def test_running_text_rows(make):
+    from audio_translator import gui_theme as gt
+    from audio_translator.gui_widgets import SentenceRow
+
+    w, orch = make()
+    run(w, orch)
+    w.on_event(Event(RESULT, "", 1, 1, data={"source_text": "Xin chào mọi người.", "text": "你好。很高兴见到你们。",
+                                             "latency": 3.04, "source_lang": "vi", "target_lang": "zh"}))
+    row = w.transcript.block(0)
+    assert isinstance(row, SentenceRow)
+    assert (row.en.text(), row.vi.text(), row.latency.text()) == ("你好。很高兴见到你们。", "Xin chào mọi người.", "3,0 s")
+    assert row.en.font().pointSizeF() == 20 and row.vi.font().pointSizeF() == 13
+    assert row.latency.font().pointSizeF() == 12 and row.latency.font().families() == [gt.system_family()]
+    assert row.en.font().families()[0] == "PingFang SC"  # the Chinese translation: its system font first
+    assert row.vi.font().families()[0] == "Be Vietnam Pro"
+    assert row.latency.alignment() & Qt.AlignmentFlag.AlignRight
+    assert w.transcript.copy_button.objectName() == w.transcript.clear_button.objectName() == "flat"
+    assert w.transcript.stats.values() == ("3,0 s", "3,0 s", "1")
+
+
+def test_devices_in_use_are_shown_under_the_channels(make):
+    w, _ = make()
+    assert w.device_mic.full_text() == "(Mặc định của hệ thống)" and w.device_out.full_text() == "BlackHole 2ch"
+    w.input_combo.setCurrentIndex(w.input_combo.findText("AirPods Pro"))
+    assert w.device_mic.full_text() == "AirPods Pro" and w.device_mic.toolTip() == "AirPods Pro"
+
+
+def test_technical_log_is_a_window_of_its_own(make, qapp):
+    w, orch = make()
+    w.show()
+    log = w.log_window
+    assert log.isWindow() and not log.isVisible() and log.windowTitle() == "Nhật ký kỹ thuật"
+    assert not (log.windowFlags() & Qt.WindowType.WindowStaysOnTopHint)
+    assert not w.isAncestorOf(log.log) or log.isWindow()  # not inside the main window's layout
+    w.on_event(Event(INFO, "Latency log: /tmp/x.csv"))
+    w.log_button.click()
+    assert log.isVisible() and "Latency log" in w.log.toPlainText()
+    log.close()  # closing only hides it
+    assert not log.isVisible() and w.isVisible()
+    w.on_event(Event(ERROR, "Something odd happened"))
+    w.to_compact()
+    w.error_label.details_button.click()  # "Chi tiết": back to the full window, log open
+    assert w.isVisible() and log.isVisible() and not w.compact.isVisible()
+    w.shutdown()
+    assert not log.isVisible()
+
+
+def test_message_bands_sit_under_the_strip_with_icon_only_close(make):
+    w, _ = make(outs=("Speakers",))  # no BlackHole: red band
+    layout = w.centralWidget().layout()
+    assert [layout.itemAt(i).widget() for i in range(3)] == [w.strip, w.error_label, w.warn_banner]
+    assert w.error_label.property("kind") == "error" and w.warn_banner.property("kind") == "warn"
+    assert "brew install blackhole-2ch" in w.error_label.text()
+    for band in (w.error_label, w.warn_banner):
+        assert band.close_button.text() == "" and band.close_button.accessibleName() == "Ẩn thông báo"
+    w.error_label.close_button.click()
+    assert w.error_label.text() == ""
+
+
+def test_keyboard_tab_goes_through_channels_and_buttons(make, qapp):
+    w, _ = make()
+    w.show()
+    chain = [*w.channels.buttons, w.settings_button, w.log_button, w.button, w.compact_button,
+             w.transcript.copy_button, w.transcript.clear_button]
+    for b in chain:
+        assert b.focusPolicy() & Qt.FocusPolicy.TabFocus
+    seen, wdg = [], chain[0]
+    for _ in range(len(chain) - 1):  # the configured tab order, skipping what Tab cannot reach
+        wdg = wdg.nextInFocusChain()
+        while not (wdg.isVisible() and wdg.isEnabled() and wdg.focusPolicy() & Qt.FocusPolicy.TabFocus):
+            wdg = wdg.nextInFocusChain()
+        seen.append(wdg)
+    assert seen == chain[1:]
+    assert qapp.styleHints().tabFocusBehavior() == Qt.TabFocusBehavior.TabFocusAllControls  # macOS: not only fields
+
+
+def test_minimum_size_keeps_the_layout_whole(make, qapp):
+    from PySide6.QtCore import QRect
+
+    w, orch = make()
+    w.show()
+    run(w, orch)
+    health(w, "yellow", "Đang phát bản dịch, chờ một chút (chờ 4,2 s)", ["Câu dài, hãy ngắt nghỉ"])
+    w.resize(w.minimumSize())
+    qapp.processEvents()
+    assert (w.width(), w.height()) == (760, 560)
+
+    def box(x):
+        return QRect(x.mapTo(w, x.rect().topLeft()), x.size())
+
+    head = [w.light_widget, w.light_text, w.button, w.compact_button]
+    for a, b in zip(head, head[1:]):
+        assert box(a).right() < box(b).left(), (a, b)  # side by side, no overlap
+    for b in (w.button, w.compact_button):
+        assert b.width() >= b.sizeHint().width()  # not cut
+    last = box(w.channels.button(5))
+    assert last.bottom() < box(w.device_mic).top() and last.height() >= w.channels.button(5).sizeHint().height()
+    assert box(w.log_button).bottom() <= w.height()
+    for cap in w.transcript.stats.captions:
+        assert cap.width() >= cap.sizeHint().width()
+    assert box(w.transcript.list).height() > 150  # room for the running text
+
+
+def test_gui_sets_no_stylesheet_of_its_own():
+    assert "setStyleSheet" not in (SRC / "gui.py").read_text()

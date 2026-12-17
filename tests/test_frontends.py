@@ -121,11 +121,12 @@ def _window(qapp):
 def test_gui_preselects_blackhole_and_starts(qapp):
     w, orch = _window(qapp)
     assert w.output_combo.currentText() == "BlackHole 2ch"
-    assert w.pair_combo.currentText() == "Tiếng Việt → Tiếng Anh"  # was a fixed label (feat/lang-pairs)
-    assert w.button.text() == "▶ Bắt đầu"
+    assert w.selected_pair() == ("vi", "en") and w.channels.title(0) == "Việt → Anh"  # the checked channel
+    assert w.channels.button(0).isChecked()  # (was the pair dropdown; before feat/lang-pairs a fixed label)
+    assert w.button.text() == "Bắt đầu"  # the play icon is separate from the text
     w.button.click()
     assert orch.started_with == (None, "BlackHole 2ch")
-    assert w.button.text() == "■ Dừng"
+    assert w.button.text() == "Dừng"
     w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
     assert w.status_label.text() == "Đang chạy" and not w.output_combo.isEnabled()
     assert "Listening" in w.log.toPlainText()  # the orchestrator's own text: technical log
@@ -141,7 +142,7 @@ def test_gui_preselects_blackhole_and_starts(qapp):
         time.sleep(0.01)
     assert orch.stopped  # called off the Qt thread
     w.on_event(Event(STATUS, "Stopped", data={"state": STOPPED}))
-    assert w.button.text() == "▶ Bắt đầu" and w.button.isEnabled()
+    assert w.button.text() == "Bắt đầu" and w.button.isEnabled()
     w.close()
     assert orch.shut
 
@@ -153,7 +154,7 @@ def test_gui_shows_device_error_and_returns_to_stopped(qapp):
     w.on_event(Event(ERROR, "Output device 'BlackHole 2ch' stopped unexpectedly"))
     w.on_event(Event(STATUS, "Stopped", data={"state": STOPPED}))
     assert "BlackHole 2ch" in w.error_label.text()
-    assert w.button.text() == "▶ Bắt đầu" and w.button.isEnabled()
+    assert w.button.text() == "Bắt đầu" and w.button.isEnabled()
 
 
 def test_gui_events_from_worker_thread_are_queued_to_qt_thread(qapp):
@@ -176,7 +177,7 @@ def test_gui_without_blackhole_never_defaults_to_speakers(qapp):
     assert w.output_combo.currentData() == ""
     assert "brew install blackhole-2ch" in w.error_label.text()
     w.button.click()
-    assert orch.started_with is None and w.button.text() == "▶ Bắt đầu"
+    assert orch.started_with is None and w.button.text() == "Bắt đầu"
 
 
 def test_cli_list_models_prints_catalog_with_status(capsys):

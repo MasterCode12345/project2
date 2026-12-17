@@ -17,13 +17,15 @@ application stylesheet does the rest; painted widgets read ``active`` in ``paint
 
 from __future__ import annotations
 
+import os
 import sys
+import tempfile
 from pathlib import Path
 from string import Template
 
 from PySide6.QtCore import QObject, QPointF, QRectF, QSettings, Qt, Signal
-from PySide6.QtGui import (QColor, QFont, QFontDatabase, QGuiApplication, QIcon, QPainter, QPainterPath, QPalette,
-                           QPen, QPixmap, QPolygonF)
+from PySide6.QtGui import (QColor, QFont, QFontDatabase, QGuiApplication, QIcon, QImage, QPainter, QPainterPath,
+                           QPalette, QPen, QPixmap, QPolygonF)
 
 # ----------------------------------------------------------------- colours
 SIGNAL = {"green": "#1E8E5A", "yellow": "#D99A00", "red": "#C8372D", "off": "#9AA5B1"}
@@ -145,6 +147,18 @@ def font(role: str, lang: str | None = None) -> QFont:
     return f
 
 
+def prepare_app(app) -> None:
+    """Once per application: Fusion as the base style (the stylesheet then looks the same on the Mac and
+    offscreen), Tab through every control (macOS: by default only text fields), Be Vietnam Pro as the font."""
+    if app.style().name().lower() != "fusion":
+        app.setStyle("Fusion")
+    app.styleHints().setTabFocusBehavior(Qt.TabFocusBehavior.TabFocusAllControls)
+    load_fonts()
+    body = font("body")
+    if app.font() != body:
+        app.setFont(body)
+
+
 # ----------------------------------------------------------------- stylesheet and palette
 _QSS = Template("""
 QWidget { color: $text; }
@@ -202,11 +216,20 @@ QComboBox { background: $field; color: $text; border: 1px solid $border; border-
 QComboBox:hover { border-color: $text_sub; }
 QComboBox:focus { border: 2px solid $focus; padding: 3px 7px; }
 QComboBox:disabled { color: $disabled; }
-QComboBox::drop-down { border: none; width: 20px; }
+QComboBox::drop-down { border: none; width: 24px; subcontrol-origin: padding; subcontrol-position: center right; }
+QComboBox::down-arrow { image: url("$arrow"); width: 10px; height: 6px; }
+QComboBox::down-arrow:disabled { image: url("$arrow_disabled"); }
 QComboBox QAbstractItemView { background: $panel; color: $text; border: 1px solid $border;
     selection-background-color: $accent; selection-color: $on_accent; outline: none; }
 QCheckBox { color: $text; spacing: 8px; background: transparent; }
 QCheckBox:disabled { color: $disabled; }
+QCheckBox::indicator { width: 16px; height: 16px; border: 1px solid $text_sub; border-radius: 4px;
+    background: $field; }
+QCheckBox::indicator:checked { background: $accent; border-color: $accent; image: url("$check"); }
+QCheckBox::indicator:disabled { border-color: $disabled; }
+QCheckBox::indicator:checked:disabled { background: $disabled; border-color: $disabled; }
+QCheckBox:focus { outline: none; }
+QCheckBox::indicator:focus { border: 2px solid $focus; }
 QListWidget#transcript { background: $desk; border: none; }
 QPlainTextEdit { background: $desk; color: $text; border: none; selection-background-color: $accent;
     selection-color: $on_accent; }
@@ -222,7 +245,42 @@ QToolTip { background: $tooltip_bg; color: $tooltip_fg; border: none; padding: 4
 
 def qss(tokens: dict) -> str:
     """The application stylesheet of a theme."""
-    return _QSS.substitute(tokens, r_button=RADIUS_BUTTON).strip() + "\n"
+    return _QSS.substitute(tokens, r_button=RADIUS_BUTTON, arrow=glyph_file("chevron", tokens["text_sub"]),
+                           arrow_disabled=glyph_file("chevron", tokens["disabled"]),
+                           check=glyph_file("check", tokens["on_accent"])).strip() + "\n"
+
+
+ARROW_DIR = Path(tempfile.gettempdir()) / "audio-translator-ui"
+
+
+# A stylesheet takes images from files: once a combo or a check box is styled, the base style no longer draws
+# its arrow or its tick. Each glyph is drawn once per colour, at 2x (the "@2x" name tells Qt its pixel ratio).
+_GLYPHS = {  # name: (width, height, points) in 2x pixels
+    "chevron": (20, 12, ((3, 3), (10, 9), (17, 3))),
+    "check": (24, 24, ((5, 12.5), (10, 17.5), (19, 7))),
+}
+
+
+def glyph_file(name: str, color: str) -> str:
+    """A small line glyph (``chevron`` or ``check``) in ``color`` as a PNG file; returns its path."""
+    width, height, points = _GLYPHS[name]
+    path = ARROW_DIR / f"{name}-{color.lstrip('#').upper()}@2x.png"
+    if not path.is_file():
+        ARROW_DIR.mkdir(parents=True, exist_ok=True)
+        img = QImage(width, height, QImage.Format.Format_ARGB32_Premultiplied)
+        img.fill(Qt.GlobalColor.transparent)
+        p = QPainter(img)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        pen = QPen(QColor(color), 2.6)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        p.setPen(pen)
+        p.drawPolyline(QPolygonF([QPointF(x, y) for x, y in points]))
+        p.end()
+        tmp = path.with_suffix(f".{os.getpid()}.tmp")
+        img.save(str(tmp), "PNG")
+        os.replace(tmp, path)  # another process writing the same file: either copy is whole
+    return path.as_posix()
 
 
 def palette(tokens: dict) -> QPalette:
@@ -434,6 +492,8 @@ def text_pairs(tokens: dict) -> list[tuple[str, str, str, float]]:
         ("viền focus của nút chính trên mặt bàn", t["text"], t["desk"], GRAPHIC_MIN),
         ("viền focus trên băng lỗi", t["error_fg"], t["error_bg"], GRAPHIC_MIN),
         ("viền focus trên băng cảnh báo", t["warn_fg"], t["warn_bg"], GRAPHIC_MIN),
+        ("viền ô đánh dấu trên ngăn Cài đặt", t["text_sub"], t["panel"], GRAPHIC_MIN),
+        ("dấu tích trên ô đã chọn", t["on_accent"], t["accent"], GRAPHIC_MIN),
     ]
     return pairs
 

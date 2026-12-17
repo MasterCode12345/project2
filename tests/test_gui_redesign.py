@@ -9,7 +9,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
 
 from PySide6.QtCore import Qt  # noqa: E402
-from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QLabel, QPushButton, QToolButton  # noqa: E402
+from PySide6.QtWidgets import (QAbstractButton, QApplication, QCheckBox, QComboBox, QLabel, QPushButton,  # noqa: E402
+                               QToolButton)
 
 from audio_translator.config import Settings  # noqa: E402
 from audio_translator.models import (  # noqa: E402
@@ -117,8 +118,11 @@ def test_light_and_newest_sentence_stay_in_sync(make):
     run(w, orch)
     w.on_event(Event(HEALTH, "", 1, data={"level": "red", "reason": "Dừng lại một chút (câu 12,4 s)",
                                           "others": ["Đang xử lý, nói chậm lại"]}))
-    for lw in (w.light_widget, w.compact.light):
-        assert lw.level == "red" and lw.disc.text() == "✋" and lw.text.text() == "ĐỎ: Dừng lại một chút (câu 12,4 s)"
+    # full window: colour (strip and disc) + words; compact window: the same level and reason
+    assert w.light_widget.level == w.strip.level == "red" and w.light_text.text() == "Dừng lại một chút (câu 12,4 s)"
+    assert w.light_widget.accessibleName() == "Đèn đỏ"
+    lw = w.compact.light
+    assert lw.level == "red" and lw.disc.text() == "✋" and lw.text.text() == "ĐỎ: Dừng lại một chút (câu 12,4 s)"
     assert w.light_others.text() == "Cũng: Đang xử lý, nói chậm lại" and w.compact.light.others.isHidden()
     long_en = "I would like to talk today about the group's graduation project, speech recognition and translation."
     result(w, long_en)
@@ -137,10 +141,10 @@ def test_compact_button_stops_and_starts_with_the_current_settings(make):
     w.translator_combo.setCurrentIndex(i)
     w.translator_combo.activated.emit(i)  # a user pick
     w.to_compact()
-    assert w.compact.button.text() == "▶ Bắt đầu"
+    assert w.compact.button.text() == "Bắt đầu"
     w.compact.button.click()  # start from the compact window
     assert orch.starts == [(None, "BlackHole 2ch", "google", "off")]
-    assert w.compact.button.text() == "■ Dừng"
+    assert w.compact.button.text() == "Dừng"
     orch.current_session = 1
     w.on_event(Event(STATUS, "Listening", 1, data={"state": RUNNING}))
     w.compact.button.click()
@@ -149,7 +153,7 @@ def test_compact_button_stops_and_starts_with_the_current_settings(make):
     w.on_event(Event(STATUS, "Stopping…", 1, data={"state": STOPPING}))
     assert not w.compact.button.isEnabled()
     w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
-    assert w.compact.button.text() == "▶ Bắt đầu" and w.compact.button.isEnabled()
+    assert w.compact.button.text() == "Bắt đầu" and w.compact.button.isEnabled()
 
 
 # ------------------------------------------------------------ translation pane
@@ -157,18 +161,24 @@ def test_sentence_blocks_and_statistics(make):
     w, orch = make()
     run(w, orch)
     t = w.transcript
-    assert t.stats.text() == "Câu gần nhất: – · Trung vị phiên: – · Số câu: 0"
+    assert t.stats.values() == ("–", "–", "0")
+    assert [c.text() for c in t.stats.captions] == ["Câu gần nhất", "Trung vị phiên", "Số câu đã dịch"]
     result(w, "Hello.", "xin chào", 2.95, seg=1)
     result(w, "Thank you.", "cảm ơn", None, seg=2)
     result(w, "Fine.", "ổn", 4.0, seg=3)
     b = t.block(0)
     assert (b.vi.text(), b.en.text(), b.latency.text()) == ("xin chào", "Hello.", "3,0 s")
     assert t.block(1).latency.text() == "–"
-    assert "#8a8a8a" in b.vi.styleSheet() and "14pt" in b.en.styleSheet()
-    assert t.stats.text() == "Câu gần nhất: 4,0 s · Trung vị phiên: 3,5 s · Số câu: 2"
+    # translation large, source small in the secondary colour (was: grey 10 pt source, 14 pt translation)
+    from audio_translator import gui_theme
+
+    b.vi.ensurePolished()
+    assert b.en.font().pointSizeF() == 20 and b.vi.font().pointSizeF() == 13
+    assert b.vi.palette().color(b.vi.foregroundRole()).name().upper() == gui_theme.active["text_sub"]
+    assert t.stats.values() == ("4,0 s", "3,5 s", "2")
     w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
     run(w, orch, sid=2)  # new session: statistics restart, sentences stay
-    assert t.list.count() == 3 and t.stats.text().endswith("Số câu: 0")
+    assert t.list.count() == 3 and t.stats.count.text() == "0"
 
 
 def test_pane_keeps_200_sentences_and_copy_and_clear(make, qapp):
@@ -185,7 +195,7 @@ def test_pane_keeps_200_sentences_and_copy_and_clear(make, qapp):
     text = QApplication.clipboard().text()
     assert text.startswith("vi 1\nen 1\n\n") and text.endswith("vi 200\nen 200\n\n")
     t.clear_button.click()
-    assert t.list.count() == 0 and t.stats.text().endswith("Số câu: 0")
+    assert t.list.count() == 0 and t.stats.count.text() == "0"
 
 
 def test_pane_follows_new_sentences_unless_scrolled_up(make, qapp):
@@ -211,8 +221,8 @@ def test_pane_follows_new_sentences_unless_scrolled_up(make, qapp):
 # ------------------------------------------------------------ settings / log / banners
 def test_technical_log_hidden_by_default_and_receives_technical_lines(make):
     w, orch = make()
-    assert not w.tech_section.expanded and w.log.isHidden()
-    assert not w.settings_section.expanded
+    assert not w.log_window.isVisible() and w.log_window.isWindow()  # its own window, closed at first
+    assert not w.drawer.is_open and w.drawer.isHidden()
     w.on_event(Event(MODEL, "Model 'small': ready", data={"model": "small", "status": "loaded", "detail": "ready"}))
     w.on_event(Event(INFO, "Latency log: /tmp/x.csv"))
     w.on_event(Event(WARNING, "Overload: dropped oldest pending segment 3"))
@@ -223,7 +233,7 @@ def test_technical_log_hidden_by_default_and_receives_technical_lines(make):
     assert w.error_label.text() == "Đã xảy ra lỗi – bấm Chi tiết để xem"  # never the English
     assert w.error_label.label.toolTip() == "Something odd happened"
     w.error_label.details_button.click()
-    assert w.tech_section.expanded and not w.log.isHidden()
+    assert w.log_window.isVisible() and w.log.isVisible()
 
 
 @pytest.mark.parametrize("message,want", [
@@ -369,9 +379,10 @@ def visible_strings(*roots):
     for root in roots:
         out.append(root.windowTitle())
         for wdg in [root, *root.findChildren(QLabel), *root.findChildren(QPushButton), *root.findChildren(QToolButton),
-                    *root.findChildren(QCheckBox)]:
-            if isinstance(wdg, (QLabel, QPushButton, QToolButton, QCheckBox)):
+                    *root.findChildren(QCheckBox), *root.findChildren(QAbstractButton)]:
+            if isinstance(wdg, (QLabel, QAbstractButton)):
                 out.append(wdg.text())
+            out.append(wdg.accessibleName())  # what a screen reader says (icon-only buttons have only this)
         for combo in root.findChildren(QComboBox):
             if combo in (getattr(root, "input_combo", None), getattr(root, "output_combo", None),
                          getattr(root, "model_combo", None)):
@@ -393,8 +404,9 @@ def test_no_english_left_on_the_ui(make):
         if step == "error":
             w.on_event(Event(ERROR, "Something odd happened"))
             w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
-        w.settings_section.set_expanded(True)
-        strings = visible_strings(w, w.compact)
+        w.open_settings()
+        w.open_log()
+        strings = visible_strings(w, w.compact, w.log_window)
         # the translated sentence itself is English on purpose
         strings = [s for s in strings if "Hello." not in s]
         states.append(step)

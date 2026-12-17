@@ -1,6 +1,9 @@
-"""Widgets of the GUI: the light, the translation pane, collapsible sections, the compact window.
+"""Widgets of the GUI ("cabin console", plan-ui-console.md): light strip and disc, language channels, the
+running text of translations, message bands, settings drawer, technical log window, compact bar.
 
-They only display what ``gui.MainWindow`` hands them; none talks to the orchestrator.
+They only display what ``gui.MainWindow`` hands them; none talks to the orchestrator. None calls
+``setStyleSheet``: colours come from the application stylesheet (``gui_theme.qss``) through an
+``objectName`` or a ``role``/``kind`` property, and painted widgets read ``gui_theme.active``.
 """
 
 from __future__ import annotations
@@ -8,21 +11,28 @@ from __future__ import annotations
 import statistics
 from typing import Callable
 
-from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QFontMetrics, QGuiApplication
+from PySide6.QtCore import QEvent, QObject, QRect, QRectF, QSize, Qt, QVariantAnimation, Signal
+from PySide6.QtGui import QColor, QFontMetrics, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import (
+    QAbstractButton,
     QApplication,
+    QButtonGroup,
+    QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QListWidget,
     QListWidgetItem,
+    QPlainTextEdit,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
+from . import gui_theme
 from .gui_strings import VI, fmt_seconds
 
 # Speaker indicator: colour + icon + words (never colour alone). "off" = no session.
@@ -33,6 +43,120 @@ LIGHT = {
     "off": ("#9e9e9e", "–", ""),
 }
 MAX_SENTENCES = 200
+LEVELS = ("green", "yellow", "red", "off")
+
+
+def role(widget: QWidget, name: str) -> QWidget:
+    """Tag a widget for the stylesheet (``QLabel[role="sub"]``…)."""
+    widget.setProperty("role", name)
+    return widget
+
+
+def label(text: str = "", font_role: str = "label", style: str | None = None, *, wrap: bool = False) -> QLabel:
+    lab = QLabel(text)
+    lab.setFont(gui_theme.font(font_role))
+    lab.setWordWrap(wrap)
+    if style:
+        role(lab, style)
+    return lab
+
+
+# ------------------------------------------------------------------ light
+class _Fader(QObject):
+    """The colour of a light-coloured widget: a 150 ms fade when the level changes, nothing otherwise."""
+
+    def __init__(self, widget: QWidget) -> None:
+        super().__init__(widget)
+        self.widget = widget
+        self.level = "off"
+        self.color = QColor(gui_theme.signal_color("off"))
+        self.target = QColor(self.color)
+        self.anim = QVariantAnimation(self)
+        self.anim.valueChanged.connect(self._step)
+
+    def set_level(self, level: str) -> None:
+        level = level if level in LEVELS else "off"
+        self.level = level
+        target = QColor(gui_theme.signal_color(level))
+        if target == self.target:
+            return
+        self.target = target
+        self.anim.stop()
+        if gui_theme.LIGHT_FADE_MS <= 0:
+            self._step(target)
+            return
+        self.anim.setDuration(gui_theme.LIGHT_FADE_MS)
+        self.anim.setStartValue(QColor(self.color))
+        self.anim.setEndValue(QColor(target))
+        self.anim.start()
+
+    def _step(self, value) -> None:
+        self.color = QColor(value)
+        self.widget.update()
+
+
+class SignalStrip(QWidget):
+    """The coloured band of the light: 6 px across the top of the window (4 px on the compact bar)."""
+
+    def __init__(self, height: int = gui_theme.STRIP_HEIGHT, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setFixedHeight(height)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.fader = _Fader(self)
+
+    @property
+    def level(self) -> str:
+        return self.fader.level
+
+    def set_level(self, level: str) -> None:
+        self.fader.set_level(level)
+
+    def color(self) -> QColor:
+        return QColor(self.fader.color)
+
+    def target_color(self) -> QColor:
+        return QColor(self.fader.target)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        p = QPainter(self)
+        p.fillRect(self.rect(), self.fader.color)
+
+
+class StatusLight(QWidget):
+    """The round light: a 44 px disc in a faint ring of the same colour; its name says the level in words."""
+
+    def __init__(self, disc: int = gui_theme.DISC, halo: int = gui_theme.HALO, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.disc, self.halo = disc, halo
+        self.setFixedSize(halo, halo)
+        self.fader = _Fader(self)
+        self.setAccessibleName(VI["light_names"]["off"])
+
+    @property
+    def level(self) -> str:
+        return self.fader.level
+
+    def set_level(self, level: str) -> None:
+        self.fader.set_level(level)
+        self.setAccessibleName(VI["light_names"][self.fader.level])
+
+    def color(self) -> QColor:
+        return QColor(self.fader.color)
+
+    def target_color(self) -> QColor:
+        return QColor(self.fader.target)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        ring = QColor(self.fader.color)
+        ring.setAlphaF(0.22)
+        p.setBrush(ring)
+        p.drawEllipse(QRectF(0, 0, self.halo, self.halo))
+        p.setBrush(self.fader.color)
+        off = (self.halo - self.disc) / 2
+        p.drawEllipse(QRectF(off, off, self.disc, self.disc))
 
 
 class LightWidget(QWidget):
@@ -79,52 +203,287 @@ class LightWidget(QWidget):
         self.others.setToolTip(tip)
 
 
-class _SentenceBlock(QWidget):
-    def __init__(self, vi: str, en: str, latency: float | None) -> None:
+# ------------------------------------------------------------------ language channels
+class ChannelButton(QAbstractButton):
+    """One language channel: the pair ("Việt → Anh", 15 pt) over its voice ("Giọng cloud", 12 pt). Checked: the
+    channel colour. A keyboard focus ring is drawn outside the fill, so it shows on the checked one too."""
+
+    PAD_X, PAD_Y, INSET = 12, 8, 3
+
+    def __init__(self, pair: tuple[str, str], title: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.pair = pair
+        self.title = title
+        self.subtitle = ""
+        self.setText(title)
+        self.setCheckable(True)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.title_font = gui_theme.font("channel")
+        self.sub_font = gui_theme.font("label")
+        self.setAccessibleName(title)
+
+    def set_subtitle(self, text: str) -> None:
+        self.subtitle = text
+        self.setAccessibleName(VI["channel_name"].format(pair=self.title, voice=text[:1].lower() + text[1:]))
+        self.update()
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt API)
+        t, s = QFontMetrics(self.title_font), QFontMetrics(self.sub_font)
+        w = max(t.horizontalAdvance(self.title), s.horizontalAdvance(self.subtitle or " ")) + 2 * (self.PAD_X + self.INSET)
+        return QSize(w, 2 * (self.PAD_Y + self.INSET) + t.height() + s.height())
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt API)
+        return QSize(96, self.sizeHint().height())
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        t = gui_theme.active
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        outer = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        fill = QRectF(self.rect()).adjusted(self.INSET, self.INSET, -self.INSET, -self.INSET)
+        checked = self.isChecked()
+        if not self.isEnabled():
+            p.setOpacity(0.7 if checked else 0.55)
+        bg = t["accent"] if checked else t["pressed"] if self.isDown() else \
+            t["hover"] if self.underMouse() and self.isEnabled() else None
+        if bg:
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(bg))
+            p.drawRoundedRect(fill, gui_theme.RADIUS_BUTTON, gui_theme.RADIUS_BUTTON)
+        if self.hasFocus():
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(QColor(t["focus"]), 2))
+            p.drawRoundedRect(outer, gui_theme.RADIUS_BUTTON + 2, gui_theme.RADIUS_BUTTON + 2)
+        width = int(fill.width()) - 2 * self.PAD_X
+        x = int(fill.left()) + self.PAD_X
+        tm, sm = QFontMetrics(self.title_font), QFontMetrics(self.sub_font)
+        top = int(fill.top()) + self.PAD_Y
+        p.setFont(self.title_font)
+        p.setPen(QColor(t["on_accent"] if checked else t["text"]))
+        p.drawText(QRect(x, top, width, tm.height()), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                   tm.elidedText(self.title, Qt.TextElideMode.ElideRight, width))
+        p.setFont(self.sub_font)
+        p.setPen(QColor(t["on_accent"] if checked else t["text_sub"]))
+        p.drawText(QRect(x, top + tm.height(), width, sm.height()),
+                   Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                   sm.elidedText(self.subtitle, Qt.TextElideMode.ElideRight, width))
+
+
+class ChannelList(QWidget):
+    """The language channels (only ready pairs), one checked. ``pair_clicked`` is a user click;
+    ``set_current`` checks one without a signal."""
+
+    pair_clicked = Signal(object)
+
+    def __init__(self, pairs: list[tuple[str, str]], titles: list[str], tooltips: list[str],
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.group = QButtonGroup(self)
+        self.group.setExclusive(True)
+        self.buttons: list[ChannelButton] = []
+        col = QVBoxLayout(self)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(0)
+        for pair, title, tip in zip(pairs, titles, tooltips):
+            b = ChannelButton(tuple(pair), title)
+            b.setToolTip(tip)
+            self.group.addButton(b)
+            b.clicked.connect(lambda _checked=False, p=tuple(pair): self.pair_clicked.emit(p))
+            col.addWidget(b)
+            self.buttons.append(b)
+        if self.buttons:
+            self.buttons[0].setChecked(True)
+
+    def count(self) -> int:
+        return len(self.buttons)
+
+    @property
+    def pairs(self) -> list[tuple[str, str]]:
+        return [b.pair for b in self.buttons]
+
+    def button(self, i: int) -> ChannelButton:
+        return self.buttons[i]
+
+    def title(self, i: int) -> str:
+        return self.buttons[i].title
+
+    def subtitle(self, i: int) -> str:
+        return self.buttons[i].subtitle
+
+    def index_of(self, pair) -> int:
+        pair = tuple(pair) if pair else None
+        return next((i for i, b in enumerate(self.buttons) if b.pair == pair), -1)
+
+    def current_pair(self) -> tuple[str, str] | None:
+        b = self.group.checkedButton()
+        return b.pair if b is not None else None
+
+    def set_current(self, pair) -> bool:
+        i = self.index_of(pair)
+        if i >= 0:
+            self.buttons[i].setChecked(True)
+        return i >= 0
+
+    def set_subtitles(self, subtitle: Callable[[tuple[str, str]], str]) -> None:
+        for b in self.buttons:
+            b.set_subtitle(subtitle(b.pair))
+
+
+# ------------------------------------------------------------------ small pieces
+class Rule(QWidget):
+    """A thin line (1 px, ``line`` colour)."""
+
+    def __init__(self, vertical: bool = False, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        if vertical:
+            self.setFixedWidth(1)
+        else:
+            self.setFixedHeight(1)
+            self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        QPainter(self).fillRect(self.rect(), QColor(gui_theme.active["line"]))
+
+
+class ElidedLabel(QLabel):
+    """One line, cut with "…" to its width; the whole text in the tooltip."""
+
+    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._full = ""
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setMinimumWidth(1)
+        self.set_full_text(text)
+
+    def set_full_text(self, text: str) -> None:
+        self._full = text
+        self.setToolTip(text)
+        self._elide()
+
+    def full_text(self) -> str:
+        return self._full
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        super().resizeEvent(event)
+        self._elide()
+
+    def _elide(self) -> None:
+        self.setText(self.fontMetrics().elidedText(self._full, Qt.TextElideMode.ElideRight, max(self.width(), 8)))
+
+
+# ------------------------------------------------------------------ running text of translations
+class SentenceRow(QWidget):
+    """One sentence: the translation (20 pt) over its source (13 pt, secondary colour), the latency on the
+    right, a thin line underneath; no card, no shadow. ``vi``/``en`` are the source and translation labels
+    (named after the first pair; any pair now)."""
+
+    def __init__(self, vi: str, en: str, latency: float | None, source_lang: str | None = None,
+                 target_lang: str | None = None) -> None:
         super().__init__()
-        self.vi = QLabel(vi)
-        self.vi.setWordWrap(True)
-        self.vi.setStyleSheet("color: #8a8a8a; font-size: 10pt;")
         self.en = QLabel(en)
+        self.en.setFont(gui_theme.font("translation", target_lang))
         self.en.setWordWrap(True)
-        self.en.setStyleSheet("font-size: 14pt;")
-        self.latency = QLabel(fmt_seconds(latency))
-        self.latency.setStyleSheet("color: #8a8a8a;")
-        self.latency.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom)
-        texts = QVBoxLayout()
-        texts.setContentsMargins(0, 0, 0, 0)
-        texts.setSpacing(1)
-        texts.addWidget(self.vi)
-        texts.addWidget(self.en)
+        self.vi = role(QLabel(vi), "sub")
+        self.vi.setFont(gui_theme.font("source", source_lang))
+        self.vi.setWordWrap(True)
+        self.vi.setVisible(bool(vi))
+        self.latency = role(QLabel(fmt_seconds(latency)), "sub")
+        self.latency.setFont(gui_theme.font("latency"))
+        self.latency.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+        grid = QGridLayout(self)
+        grid.setContentsMargins(24, 12, 24, 12)
+        grid.setHorizontalSpacing(16)
+        grid.setVerticalSpacing(4)
+        grid.addWidget(self.en, 0, 0)
+        grid.addWidget(self.latency, 0, 1, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+        grid.addWidget(self.vi, 1, 0)
+        grid.setColumnStretch(0, 1)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        p = QPainter(self)
+        p.fillRect(QRect(24, self.height() - 1, max(0, self.width() - 48), 1), QColor(gui_theme.active["line"]))
+
+
+class DividerRow(QWidget):
+    """The row put in when the language pair changes: "Đổi sang Việt → Pháp" between two lines."""
+
+    def __init__(self, pair_text: str) -> None:
+        super().__init__()
+        self.label = role(QLabel(VI["divider"].format(pair=pair_text)), "accent")
+        self.label.setFont(gui_theme.font("label_strong"))
         row = QHBoxLayout(self)
-        row.setContentsMargins(6, 4, 6, 6)
-        row.addLayout(texts, 1)
-        row.addWidget(self.latency)
+        row.setContentsMargins(24, 12, 24, 12)
+        row.setSpacing(12)
+        row.addWidget(Rule(), 1, Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.label)
+        row.addWidget(Rule(), 1, Qt.AlignmentFlag.AlignVCenter)
+
+
+class StatsBar(QFrame):
+    """Three figures at the foot of the desk: last latency, session median, sentences translated."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("stats")
+        grid = QGridLayout(self)
+        grid.setContentsMargins(24, 12, 24, 12)
+        grid.setHorizontalSpacing(24)
+        grid.setVerticalSpacing(0)
+        self.captions, values = [], []
+        for col, key in enumerate(("stat_last", "stat_median", "stat_count")):
+            cap = label(VI[key], "label", "sub")
+            val = QLabel()
+            val.setFont(gui_theme.font("stat"))
+            grid.addWidget(cap, 0, col)
+            grid.addWidget(val, 1, col)
+            grid.setColumnStretch(col, 1)
+            self.captions.append(cap)
+            values.append(val)
+        self.last, self.median, self.count = values
+
+    def set_values(self, last: float | None, median: float | None, count: int) -> None:
+        self.last.setText(fmt_seconds(last))
+        self.median.setText(fmt_seconds(median))
+        self.count.setText(str(count))
+
+    def values(self) -> tuple[str, str, str]:
+        return self.last.text(), self.median.text(), self.count.text()
 
 
 class TranscriptView(QWidget):
-    """Sentence blocks (source small grey, translation larger, latency right), newest last, at most
-    ``MAX_SENTENCES`` rows; follows the newest sentence unless the user scrolled up. A divider row
-    (``add_divider``) marks a language-pair switch."""
+    """The running text: sentence rows newest last, at most ``MAX_SENTENCES`` rows; follows the newest row
+    unless the user scrolled up. A divider row (``add_divider``) marks a language-pair switch. "Sao chép tất
+    cả" and "Xóa" sit in the top-right corner; the session figures at the foot."""
 
     def __init__(self, clipboard: Callable[[], object] | None = None) -> None:
         super().__init__()
-        self.title = QLabel(VI["transcript_title"])
-        self.title.setStyleSheet("font-weight: bold;")
         self.copy_button = QPushButton(VI["copy_all"])
         self.clear_button = QPushButton(VI["clear"])
+        for b in (self.copy_button, self.clear_button):
+            b.setObjectName("flat")
+            b.setFont(gui_theme.font("label"))
+            b.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        bar = QHBoxLayout()
+        bar.setContentsMargins(24, 8, 16, 0)
+        bar.setSpacing(4)
+        bar.addStretch(1)
+        bar.addWidget(self.copy_button)
+        bar.addWidget(self.clear_button)
         self.list = QListWidget()
+        self.list.setObjectName("transcript")
+        self.list.setFrameShape(QFrame.Shape.NoFrame)
         self.list.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
         self.list.setSelectionMode(QListWidget.SelectionMode.NoSelection)
-        self.stats = QLabel()
-        self.stats.setStyleSheet("color: #8a8a8a;")
-        head = QHBoxLayout()
-        head.addWidget(self.title, 1)
-        head.addWidget(self.copy_button)
-        head.addWidget(self.clear_button)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.list.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.stats = StatsBar()
         col = QVBoxLayout(self)
         col.setContentsMargins(0, 0, 0, 0)
-        col.addLayout(head)
+        col.setSpacing(0)
+        col.addLayout(bar)
         col.addWidget(self.list, 1)
         col.addWidget(self.stats)
         # one entry per list row: ("s", source, translation, latency) or ("d", divider text)
@@ -143,23 +502,16 @@ class TranscriptView(QWidget):
     def sentences(self) -> list[tuple[str, str, float | None]]:
         return [r[1:] for r in self._rows if r[0] == "s"]
 
-    def add(self, vi: str, en: str, latency: float | None) -> None:
-        self._append(_SentenceBlock(vi, en, latency), ("s", vi, en, latency))
+    def add(self, vi: str, en: str, latency: float | None, source_lang: str | None = None,
+            target_lang: str | None = None) -> None:
+        self._append(SentenceRow(vi, en, latency, source_lang, target_lang), ("s", vi, en, latency))
         if latency is not None:
             self.session_latencies.append(latency)
         self._update_stats()
 
     def add_divider(self, text: str) -> None:
-        """A centred grey line, e.g. "— Anh → Việt —": the sentences above belong to the other pair."""
-        label = QLabel(f"— {text} —")
-        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        label.setStyleSheet("color: #8a8a8a; font-style: italic; padding: 4px;")
-        box = QWidget()
-        lay = QVBoxLayout(box)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.addWidget(label)
-        box.label = label
-        self._append(box, ("d", text))
+        """``text`` is the new pair ("Việt → Pháp"): the sentences above belong to the other pair."""
+        self._append(DividerRow(text), ("d", text))
 
     def _append(self, widget: QWidget, row: tuple) -> None:
         follow = self.at_bottom()
@@ -183,6 +535,9 @@ class TranscriptView(QWidget):
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
         super().resizeEvent(event)
+        self.refit()
+
+    def refit(self) -> None:
         for i in range(self.list.count()):
             item = self.list.item(i)
             self._fit(item, self.list.itemWidget(item))
@@ -206,70 +561,47 @@ class TranscriptView(QWidget):
 
     def _update_stats(self) -> None:
         lat = self.session_latencies
-        self.stats.setText(VI["stats"].format(
-            last=fmt_seconds(lat[-1] if lat else None),
-            median=fmt_seconds(statistics.median(lat) if lat else None),
-            n=len(lat)))
+        self.stats.set_values(lat[-1] if lat else None, statistics.median(lat) if lat else None, len(lat))
 
-    def block(self, row: int) -> _SentenceBlock:
+    def block(self, row: int) -> QWidget:
         return self.list.itemWidget(self.list.item(row))
 
 
-class CollapsibleSection(QWidget):
-    """A header button (▸/▾ title) that shows or hides ``content``; collapsed by default."""
-
-    def __init__(self, title: str, content: QWidget, expanded: bool = False) -> None:
-        super().__init__()
-        self.title = title
-        self.toggle_button = QToolButton()
-        self.toggle_button.setCheckable(True)
-        self.toggle_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.toggle_button.setStyleSheet("QToolButton { border: none; font-weight: bold; }")
-        self.toggle_button.toggled.connect(self.set_expanded)
-        self.content = content
-        col = QVBoxLayout(self)
-        col.setContentsMargins(0, 0, 0, 0)
-        col.addWidget(self.toggle_button)
-        col.addWidget(content)
-        self.set_expanded(expanded)
-
-    @property
-    def expanded(self) -> bool:
-        return not self.content.isHidden()
-
-    def set_expanded(self, on: bool) -> None:
-        self.toggle_button.blockSignals(True)
-        self.toggle_button.setChecked(on)
-        self.toggle_button.blockSignals(False)
-        self.toggle_button.setText(("▾ " if on else "▸ ") + self.title)
-        self.content.setVisible(on)
-
-
-class Banner(QWidget):
-    """A coloured message bar (hidden when empty) with optional 'Chi tiết' and '×' buttons."""
+# ------------------------------------------------------------------ message bands
+class Banner(QFrame):
+    """A message band under the light strip (``kind`` "error": red, "warn": yellow), hidden when empty, with
+    an optional "Chi tiết" button and a close button."""
 
     details_clicked = Signal()
 
-    def __init__(self, background: str, color: str = "white", *, details: bool = False) -> None:
-        super().__init__()
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.setStyleSheet(f"Banner {{ background-color: {background}; border-radius: 4px; }} "
-                           f"QLabel {{ color: {color}; font-weight: bold; }}")
+    def __init__(self, kind: str, *, details: bool = False, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.kind = kind
+        self.setProperty("kind", kind)
         self.label = QLabel()
         self.label.setWordWrap(True)
+        self.label.setFont(gui_theme.font("button"))
         self.details_button = QPushButton(VI["details"])
+        self.details_button.setFont(gui_theme.font("label"))
+        self.details_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.details_button.setVisible(details)
         self.details_button.clicked.connect(self.details_clicked.emit)
         self.close_button = QToolButton()
-        self.close_button.setText(VI["close_banner"])
+        self.close_button.setAccessibleName(VI["close_banner_tip"])
         self.close_button.setToolTip(VI["close_banner_tip"])
+        self.close_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.close_button.clicked.connect(self.clear)
         row = QHBoxLayout(self)
-        row.setContentsMargins(8, 6, 8, 6)
+        row.setContentsMargins(24, 8, 16, 8)
+        row.setSpacing(12)
         row.addWidget(self.label, 1)
         row.addWidget(self.details_button)
         row.addWidget(self.close_button)
+        self.retheme()
         self.clear()
+
+    def retheme(self) -> None:
+        self.close_button.setIcon(gui_theme.icon("close", gui_theme.active[f"{self.kind}_fg"], 14))
 
     def show_message(self, text: str, tooltip: str = "") -> None:
         self.label.setText(text)
@@ -285,6 +617,124 @@ class Banner(QWidget):
         self.setVisible(False)
 
 
+# ------------------------------------------------------------------ settings drawer
+class SettingsDrawer(QFrame):
+    """Slides out from the right over the desk (``DRAWER_WIDTH`` wide, the desk's height): a title, a close
+    button, and the settings in a scroll area (``add_row``)."""
+
+    toggled = Signal(bool)
+
+    def __init__(self, host: QWidget) -> None:
+        super().__init__(host)
+        self.setObjectName("drawer")
+        self.title = label(VI["settings"], "title")
+        self.close_button = QToolButton()
+        self.close_button.setObjectName("icon")
+        self.close_button.setFixedSize(28, 28)
+        self.close_button.setAccessibleName(VI["close_settings"])
+        self.close_button.setToolTip(VI["close_settings"])
+        self.close_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.close_button.clicked.connect(self.close_drawer)
+        head = QHBoxLayout()
+        head.setContentsMargins(24, 16, 16, 8)
+        head.addWidget(self.title, 1)
+        head.addWidget(self.close_button)
+        self.body = QWidget()
+        self.body.setObjectName("drawerBody")
+        self.rows = QVBoxLayout(self.body)
+        self.rows.setContentsMargins(24, 8, 24, 24)
+        self.rows.setSpacing(4)
+        self.scroll = QScrollArea()
+        self.scroll.setObjectName("drawerScroll")
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setWidget(self.body)
+        col = QVBoxLayout(self)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(0)
+        col.addLayout(head)
+        col.addWidget(self.scroll, 1)
+        self._open = False
+        host.installEventFilter(self)
+        self.retheme()
+        self.hide()
+
+    def retheme(self) -> None:
+        self.close_button.setIcon(gui_theme.icon("close", gui_theme.active["text"], 14))
+
+    def add_row(self, caption: str | None, *widgets: QWidget, gap: int = 12) -> QLabel | None:
+        """A caption over one or more widgets; ``gap`` above the caption (the first row has none)."""
+        if self.rows.count():
+            self.rows.addSpacing(gap)
+        cap = None
+        if caption:
+            cap = label(caption, "label", "sub")
+            self.rows.addWidget(cap)
+        for w in widgets:
+            self.rows.addWidget(w)
+        return cap
+
+    @property
+    def is_open(self) -> bool:
+        return self._open
+
+    def _rect(self, open_: bool) -> QRect:
+        host = self.parentWidget()
+        w = min(gui_theme.DRAWER_WIDTH, host.width())
+        return QRect(host.width() - (w if open_ else 0), 0, w, host.height())
+
+    def open_drawer(self) -> None:
+        if self._open:
+            return
+        self._open = True
+        self.setGeometry(self._rect(True))
+        self.show()
+        self.raise_()
+        self.toggled.emit(True)
+
+    def close_drawer(self) -> None:
+        if not self._open:
+            return
+        self._open = False
+        self.hide()
+        self.toggled.emit(False)
+
+    def set_open(self, on: bool) -> None:
+        self.open_drawer() if on else self.close_drawer()
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt API)
+        if obj is self.parentWidget() and event.type() == QEvent.Type.Resize and self._open:
+            self.setGeometry(self._rect(True))
+        return False
+
+
+# ------------------------------------------------------------------ technical log
+class LogWindow(QWidget):
+    """The technical log in a window of its own (not always on top); closing it only hides it."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent, Qt.WindowType.Window)
+        self.setObjectName("logWindow")
+        self.setWindowTitle(VI["tech_log"])
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMaximumBlockCount(2000)
+        self.log.setFont(gui_theme.font("log"))
+        col = QVBoxLayout(self)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.addWidget(self.log)
+        self.resize(720, 420)
+
+    def open(self) -> None:
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        bar = self.log.verticalScrollBar()
+        bar.setValue(bar.maximum())
+
+
+# ------------------------------------------------------------------ compact window
 class CompactWindow(QWidget):
     """Small always-on-top window: light + main reason, newest EN sentence, Start/Stop, Expand.
 
@@ -320,7 +770,7 @@ class CompactWindow(QWidget):
         self.resize(360, 120)
         self._placed = False
 
-    def set_sentence(self, en: str) -> None:
+    def set_sentence(self, en: str, lang: str | None = None) -> None:
         self.full_en = en
         metrics = QFontMetrics(self.en.font())
         self.en.setText(metrics.elidedText(f"“{en}”", Qt.TextElideMode.ElideRight, self.EN_WIDTH))
