@@ -735,3 +735,28 @@ def test_compact_bar_keeps_its_place_and_closing_it_expands(make, qapp):
     assert c.pos().y() == g.y() + 300  # remembered
     c.close()
     assert w.isVisible() and not c.isVisible()
+
+
+# ------------------------------------------------------------ screenshots
+SHOTS = [*(f"full-{t}-{lv}" for t in ("light", "dark") for lv in ("off", "green", "yellow", "red")),
+         "settings-light", "settings-dark", "error-light", "error-dark", "switched-light", "switched-dark",
+         *(f"compact-{t}-{lv}" for t in ("light", "dark") for lv in ("green", "yellow", "red"))]
+
+
+def test_screenshot_script_writes_the_twenty_pictures(tmp_path, qapp):
+    import subprocess
+
+    from PySide6.QtGui import QImage
+
+    script = ROOT / "scripts" / "ui_screenshots.py"
+    done = subprocess.run([sys.executable, str(script), "--out", str(tmp_path)], capture_output=True, text=True,
+                          timeout=180)
+    assert done.returncode == 0, done.stderr[-2000:]
+    assert sorted(p.stem for p in tmp_path.glob("*.png")) == sorted(SHOTS) and len(SHOTS) == 20
+    for name in SHOTS:
+        img = QImage(str(tmp_path / f"{name}.png"))
+        if name.startswith("compact"):
+            assert img.width() == 840 and img.height() <= 120, name  # 420 px wide, at 2x
+        else:
+            assert (img.width(), img.height()) == (1920, 1280), name  # 960 x 640 at 2x
+    assert sorted(p.stem for p in (ROOT / "docs" / "ui").glob("*.png")) == sorted(SHOTS)  # the committed set
