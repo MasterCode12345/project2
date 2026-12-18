@@ -2,7 +2,7 @@
 title: 'Đóng gói app thành Audio Translator.app trong file .dmg (macOS, Apple Silicon)'
 type: 'đóng gói (không đổi hành vi app)'
 created: '2026-12-18'
-status: 'đã duyệt 2026-12-18 (Q1–Q13 = A, 4 điều chỉnh ở §16); đang làm trên feat/packaging, chưa merge'
+status: 'đã duyệt 2026-12-18 (Q1–Q13 = A, 4 điều chỉnh ở §16); phần 1–5 xong trên feat/packaging (ghi chú ở §18); chờ chứng chỉ và (t); chưa merge'
 baseline_revision: '06a6b45'
 branch: 'feat/packaging'
 route: 'full'
@@ -712,9 +712,9 @@ checklist.
 2. **(t) bước 14–16** (tài khoản macOS mới) không thuộc cổng 22/12. Chúng nằm cuối thứ tự cắt việc ở §13.1 và chỉ
    làm khi còn thời gian.
 3. **Chứng chỉ tự tạo** do bạn tự làm trên máy. Tôi viết hướng dẫn từng bước bằng tiếng Việt, ngắn gọn, đủ lệnh
-   (dùng Terminal được thì đưa lệnh), nói rõ phải bấm gì khi codesign hỏi quyền dùng khóa. Hướng dẫn nằm ở §17 và
-   trong tài liệu build. Tôi báo đúng lúc cần làm, tức là khi `build.py` đã biết ký bằng chứng chỉ; trước lúc đó
-   build ký ad-hoc.
+   (dùng Terminal được thì đưa lệnh), nói rõ phải bấm gì khi codesign hỏi quyền dùng khóa. Hướng dẫn nằm trong
+   tài liệu build `docs/build_app.md`; §17 trỏ tới đó. Tôi báo đúng lúc cần làm, tức là khi `build.py` đã biết ký
+   bằng chứng chỉ; trước lúc đó build ký ad-hoc.
 4. **Làm spike (bước 0) trước tiên**, rồi báo kết quả: có chạy được không, kích thước .app thật, `Path(__file__)` có
    đọc đúng file không.
    - Spike ổn: làm tiếp, không chờ duyệt.
@@ -722,3 +722,109 @@ checklist.
    - Nếu thấy phải sửa `src/`: dừng lại hỏi.
 
 **Cách làm:** mỗi phần một commit; chạy toàn bộ test trước mỗi lần push; push; không merge.
+
+## 17. Hướng dẫn tạo chứng chỉ tự tạo
+
+Hướng dẫn nằm ở một chỗ, để không có hai bản lệch nhau: [docs/build_app.md](../../docs/build_app.md), mục "Chứng chỉ
+tự tạo".
+- Bảy bước, toàn bộ bằng Terminal: `/usr/bin/openssl` tạo chứng chỉ có `extendedKeyUsage = codeSigning`; đóng gói
+  `.p12`; `security import` vào keychain đăng nhập; `security find-identity` để kiểm; xóa file tạm; build; xóa quyền
+  micro cũ bằng `tccutil`.
+- Khi codesign hỏi quyền dùng khóa: nhập mật khẩu đăng nhập máy, bấm **Luôn cho phép**. Không bấm "Cho phép" (hộp
+  thoại sẽ hiện lại cho từng file), không bấm "Từ chối" (build dừng với `errSecInternalComponent`).
+- Đã chạy thử bước 1 (openssl) trên máy build; bước 2–7 chưa chạy thử (§18, mục 7).
+- Đến lúc làm: ngay bây giờ. `build.py` đã tự tìm chứng chỉ "Audio Translator Dev" và ký bằng nó.
+
+## 18. Ghi chú khi làm (2026-12-18)
+
+**Commit trên `feat/packaging`** (không merge):
+
+| Phần | Commit | Nội dung |
+|---|---|---|
+| Plan | `676de94`, `a2e0471` | plan; duyệt Q1–Q13 = A và 4 điều chỉnh |
+| 1 | `fb4b90e` | nhóm `package`, `bundle_config.py`, spec, launcher tối thiểu |
+| 2 | `83a6e2d` | launcher đủ (log, locale, latency log, hộp báo lỗi), `--self-test` |
+| 3 | `b5f1110` | `build.py`, icon, DMG, "Đọc trước khi cài", `docs/build_app.md` |
+| 4 | `d248d07` | README, README.en, (t), demo_checklist |
+| 5 | commit này | ghi chú khi làm |
+
+Sau mỗi phần: `git diff main -- src/` rỗng; toàn bộ test pass (907 trên `main`; 948 sau phần 3 và 4, trong đó
+41 test của `tests/test_macos_app.py`).
+
+**1. Spike (bước 0) ổn với Python của uv**, nên không cần thử Python của python.org:
+- Python của uv (python-build-standalone 3.12.15) có `libpython3.12.dylib` dùng chung; PyInstaller đóng gói được.
+- Build 13 s. .app 246 MB khi chưa lọc Qt; DMG 92,6 MB.
+- `Path(__file__)` đọc đúng file: PyInstaller tạo liên kết `Contents/Frameworks/audio_translator` →
+  `Contents/Resources/audio_translator`, nên mọi đường dẫn trong `src/` giữ nguyên. Font nạp ra "Be Vietnam Pro";
+  bảng thuật ngữ, câu ma, junk token đều đọc được.
+- Silero chạy; PortAudio và `cacert.pem` lấy từ trong .app; Argos dịch "xin chào các bạn" → "Hi, guys."; Linh đọc
+  được cả khi chạy với môi trường rỗng (`env -i`); `utf8_mode=1`.
+
+**2. Lọc Qt: 246 → 224 MB.** Các plugin (bàn phím ảo, icon SVG, định dạng ảnh) kéo theo QtQml, QtQuick,
+QtVirtualKeyboard, QtPdf, QtSvg, QtNetwork, QtOpenGL. Spec chỉ giữ 2 plugin (`platforms/libqcocoa`,
+`styles/libqmacstyle`) và 4 thư viện QtCore, QtGui, QtWidgets, QtDBus. `otool -L` xác nhận QtGui và plugin cocoa
+cần QtDBus.
+- Việc bỏ phần x86_64 (§8, mục 4) không cần làm thêm: với `target_arch="arm64"`, PyInstaller tự cắt các file
+  universal2. `lipo -archs` trên QtCore, `QtCore.abi3.so` và `libportaudio.dylib` trong .app đều chỉ ra `arm64`;
+  bản trong `.venv` là `x86_64 arm64`.
+- Liên kết tượng trưng phải được lọc theo cả đích của nó. Nếu không, các liên kết `Contents/Resources/QtQml` … trỏ
+  vào thư viện đã bị bỏ, và `codesign --verify --deep --strict` báo lỗi. `build.py` kiểm không còn liên kết hỏng.
+
+**3. PyInstaller và hardened runtime.** Khi được đưa tên chứng chỉ, PyInstaller tự thêm `--options=runtime` và
+`--timestamp`. Hardened runtime chặn micro khi không có entitlement, và chặn thư viện không cùng Team ID. Vì vậy:
+- spec để `codesign_identity=None`, tức PyInstaller ký ad-hoc;
+- `build.py` tự ký lại bằng chứng chỉ, từ trong ra ngoài: 114 file Mach-O rời, rồi 4 framework, rồi .app. Không
+  dùng `--deep` khi ký, không bật hardened runtime, không timestamp.
+
+**4. `multiprocessing.freeze_support()` là bắt buộc.** tqdm tạo khóa của multiprocessing, nên Python khởi động
+`resource_tracker` bằng `sys.executable`. Trong .app, đó chính là file thực thi của app. Thiếu `freeze_support()`, tiến
+trình con chạy lại cả app và `--self-test` bị treo. Launcher gọi nó đầu tiên, trước mọi việc khác.
+
+**5. Số đo** (máy build, macOS 27.3, arm64):
+
+| | Plan dự kiến | Đo được |
+|---|---|---|
+| Thời gian một lệnh build (gồm smoke và DMG) | 3–5 phút | 28–35 s |
+| .app | khoảng 240–280 MB (§8) | 224 MB |
+| DMG (ULFO) | khoảng 90–130 MB (§8) | 87,1–87,2 MB |
+| `--self-test` trong .app | dưới 60 s | 5,5–5,9 s, 11 mục OK |
+| `--self-test` ngoài .app (`uv run python macos_app/launcher.py --self-test`) | | 5,4 s, 10 OK, 1 BỎ QUA (đường dẫn trong .app) |
+
+- Mở bằng `open` (như Finder): một tiến trình; `app.log` có dòng `=== … Audio Translator 0.1.0 (build 132, …)`
+  và dòng model báo đủ 7 model.
+- File `latency_*.csv` chỉ được tạo khi bấm Bắt đầu. Đây là hành vi sẵn có của `--latency-log`.
+
+**6. Điều 1 của cổng 22/12 đã thử.** Bản clone mới của `feat/packaging` tại `d248d07`: `build.py` chạy hết 8 bước
+trong 35 s, smoke 0 LỖI (ký ad-hoc). Sau khi có chứng chỉ, chạy lại một lần, vì đường ký sẽ khác.
+
+**7. Chưa thử được:**
+- **Ký bằng chứng chỉ.** Khi tôi định thêm một chứng chỉ thử vào keychain riêng để chạy thử hướng dẫn, thao tác đó
+  bị chặn trong phiên làm việc. Vì vậy chỉ thử được bước 1 (openssl tạo chứng chỉ và `.p12`).
+  - Đã thử thay: cùng đường ký từ trong ra ngoài với `--sign -` (ad-hoc). Kết quả: verify được, smoke 11 OK.
+  - Có test cho phần đọc kết quả `security find-identity` và cho phép kiểm yêu cầu chữ ký.
+  - Lần build đầu sau khi tạo chứng chỉ, bước 4/8 phải in `identifier "com.audio-translator.gui" and certificate …`.
+    Nếu không, build tự dừng với LỖI.
+- **Mọi việc cần người:** quyền micro, Gatekeeper, sáu kênh bằng giọng thật, App Nap, rút mạng, rút tai nghe, so
+  độ trễ. Tất cả nằm trong (t).
+
+**8. Khác với plan:**
+- Smoke test có 11 mục (plan liệt kê 9 nhóm), chia lại theo thứ tự chạy. `build.py` kiểm 14 file dữ liệu: 13 file
+  của gói, cộng model Silero của faster-whisper.
+- `build.py` làm thêm hai việc: gắn DMG (chỉ đọc, không mở Finder) để kiểm lại app bên trong; và tùy chọn
+  `--sign -` để thử đường ký khi chưa có chứng chỉ. Nó cũng xóa thư mục onedir `dist/Audio Translator` sau khi có
+  .app.
+- `tests/test_macos_app.py` có 41 test (plan dự kiến khoảng 12).
+- (t) bước 7 (App Nap): đo ở lần Bắt đầu đầu tiên của một lần mở app mới. Nhờ vậy, phiên cần đọc luôn là phiên 1
+  (`latency_report … --session 1`); CSV không có cột giọng đọc nên không có cách nào khác để nhận ra phiên đó.
+  Bước 12 vì thế có ba file latency.
+- (t) bước 14: chép DMG về Downloads của tài khoản mới rồi mới gắn quarantine. Tài khoản mới không sửa được thuộc
+  tính của file mà tài khoản chính để trong `/Users/Shared`.
+- PyInstaller in `WARNING: Library ntdll required via ctypes not found`: một gói nhắc tới thư viện của Windows;
+  không ảnh hưởng.
+
+**9. Còn lại trước cổng 22/12** (phần của bạn):
+1. Tạo chứng chỉ theo `docs/build_app.md`, build lại, bấm "Luôn cho phép".
+2. Chạy (t) bước 1–13, gồm so độ trễ bốn lượt xen kẽ.
+3. Gửi bảng (t), `app.log` và các file latency. Tôi đọc kết quả, rồi cùng bạn quyết định cổng 22/12.
+
+Bước 14–16 chỉ làm khi còn thời gian.
