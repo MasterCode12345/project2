@@ -145,7 +145,7 @@ uv run --with transformers --with torch --with sentencepiece --with accelerate p
 uv run --group eval pytest -q
 ```
 - Phải có `--group eval`: thiếu nó thì 2 file test của bench dịch bị bỏ qua mà không báo lỗi.
-- Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): **907 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **905 passed, 2 skipped**.
+- Kết quả hiện tại (18/12/2026, nhánh `feat/packaging`): **948 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **946 passed, 2 skipped**.
 - Test không bao giờ gọi lệnh `say` thật hay Edge thật: `tests/conftest.py` thay `say` bằng bản giả có sẵn hai giọng Linh và Samantha.
 
 **6. Mở app:**
@@ -175,6 +175,21 @@ uv run audio-translator
 - Giọng dịch chỉ đi vào BlackHole, không phát ra loa, nên bạn không tự nghe được nó. Muốn kiểm tra thì dùng một điện thoại vào cùng cuộc họp; xem kịch bản (b) trong [docs/manual_test.md](docs/manual_test.md).
 
 Checklist cho buổi demo (chuẩn bị, kịch bản 7 phút với 6 cặp ngôn ngữ, xử lý sự cố): [docs/demo_checklist.md](docs/demo_checklist.md).
+
+### Cài bằng .dmg (không cần Terminal)
+
+Bản đóng gói `Audio Translator.app` nằm trong file `AudioTranslator-0.1.0-arm64.dmg`. App mở bằng bấm đúp, không cần Terminal hay uv, và vào thẳng giao diện. Giao diện và cách xử lý giống hệt `uv run audio-translator`, vì app chạy đúng mã nguồn trong `src/`.
+
+- **Máy:** chỉ Mac chip Apple, macOS 14 trở lên. Vẫn cần BlackHole 2ch (bước 1) và mạng cho giọng Edge.
+- **Model không nằm trong app.** App đọc `~/.cache/audio-translator` và `~/.cache/huggingface` như `uv run`, nên máy đã làm bước 4 thì không cần làm gì thêm. Máy chưa có model thì app vẫn chạy, nhưng dùng tạm Whisper `small` và dịch kém hơn ở bốn cặp Việt → Pháp, Trung, Nhật, Hàn; xem "Đọc trước khi cài.txt" trong DMG.
+- **Cài:** mở DMG, kéo app vào Applications, mở app từ Applications. Lần đầu bấm Bắt đầu, macOS hỏi quyền micro cho "Audio Translator" (khác với `uv run`, khi đó quyền thuộc về Terminal).
+- **Máy khác máy build:** lần mở đầu, macOS chặn vì app không có chữ ký Developer ID của Apple. Vào Cài đặt hệ thống → Quyền riêng tư & Bảo mật, bấm **Vẫn mở**.
+- **Nhật ký:** `~/Library/Logs/Audio Translator/`. Thư mục có `app.log`, và mỗi lần mở app có bấm Bắt đầu thì thêm một file `latency_<ngày_giờ>.csv` (đọc bằng `eval/latency_report.py`).
+- **Build app và DMG** (khoảng 30 giây; app 224 MB, DMG 87 MB):
+  ```sh
+  uv run --group package python macos_app/build.py
+  ```
+  Smoke test, chữ ký và cách tạo chứng chỉ để quyền micro không bị hỏi lại sau mỗi lần build: [docs/build_app.md](docs/build_app.md).
 
 ### Giao diện dùng trong cuộc gọi
 
@@ -1080,7 +1095,7 @@ Mỗi backend dịch có `supports(src, tgt)`; `plan_route` chọn dịch thẳn
 ```sh
 uv run --group eval pytest -q
 ```
-Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): 907 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 905 passed, 2 skipped (hai test đó cần model thật). Test giao diện chạy offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
+Kết quả hiện tại (18/12/2026, nhánh `feat/packaging`): 948 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 946 passed, 2 skipped (hai test đó cần model thật). Test giao diện chạy offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
 Các test dùng micro, Whisper, bộ dịch và TTS giả, nên chạy được mà không cần thiết bị âm thanh hay mạng. Phạm vi kiểm thử: luồng chạy bình thường, đèn báo (từng ngưỡng, chuyển mức, Start/Stop), câu dài, câu về sai thứ tự, Stop giữa chừng, quá tải, lỗi mạng, mất thiết bị, chọn và tải model, dịch offline kèm dự phòng, giao diện (cột kênh, ngăn Cài đặt, theme sáng/tối và mục Giao diện, tương phản, bàn phím, hai chế độ, đồng bộ, khóa cài đặt, không còn chữ tiếng Anh, script chụp ảnh) và CLI.
 
 ## 6. Kết quả đo
@@ -1385,7 +1400,7 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 │   ├── model_manager.py    quản lý model Whisper
 │   ├── capture.py → denoise.py → segmenter.py → asr.py → restore.py → translate.py → tts.py → playout.py → virtual_out.py   (M2 → M8)
 │   └── config.py, models.py, devices.py, languages.py   dùng chung (languages.py: bảng ngôn ngữ trung tâm)
-├── tests/                  907 test (pytest)
+├── tests/                  948 test (pytest)
 ├── eval/denoise_bench.py   bench đo lọc nhiễu (WER/CER, độ trễ, RTF)
 ├── eval/asr_bench.py       bench so model ASR / câu mồi (WER/CER, độ trễ ASR)
 ├── eval/mt_bench.py        bench dịch: BLEU/chrF, độ trễ dịch, lỗi lan truyền ASR → dịch, cắt đoạn như app, khôi phục dấu câu
@@ -1402,6 +1417,8 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 ├── results/                CSV kết quả các bench
 ├── docs/manual_test.md     kịch bản thử thật: CLI, Google Meet, môi trường ồn, đèn báo, chế độ thu gọn
 ├── docs/demo_checklist.md  checklist buổi demo: chuẩn bị, kịch bản 7 phút, xử lý sự cố
+├── docs/build_app.md       build Audio Translator.app và file .dmg, chứng chỉ tự tạo
+├── macos_app/              đóng gói macOS: spec PyInstaller, launcher, --self-test, build.py, icon, "Đọc trước khi cài"
 ├── docs/ui/                ảnh giao diện: hai theme, 4 mức đèn, ngăn Cài đặt, băng lỗi, đổi kênh, thanh thu gọn, cửa sổ rất rộng
 ├── _bmad-output/           các bản kế hoạch thiết kế (tiếng Anh): MVP, quản lý model, ô chọn model, dịch offline
 ├── pyproject.toml, uv.lock, .python-version

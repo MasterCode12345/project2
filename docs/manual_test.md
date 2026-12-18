@@ -1,6 +1,6 @@
 # Kịch bản thử thật: Việt ⇄ Anh, Việt → Pháp / Trung / Nhật / Hàn
 
-Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng, (m) ghi âm tên riêng cho bench, (n) Việt → Pháp, (o) Việt → Trung, (p) Việt → Nhật, (q) Việt → Hàn, (r) đổi qua lại giữa các cặp mới. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
+Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng, (m) ghi âm tên riêng cho bench, (n) Việt → Pháp, (o) Việt → Trung, (p) Việt → Nhật, (q) Việt → Hàn, (r) đổi qua lại giữa các cặp mới, (s) giao diện và bàn phím, (t) bản .app cài từ file .dmg. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
 
 > ⚠️ **Luôn đeo tai nghe.** Nếu loa Mac phát ra tiếng (của Meet hay của bất kỳ ứng dụng nào), micro sẽ thu lại và app sẽ dịch chính tiếng đó. Đây là vòng lặp âm thanh đã gặp trước đây (README mục 8). Trong kịch bản (b), điện thoại nghe cũng phải để xa Mac hoặc đeo tai nghe.
 
@@ -562,6 +562,92 @@ uv run audio-translator
 11. **Cửa sổ rất rộng:** phóng to toàn màn hình (nút xanh lá ở góc cửa sổ) khi đã có vài câu, có một câu dài: cột chữ (câu dịch, câu gốc, độ trễ, dòng ngăn, đường kẻ) không rộng quá khoảng 960 px và căn trái, câu dài xuống dòng trong cột; bên phải để trống. Chữ "Xóa" kết thúc thẳng với cột độ trễ; ba ô số liệu ở đáy chia đều trong chiều rộng cột. Thu nhỏ lại: cột co theo cửa sổ như trước. So với `docs/ui/wide-light.png`.
 12. **Ba ô số liệu tính cả lượt chạy:** bấm **Bắt đầu** ở kênh Việt → Anh, nói 2 câu; bấm kênh **Việt → Pháp**, nói 1 câu. Sau khi đổi kênh, ba ô không về "–" / 0; sau câu tiếng Pháp, "Số câu đã dịch" là 3 và "Trung vị" tính trên cả ba câu. Rê chuột lên ô **Trung vị**: tooltip "Tính từ lúc bấm Bắt đầu, gồm mọi kênh". Bấm **Xóa**: ba ô về "–", "–", 0; nói 1 câu: 1. Bấm **Dừng**: số liệu vẫn còn. Bấm **Bắt đầu**: ba ô về "–", "–", 0, các câu cũ vẫn còn trên dải chữ.
 
+## (t) Bản .app: cài từ .dmg, mở lần đầu, quyền micro, sáu kênh, rút mạng, rút tai nghe
+
+Mục đích: bản `Audio Translator.app` (cài từ file .dmg, mở bằng bấm đúp) chạy như `uv run`, và độ trễ không kém hơn. Kết quả bước 1–13 quyết định buổi demo 27/12 dùng .app hay `uv run` (cổng 22/12). Bước 14–16 không thuộc cổng: chỉ làm khi còn thời gian.
+
+**Chuẩn bị:**
+
+```sh
+cd ~/GR2
+uv run --group package python macos_app/build.py
+```
+
+- Build phải in "xong" ở bước 8. Ghi lại sha256 của DMG mà lệnh in ra. Cách build và cách tạo chứng chỉ: [docs/build_app.md](build_app.md).
+- Tai nghe có micro; BlackHole 2ch đã cài.
+- Muốn thấy đúng trạng thái "lần đầu": xóa quyền micro cũ và bản app cũ trong Applications. **Không** xóa `~/.cache/audio-translator`.
+
+```sh
+tccutil reset Microphone com.audio-translator.gui
+rm -rf "/Applications/Audio Translator.app"
+```
+
+- Đóng mọi cửa sổ `uv run audio-translator`.
+- Nếu app chưa được ký bằng chứng chỉ "Audio Translator Dev" (build in "giữ chữ ký ad-hoc"): không build lại từ bước 1 tới bước 11, nếu không bước 11 sẽ bị hỏi lại quyền micro.
+
+**Trên tài khoản chính:**
+
+1. Bấm đúp file `dist/AudioTranslator-0.1.0-arm64.dmg`. Cửa sổ có `Audio Translator`, lối tắt Applications và "Đọc trước khi cài.txt" (mở tệp này: chữ tiếng Việt hiện đúng). Kéo app vào Applications, rồi đẩy DMG ra.
+2. Mở app từ Launchpad hoặc Finder → Applications. Ghi lại: có hộp Gatekeeper không (trên máy build thì không được có); thời gian từ lúc bấm đúp tới lúc thấy cửa sổ, ở lần mở đầu và lần mở thứ hai (đóng bằng Cmd+Q giữa hai lần, chưa bấm Bắt đầu).
+3. Thanh menu ghi "Audio Translator"; Dock có icon xanh hai bong bóng lời thoại; theme đúng lựa chọn "Giao diện" đã lưu khi dùng `uv run`.
+4. Cài đặt: Micro là micro của tai nghe, Đầu ra là BlackHole 2ch. Danh sách thiết bị giống kết quả của `uv run audio-translator --cli --list-devices`.
+5. Chọn kênh Việt → Anh, bấm **Bắt đầu**. macOS hỏi quyền micro cho "Audio Translator", kèm câu "Audio Translator cần micro để nghe giọng nói và dịch…" → **Cho phép**. Nói "Xin chào các bạn": có bản dịch, giọng Aria đọc. Nếu thanh tín hiệu đứng yên sau khi cho phép thì bấm Dừng rồi Bắt đầu, và ghi lại.
+6. Sáu kênh, mỗi kênh 2 câu (dùng câu của (r)), không bấm Dừng:
+   - Việt → Anh;
+   - Anh → Việt: Linh đọc tiếng Việt đúng dấu (phép kiểm mã hóa chữ của `say` khi app mở bằng Finder);
+   - Việt → Pháp: giọng Thomas;
+   - Việt → Trung, Nhật, Hàn: giọng Edge.
+   Nhật ký kỹ thuật không có dòng "chưa convert", không có dòng báo đang dùng Argos thay NLLB hay M2M100. Không có băng vàng hay băng đỏ.
+7. **App Nap:** bấm **Dừng**, rồi Cmd+Q. Mở lại app (không bị hỏi lại quyền micro). Lần mở này ghi một file latency mới, và lần Bắt đầu đầu tiên của nó là phiên 1. Cài đặt → Giọng đọc → **Giọng máy tính (offline, nhanh)** (Việt → Anh khi đó đọc bằng Samantha). Bấm **Bắt đầu** ở kênh Việt → Anh. Đưa Chrome lên trước, che kín app trong 5 phút; trong lúc đó nói 10 câu của (a). Bấm **Dừng**. P50 của `processing_ms` của phiên này (bước 12 chỉ cách đọc) nằm trong ±10 % so với các lượt .app ở bước 13 (cùng giọng máy tính, app không bị che). Đặt lại Giọng đọc về giọng của kênh.
+8. **Rút mạng:** bấm Bắt đầu ở kênh Việt → Anh (giọng cloud), tắt Wi-Fi: câu tiếp theo được đọc bằng Samantha, Nhật ký ghi giọng dự phòng. Bật Wi-Fi lại: Aria đọc lại như cũ (giống (l)).
+9. **Rút tai nghe** khi đang chạy: trong khoảng 2 giây hiện băng đỏ "Thiết bị '…' ngừng hoạt động – cắm lại rồi bấm Bắt đầu", trạng thái về "Đã dừng". Cắm lại, chờ 3 giây, bấm Bắt đầu: app chạy tiếp.
+10. Bấm **Cmd+Q** khi đang chạy: app đóng trong vài giây; Activity Monitor không còn tiến trình "Audio Translator".
+11. Mở lại app: **không** bị hỏi lại quyền micro. Bấm Bắt đầu, nói một câu, bấm Dừng, Cmd+Q.
+12. **Nhật ký:** trong `~/Library/Logs/Audio Translator/` có `app.log` và ba file `latency_*.csv`, mỗi lần mở có bấm Bắt đầu một file: bước 2–6, bước 7–10, bước 11. `app.log` có các dòng `===` (một dòng cho mỗi lần mở) và dòng `models: có …`, không có chữ "Traceback".
+
+    ```sh
+    ls -lt ~/Library/Logs/"Audio Translator"/
+    grep -c Traceback ~/Library/Logs/"Audio Translator"/app.log
+    uv run python -c "import csv, sys; print(sorted({r['pair'] for r in csv.DictReader(open(sys.argv[1]))}))" ~/Library/Logs/"Audio Translator"/latency_<file của bước 2–6>.csv
+    uv run python eval/latency_report.py ~/Library/Logs/"Audio Translator"/latency_<file của bước 7–10>.csv --session 1
+    ```
+
+    - `grep -c` in `0`.
+    - Lệnh thứ ba in đủ sáu cặp: `['en-vi', 'vi-en', 'vi-fr', 'vi-ja', 'vi-ko', 'vi-zh']`.
+    - Lệnh cuối in P50 của `processing_ms` cho bước 7 (10 câu khi app bị che).
+
+13. **So độ trễ .app với `uv run`.** Edge trả lời nhanh hơn với câu đã từng đọc và dao động mạnh, nên không so bằng giọng cloud. Cách so cố định:
+    - **Cả hai bên dùng giọng máy tính:** Cài đặt → Giọng đọc → "Giọng máy tính (offline, nhanh)"; kênh Việt → Anh đọc bằng Samantha. Lựa chọn này mất khi đóng app, nên đặt lại ở mỗi lượt.
+    - **Bốn lượt xen kẽ:** `uv run` → .app → `uv run` → .app. Mỗi lượt 10 câu của (a), kênh Việt → Anh, cùng micro, cùng chỗ ngồi, một phiên (Bắt đầu một lần, Dừng một lần), rồi Cmd+Q.
+    - Lượt `uv run` (mỗi lượt một file log riêng; lượt thứ hai dùng tên `pkg_uv2_…`):
+
+    ```sh
+    LOG=~/gr2_manual/pkg_uv1_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+    uv run audio-translator --latency-log "$LOG"
+    ```
+
+    - Lượt .app: mở app từ Applications. App tự ghi một file `latency_<ngày_giờ>.csv` mới.
+    - So bằng `eval/latency_report.py`, gộp hai lượt của mỗi bên:
+
+    ```sh
+    uv run python eval/latency_report.py ~/gr2_manual/pkg_uv1_<ngày_giờ>.csv ~/gr2_manual/pkg_uv2_<ngày_giờ>.csv
+    uv run python eval/latency_report.py ~/Library/Logs/"Audio Translator"/latency_<lượt .app 1>.csv ~/Library/Logs/"Audio Translator"/latency_<lượt .app 2>.csv
+    ```
+
+    - **Đạt** khi P50 của `e2e_ms` **và** P50 của `processing_ms` (= `e2e_ms` − `playout_wait_ms`) của .app đều nằm trong ±10 % so với `uv run`. Ghi cả bốn số vào bảng (t), kèm P50 của từng lượt (chạy `latency_report` cho từng file) để thấy độ dao động.
+
+**Trên một tài khoản macOS mới** (mô phỏng máy mới). Bước 14–16 không thuộc cổng 22/12; chỉ làm khi còn thời gian:
+
+14. Ở tài khoản chính, chép DMG vào `/Users/Shared`. Đăng nhập tài khoản mới, chép DMG về Downloads của tài khoản đó và gắn quarantine như file tải về (hai lệnh dưới). Mở DMG, kéo app vào `~/Applications`, rồi mở: macOS chặn. Làm theo mục 2 của "Đọc trước khi cài" (nút "Vẫn mở") và ghi lại đúng chữ hiện trên macOS.
+
+    ```sh
+    cp /Users/Shared/AudioTranslator-0.1.0-arm64.dmg ~/Downloads/
+    xattr -w com.apple.quarantine "0081;$(printf %x $(date +%s));Safari;" ~/Downloads/AudioTranslator-0.1.0-arm64.dmg
+    ```
+
+15. Tài khoản mới chưa có `~/.cache`. App vẫn mở được. Chọn Việt → Anh, bấm Bắt đầu: hiện dòng đỏ báo `phowhisper-small` chưa convert và đang dùng tạm `small`; app tự tải `small` và Argos vi→en, rồi dịch được. Ghi thời gian tải. Kết quả phải khớp với mục 4 của "Đọc trước khi cài".
+16. Xóa tài khoản thử (Cài đặt hệ thống → Người dùng & Nhóm).
+
 ---
 
 ## Bảng kết quả (chép thành `~/gr2_manual/ket_qua.md` và điền)
@@ -701,6 +787,35 @@ Nguồn nhiễu ở (c): <...>
 | 12. Ba ô số liệu | đổi kênh không đặt lại (3 câu ở hai kênh: 3); Xóa và Bắt đầu đặt lại; Dừng giữ nguyên | | |
 - Theme nào dễ nhìn hơn khi chiếu lên máy chiếu: <...>
 
+## (t) Bản .app
+sha256 của DMG: <...>; chữ ký: <chứng chỉ "Audio Translator Dev" / ad-hoc>
+| Bước | Kỳ vọng | Thực tế | Đúng? |
+|---|---|---|---|
+| 1. DMG | app, lối tắt Applications, "Đọc trước khi cài" đọc được | | |
+| 2. Mở lần đầu | không có hộp Gatekeeper; thời gian tới cửa sổ: lần 1 / lần 2 | | |
+| 3. Tên, icon, theme | "Audio Translator", icon xanh, đúng theme đã lưu | | |
+| 4. Thiết bị | giống `--list-devices` | | |
+| 5. Quyền micro | hỏi ở lần Bắt đầu đầu tiên; cho phép xong là nghe được | | |
+| 6. Sáu kênh | đúng giọng; Linh đúng dấu; không "chưa convert" | | |
+| 7. App Nap | P50 `processing_ms` khi bị che: <...> ms; so với bước 13: <...> % | | |
+| 8. Rút mạng | Samantha đọc thay; có mạng lại thì Aria | | |
+| 9. Rút tai nghe | băng đỏ trong khoảng 2 s; cắm lại chạy tiếp | | |
+| 10. Cmd+Q | đóng trong vài giây, không còn tiến trình | | |
+| 11. Mở lại | không hỏi lại quyền micro | | |
+| 12. Nhật ký | `app.log` không có Traceback; ba file latency; đủ sáu cặp | | |
+| 14. Tài khoản mới: Gatekeeper | chữ trên hộp chặn: <...> | | |
+| 15. Tài khoản mới: thiếu model | dòng đỏ, tự tải `small` và Argos, dịch được; thời gian tải: <...> | | |
+
+| Bước 13 (giọng máy tính, Việt → Anh, 10 câu mỗi lượt) | P50 `e2e_ms` | P50 `processing_ms` |
+|---|---|---|
+| `uv run` lượt 1 | | |
+| .app lượt 1 | | |
+| `uv run` lượt 2 | | |
+| .app lượt 2 | | |
+| `uv run` gộp hai lượt | | |
+| .app gộp hai lượt | | |
+| Chênh lệch .app so với `uv run` (đạt khi cả hai trong ±10 %) | | |
+
 ## Nhận xét chung
 - Câu bị lặp hai lần (vòng lặp âm thanh)? <có/không>
 - Cảm nhận độ trễ khi gọi: <...>
@@ -719,7 +834,8 @@ Nguồn nhiễu ở (c): <...>
 8. `~/gr2_manual/latency_en_vi_<ngày_giờ>.csv` (kịch bản (i)) và `latency_switch_<ngày_giờ>.csv` (kịch bản (j))
 9. `~/gr2_manual/latency_voice_<ngày_giờ>.csv` (kịch bản (k)) và `latency_offline_<ngày_giờ>.csv` (kịch bản (l))
 10. `~/gr2_manual/latency_vi_fr_…`, `latency_vi_zh_…`, `latency_vi_ja_…`, `latency_vi_ko_<ngày_giờ>.csv` (kịch bản (n)–(q)) và `latency_six_<ngày_giờ>.csv` (kịch bản (r))
-11. `~/gr2_manual/ket_qua.md` (bảng đã điền)
+11. Kịch bản (t): thư mục `~/Library/Logs/Audio Translator/` (gồm `app.log` và các file `latency_*.csv`), `~/gr2_manual/pkg_uv1_<ngày_giờ>.csv`, `~/gr2_manual/pkg_uv2_<ngày_giờ>.csv`, ảnh chụp hộp hỏi quyền micro (và hộp Gatekeeper nếu làm bước 14)
+12. `~/gr2_manual/ket_qua.md` (bảng đã điền)
 
 `ls -lt ~/gr2_manual/` liệt kê các file, mới nhất ở trên.
 
