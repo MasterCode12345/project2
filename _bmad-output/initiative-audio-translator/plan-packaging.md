@@ -2,7 +2,7 @@
 title: 'Đóng gói app thành Audio Translator.app trong file .dmg (macOS, Apple Silicon)'
 type: 'đóng gói (không đổi hành vi app)'
 created: '2026-12-18'
-status: 'chờ duyệt (Q1–Q13); chưa sửa code, chưa build'
+status: 'đã duyệt 2026-12-18 (Q1–Q13 = A, 4 điều chỉnh ở §16); đang làm trên feat/packaging, chưa merge'
 baseline_revision: '06a6b45'
 branch: 'feat/packaging'
 route: 'full'
@@ -513,8 +513,9 @@ Trên tài khoản chính:
    - Việt → Trung, Nhật, Hàn: giọng Edge.
    Nhật ký kỹ thuật không có dòng "chưa convert", không có dòng báo đang dùng Argos thay NLLB hay M2M100. Không có
    băng vàng hay băng đỏ.
-7. Đưa Chrome lên trước che app trong 5 phút; trong lúc đó nói 10 câu Việt → Anh (câu của (a)). Độ trễ trong log
-   không cao hơn lúc app nằm trước (kiểm App Nap).
+7. Kiểm App Nap: Cài đặt → Giọng đọc → "Giọng máy tính (offline, nhanh)" (Việt → Anh đọc bằng Samantha). Đưa
+   Chrome lên trước che app trong 5 phút; trong lúc đó nói 10 câu Việt → Anh (câu của (a)). P50 của `processing_ms`
+   trong log của lượt này nằm trong ±10 % so với các lượt .app ở bước 13 (cùng giọng máy tính, app không bị che).
 8. Tắt Wi-Fi khi đang ở kênh Việt → Anh: câu tiếp theo được đọc bằng Samantha, Nhật ký ghi giọng dự phòng. Bật
    Wi-Fi lại: Aria đọc lại như cũ (giống (l)).
 9. Rút tai nghe khi đang chạy: trong khoảng 2 giây hiện băng đỏ "Thiết bị … ngừng hoạt động", trạng thái về
@@ -523,10 +524,25 @@ Trên tài khoản chính:
 11. Mở lại app: **không** bị hỏi lại quyền micro. Bấm Bắt đầu, nói một câu.
 12. Trong `~/Library/Logs/Audio Translator/` có `app.log` (không có chữ "Traceback") và hai file `latency_*.csv`
     (của bước 2 và bước 11). Chạy `uv run python eval/latency_report.py <file>`: cột `pair` có đủ sáu kênh.
-13. So độ trễ: đọc lại 10 câu Việt → Anh bằng `uv run audio-translator --latency-log "$LOG"`. e2e P50 của .app phải
-    nằm trong khoảng ±10 % so với `uv run`.
+13. So độ trễ .app với `uv run`. Edge trả lời nhanh hơn với câu đã từng đọc và dao động mạnh, nên không so bằng
+    giọng cloud. Cách so cố định:
+    - **Cả hai bên dùng giọng máy tính:** Cài đặt → Giọng đọc → "Giọng máy tính (offline, nhanh)"; kênh Việt → Anh
+      khi đó đọc bằng Samantha. Lựa chọn này mất khi đóng app, nên đặt lại ở mỗi lượt.
+    - **Bốn lượt xen kẽ:** `uv run` → .app → `uv run` → .app. Mỗi lượt 10 câu của (a), cùng micro, cùng chỗ ngồi.
+      - Lượt `uv run`: mỗi lượt một file log riêng, ví dụ
+        `LOG=~/gr2_manual/pkg_uv1_$(date +%Y%m%d_%H%M).csv` rồi `uv run audio-translator --latency-log "$LOG"`
+        (lượt sau dùng `pkg_uv2_…`).
+      - Lượt .app: mở app (app tự ghi một `latency_*.csv` mới), nói xong thì Cmd+Q.
+    - **So bằng `eval/latency_report.py`, gộp hai lượt của mỗi bên:**
+      ```sh
+      uv run python eval/latency_report.py ~/gr2_manual/pkg_uv1_….csv ~/gr2_manual/pkg_uv2_….csv
+      uv run python eval/latency_report.py ~/Library/Logs/"Audio Translator"/latency_….csv ~/Library/Logs/"Audio Translator"/latency_….csv
+      ```
+    - **Đạt** khi P50 của `e2e_ms` **và** P50 của `processing_ms` (= `e2e_ms` − `playout_wait_ms`) của .app đều nằm
+      trong ±10 % so với `uv run`. Ghi cả bốn số vào bảng (t), kèm P50 của từng lượt để thấy độ dao động.
 
-Trên một tài khoản macOS mới, để mô phỏng máy mới (Q13):
+Trên một tài khoản macOS mới, để mô phỏng máy mới (Q13). **Bước 14–16 không thuộc cổng 22/12**; chỉ làm khi còn
+thời gian (§13.1):
 14. Chép DMG vào `/Users/Shared`. Trong tài khoản mới, gắn quarantine như file tải về:
     `xattr -w com.apple.quarantine "0081;$(printf %x $(date +%s));Safari;" AudioTranslator-….dmg`. Mở DMG, kéo app vào
     `~/Applications`, rồi mở: macOS chặn. Làm theo bước "Vẫn mở" và ghi lại đúng chữ hiện trên macOS 27.
@@ -608,14 +624,18 @@ PyInstaller đều dùng).
 | | **Tổng** | **20–28 giờ, khoảng 3 ngày** | |
 
 Thứ tự cắt việc nếu trễ: icon (dùng icon mặc định) → hộp báo lỗi → README.en → thu gọn universal2 → chứng chỉ tự
-tạo (khi đó: không build lại sau khi đã cấp quyền).
+tạo (khi đó: không build lại sau khi đã cấp quyền) → (t) bước 14–16 trên tài khoản macOS mới. Bước 14–16 không
+thuộc cổng 22/12: chỉ làm khi còn thời gian sau mọi việc khác.
 
 ### 13.2 Cổng quyết định ngày 22/12
 
 Demo bằng .app khi đạt **cả bốn** điều sau:
 1. `build.py` chạy hết trên một bản clone mới của nhánh (không phải thư mục đang làm việc); smoke test không có LỖI.
-2. (t) đạt từ bước 1 tới bước 13: mở lần đầu, cấp quyền, sáu kênh, rút mạng, rút tai nghe, Cmd+Q, log.
-3. e2e P50 của .app nằm trong khoảng ±10 % so với `uv run`, cùng 10 câu, cùng máy, cùng ngày.
+2. (t) đạt từ bước 1 tới bước 13: mở lần đầu, cấp quyền, sáu kênh, App Nap, rút mạng, rút tai nghe, Cmd+Q, log,
+   độ trễ. Bước 14–16 (tài khoản macOS mới) không thuộc cổng.
+3. Độ trễ, so theo (t) bước 13: giọng máy tính (Samantha) ở cả hai bên; bốn lượt xen kẽ `uv run`, .app, `uv run`,
+   .app, mỗi lượt 10 câu; P50 của `e2e_ms` và của `processing_ms` (= `e2e_ms` − `playout_wait_ms`) của .app (gộp hai
+   lượt) đều nằm trong ±10 % so với `uv run` (gộp hai lượt), đo bằng `eval/latency_report.py`.
 4. 907 test cũ và các test mới đều pass; `git diff main -- src/` rỗng; `uv run audio-translator` mở như cũ.
 
 Đạt: demo bằng .app; `uv run` vẫn là phương án dự phòng tại chỗ (demo_checklist ghi cả hai cách). Không đạt: demo
@@ -664,3 +684,41 @@ checklist.
 | Q11 | Kiến trúc | A. chỉ Apple Silicon · B. universal2 (thêm Intel, 1–2 ngày) | **A**; B để sau |
 | Q12 | Trước 27/12, DMG dùng ở đâu | A. chỉ trên máy demo · B. phát cho người khác (khi đó phải có tệp giấy phép trước, người nhận phải qua bước "Vẫn mở" và có model) | **A** |
 | Q13 | Thử như máy mới ở đâu | A. một tài khoản macOS mới trên chính máy này (cache, quyền và quarantine đều trống) · B. một Mac khác | **A** (B nếu có sẵn máy) |
+
+## 16. Quyết định (đã duyệt 2026-12-18)
+
+**Lựa chọn:** Q1–Q13 đều chọn A, đúng như đề xuất ở §15:
+- PyInstaller.
+- Model đọc trong `~/.cache` (C làm sau demo).
+- Ký bằng chứng chỉ tự tạo.
+- Bật latency log trong .app.
+- Có hộp báo lỗi khi app không mở được.
+- Giữ phiên bản 0.1.0, số build là số commit.
+- Icon tự vẽ.
+- Máy thiếu model chỉ được hướng dẫn bằng tài liệu.
+- Spike hỏng thì dừng và demo bằng `uv run`.
+- Cài PyInstaller qua nhóm `package`.
+- Chỉ Apple Silicon.
+- Trước 27/12, DMG chỉ dùng trên máy demo.
+- Thử máy mới trên một tài khoản macOS mới.
+
+**Điều chỉnh:**
+1. **Cách so độ trễ** (§13.2 điều 3, (t) bước 7 và 13): Edge trả lời nhanh hơn với câu đã từng đọc và dao động
+   mạnh, nên so 10 câu bằng giọng cloud dễ sai lệch. Cách so:
+   - cả hai bên dùng giọng máy tính (Samantha);
+   - bốn lượt xen kẽ: `uv run`, .app, `uv run`, .app;
+   - so cả P50 của `e2e_ms` lẫn P50 của `processing_ms` (= `e2e_ms` − `playout_wait_ms`) bằng
+     `eval/latency_report.py`, gộp hai lượt của mỗi bên.
+2. **(t) bước 14–16** (tài khoản macOS mới) không thuộc cổng 22/12. Chúng nằm cuối thứ tự cắt việc ở §13.1 và chỉ
+   làm khi còn thời gian.
+3. **Chứng chỉ tự tạo** do bạn tự làm trên máy. Tôi viết hướng dẫn từng bước bằng tiếng Việt, ngắn gọn, đủ lệnh
+   (dùng Terminal được thì đưa lệnh), nói rõ phải bấm gì khi codesign hỏi quyền dùng khóa. Hướng dẫn nằm ở §17 và
+   trong tài liệu build. Tôi báo đúng lúc cần làm, tức là khi `build.py` đã biết ký bằng chứng chỉ; trước lúc đó
+   build ký ad-hoc.
+4. **Làm spike (bước 0) trước tiên**, rồi báo kết quả: có chạy được không, kích thước .app thật, `Path(__file__)` có
+   đọc đúng file không.
+   - Spike ổn: làm tiếp, không chờ duyệt.
+   - Spike hỏng với cả Python của uv lẫn Python của python.org: dừng theo Q9 A.
+   - Nếu thấy phải sửa `src/`: dừng lại hỏi.
+
+**Cách làm:** mỗi phần một commit; chạy toàn bộ test trước mỗi lần push; push; không merge.
