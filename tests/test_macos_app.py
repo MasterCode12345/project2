@@ -12,10 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MACOS_APP = ROOT / "macos_app"
 
 
-def _load(name: str):
+def _load(name: str, file: str | None = None):
     if name in sys.modules:
         return sys.modules[name]
-    spec = importlib.util.spec_from_file_location(name, MACOS_APP / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, MACOS_APP / f"{file or name}.py")
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod  # launcher and self_test import bundle_config by name, as in the frozen app
     spec.loader.exec_module(mod)
@@ -274,3 +274,186 @@ def test_bundle_paths_check_is_skipped_outside_the_bundle(monkeypatch):
     monkeypatch.delattr(sys, "frozen", raising=False)
     with pytest.raises(self_test.Skip):
         self_test.check_bundle_paths()
+
+
+# ------------------------------------------------------------------ make_icon
+make_icon = _load("make_icon")
+
+
+def test_icon_has_the_ten_sizes_iconutil_expects():
+    names = [make_icon.iconset_name(n, scale) for n, scale in make_icon.SIZES]
+    assert names == [f"icon_{n}x{n}{suffix}.png" for n in (16, 32, 128, 256, 512) for suffix in ("", "@2x")]
+
+
+def test_icon_is_the_channel_blue_with_white_bubbles_on_a_transparent_canvas():
+    from PySide6.QtGui import QColor
+
+    from audio_translator.gui_theme import THEMES
+
+    assert make_icon.ACCENT == THEMES["dark"]["accent"]
+    img = make_icon.draw(256)
+    assert (img.width(), img.height()) == (256, 256)
+    assert img.pixelColor(0, 0).alpha() == 0  # outside the rounded square
+    assert img.pixelColor(65, 100) == QColor("#FFFFFF")  # inside the back bubble
+    bottom, accent = img.pixelColor(75, 220), QColor(make_icon.ACCENT)
+    assert max(abs(bottom.red() - accent.red()), abs(bottom.green() - accent.green()),
+               abs(bottom.blue() - accent.blue())) <= 8
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="iconutil is macOS only")
+def test_make_icns_writes_an_icns(tmp_path):
+    icns = make_icon.make_icns(tmp_path)
+    assert icns == tmp_path / "AppIcon.icns" and icns.read_bytes()[:4] == b"icns"
+    assert len(list((tmp_path / "AppIcon.iconset").glob("*.png"))) == 10
+
+
+# ------------------------------------------------------------------ build
+build = _load("macos_build", "build")
+MACHO = bytes.fromhex("cffaedfe") + b"\0" * 28
+SECURITY_OUT = """Policy: Code Signing
+  Matching identities
+  1) 0123456789ABCDEF0123456789ABCDEF01234567 "Audio Translator Dev" (CSSMERR_TP_NOT_TRUSTED)
+  2) FEDCBA9876543210FEDCBA9876543210FEDCBA98 "Apple Development: someone (X1)"
+     2 identities found
+
+  Valid identities only
+  1) FEDCBA9876543210FEDCBA9876543210FEDCBA98 "Apple Development: someone (X1)"
+     1 valid identities found
+"""
+
+
+def test_identities_include_an_untrusted_self_signed_certificate_once_each():
+    assert build.parse_identities(SECURITY_OUT) == [
+        ("0123456789ABCDEF0123456789ABCDEF01234567", "Audio Translator Dev"),
+        ("FEDCBA9876543210FEDCBA9876543210FEDCBA98", "Apple Development: someone (X1)"),
+    ]
+    assert build.parse_identities("  0 identities found") == []
+
+
+def _write(path: Path, data: bytes = b"data") -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return path
+
+
+def test_signing_goes_inside_out_and_skips_links(tmp_path):
+    app = tmp_path / "Audio Translator.app"
+    c = app / "Contents"
+    _write(c / "MacOS" / "Audio Translator", MACHO)  # signed with the bundle
+    loose = [_write(c / "Frameworks" / "av" / "_core.so", MACHO), _write(c / "Frameworks" / "libpython3.12.dylib", MACHO),
+             _write(c / "Resources" / "stray.dylib", MACHO)]
+    _write(c / "Frameworks" / "notes.txt")
+    _write(c / "Frameworks" / "fake.so", b"#!/bin/sh")
+    fw = c / "Frameworks" / "PySide6" / "Qt" / "lib" / "QtCore.framework"
+    _write(fw / "Versions" / "A" / "QtCore", MACHO)
+    (c / "Frameworks" / "QtCore").symlink_to("PySide6/Qt/lib/QtCore.framework/Versions/A/QtCore")
+    (c / "Frameworks" / "res").symlink_to("../Resources", target_is_directory=True)
+    files, frameworks = build.signing_order(app)
+    assert files == sorted(loose)
+    assert frameworks == [fw]
+
+
+AD_HOC_INFO = """Identifier=com.audio-translator.gui
+CodeDirectory v=20400 size=24273 flags=0x2(adhoc) hashes=752+3 location=embedded
+Signature=adhoc
+# designated => cdhash H"12cd9e7bcce23d812801b3536388c537bc7c09cd"
+"""
+CERT_INFO = """Identifier=com.audio-translator.gui
+CodeDirectory v=20400 size=24273 flags=0x0(none) hashes=752+3 location=embedded
+Authority=Audio Translator Dev
+designated => identifier "com.audio-translator.gui" and certificate leaf = H"0123456789abcdef0123456789abcdef01234567"
+"""
+
+
+def test_designated_requirement_in_both_forms():
+    assert build.designated(AD_HOC_INFO) == 'cdhash H"12cd9e7bcce23d812801b3536388c537bc7c09cd"'
+    assert build.designated(CERT_INFO).startswith('identifier "com.audio-translator.gui" and certificate leaf')
+    assert build.designated("Identifier=x") == ""
+
+
+def test_signature_checks():
+    assert build.check_signature(AD_HOC_INFO, None) == []
+    assert build.check_signature(CERT_INFO, "Audio Translator Dev") == []
+    # signed with the certificate but the requirement is this build's hash: the mic grant would not last
+    assert any("quyền micro" in p for p in build.check_signature(
+        CERT_INFO.replace(build.designated(CERT_INFO), 'cdhash H"00"'), "Audio Translator Dev"))
+    assert any("Authority" in p for p in build.check_signature(AD_HOC_INFO, "Audio Translator Dev"))
+    assert any("ad-hoc" in p for p in build.check_signature(CERT_INFO, None))
+    assert any("hardened runtime" in p for p in build.check_signature(
+        AD_HOC_INFO.replace("flags=0x2(adhoc)", "flags=0x10002(adhoc,runtime)"), None))
+    assert any("Identifier" in p for p in build.check_signature(AD_HOC_INFO.replace(bc.BUNDLE_ID, "Python"), None))
+
+
+def test_missing_data_files_names_what_is_not_in_resources(tmp_path):
+    app = tmp_path / "Audio Translator.app"
+    res = app / "Contents" / "Resources"
+    data = bc.package_data_files()
+    for p in data[1:]:
+        _write(res / "audio_translator" / p.relative_to(bc.PACKAGE_DIR))
+    _write(res / "faster_whisper" / "assets" / "silero_vad_v6.onnx")
+    assert build.missing_data_files(app) == [str(Path("audio_translator") / data[0].relative_to(bc.PACKAGE_DIR))]
+    (res / "faster_whisper" / "assets" / "silero_vad_v6.onnx").unlink()
+    assert str(Path("faster_whisper/assets/silero_vad_v6.onnx")) in build.missing_data_files(app)
+
+
+def test_plist_problems():
+    expected = bc.info_plist("0.1.0", "133", "abc1234")
+    good = {**expected, "CFBundleIconFile": "AppIcon.icns", "CFBundleExecutable": "Audio Translator"}
+    assert build.plist_problems(good, expected) == []
+    assert build.plist_problems({**good, "LSMinimumSystemVersion": "10.13"}, expected) == [
+        "LSMinimumSystemVersion = '10.13', cần '14.0'"]
+    assert len(build.plist_problems({**good, "NSRequiresAquaSystemAppearance": True}, expected)) == 1
+    assert build.plist_problems({k: v for k, v in good.items() if k != "CFBundleIconFile"}, expected) == [
+        "không có CFBundleIconFile"]
+
+
+def test_forbidden_libraries_and_dangling_links_are_found(tmp_path):
+    app = tmp_path / "Audio Translator.app"
+    fw = app / "Contents" / "Frameworks"
+    _write(fw / "PySide6" / "Qt" / "lib" / "QtCore.framework" / "QtCore", MACHO)
+    assert build.forbidden_paths(app) == [] and build.dangling_symlinks(app) == []
+    _write(fw / "PySide6" / "Qt" / "lib" / "QtQml.framework" / "QtQml", MACHO)
+    _write(fw / "lxml" / "etree.so", MACHO)
+    (fw / "QtPdf").symlink_to("PySide6/Qt/lib/QtPdf.framework/Versions/A/QtPdf")
+    found = build.forbidden_paths(app)
+    assert "Contents/Frameworks/lxml" in found and "Contents/Frameworks/QtPdf" in found
+    assert any(f.endswith("QtQml.framework") for f in found)
+    assert build.dangling_symlinks(app) == ["Contents/Frameworks/QtPdf"]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="ditto is macOS only")
+def test_dmg_folder_has_the_app_a_link_to_applications_and_the_readme(tmp_path):
+    app = tmp_path / "dist" / "Audio Translator.app"
+    _write(app / "Contents" / "MacOS" / "Audio Translator", MACHO)
+    (app / "Contents" / "Frameworks").mkdir()
+    (app / "Contents" / "Frameworks" / "res").symlink_to("../Resources", target_is_directory=True)
+    staging = tmp_path / "dmg"
+    _write(staging / "old.txt")  # left over from an earlier build
+    build.stage_dmg(app, staging)
+    assert sorted(p.name for p in staging.iterdir()) == sorted(["Applications", "Audio Translator.app", build.README_IN_DMG])
+    assert (staging / "Applications").is_symlink() and str((staging / "Applications").readlink()) == "/Applications"
+    assert (staging / "Audio Translator.app" / "Contents" / "Frameworks" / "res").is_symlink()
+    raw = (staging / build.README_IN_DMG).read_bytes()
+    assert raw.startswith(b"\xef\xbb\xbf")
+    assert raw[3:].decode("utf-8") == build.README_TXT.read_text(encoding="utf-8")
+
+
+def test_readme_in_the_dmg_matches_the_app():
+    text = build.README_TXT.read_text(encoding="utf-8")
+    assert "~/Library/Logs/Audio Translator/" in text and str(bc.LOG_DIR) == "~/Library/Logs/Audio Translator"
+    assert f"macOS {bc.MIN_MACOS.split('.')[0]} trở lên" in text
+    assert f"tccutil reset Microphone {bc.BUNDLE_ID}" in text and f"defaults delete {bc.BUNDLE_ID}" in text
+    assert '"Mở thư mục nhật ký"' in text and "Mở thư mục nhật ký" in (MACOS_APP / "launcher.py").read_text()
+    assert "brew install blackhole-2ch" in text
+
+
+def test_loading_build_imports_neither_pyinstaller_nor_qt():
+    """build.py checks for PyInstaller itself (to print how to run it) and draws the icon only when building."""
+    import subprocess
+
+    code = ("import importlib.util, sys; s = importlib.util.spec_from_file_location('b', sys.argv[1]); "
+            "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+            "print(sorted(n for n in sys.modules if n.split('.')[0] in ('PyInstaller', 'PySide6', 'make_icon')))")
+    r = subprocess.run([sys.executable, "-c", code, str(MACOS_APP / "build.py")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip() == "[]"
