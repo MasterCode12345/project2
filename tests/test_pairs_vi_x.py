@@ -402,18 +402,22 @@ def test_gui_lists_ready_pairs_and_follows_each_pairs_defaults(qapp, monkeypatch
     monkeypatch.setitem(PAIRS, ("vi", "fr"), dataclasses.replace(PAIRS[("vi", "fr")], ready=False, note="x"))
     s = Settings()
     w = MainWindow(Orchestrator(s, asr=FakeASR()), s, input_devices=["Mic"], output_devices=["BlackHole 2ch"])
-    data = [w.pair_combo.itemData(i) for i in range(w.pair_combo.count())]
+    data = [f"{s}-{t}" for s, t in w.channels.pairs]  # the channel column (was the pair dropdown)
     assert "vi-ja" in data and "vi-fr" not in data
-    assert w.pair_combo.itemText(data.index("vi-ja")) == "Tiếng Việt → Tiếng Nhật"
+    assert w.channels.title(data.index("vi-ja")) == "Việt → Nhật"
 
     def pick(pair):
-        i = data.index(pair)
-        w.pair_combo.setCurrentIndex(i)
-        w.pair_combo.activated.emit(i)
+        w.channels.button(data.index(pair)).click()
 
-    assert (w.translator_combo.currentData(), w.voice_combo.currentData()) == ("offline", "edge")
+    def used():  # what a session of the selected channel gets; both dropdowns show "Theo kênh" until a pick
+        assert (w.translator_combo.currentText(), w.voice_combo.currentText()) == ("Theo kênh", "Theo kênh")
+        return w.effective_translator(), w.effective_voice()
+
+    assert used() == ("offline", "edge")
     pick("vi-ja")
-    assert (w.translator_combo.currentData(), w.voice_combo.currentData()) == ("nllb-600m", "macos")
+    assert used() == ("nllb-600m", "macos")
+    assert w.channel_uses.text() == "Việt → Nhật: NLLB-600M, giọng máy tính"
+    assert w.channels.subtitle(data.index("vi-ja")) == "Giọng máy tính"
     w._apply_settings()
     assert s.translator is None and s.tts_engine is None  # the pair decides, nothing written
     i = w.translator_combo.findData("google")

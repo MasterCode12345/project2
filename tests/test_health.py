@@ -302,20 +302,28 @@ def test_gui_light_shows_colour_icon_and_words(qapp):
     from audio_translator.models import RUNNING
 
     w, orch = _window(qapp)
-    assert w.light_level == "off" and w.light_text.text() == "Chưa chạy"
+    # colour (strip and disc, plan-ui-console.md) + the reason in words + the level's name: never colour alone
+    from audio_translator.gui_theme import SIGNAL
+
+    def colour():
+        assert w.light.target_color() == w.strip.target_color()
+        return w.light.target_color().name().upper()
+
+    assert w.light_level == "off" and w.light_text.text() == "Chưa chạy" and colour() == SIGNAL["off"]
     w.on_event(Event(STATUS, "Running", 1, data={"state": RUNNING}))
     w.on_event(Event(HEALTH, "", 1, data={"level": RED, "reason": "Dừng lại một chút (câu 12,4 s)",
                                           "others": ["Đang xử lý, nói chậm lại"]}))
-    assert w.light_level == RED and w.light.text() == "✋" and "#c62828" in w.light.styleSheet()
-    assert w.light_text.text() == "ĐỎ: Dừng lại một chút (câu 12,4 s)"
+    assert w.light_level == RED and colour() == SIGNAL["red"] and w.light.accessibleName() == "Đèn đỏ"
+    assert w.light_text.text() == "Dừng lại một chút (câu 12,4 s)"  # (was "ĐỎ: …": no all-caps word any more)
     assert w.light_others.text() == "Cũng: Đang xử lý, nói chậm lại"
     assert "Đang xử lý" in w.light_text.toolTip()
     w.on_event(Event(HEALTH, "", 1, data={"level": YELLOW, "reason": "Câu dài, hãy ngắt nghỉ"}))
-    assert (w.light.text(), w.light_others.text()) == ("⚠", "") and "#f9a825" in w.light.styleSheet()
+    assert (colour(), w.light_others.text()) == (SIGNAL["yellow"], "") and w.light.accessibleName() == "Đèn vàng"
     w.on_event(Event(HEALTH, "", 1, data={"level": GREEN, "reason": "Đang nghe, nói bình thường"}))
-    assert w.light.text() == "✓" and w.light_text.text().startswith("XANH")
+    assert colour() == SIGNAL["green"] and w.light_text.text() == "Đang nghe, nói bình thường"
+    assert w.light.accessibleName() == "Đèn xanh"
     w.on_event(Event(STATUS, "Stopped", 1, data={"state": STOPPED}))
-    assert w.light_level == "off" and w.light.text() == "–"
+    assert w.light_level == "off" and colour() == SIGNAL["off"] and w.light.accessibleName() == "Đèn tắt"
 
 
 def test_gui_ignores_the_light_of_a_stopped_session(qapp):

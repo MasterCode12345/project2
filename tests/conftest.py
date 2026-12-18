@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import collections
 import gc
+import os
 import subprocess
 import threading
 import time
@@ -13,6 +14,10 @@ import pytest
 
 from audio_translator.config import Settings
 from audio_translator.devices import DeviceError, DeviceInfo
+
+# Qt in the tests lays text out like macOS (72 dpi), not like the offscreen default (96 dpi, text 1.33 times
+# larger): the size checks of the GUI (plan-ui-console.md, minimum window size) then mean the real thing.
+os.environ.setdefault("QT_FONT_DPI", "72")
 
 FRAME = 480  # 30 ms @ 16 kHz
 
@@ -334,3 +339,14 @@ def _no_real_restore_models(monkeypatch, tmp_path):
     import audio_translator.restore as restore
 
     monkeypatch.setattr(restore, "MT_MODELS_DIR", tmp_path / "no-models")
+
+
+@pytest.fixture(autouse=True)
+def _gui_prefs_in_tmp(monkeypatch, tmp_path):
+    """The GUI saves its "Giao diện" choice with QSettings: tests write a file of their own, never the
+    user's settings (macOS: ~/Library/Preferences/com.audio-translator.gui.plist)."""
+    try:
+        import audio_translator.gui_theme as gui_theme
+    except ImportError:  # no PySide6
+        return
+    monkeypatch.setattr(gui_theme, "PREFS_FILE", tmp_path / "gui-prefs.ini")

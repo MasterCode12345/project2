@@ -498,10 +498,12 @@ def _window(orch=None):
 def test_pair_dropdown_lists_only_ready_pairs(qapp, french, monkeypatch):
     monkeypatch.setitem(PAIRS, ("en", "en"), Pair("en", "en", ready=True))
     w, _ = _window()
-    assert [w.pair_combo.itemText(i) for i in range(w.pair_combo.count())] == [
-        "Tiếng Việt → Tiếng Anh", "Tiếng Anh → Tiếng Việt", "Tiếng Việt → Tiếng Trung (giản thể)",
-        "Tiếng Việt → Tiếng Nhật", "Tiếng Việt → Tiếng Hàn"]  # the fixture's vi->fr is not ready
-    assert "Tiếng Việt" in w.pair_combo.toolTip() and "dừng" in w.pair_combo.toolTip()
+    # the channel column (was the pair dropdown): one channel per ready pair, short names
+    assert [w.channels.title(i) for i in range(w.channels.count())] == [
+        "Việt → Anh", "Anh → Việt", "Việt → Trung", "Việt → Nhật", "Việt → Hàn"]  # the fixture's vi->fr is not ready
+    assert w.channels.pairs == [("vi", "en"), ("en", "vi"), ("vi", "zh"), ("vi", "ja"), ("vi", "ko")]
+    tip = w.channels.button(0).toolTip()
+    assert "Tiếng Việt" in tip and "dừng" in tip
     w.shutdown()
 
 
@@ -512,19 +514,20 @@ def test_pair_dropdown_writes_the_pair_and_is_locked_while_starting_or_stopping(
 
     french(ready=True)
     w, orch = _window()
-    assert w.pair_combo.count() == 6 and w.pair_combo.currentText() == "Tiếng Việt → Tiếng Anh"
-    w.pair_combo.setCurrentIndex(2)
-    w.on_pair_activated(2)
+    assert w.channels.count() == 6 and w.selected_pair() == ("vi", "en")
+    w.channels.button(2).click()  # Việt → Pháp
     assert (orch.settings.source_lang, orch.settings.target_lang) == ("vi", "fr")
     w.button.click()
     w.on_event(Event(STATUS, "Starting", data={"state": STARTING}))
-    assert not w.pair_combo.isEnabled()
+    assert not w.channels.isEnabled()
     w.on_event(Event(STATUS, "Listening", data={"state": RUNNING}))
-    assert w.pair_combo.isEnabled()
+    assert w.channels.isEnabled()
     w.on_event(Event(STATUS, "Stopping", data={"state": STOPPING}))
-    assert not w.pair_combo.isEnabled()
+    assert not w.channels.isEnabled()
+    w.channels.button(0).click()  # locked: ignored
+    assert w.selected_pair() == ("vi", "fr")
     w.on_event(Event(STATUS, "Stopped", data={"state": STOPPED}))
-    assert w.pair_combo.isEnabled()
+    assert w.channels.isEnabled()
     w.shutdown()
 
 

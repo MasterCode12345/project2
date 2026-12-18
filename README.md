@@ -6,7 +6,7 @@
 
 **Kịch bản:** người dùng nói tiếng Việt vào micro. Ứng dụng dịch sang tiếng Anh rồi phát giọng đọc tiếng Anh vào micro ảo. Trong ứng dụng chat, người dùng chọn micro ảo đó làm micro, nên người bên kia nghe được tiếng Anh.
 
-Từ 06/12/2026 có thêm chiều ngược lại: người dùng nói **tiếng Anh**, người bên kia nghe **tiếng Việt** (mục [Cặp Anh → Việt](#cặp-anh--việt)). Đổi chiều bằng ô chọn cặp, kể cả khi đang chạy.
+Từ 06/12/2026 có thêm chiều ngược lại: người dùng nói **tiếng Anh**, người bên kia nghe **tiếng Việt** (mục [Cặp Anh → Việt](#cặp-anh--việt)). Đổi chiều bằng cột Kênh ngôn ngữ, kể cả khi đang chạy.
 
 Từ 11/12/2026 người nói tiếng Việt chọn thêm được người nghe **tiếng Pháp, tiếng Trung (giản thể), tiếng Nhật, tiếng Hàn** (mục [Cặp Việt → Pháp, Trung, Nhật, Hàn](#cặp-việt--pháp-trung-nhật-hàn)). Bốn cặp này chỉ có một chiều.
 
@@ -145,15 +145,15 @@ uv run --with transformers --with torch --with sentencepiece --with accelerate p
 uv run --group eval pytest -q
 ```
 - Phải có `--group eval`: thiếu nó thì 2 file test của bench dịch bị bỏ qua mà không báo lỗi.
-- Kết quả hiện tại (11/12/2026): **852 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **850 passed, 2 skipped**.
+- Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): **907 passed** khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS ở `~/data/vivos`. Trên bản clone mới chưa có các thứ đó thì hai test bị bỏ qua: **905 passed, 2 skipped**.
 - Test không bao giờ gọi lệnh `say` thật hay Edge thật: `tests/conftest.py` thay `say` bằng bản giả có sẵn hai giọng Linh và Samantha.
 
 **6. Mở app:**
 ```sh
 uv run audio-translator
 ```
-- Bấm **▶ Bắt đầu**. Đầu ra mặc định là **BlackHole 2ch**, model mặc định là `phowhisper-small`.
-- Muốn đổi micro, đầu ra, model, bộ dịch, lọc nhiễu, giọng đọc hay chống kẹt thì mở mục **Cài đặt**.
+- Bấm **Bắt đầu**. Đầu ra mặc định là **BlackHole 2ch**, model mặc định là `phowhisper-small`.
+- Muốn đổi micro, đầu ra, model, bộ dịch, lọc nhiễu, giọng đọc hay chống kẹt thì mở ngăn **Cài đặt**.
 - Có thể mở sẵn với bộ dịch khác: `uv run audio-translator --translator nllb-600m`.
 - **Lần Bắt đầu đầu tiên** tải model dịch Argos (khoảng 66 MB, cần mạng), có dòng "Downloading translation model (~66 MB)…". Nên bấm Bắt đầu một lần trước buổi dùng thật.
 - **Quyền micro:** lần đầu, macOS hỏi quyền micro cho ứng dụng đang chạy lệnh (Terminal, iTerm hoặc VS Code). Nếu lỡ bấm từ chối thì vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micrô** và bật lại cho ứng dụng đó.
@@ -178,39 +178,67 @@ Checklist cho buổi demo (chuẩn bị, kịch bản 7 phút với 6 cặp ngô
 
 ### Giao diện dùng trong cuộc gọi
 
-Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau này thêm ngôn ngữ giao diện. Có hai chế độ.
+Giao diện chỉ có chữ tiếng Việt, gom ở `gui_strings.py` để sau này thêm ngôn ngữ giao diện. Có theme sáng và theme tối (mục **Giao diện** trong Cài đặt). Ảnh của mọi trạng thái nằm trong [docs/ui/](docs/ui/); tạo lại bằng `uv run python scripts/ui_screenshots.py`.
 
-**Chế độ đầy đủ** (cửa sổ chính), từ trên xuống:
+![Cửa sổ đầy đủ, theme sáng, đèn vàng](docs/ui/full-light-yellow.png)
+
+**Cửa sổ đầy đủ**, từ trên xuống:
+- **Dải đèn** 6 px chạy ngang mép trên, cùng màu với đèn tròn (xanh, vàng, đỏ; xám khi chưa chạy).
 - **Băng đỏ báo lỗi**, chỉ hiện khi có lỗi:
   - Hiện tiêu đề tiếng Việt kèm gợi ý cách xử lý, ví dụ "Không tìm thấy BlackHole – cài bằng: brew install blackhole-2ch".
   - Câu gốc tiếng Anh nằm trong tooltip và trong nhật ký kỹ thuật. Nút **Chi tiết** mở nhật ký đó.
-- **Băng vàng:** "Đang dịch bằng Google (cần mạng) vì … chưa sẵn sàng", khi bộ dịch offline không dùng được.
-- **Hàng điều khiển:** ô chọn cặp ngôn ngữ, nút **▶ Bắt đầu / ■ Dừng** cỡ lớn, trạng thái, nút **Thu gọn**.
-  - Ô cặp chỉ liệt kê các cặp đã sẵn sàng: Tiếng Việt → Tiếng Anh, Tiếng Anh → Tiếng Việt (mục [Cặp Anh → Việt](#cặp-anh--việt)), và Tiếng Việt → Tiếng Pháp / Tiếng Trung (giản thể) / Tiếng Nhật / Tiếng Hàn (mục [Cặp Việt → Pháp, Trung, Nhật, Hàn](#cặp-việt--pháp-trung-nhật-hàn)).
-  - **Đổi cặp được cả khi đang chạy.** App dừng phiên cũ rồi bắt đầu phiên mới với cặp mới, trên cùng micro và đầu ra. Câu dịch của phiên cũ đang phát bị cắt ngay, và không kết quả nào của phiên cũ được phát hay hiện nữa.
-  - Ô cặp bị khóa trong lúc phiên đang bắt đầu hoặc đang dừng. Lần đầu đổi sang một cặp mà model chưa nạp, dòng trạng thái ghi "Đang tải model…" và đèn xám tới khi nạp xong. Các lần sau không phải nạp lại, vì app giữ sẵn 2 model nhận dạng và các gói Argos đã dùng.
-  - Vùng bản dịch có thêm một dòng ngăn (ví dụ "— Anh → Việt —"); latency log ghi phiên mới với cặp mới.
-- **Đèn báo cỡ lớn:** lý do chính, và dòng "Cũng: …" cho các lý do khác.
-- **Vùng bản dịch:**
-  - Mỗi câu là một khối: tiếng Việt chữ nhỏ màu xám, tiếng Anh chữ lớn, độ trễ ở bên phải.
+- **Băng vàng:** "Đang dịch bằng Google (cần mạng) vì … chưa sẵn sàng", khi bộ dịch offline không dùng được. Tên trong băng là bộ dịch phiên đang thực dùng.
+- **Cột Kênh ngôn ngữ** (bên trái): mỗi kênh là một cặp đã sẵn sàng, ví dụ "Việt → Anh", và dòng dưới ghi giọng mà cặp đó sẽ dùng ("Giọng cloud" hoặc "Giọng máy tính"). Kênh đang chọn có nền xanh.
+  - Các kênh: Việt → Anh, Anh → Việt (mục [Cặp Anh → Việt](#cặp-anh--việt)), và Việt → Pháp / Trung (giản thể) / Nhật / Hàn (mục [Cặp Việt → Pháp, Trung, Nhật, Hàn](#cặp-việt--pháp-trung-nhật-hàn)).
+  - **Đổi kênh được cả khi đang chạy.** App dừng phiên cũ rồi bắt đầu phiên mới với cặp mới, trên cùng micro và đầu ra. Câu dịch của phiên cũ đang phát bị cắt ngay, và không kết quả nào của phiên cũ được phát hay hiện nữa. Bấm thêm một kênh khác trong lúc đang đổi thì lần bấm đó bị bỏ qua.
+  - Cột bị khóa trong lúc phiên đang bắt đầu, đang dừng hoặc đang đổi kênh. Lần đầu đổi sang một cặp mà model chưa nạp, dòng trạng thái ghi "Đang tải model…" và đèn xám tới khi nạp xong. Các lần sau không phải nạp lại, vì app giữ sẵn 2 model nhận dạng và các gói Argos đã dùng.
+  - Dải chữ chạy có thêm một dòng ngăn "Đổi sang Việt → Pháp" (khi **Sao chép tất cả**, dòng ngăn vẫn ghi "— Việt → Pháp —" như trước); latency log ghi phiên mới với cặp mới.
+  - Cuối cột: micro và đầu ra đang dùng, nút **Cài đặt** và nút **Nhật ký kỹ thuật**.
+- **Hàng trạng thái:** đèn tròn, câu của đèn (lý do chính) và dòng phụ bên dưới ("Cũng: …" cho các lý do khác; khi chưa chạy là trạng thái như "Đã dừng", "Đang tải model…"), nút **Bắt đầu / Dừng** và nút **Thu gọn**.
+- **Dải chữ chạy:**
+  - Mỗi câu: bản dịch chữ lớn, câu gốc chữ nhỏ màu phụ, độ trễ bên phải, đường kẻ mảnh giữa các câu.
+  - Cột chữ (câu dịch, câu gốc, độ trễ, dòng ngăn) rộng tối đa 960 px và căn trái, để dòng không kéo quá dài khi cửa sổ rất rộng (phóng to toàn màn hình; ảnh [docs/ui/wide-light.png](docs/ui/wide-light.png)). Hàng nút **Sao chép tất cả** / **Xóa** và ba ô số liệu cũng thẳng theo cột đó (nút theo mép phải của cột, ba ô chia đều chiều rộng cột). Cửa sổ hẹp hơn thì cột co giãn theo cửa sổ, nút và ô số liệu giữ như cũ.
   - Tự cuộn tới câu mới, trừ khi bạn đang cuộn lên đọc lại. Giữ 200 câu gần nhất.
-  - Có nút **Sao chép tất cả** và **Xóa**, cùng dòng thống kê "Câu gần nhất · Trung vị phiên · Số câu".
-- **Cài đặt** (đóng sẵn): Micro, Đầu ra (micro ảo), Model nhận dạng, Bộ dịch, Lọc nhiễu, **Giọng đọc**, ô **Chống kẹt nhận dạng (thử nghiệm)**.
-  - Ô **Giọng đọc** có hai lựa chọn: "Giọng máy tính (offline, nhanh)" là giọng có sẵn của macOS; "Giọng cloud (tự nhiên hơn, cần mạng)" là Edge TTS. Giá trị ban đầu là mặc định của cặp đang chọn: Anh → Việt và Việt → Pháp là giọng máy tính, các cặp khác là giọng cloud. Tooltip liệt kê giọng của từng cặp; ô **Bộ dịch** cũng đi theo cặp và có tooltip tương tự. Khi chưa chọn, ô đi theo cặp; khi đã chọn, lựa chọn đó dùng cho mọi cặp (giống `--tts-engine`). Chi tiết ở mục [Giọng đọc mặc định của từng cặp](#giọng-đọc-mặc-định-của-từng-cặp).
+  - Nút **Sao chép tất cả** và **Xóa** ở góc trên bên phải.
+- **Ô số liệu** ở cuối: Câu gần nhất, Trung vị, Số câu đã dịch. Ba ô tính cả lượt chạy từ lúc bấm **Bắt đầu**, gồm mọi kênh: đổi kênh không đặt lại, chỉ bấm **Bắt đầu** hoặc **Xóa** mới đặt lại (rê chuột lên ô Trung vị để xem tooltip "Tính từ lúc bấm Bắt đầu, gồm mọi kênh"). Bấm **Dừng** thì số liệu vẫn còn trên màn hình. Latency log vẫn ghi theo từng phiên của orchestrator như trước.
+
+**Ngăn Cài đặt** trượt ra từ bên phải khi bấm **Cài đặt**; trong lúc ngăn mở, nút này hiện ở trạng thái đang bấm. Đóng bằng nút ×, phím **Esc** hoặc bấm lại **Cài đặt**.
+
+![Ngăn Cài đặt, theme tối, đang chạy](docs/ui/settings-dark.png)
+
+- Gồm: Micro; Đầu ra (micro ảo), kèm dòng nhắc chọn micro BlackHole 2ch trong Zoom hoặc Meet; Model nhận dạng; Bộ dịch và Giọng đọc; Lọc nhiễu; **Giao diện**; ô **Chống kẹt nhận dạng (thử nghiệm)**.
+- **Bộ dịch** và **Giọng đọc** mặc định là **"Theo kênh"**: mỗi cặp dùng bộ dịch và giọng của nó (Anh → Việt và Việt → Pháp đọc bằng giọng máy tính, các cặp khác bằng giọng cloud). Dòng dưới hai ô cho biết kênh đang chọn thực dùng gì, ví dụ "Việt → Pháp: NLLB-600M, giọng máy tính".
+  - Chọn một giá trị cụ thể thì giá trị đó dùng cho mọi cặp (giống `--translator`, `--tts-engine`); chọn lại "Theo kênh" thì về mặc định của từng cặp. Tooltip của hai ô liệt kê mặc định của từng cặp.
+  - Giọng đọc: "Giọng máy tính (offline, nhanh)" là giọng có sẵn của macOS; "Giọng cloud (tự nhiên hơn, cần mạng)" là Edge TTS. Chi tiết ở mục [Giọng đọc mặc định của từng cặp](#giọng-đọc-mặc-định-của-từng-cặp).
   - Máy không có giọng macOS cần dùng: băng vàng báo một lần, ví dụ "Máy này không có giọng Linh của macOS: đang đọc bằng giọng cloud vi-VN-HoaiMyNeural (cần mạng)".
   - Ô Model chỉ liệt kê các model nghe được ngôn ngữ nguồn của cặp đang chọn (PhoWhisper chỉ cho tiếng Việt, `small.en` chỉ cho tiếng Anh). App nhớ model đã chọn cho từng ngôn ngữ nguồn, nên đổi Việt → Anh, sang Anh → Việt, rồi về lại thì vẫn là `phowhisper-small`.
-  - Các ô này bị khóa khi đang chạy, và có hiệu lực từ lần Bắt đầu tiếp theo.
-  - Ô chống kẹt mặc định **tắt**; bật tương ứng preset `c4b` (`--asr-anti-stall c4b`, plan `plan-asr-anti-stall.md`). Tooltip ghi đánh đổi: giảm lần kẹt lâu nhất (khoảng 36 s xuống khoảng 7,5–8,3 s trong bench) nhưng trong nhiễu rất nặng có thể mất vài câu.
+- Khi đang chạy, các ô xử lý (mọi ô trừ Giao diện) bị khóa, và ngăn ghi "Đang chạy: thay đổi áp dụng từ lần Bắt đầu sau."
+- **Giao diện:** Theo hệ thống (mặc định), Sáng, Tối.
+  - Không bao giờ bị khóa: đổi được cả khi đang chạy, và áp dụng ngay.
+  - "Theo hệ thống" đi theo chế độ Sáng/Tối của macOS, kể cả khi macOS đổi lúc app đang mở.
+  - Lựa chọn này được lưu (trên macOS: `~/Library/Preferences/com.audio-translator.gui.plist`), mở lại app vẫn còn. Các cài đặt khác không được lưu: mỗi lần mở app lại bắt đầu từ cờ dòng lệnh.
+- Ô chống kẹt:
+  - Mặc định **tắt**; bật tương ứng preset `c4b` (`--asr-anti-stall c4b`, plan `plan-asr-anti-stall.md`). Tooltip ghi đánh đổi: giảm lần kẹt lâu nhất (khoảng 36 s xuống khoảng 7,5–8,3 s trong bench) nhưng trong nhiễu rất nặng có thể mất vài câu.
   - Mở app với `--asr-anti-stall c4b` hoặc `c4a` thì ô hiện đã chọn; với `c4a`, app giữ `c4a` cho tới khi bạn bấm vào ô.
   - Model đã nạp sẵn (kể cả model dự phòng `small`) nhận cài đặt mới ngay ở lần Bắt đầu sau, không phải nạp lại. Một đoạn của phiên trước còn đang giải mã thì giữ luật cũ tới hết, rồi bị bỏ.
-  - VAD, khôi phục dấu câu, bộ lọc ASR và giới hạn token chỉ chỉnh được bằng CLI.
-- **Nhật ký kỹ thuật** (ẩn sẵn): các dòng model, info, warning, error.
+- VAD, khôi phục dấu câu, bộ lọc ASR và giới hạn token chỉ chỉnh được bằng CLI.
 
-**Chế độ thu gọn** (khoảng 360×120, luôn nằm trên các cửa sổ khác):
-- Gồm đèn, lý do chính, câu tiếng Anh gần nhất trên một dòng (bản đầy đủ ở tooltip), nút ▶ Bắt đầu / ■ Dừng và nút **Mở rộng**.
-- Lần đầu mở, cửa sổ nằm ở góc trên bên phải, để không che thanh điều khiển của Meet/Zoom ở phía dưới.
-- Đóng cửa sổ thu gọn thì app quay về cửa sổ chính. Cmd+Q vẫn tắt app gọn gàng.
+**Nhật ký kỹ thuật** là một cửa sổ riêng (không luôn nổi), mở bằng nút ở cột trái hoặc nút **Chi tiết** của băng đỏ: các dòng model, info, warning, error.
+
+**Thanh thu gọn** (khoảng 420×52, luôn nằm trên các cửa sổ khác):
+
+![Thanh thu gọn, theme sáng, đèn xanh](docs/ui/compact-light-green.png)
+
+- Gồm dải đèn 4 px, chấm đèn, trạng thái ngắn (lý do chính của đèn, bỏ phần số trong ngoặc; quá dài thì lấy cụm trước dấu phẩy, ví dụ "Đang nghe"), câu dịch gần nhất (cắt bằng "…", bản đầy đủ ở tooltip), nút Bắt đầu/Dừng và nút **Mở rộng**. Hai nút chỉ có icon; tooltip và trình đọc màn hình đọc tên tiếng Việt của chúng.
+- Lần đầu mở, thanh nằm ở góc trên bên phải, để không che thanh điều khiển của Meet/Zoom ở phía dưới. Kéo sang chỗ khác thì lần sau mở lại đúng chỗ đó.
+- Đóng thanh thu gọn thì app quay về cửa sổ chính. Cmd+Q vẫn tắt app gọn gàng.
 - **Hạn chế trên macOS:** cửa sổ nổi có thể không hiện đè lên ứng dụng đang ở chế độ toàn màn hình (ví dụ Meet trong Chrome toàn màn hình). Khi đó, để Meet ở cửa sổ thường. Xem kịch bản (f) trong `docs/manual_test.md`.
+
+**Bàn phím:** Tab đi qua các kênh và các nút, có viền focus; Space bấm nút; Esc đóng ngăn Cài đặt. Trên macOS, app bật Tab cho mọi nút kể cả khi hệ thống chưa bật "Điều hướng bàn phím".
+
+**Cỡ cửa sổ:** mặc định 960×640; nhỏ nhất 760×560, cỡ nhỏ nhất mà bố cục chưa vỡ (đủ 6 kênh, các nút ở hàng trạng thái không bị cắt, ô số liệu đủ chữ).
+
+**Chữ và màu:** font Be Vietnam Pro (giấy phép OFL, trong `src/audio_translator/assets/fonts/`); con số dùng font hệ thống có chữ số đều nhau; câu tiếng Trung, Nhật, Hàn dùng font hệ thống của từng ngôn ngữ. Mọi cặp chữ/nền đạt tương phản ít nhất 4,5:1 ở cả hai theme; kiểm bằng `uv run python scripts/ui_contrast.py`.
 
 **Chạy dòng lệnh:**
 ```sh
@@ -232,7 +260,7 @@ uv run audio-translator --cli --list-pairs
 
 ### Cặp Anh → Việt
 
-Người dùng nói **tiếng Anh**, người bên kia nghe **tiếng Việt**. Cặp **sẵn sàng từ 06/12/2026**, khi số đo ở điểm dừng 2 của `plan-pair-en-vi.md` được duyệt: chọn trong ô cặp của giao diện, hoặc `--source en --target vi` ở CLI. Tham số của cặp:
+Người dùng nói **tiếng Anh**, người bên kia nghe **tiếng Việt**. Cặp **sẵn sàng từ 06/12/2026**, khi số đo ở điểm dừng 2 của `plan-pair-en-vi.md` được duyệt: chọn ở cột Kênh ngôn ngữ của giao diện, hoặc `--source en --target vi` ở CLI. Tham số của cặp:
 - **Nhận dạng:** `small.en` (chọn theo quy tắc ở dưới, đã duyệt); Silero, pre-roll 600 ms và bộ lọc như cặp Việt → Anh.
 - **Không khôi phục chữ hoa, dấu câu** (vibert-capu chỉ cho tiếng Việt; Whisper tiếng Anh đã tự viết hoa và chấm câu), không có danh sách "từ rác".
 - **Danh sách câu ma riêng** `hallucinations_en.txt`, hai loại dòng (xem bên dưới). Không dùng gì của tiếng Việt cho nguồn tiếng Anh.
@@ -797,7 +825,7 @@ Theo góp ý của giảng viên, app có một đèn **xanh / vàng / đỏ** �
 | Câu vừa xong không rõ (giữ 4 s) | bị bộ lọc chặn; nhận dạng ≥ 1,5 s **và** ≥ 1,5 lần độ dài câu; hoặc phải giải mã lại (temperature > 0) | – | Các đoạn bình thường trong log thật có tỉ lệ < 0,71. Giải mã lại: 0/15 câu VIVOS, so với 11/40 đoạn nhạc/nhiễu |
 
 - Đèn lên mức ngay lập tức, nhưng chỉ hạ mức sau khi mức thấp hơn giữ được 1 s, để không nhấp nháy.
-- Giao diện: một đèn tròn có màu, biểu tượng (✓ ⚠ ✋) và dòng chữ, nên không chỉ dựa vào màu. Khi chưa chạy, đèn màu xám.
+- Giao diện: dải đèn và đèn tròn có màu, luôn kèm câu chữ của đèn và tên đọc được ("Đèn đỏ"…), nên không chỉ dựa vào màu. Khi chưa chạy, đèn màu xám.
 - CLI: in một dòng `[đèn] VÀNG: …`, chỉ khi đèn đổi mức.
 - `--latency-log` ghi thêm các cột:
   - `health_max`, `health_reason`: mức đèn cao nhất trong lúc xử lý đoạn đó, và lý do lần đầu đạt mức đó;
@@ -1052,8 +1080,8 @@ Mỗi backend dịch có `supports(src, tgt)`; `plan_route` chọn dịch thẳn
 ```sh
 uv run --group eval pytest -q
 ```
-Kết quả hiện tại (11/12/2026): 852 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 850 passed, 2 skipped (hai test đó cần model thật). Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
-Các test dùng micro, Whisper, bộ dịch và TTS giả, nên chạy được mà không cần thiết bị âm thanh hay mạng. Phạm vi kiểm thử: luồng chạy bình thường, đèn báo (từng ngưỡng, chuyển mức, Start/Stop), câu dài, câu về sai thứ tự, Stop giữa chừng, quá tải, lỗi mạng, mất thiết bị, chọn và tải model, dịch offline kèm dự phòng, giao diện (hai chế độ, đồng bộ, khóa cài đặt, không còn chữ tiếng Anh) và CLI.
+Kết quả hiện tại (17/12/2026, nhánh `feat/ui-console`): 907 passed khi đã convert `phowhisper-small`, đã tải `small.en` và có dữ liệu VIVOS; trên bản clone mới thì 905 passed, 2 skipped (hai test đó cần model thật). Test giao diện chạy offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. Không có `--group eval` thì 2 file test của bench dịch bị bỏ qua.
+Các test dùng micro, Whisper, bộ dịch và TTS giả, nên chạy được mà không cần thiết bị âm thanh hay mạng. Phạm vi kiểm thử: luồng chạy bình thường, đèn báo (từng ngưỡng, chuyển mức, Start/Stop), câu dài, câu về sai thứ tự, Stop giữa chừng, quá tải, lỗi mạng, mất thiết bị, chọn và tải model, dịch offline kèm dự phòng, giao diện (cột kênh, ngăn Cài đặt, theme sáng/tối và mục Giao diện, tương phản, bàn phím, hai chế độ, đồng bộ, khóa cài đặt, không còn chữ tiếng Anh, script chụp ảnh) và CLI.
 
 ## 6. Kết quả đo
 
@@ -1352,12 +1380,12 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 ```
 ├── src/audio_translator/   mã nguồn
 │   ├── __main__.py         điểm vào: giao diện, hoặc CLI khi có --cli
-│   ├── gui.py, cli.py      tầng giao diện (gui_widgets.py: đèn, vùng bản dịch, cửa sổ thu gọn; gui_strings.py: mọi chữ hiển thị)
+│   ├── gui.py, cli.py      tầng giao diện (gui_widgets.py: đèn, cột kênh, dải chữ chạy, ngăn Cài đặt, thanh thu gọn; gui_theme.py: màu, font, QSS của hai theme; gui_strings.py: mọi chữ hiển thị; assets/fonts/: Be Vietnam Pro, OFL)
 │   ├── orchestrator.py     tầng điều phối (M1); latency_log.py: CSV độ trễ từng đoạn; health.py: đèn báo cho người nói
 │   ├── model_manager.py    quản lý model Whisper
 │   ├── capture.py → denoise.py → segmenter.py → asr.py → restore.py → translate.py → tts.py → playout.py → virtual_out.py   (M2 → M8)
 │   └── config.py, models.py, devices.py, languages.py   dùng chung (languages.py: bảng ngôn ngữ trung tâm)
-├── tests/                  852 test (pytest)
+├── tests/                  907 test (pytest)
 ├── eval/denoise_bench.py   bench đo lọc nhiễu (WER/CER, độ trễ, RTF)
 ├── eval/asr_bench.py       bench so model ASR / câu mồi (WER/CER, độ trễ ASR)
 ├── eval/mt_bench.py        bench dịch: BLEU/chrF, độ trễ dịch, lỗi lan truyền ASR → dịch, cắt đoạn như app, khôi phục dấu câu
@@ -1369,9 +1397,12 @@ Vui lòng mở **Issue** trong repo này hoặc liên hệ trực tiếp với m
 ├── scripts/convert_mt_model.py     convert NLLB-200 / M2M100 sang CTranslate2 (chạy một lần)
 ├── scripts/convert_capu_model.py   convert bộ khôi phục chữ hoa/dấu câu vibert-capu sang CTranslate2 (chạy một lần)
 ├── scripts/collect_hallucinations.py   thu thập câu ma từ nhiễu không trùng với bench
+├── scripts/ui_contrast.py   bảng tương phản chữ/nền của hai theme (WCAG)
+├── scripts/ui_screenshots.py   chụp 21 ảnh giao diện vào docs/ui/ (offscreen, 2x)
 ├── results/                CSV kết quả các bench
 ├── docs/manual_test.md     kịch bản thử thật: CLI, Google Meet, môi trường ồn, đèn báo, chế độ thu gọn
 ├── docs/demo_checklist.md  checklist buổi demo: chuẩn bị, kịch bản 7 phút, xử lý sự cố
+├── docs/ui/                ảnh giao diện: hai theme, 4 mức đèn, ngăn Cài đặt, băng lỗi, đổi kênh, thanh thu gọn, cửa sổ rất rộng
 ├── _bmad-output/           các bản kế hoạch thiết kế (tiếng Anh): MVP, quản lý model, ô chọn model, dịch offline
 ├── pyproject.toml, uv.lock, .python-version
 ├── README.md               (tài liệu này)

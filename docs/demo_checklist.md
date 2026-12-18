@@ -84,9 +84,11 @@ Kịch bản làm đủ các việc trong slide định hướng:
 16. Trong app → **Cài đặt**:
     - Micro: chọn **đúng tên micro của tai nghe**, không để "(Mặc định của hệ thống)". Bước 7 rút chính micro này, và app chỉ báo lỗi khi thiết bị *đang dùng* bị rút.
     - Đầu ra (micro ảo): **BlackHole 2ch**.
-    - Bộ dịch, Giọng đọc: **không chọn gì**, để mỗi cặp tự dùng mặc định của nó. Đã chọn tay thì lựa chọn đó áp dụng cho mọi cặp; đóng app mở lại là về mặc định.
+    - Bộ dịch, Giọng đọc: để **"Theo kênh"**, để mỗi cặp tự dùng mặc định của nó (dòng dưới hai ô ghi kênh đang chọn dùng gì, ví dụ "Việt → Anh: Argos, giọng cloud"). Đã chọn tay thì lựa chọn đó áp dụng cho mọi cặp; đóng app mở lại là về "Theo kênh".
     - Ô **Chống kẹt nhận dạng** đang tắt.
-17. **Khởi động cả 4 cặp, rồi giữ app mở tới lúc demo.** Chọn **Tiếng Việt → Tiếng Anh**, bấm **▶ Bắt đầu**, nói "Xin chào" và chờ có bản dịch. Đổi sang Tiếng Pháp, rồi Tiếng Trung, mỗi cặp nói một câu. Đổi sang **Tiếng Anh → Tiếng Việt**, nói "Hello everyone". Cuối cùng đổi về Việt → Anh và bấm **■ Dừng**.
+    - **Giao diện:** chọn **Sáng** nếu chiếu lên máy chiếu (theme sáng dễ đọc hơn trên máy chiếu và không phụ thuộc chế độ của macOS lúc demo); trình bày trên màn hình Mac thì để **Theo hệ thống** cũng được. Lựa chọn này được lưu, mở lại app vẫn còn. Đổi được cả khi đang chạy nếu cần.
+    - Đóng ngăn Cài đặt (nút ×, hoặc phím Esc).
+17. **Khởi động cả 4 cặp, rồi giữ app mở tới lúc demo.** Ở cột **Kênh ngôn ngữ**, bấm kênh **Việt → Anh**, bấm **Bắt đầu**, nói "Xin chào" và chờ có bản dịch. Bấm kênh Việt → Pháp, rồi Việt → Trung, mỗi kênh nói một câu. Bấm kênh **Anh → Việt**, nói "Hello everyone". Cuối cùng bấm lại kênh Việt → Anh và bấm **Dừng**.
     - Lần đổi đầu tiên phải nạp model: khoảng 0,4–0,8 s, riêng Anh → Việt 1,3–5,7 s. Các lần sau không quá 0,44 s.
     - Không được có băng vàng hay băng đỏ nào.
 18. **Meet** (Chrome, cửa sổ thường, **không** toàn màn hình): ⋮ → Cài đặt → Âm thanh:
@@ -118,7 +120,7 @@ Nếu thiếu thời gian, bỏ câu cuối của bước 2 và câu tiếng Tru
 
 - Cửa sổ đầy đủ đang mở. Nói luồng xử lý: micro → nhận dạng → khôi phục dấu câu → dịch → giọng đọc → BlackHole → Meet. Nhận dạng và dịch chạy trên máy, không cần mạng.
 - Mở **Cài đặt**, chỉ vào ô Micro (micro tai nghe) và Đầu ra (BlackHole 2ch).
-- Chọn cặp **Tiếng Việt → Tiếng Anh**, bấm **▶ Bắt đầu**. Đèn xanh: "Đang nghe, nói bình thường".
+- Chỉ vào cột **Kênh ngôn ngữ** (mỗi kênh ghi giọng nó dùng), bấm kênh **Việt → Anh**, bấm **Bắt đầu**. Đèn xanh: "Đang nghe, nói bình thường".
 
 ### 2. Việt → Anh qua Meet, có tên riêng (0:30–1:45)
 
@@ -136,16 +138,17 @@ Nếu thiếu thời gian, bỏ câu cuối của bước 2 và câu tiếng Tru
 
 ### 3. Đổi cặp khi đang chạy (1:45–3:15)
 
-Không bấm Dừng. Đổi thẳng ở ô cặp; phiên cũ dừng và phiên mới chạy ngay. Vùng Bản dịch có thêm dòng ngăn, ví dụ "— Việt → Pháp —". **Chờ câu trước đọc xong rồi hãy đổi**, vì đổi cặp sẽ ngắt câu đang phát.
+Không bấm Dừng. Bấm thẳng vào kênh ở cột Kênh ngôn ngữ; phiên cũ dừng và phiên mới chạy ngay. Dải chữ chạy có thêm dòng ngăn, ví dụ "Đổi sang Việt → Pháp". **Chờ câu trước đọc xong rồi hãy đổi**, vì đổi cặp sẽ ngắt câu đang phát.
 
 | Đổi sang | Nói | App dịch ra |
 |---|---|---|
-| **Tiếng Pháp** | "Tôi sẽ gửi báo cáo cho bạn vào sáng mai." | Je vous enverrai le rapport demain matin. |
+| **Việt → Pháp** | "Tôi sẽ gửi báo cáo cho bạn vào sáng mai." | Je vous enverrai le rapport demain matin. |
 | | "Bạn có thể nói chậm lại một chút được không?" | Pourriez-vous ralentir un peu? |
-| **Tiếng Trung** | "Xin chào, rất vui được gặp các bạn." | 你好。很高兴见到你们。 |
-| **Tiếng Anh → Tiếng Việt** | "Hello everyone, nice to meet you." | Xin chào mọi người, rất vui được gặp mọi người. |
+| **Việt → Trung** | "Xin chào, rất vui được gặp các bạn." | 你好。很高兴见到你们。 |
+| **Anh → Việt** | "Hello everyone, nice to meet you." | Xin chào mọi người, rất vui được gặp mọi người. |
 | | "I am a student at Hanoi University of Science and Technology." | Tôi là sinh viên tại Đại học Bách khoa Hà Nội. |
 
+- Ba ô số liệu ở đáy đếm tiếp qua các lần đổi kênh: "Số câu đã dịch" là số câu từ lúc bấm Bắt đầu, "Trung vị" gồm mọi kênh.
 - Giải thích: mỗi cặp có bộ dịch và giọng đọc riêng, chọn theo số đo. Thomas (Pháp) và Linh (Việt) là giọng có sẵn trên máy, Xiaoxiao (Trung) là giọng cloud.
 - Câu dự phòng tiếng Trung: "Cảm ơn mọi người, hẹn gặp lại tuần sau." → 谢谢大家,下周再见。
 - Câu dự phòng tiếng Anh: "Could you speak a little more slowly, please?" → Làm ơn nói chậm lại một chút được không?
@@ -153,8 +156,8 @@ Không bấm Dừng. Đổi thẳng ở ô cặp; phiên cũ dừng và phiên m
 
 ### 4. Chế độ thu gọn và đèn báo (3:15–4:30)
 
-- Đổi về **Tiếng Việt → Tiếng Anh**, rồi bấm **Thu gọn**. Cửa sổ nhỏ hiện ở góc trên bên phải. Bấm vào cửa sổ Meet: cửa sổ nhỏ vẫn nằm trên Meet.
-- Nói một câu ngắn: "Hẹn gặp lại các bạn vào tuần sau." → "See you next week." Câu mới hiện trên cửa sổ nhỏ.
+- Bấm kênh **Việt → Anh**, rồi bấm **Thu gọn**. Thanh thu gọn hiện ở góc trên bên phải. Bấm vào cửa sổ Meet: thanh vẫn nằm trên Meet.
+- Nói một câu ngắn: "Hẹn gặp lại các bạn vào tuần sau." → "See you next week." Câu mới hiện trên thanh thu gọn.
 - Nói **liền một hơi** câu dài dưới đây, khoảng 13 giây. Khoảng 8 giây, đèn chuyển **vàng** "Câu dài, hãy ngắt nghỉ"; khoảng 12 giây, đèn chuyển **đỏ** "Dừng lại một chút".
 
   > "Hôm nay tôi xin giới thiệu đồ án của mình, một ứng dụng nghe người dùng nói tiếng Việt, dịch sang ngôn ngữ khác, rồi đọc bản dịch cho người ở đầu bên kia cuộc gọi nghe, gần như ngay lập tức."
@@ -163,28 +166,28 @@ Không bấm Dừng. Đổi thẳng ở ô cặp; phiên cũ dừng và phiên m
 
 ### 5. Dừng phiên (4:30–4:45)
 
-- Khi điện thoại **đang phát** bản dịch của câu dài, bấm **■ Dừng** trên cửa sổ nhỏ. Tiếng tắt ngay, đèn xám, trạng thái "Đã dừng".
-- Bấm **Mở rộng**: các câu cũ vẫn còn trong vùng Bản dịch.
+- Khi điện thoại **đang phát** bản dịch của câu dài, bấm nút Dừng (icon vuông) trên thanh thu gọn. Tiếng tắt ngay, đèn xám, trạng thái "Chưa chạy".
+- Bấm **Mở rộng** (icon hai mũi tên): các câu cũ vẫn còn trong dải chữ chạy.
 
 ### 6. Tắt Wi-Fi giữa chừng, ngoài Meet (4:45–6:00)
 
 1. **Rời cuộc họp Meet.** Meet cũng cần mạng, nên bước này nghe lại qua QuickTime.
-2. Cặp Việt → Anh, bấm **▶ Bắt đầu**. Trong QuickTime, bấm nút ghi (nguồn BlackHole 2ch).
+2. Cặp Việt → Anh, bấm **Bắt đầu**. Trong QuickTime, bấm nút ghi (nguồn BlackHole 2ch).
 3. Nói: "Cảm ơn mọi người đã lắng nghe." → "Thank you for your attention." Aria (giọng cloud) đọc.
 4. **Tắt Wi-Fi** của Mac.
 5. Nói: "Ứng dụng vẫn dịch và vẫn đọc được câu này." → "Applications still translate and still read this sentence." **Samantha** (giọng của máy) đọc thay. Trong log thật, khi mất mạng hẳn thì Samantha đọc ngay, không chậm hơn bình thường. Nếu mạng chập chờn chứ không mất hẳn, phần giọng đọc có thể mất tới khoảng 6 giây.
-6. Mở **Nhật ký kỹ thuật**, chỉ vào dòng `read with the backup voice Samantha (macOS)`.
-7. Bấm **■ Dừng** trong app, dừng ghi ở QuickTime, rồi phát lại qua loa Mac: nghe rõ hai giọng khác nhau. **Phải Dừng app trước khi phát ra loa**, nếu không micro thu lại tiếng loa.
+6. Bấm **Nhật ký kỹ thuật** ở cột trái (mở thành một cửa sổ riêng), chỉ vào dòng `read with the backup voice Samantha (macOS)`.
+7. Bấm **Dừng** trong app, dừng ghi ở QuickTime, rồi phát lại qua loa Mac: nghe rõ hai giọng khác nhau. **Phải Dừng app trước khi phát ra loa**, nếu không micro thu lại tiếng loa.
 8. **Bật lại Wi-Fi.**
 
 Giải thích: nhận dạng và dịch luôn chạy trên máy. Khi giọng cloud lỗi, hoặc sau 5,5 giây vẫn chưa có âm thanh, giọng của máy đọc thay, nên câu đó không bị mất.
 
 ### 7. Rút micro và kết thúc (6:00–7:00)
 
-1. Cửa sổ đầy đủ đang mở. Bấm **▶ Bắt đầu**, chờ đèn xanh.
+1. Cửa sổ đầy đủ đang mở. Bấm **Bắt đầu**, chờ đèn xanh.
 2. **Rút tai nghe** (hoặc tắt, nếu là Bluetooth). Trong khoảng 2 giây, app hiện **băng đỏ** "Thiết bị '…' ngừng hoạt động – cắm lại rồi bấm Bắt đầu", và về trạng thái "Đã dừng".
-3. Cắm lại, chờ khoảng 3 giây, bấm **▶ Bắt đầu**. Nói: "Hẹn gặp lại các bạn vào tuần sau." App chạy tiếp.
-4. Bấm **■ Dừng**. Kết thúc.
+3. Cắm lại, chờ khoảng 3 giây, bấm **Bắt đầu**. Nói: "Hẹn gặp lại các bạn vào tuần sau." App chạy tiếp.
+4. Bấm **Dừng**. Kết thúc.
 
 Giải thích: app không im lặng khi mất thiết bị, và cũng không tự chuyển sang micro khác mà người dùng không biết.
 
@@ -240,7 +243,7 @@ Tìm nhanh theo dấu hiệu:
    - **Có chữ nhưng không có tiếng:**
      - Kiểm tra Đầu ra của app là **BlackHole 2ch**.
      - Kiểm tra trong Meet: Micrô là **BlackHole 2ch**, và micro trong Meet không bị tắt.
-     - Đèn vàng "Không tạo được giọng đọc": cả giọng cloud và giọng của máy đều lỗi ở câu đó. Nói lại câu; nếu lặp lại thì bấm **■ Dừng** → Cài đặt → Giọng đọc → **Giọng máy tính (offline, nhanh)** → **▶ Bắt đầu**.
+     - Đèn vàng "Không tạo được giọng đọc": cả giọng cloud và giọng của máy đều lỗi ở câu đó. Nói lại câu; nếu lặp lại thì bấm **Dừng** → Cài đặt → Giọng đọc → **Giọng máy tính (offline, nhanh)** → **Bắt đầu**.
    - **Không có cả dòng chữ của người nói:** app không nghe thấy gì.
      - Kiểm tra Micro trong Cài đặt là micro thật, không phải BlackHole.
      - Kiểm tra macOS đã cấp quyền micro: **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micrô**, bật cho Terminal hoặc ứng dụng chạy lệnh. Bật xong thì tắt app rồi mở lại.
@@ -253,8 +256,8 @@ Dấu hiệu: đèn **vàng/đỏ** "Đang xử lý, nói chậm lại" hoặc "
 
 1. Ngừng nói vài giây cho hệ thống bắt kịp, rồi nói chậm hơn, ngắt nghỉ giữa các câu.
 2. Đóng ứng dụng nặng và cắm sạc (mục A13).
-3. Bật chống kẹt: **■ Dừng** → Cài đặt → đánh dấu **Chống kẹt nhận dạng (thử nghiệm)** → **▶ Bắt đầu**.
-4. Nếu app không phản hồi: bấm **■ Dừng**. Không được thì Cmd+Q rồi mở lại app như ở mục A15, với tên log mới.
+3. Bật chống kẹt: **Dừng** → Cài đặt → đánh dấu **Chống kẹt nhận dạng (thử nghiệm)** → **Bắt đầu**.
+4. Nếu app không phản hồi: bấm **Dừng**. Không được thì Cmd+Q rồi mở lại app như ở mục A15, với tên log mới.
 
 Đèn vàng "Đang phát bản dịch, chờ một chút" không phải là lỗi: bản dịch trước còn đang đọc. Chờ đọc xong rồi nói tiếp.
 
@@ -266,7 +269,7 @@ Nhận dạng và dịch không cần mạng. Giọng đọc khi mất mạng:
 
 **Meet thì cần mạng**, nên người bên kia không nghe được gì cho tới khi có mạng lại. Cách xử lý:
 1. Chuyển Mac sang điểm phát của điện thoại (mục A8), rồi vào lại cuộc họp. App không cần khởi động lại.
-2. Mạng yếu làm giọng cloud chậm: **■ Dừng** → Cài đặt → Giọng đọc → **Giọng máy tính (offline, nhanh)** → **▶ Bắt đầu**.
+2. Mạng yếu làm giọng cloud chậm: **Dừng** → Cài đặt → Giọng đọc → **Giọng máy tính (offline, nhanh)** → **Bắt đầu**.
 3. Không có mạng nào: demo ngoài Meet, nghe lại qua QuickTime như bước 6.
 
 Băng vàng "Đang dịch bằng Google (cần mạng)…" nghĩa là model dịch offline chưa sẵn sàng; thường là vì cặp đó chưa từng được chạy khi có mạng. Có mạng lại thì Dừng → Bắt đầu, app sẽ tải model dịch.
@@ -304,7 +307,7 @@ App vẫn chạy được trong mọi trường hợp dưới đây. Đang demo 
 
 - **Đổi cặp mất vài giây, trạng thái "Đang tải model nhận dạng…":** cặp đó chưa được chạy lần nào từ khi mở app (mục A17). Chờ đèn xanh rồi hãy nói.
 - **Câu đang phát bị ngắt khi đổi cặp:** đúng thiết kế. Nói lại câu nếu cần.
-- **Nói tiếng Việt mà ra chữ vô nghĩa:** kiểm tra ô cặp; có thể đang ở Tiếng Anh → Tiếng Việt.
+- **Nói tiếng Việt mà ra chữ vô nghĩa:** kiểm tra kênh đang sáng ở cột Kênh ngôn ngữ; có thể đang ở Anh → Việt.
 - **Đổi cặp xong mà app dừng, có băng đỏ:** thiết bị bị ngắt đúng lúc đổi. Xem C4, rồi bấm Bắt đầu.
 
 ### C7. Lỗi khác
