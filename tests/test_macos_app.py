@@ -110,3 +110,167 @@ def test_spec_uses_the_shared_configuration():
 def test_build_outputs_are_ignored_by_git():
     ignored = (ROOT / ".gitignore").read_text(encoding="utf-8").split()
     assert "build/" in ignored and "dist/" in ignored
+
+
+# ------------------------------------------------------------------ launcher
+launcher = _load("launcher")
+self_test = _load("self_test")
+NOW = __import__("datetime").datetime(2026, 12, 19, 9, 5, 7)
+LOGS = Path("/logs")
+
+
+def test_launched_by_macos_means_launchd_is_the_parent():
+    assert launcher.launched_by_macos(1)
+    assert not launcher.launched_by_macos(4242)
+
+
+def test_opened_by_macos_the_gui_gets_a_new_dated_latency_log():
+    args, mode = launcher.split_args([], by_macos=True, directory=LOGS, now=NOW)
+    assert args == ["--latency-log", "/logs/latency_20261219_090507.csv"] and mode is None
+    args, _ = launcher.split_args(["--translator", "google"], by_macos=True, directory=LOGS, now=NOW)
+    assert args[:2] == ["--translator", "google"] and args[2] == "--latency-log"
+
+
+@pytest.mark.parametrize("argv", [["--latency-log", "/x.csv"], ["--latency-log=/x.csv"], ["--cli", "--list-devices"]])
+def test_no_latency_log_added_when_one_is_given_or_for_the_cli(argv):
+    assert launcher.split_args(argv, by_macos=True, directory=LOGS, now=NOW) == (argv, None)
+
+
+def test_from_terminal_the_arguments_stay_as_given():
+    assert launcher.split_args(["--ns", "logmmse"], by_macos=False, directory=LOGS, now=NOW) == (["--ns", "logmmse"], None)
+
+
+def test_self_test_and_psn_arguments_are_the_launchers_own():
+    assert launcher.split_args(["--self-test"], by_macos=True, directory=LOGS, now=NOW) == ([], "basic")
+    assert launcher.split_args(["--self-test=net"], by_macos=False, directory=LOGS, now=NOW) == ([], "net")
+    args, mode = launcher.split_args(["-psn_0_12345"], by_macos=True, directory=LOGS, now=NOW)
+    assert "-psn_0_12345" not in args and mode is None
+
+
+def test_utf8_locale_only_when_there_is_none():
+    env: dict = {}
+    assert launcher.ensure_utf8_locale(env) and env == {"LC_CTYPE": "UTF-8"}
+    for given in ({"LANG": "vi_VN.UTF-8"}, {"LC_ALL": "C"}, {"LC_CTYPE": "UTF-8"}):
+        env = dict(given)
+        assert not launcher.ensure_utf8_locale(env) and env == given
+
+
+def test_app_log_is_rotated_once_too_large(tmp_path):
+    log = tmp_path / "app.log"
+    assert not launcher.rotate_log(log, limit=10)  # missing
+    log.write_text("short")
+    assert not launcher.rotate_log(log, limit=10) and log.exists()
+    (tmp_path / "app.log.1").write_text("older")
+    log.write_text("x" * 11)
+    assert launcher.rotate_log(log, limit=10)
+    assert not log.exists() and (tmp_path / "app.log.1").read_text() == "x" * 11
+
+
+def test_redirect_output_sends_python_and_native_output_to_the_log(tmp_path):
+    import subprocess
+
+    log = tmp_path / "logs" / "app.log"
+    code = ("import os, sys; sys.path.insert(0, sys.argv[1]); import launcher, pathlib;"
+            "launcher.redirect_output(pathlib.Path(sys.argv[2])); print('python stdout');"
+            "print('python stderr', file=sys.stderr); os.write(2, b'native fd 2\\n'); sys.stdout.flush()")
+    r = subprocess.run([sys.executable, "-c", code, str(MACOS_APP), str(log)], capture_output=True, text=True,
+                       timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout == "" and r.stderr == ""
+    assert log.read_text().splitlines() == ["python stdout", "python stderr", "native fd 2"]
+
+
+def test_header_names_version_build_commit_and_arguments():
+    line = launcher.header({"CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "131", "ATGitCommit": "abc1234"},
+                           ["--latency-log", "/x.csv"], NOW)
+    assert line.startswith("=== 2026-12-19 09:05:07 Audio Translator 0.1.0 (build 131, abc1234), macOS ")
+    assert line.endswith("args ['--latency-log', '/x.csv']")
+
+
+def test_self_test_mode_runs_the_checks_and_nothing_else(monkeypatch):
+    seen = []
+    monkeypatch.setattr(self_test, "run", lambda mode: seen.append(mode) or 7)
+    monkeypatch.setattr(launcher, "redirect_output", lambda path: pytest.fail("no redirect in self-test mode"))
+    assert launcher.main(["--self-test=net"]) == 7 and seen == ["net"]
+
+
+def test_an_exception_out_of_main_is_logged_and_returns_1(monkeypatch, capsys):
+    import audio_translator.__main__ as app
+
+    def boom(argv):
+        raise RuntimeError("start failed")
+
+    monkeypatch.setattr(app, "main", boom)
+    monkeypatch.setattr(launcher, "launched_by_macos", lambda ppid=None: False)
+    monkeypatch.setattr(launcher, "show_error", lambda path: pytest.fail("no dialog from Terminal"))
+    assert launcher.main(["--cli"]) == 1
+    assert "RuntimeError: start failed" in capsys.readouterr().err
+
+
+def test_freeze_support_runs_before_main():
+    text = (MACOS_APP / "launcher.py").read_text(encoding="utf-8")
+    block = text[text.index('if __name__ == "__main__":'):]
+    assert block.index("multiprocessing.freeze_support()") < block.index("sys.exit(main())")
+
+
+# ------------------------------------------------------------------ self_test
+def test_channel_models_are_the_seven_of_the_six_channels():
+    assert self_test.channel_models() == [
+        ("asr", "phowhisper-small"), ("restore", "vibert-capu"), ("argos", "translate-vi_en-1_9"),
+        ("asr", "small.en"), ("argos", "translate-en_vi-1_9"), ("mt", "nllb-600m"), ("mt", "m2m100-418m")]
+
+
+def test_models_present_or_missing_in_the_cache_folders(tmp_path):
+    models, argos = tmp_path / "models", tmp_path / "argos"
+    for name in ("phowhisper-small", "nllb-600m"):
+        (models / f"{name}-ct2").mkdir(parents=True)
+        (models / f"{name}-ct2" / "model.bin").write_bytes(b"")
+    (argos / "translate-vi_en-1_9").mkdir(parents=True)
+    (argos / "translate-vi_en-1_9" / "metadata.json").write_text("{}")
+    where = dict(models_root=models, argos_root=argos, hf_cached=lambda name: name == "small.en")
+    have, missing = self_test.models_line(**where)
+    assert have == ["phowhisper-small", "translate-vi_en-1_9", "small.en", "nllb-600m"]
+    assert missing == ["vibert-capu", "translate-en_vi-1_9", "m2m100-418m"]
+    with pytest.raises(ValueError):
+        self_test.model_present("tts", "x", **where)
+
+
+def _checks(*results):
+    def make(r):
+        def fn():
+            if isinstance(r, BaseException):
+                raise r
+            return r
+        return fn
+    return [(f"c{i}", make(r)) for i, r in enumerate(results)]
+
+
+def test_run_reports_each_check_and_fails_on_an_error(monkeypatch):
+    import io
+
+    monkeypatch.setattr(self_test, "CHECKS", _checks("fine", self_test.Skip("no model"), AssertionError("broken")))
+    out = io.StringIO()
+    assert self_test.run("basic", out=out) == 1
+    lines = out.getvalue().splitlines()
+    assert lines[0].startswith("OK     c0: fine")
+    assert lines[1].startswith("BỎ QUA c1: no model")
+    assert lines[2].startswith("LỖI    c2: AssertionError: broken")
+    assert lines[3].startswith("LỖI: 3 mục, 1 lỗi")
+
+
+def test_run_passes_with_skips_and_net_adds_the_network_checks(monkeypatch):
+    import io
+
+    monkeypatch.setattr(self_test, "CHECKS", _checks("fine", self_test.Skip("not in a bundle")))
+    monkeypatch.setattr(self_test, "NET_CHECKS", _checks("edge ok"))
+    out = io.StringIO()
+    assert self_test.run("basic", out=out) == 0 and "XONG: 2 mục, 0 lỗi" in out.getvalue()
+    out = io.StringIO()
+    assert self_test.run("net", out=out) == 0 and "XONG: 3 mục, 0 lỗi" in out.getvalue()
+    assert self_test.run("other", out=io.StringIO()) == 2
+
+
+def test_bundle_paths_check_is_skipped_outside_the_bundle(monkeypatch):
+    monkeypatch.delattr(sys, "frozen", raising=False)
+    with pytest.raises(self_test.Skip):
+        self_test.check_bundle_paths()
