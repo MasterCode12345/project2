@@ -83,6 +83,21 @@ The column before it, `asr_threads`, is the number of CPU threads the ASR model 
 
 Speaker indicator (green / yellow / red, observation only): it shows the highest of three signals: utterance length (yellow ≥ 8 s, red ≥ 12 s), ASR backlog (yellow with ≥ 1 segment queued or ASR > 3 s; red with ≥ 2 queued or ASR > 6 s), and an unclear last segment (filtered, ASR time abnormal for its length, or a temperature fallback). The GUI shows a coloured strip and disc, always with the light's sentence and a spoken name ("Đèn đỏ"); the CLI prints a line only when the level changes; `--latency-log` adds the columns `health_max` and `health_reason`. The thresholds live in `Settings.indicator_*`.
 
+## Install from the .dmg (no Terminal)
+
+`Audio Translator.app` comes in `AudioTranslator-0.1.0-arm64.dmg`. It opens with a double-click straight into the window: no Terminal, no uv. It runs the same code as `uv run audio-translator`, so the window and the behaviour are the same.
+
+- **Machine:** Apple silicon, macOS 14 or later. BlackHole 2ch is still needed, and a network connection for the Edge voices.
+- **Models are not inside the app.** It reads `~/.cache/audio-translator` and `~/.cache/huggingface`, like `uv run`: a machine where the models are already converted needs nothing more. Without them the app still runs, on Whisper `small`, and the four Vietnamese → French, Chinese, Japanese, Korean pairs translate through English with Argos. "Đọc trước khi cài.txt" in the DMG explains this in Vietnamese.
+- **Install:** open the DMG, drag the app to Applications, open it from Applications. On the first Start, macOS asks for microphone access for "Audio Translator" (with `uv run`, Terminal holds that permission instead).
+- **On another Mac:** the first open is blocked because the app has no Apple Developer ID. Go to System Settings → Privacy & Security and click **Open Anyway**.
+- **Logs:** `~/Library/Logs/Audio Translator/` holds `app.log`, plus one `latency_<date_time>.csv` for each launch in which Start was pressed (read with `eval/latency_report.py`).
+- **Build the app and the DMG** (about 30 s; app 224 MB, DMG 87 MB):
+  ```sh
+  uv run --group package python macos_app/build.py
+  ```
+  Smoke test, signing, and the self-signed certificate that keeps the microphone permission across builds: [docs/build_app.md](docs/build_app.md) (Vietnamese).
+
 ## Models
 
 Only multilingual Whisper models are offered (`.en` / `distil-*` are English-only):
@@ -432,4 +447,4 @@ segment was played (none dropped). Milliseconds, p50 / p95:
 uv run --group eval pytest -q
 ```
 
-Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-17, branch `feat/ui-console`): 907 passed when `phowhisper-small` is converted, `small.en` is downloaded and the VIVOS data is in `~/data/vivos`; on a fresh clone without them two tests are skipped: 905 passed, 2 skipped. GUI tests run offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. No test runs the real `say` command (`tests/conftest.py` fakes it, with Linh and Samantha).
+Tests use fake audio streams, ASR, translator and TTS — no devices or network needed. Keep `--group eval`: without it the two MT-bench test files are skipped silently. Current count (2026-12-18, branch `feat/packaging`): 948 passed when `phowhisper-small` is converted, `small.en` is downloaded and the VIVOS data is in `~/data/vivos`; on a fresh clone without them two tests are skipped: 946 passed, 2 skipped. GUI tests run offscreen: `QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`. No test runs the real `say` command (`tests/conftest.py` fakes it, with Linh and Samantha).

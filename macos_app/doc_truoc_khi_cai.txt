@@ -1,0 +1,68 @@
+AUDIO TRANSLATOR: ĐỌC TRƯỚC KHI CÀI
+
+Audio Translator nghe giọng nói từ micro, dịch, rồi đọc bản dịch vào micro ảo BlackHole 2ch để người bên kia cuộc gọi (Zoom, Google Meet, Discord) nghe được.
+
+
+1. MÁY CẦN CÓ
+
+- Mac chip Apple (M1 trở lên), macOS 14 trở lên. Bản này không chạy trên Mac chip Intel.
+- BlackHole 2ch (micro ảo). Cài bằng Homebrew: brew install blackhole-2ch
+  Cài xong nên khởi động lại máy.
+- Mạng: cần cho giọng đọc Edge (giọng mặc định của các cặp). Giọng máy tính (say) và bộ dịch Argos chạy không cần mạng.
+- Model nhận dạng và dịch: xem mục 4.
+
+
+2. CÀI ĐẶT
+
+1. Mở file .dmg.
+2. Kéo "Audio Translator" vào thư mục "Applications".
+3. Mở Audio Translator từ thư mục Applications (hoặc Launchpad). Không mở trực tiếp trong cửa sổ của file .dmg.
+
+Lần đầu mở trên máy KHÁC máy build, macOS có thể chặn với thông báo "Apple không thể kiểm tra…", vì app không có chữ ký Developer ID của Apple:
+1. Bấm Xong.
+2. Mở Cài đặt hệ thống → Quyền riêng tư & Bảo mật, cuộn xuống phần Bảo mật.
+3. Bấm "Vẫn mở" bên cạnh dòng nói về Audio Translator (nút này chỉ hiện trong khoảng một giờ sau lần bị chặn).
+4. Nhập mật khẩu máy, rồi bấm Mở.
+Từ lần sau app mở bình thường.
+Cách khác, dùng Terminal: xattr -dr com.apple.quarantine "/Applications/Audio Translator.app"
+
+
+3. QUYỀN DÙNG MICRO
+
+- macOS hỏi quyền micro ở lần đầu bấm Bắt đầu. Bấm Cho phép.
+- Nếu đã cho phép mà thanh tín hiệu vẫn đứng yên: bấm Dừng rồi Bắt đầu lại.
+- Nếu lỡ bấm Không cho phép: app vẫn chạy nhưng chỉ nghe thấy im lặng. Bật lại ở Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micrô → Audio Translator, rồi mở lại app.
+- Trong app: Micro là micro thật (của Mac hoặc tai nghe), Đầu ra là BlackHole 2ch. Trong Zoom hoặc Meet: chọn micro là BlackHole 2ch.
+
+
+4. MODEL
+
+App đọc model ở cùng chỗ với bản chạy bằng "uv run" của mã nguồn:
+  ~/.cache/audio-translator     (PhoWhisper, vibert-capu, NLLB, M2M100, các gói Argos)
+  ~/.cache/huggingface          (model Whisper tải từ Hugging Face)
+Máy đã chạy mã nguồn và đã convert model thì không cần làm gì thêm.
+
+Máy chưa có model: app vẫn mở và chạy được, nhưng:
+- thiếu PhoWhisper: app báo bằng dòng đỏ và dùng tạm Whisper "small" (tự tải khoảng 485 MB ở lần đầu, cần mạng);
+- gói dịch Argos tự tải ở lần Bắt đầu đầu tiên của mỗi cặp (65–121 MB, cần mạng);
+- thiếu NLLB hoặc M2M100: các cặp Việt → Pháp, Trung, Nhật, Hàn dịch qua tiếng Anh bằng Argos, kém hơn.
+PhoWhisper, vibert-capu, NLLB và M2M100 phải convert bằng mã nguồn: xem README, mục 4, bước 4.
+
+
+5. NHẬT KÝ (KHI CẦN BÁO LỖI)
+
+Thư mục: ~/Library/Logs/Audio Translator/
+- app.log: nhật ký của app (mỗi lần mở thêm một đoạn, bắt đầu bằng dòng "===").
+- latency_<ngày>_<giờ>.csv: độ trễ từng câu, mỗi lần mở app một file (chỉ có khi đã bấm Bắt đầu).
+Mở thư mục: trong Finder, chọn Đi → Đi tới thư mục…, dán đường dẫn trên rồi bấm Return.
+Nếu app gặp lỗi và dừng, hộp báo lỗi có nút "Mở thư mục nhật ký".
+
+
+6. GỠ APP
+
+1. Thoát app, kéo "Audio Translator" từ Applications vào Thùng rác.
+2. Nếu muốn xóa sạch, dùng Terminal:
+   rm -rf ~/Library/Logs/"Audio Translator"
+   defaults delete com.audio-translator.gui
+   tccutil reset Microphone com.audio-translator.gui
+3. Model trong ~/.cache/audio-translator dùng chung với bản mã nguồn: chỉ xóa nếu không dùng nữa.

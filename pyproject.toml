@@ -27,6 +27,9 @@ eval = [
     "jiwer>=4.0",
     "sacrebleu>=2.4",
 ]
+package = [
+    "pyinstaller>=6",
+]
 
 [build-system]
 requires = ["hatchling"]
