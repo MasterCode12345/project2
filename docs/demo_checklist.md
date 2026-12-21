@@ -76,13 +76,16 @@ Kịch bản làm đủ các việc trong slide định hướng:
 ### Ngay trước buổi demo
 
 11. **Tai nghe có micro:** cắm và nghe thử. Dùng tai nghe để micro không thu lại tiếng người bên kia, nếu không một câu có thể bị dịch hai lần.
+    - **AirPods (Bluetooth):** tắt Bluetooth trên iPhone trong suốt buổi demo. Nếu không, AirPods có thể tự chuyển sang iPhone; khi đó app báo "Chưa thấy thiết bị '…'", và ô Micro ghi "(không thấy)".
+    - **Nối AirPods vào Mac trước khi mở Cài đặt** (menu Bluetooth của Mac phải ghi đã kết nối). Nếu đã mở Cài đặt từ trước thì đóng rồi mở lại, để danh sách được đọc lại.
+    - Điện thoại vẫn vào Meet được khi tắt Bluetooth, vì Meet dùng Wi-Fi hay 4G. Điểm phát dự phòng (mục A8) cũng vẫn dùng được, nhưng Mac phải vào nó như một mạng Wi-Fi thường, bằng mật khẩu. Không dùng được kiểu nối nhanh qua iCloud, vì kiểu đó cần Bluetooth.
 12. **macOS:** Cài đặt hệ thống → Âm thanh → Đầu vào phải là micro thật, **không phải BlackHole**.
 13. **Đóng ứng dụng nặng**: Docker, Xcode, IDE lớn, trình duyệt nhiều tab; chỉ giữ Chrome với Meet. Cắm sạc và tắt Chế độ nguồn điện thấp: nhận dạng chạy trên CPU, máy hạ xung là chậm ngay.
 14. Bật **Không làm phiền** để thông báo không hiện lên giữa buổi.
 15. **Cắm tai nghe rồi mới mở app.** Nếu cắm sau khi đã mở app thì mở Cài đặt: lúc app đang dừng, mỗi lần mở Cài đặt là danh sách thiết bị được đọc lại. Chỉ mở một bản: .app hoặc `uv run`, không mở cả hai.
     - **Cách A, bản .app** (cách chính): bấm đúp `Audio Translator` trong Applications (hoặc trên Dock).
-      - Đây phải là bản build cuối từ `main`, làm trước 23/12, và đã được cấp quyền micro một lần trên máy này.
-      - Bản này ký bằng chứng chỉ "Audio Translator Dev", nên build lại không bị hỏi lại quyền micro (đã thử ngày 21/12). Dù vậy, sau 23/12 không build lại.
+      - **Bản build cuối:** từ `main` `718c828`, build ngày 21/12, DMG sha256 `66e992f43b19021900317b240d3732cebe0fe231265d8ffd01b03cc4dc5efc20`. Bản này đã cài và đã được cấp quyền micro trên máy demo. Bản sao của DMG ở `~/gr2_manual/backup_718c828/`. **Không build lại.**
+      - Bản này ký bằng chứng chỉ "Audio Translator Dev", nên cài lại cùng DMG cũng không bị hỏi lại quyền micro (đã thử ngày 21/12).
       - Không cần đặt tên log: mỗi lần mở, app tự ghi `~/Library/Logs/Audio Translator/latency_<ngày_giờ>.csv`. Nhật ký của app nằm trong `app.log` cùng thư mục.
     - **Cách B, `uv run`** (dự phòng của cách A), với tên log có ngày giờ để không ghi đè log cũ:
       ```sh
