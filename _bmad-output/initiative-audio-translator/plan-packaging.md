@@ -746,7 +746,8 @@ tự tạo".
 | 2 | `83a6e2d` | launcher đủ (log, locale, latency log, hộp báo lỗi), `--self-test` |
 | 3 | `b5f1110` | `build.py`, icon, DMG, "Đọc trước khi cài", `docs/build_app.md` |
 | 4 | `d248d07` | README, README.en, (t), demo_checklist |
-| 5 | commit này | ghi chú khi làm |
+| 5 | `6ed75b4` | ghi chú khi làm |
+| (t) | commit này | kết quả (t) bước 1–13 và cổng 22/12 (mục 10) |
 
 Sau mỗi phần: `git diff main -- src/` rỗng; toàn bộ test pass (907 trên `main`; 948 sau phần 3 và 4, trong đó
 41 test của `tests/test_macos_app.py`).
@@ -822,9 +823,76 @@ trong 35 s, smoke 0 LỖI (ký ad-hoc). Sau khi có chứng chỉ, chạy lại 
 - PyInstaller in `WARNING: Library ntdll required via ctypes not found`: một gói nhắc tới thư viện của Windows;
   không ảnh hưởng.
 
-**9. Còn lại trước cổng 22/12** (phần của bạn):
+**9. Còn lại trước cổng 22/12** (phần của bạn; 21/12: cả ba việc đã xong, kết quả ở mục 10):
 1. Tạo chứng chỉ theo `docs/build_app.md`, build lại, bấm "Luôn cho phép".
 2. Chạy (t) bước 1–13, gồm so độ trễ bốn lượt xen kẽ.
 3. Gửi bảng (t), `app.log` và các file latency. Tôi đọc kết quả, rồi cùng bạn quyết định cổng 22/12.
 
 Bước 14–16 chỉ làm khi còn thời gian.
+
+**10. Kết quả (t) bước 1–13 (2026-12-21, tài khoản chính).** Bản đã thử:
+- DMG `8c44865d…6f61df` (build 136, `6ed75b4`), ký bằng chứng chỉ "Audio Translator Dev";
+- micro là AirPods (Bluetooth), đầu ra BlackHole 2ch.
+
+Bảng đầy đủ (gồm câu nói và bản dịch) nằm ngoài repo, ở `~/gr2_manual/ket_qua.md`.
+
+| Bước | Kết quả |
+|---|---|
+| 1. DMG | Đạt |
+| 2. Mở lần đầu | Đạt: không có hộp Gatekeeper; cửa sổ hiện dưới 1 s ở lần 1 và lần 2 |
+| 3. Tên, icon, theme | Đạt |
+| 4. Thiết bị | Đạt: giống `--list-devices` |
+| 5. Quyền micro | Đạt: hỏi ở lần Bắt đầu đầu tiên, ghi "Audio Translator" và câu giải thích; cho phép xong là thu được |
+| 6. Sáu kênh | Đạt: 18 đoạn, 0 bỏ, đủ sáu cặp; `asr_model` và `translator` đúng (không dùng tạm `small`, không đổi sang Argos); đúng giọng |
+| 7. App Nap | Đạt: P50 `processing_ms` khi bị che 5 phút 2481 ms, +0,5 % so với .app ở bước 13 |
+| 8. Rút mạng | Đạt: 3/3 câu lúc mất mạng đọc bằng Samantha (`tts_ms` 705–1567); có mạng lại thì Aria |
+| 9. Rút tai nghe | Ngắt: đạt (băng đỏ trong 1–2 s, "Đã dừng"). **Nối lại rồi Bắt đầu: không đạt** (`PaErrorCode -9986`) |
+| 10. Cmd+Q khi đang chạy | Đạt: đóng dưới 1 s; không còn tiến trình nào, kể cả `resource_tracker` |
+| 11. Mở lại | Đạt: không hỏi lại quyền micro |
+| 12. Nhật ký | Đạt: 0 Traceback; mỗi lần mở một dòng `===` và một dòng `models:`; đủ sáu cặp; bốn file latency (thêm một vì phải mở lại app ở bước 9) |
+| 13. Độ trễ | Đạt: −0,7 % (`e2e_ms`) và −0,7 % (`processing_ms`) |
+
+Bước 13: giọng máy tính (Samantha), Việt → Anh, 10 câu mỗi lượt, xen kẽ `uv run` → .app → `uv run` → .app, đo bằng
+`eval/latency_report.py`:
+
+| | P50 `e2e_ms` | P50 `processing_ms` |
+|---|---|---|
+| `uv run` lượt 1 | 2493 | 2485 |
+| .app lượt 1 | 2482 | 2475 |
+| `uv run` lượt 2 | 2506 | 2498 |
+| .app lượt 2 | 2469 | 2463 |
+| `uv run` gộp (20 câu) | 2494 | 2487 |
+| .app gộp (20 câu) | 2476 | 2469 |
+| Chênh lệch .app so với `uv run` | −0,7 % | −0,7 % |
+
+- Các khâu gần như trùng nhau ở bốn lượt:
+  - P50 `asr_ms`: 1070, 1071, 1098, 1071;
+  - P50 `mt_ms`: 45–46;
+  - P50 `tts_ms`: 725–734;
+  - P50 `playout_wait_ms`: 7–8.
+- Một câu của `uv run` lượt 2 kẹt nhận dạng (`asr_ms` 4541): P95 bên `uv run` cao hơn, P50 gần như không đổi.
+
+Lỗi ở bước 9 nằm trong `src/`, không phải trong phần đóng gói; `uv run` có cùng code (chưa thử tay với `uv run`):
+- Khi bấm Bắt đầu, `resolve_device` tìm thiết bị theo tên trong `sd.query_devices()`.
+- PortAudio chỉ được khởi tạo một lần, lúc import `sounddevice`, và không tự làm mới danh sách thiết bị.
+- Ngắt rồi nối lại AirPods làm CoreAudio tạo lại thiết bị. Chỉ số PortAudio không đổi, nhưng trỏ vào thiết bị cũ.
+  `app.log` có `PaMacCore … err='!obj'` (`kAudioHardwareBadObjectError`) và `err='-10851'`
+  (`kAudioUnitErr_InvalidPropertyValue`).
+- Danh sách trong Cài đặt cũng chỉ dựng một lần, nên cắm tai nghe sau khi mở app thì app không thấy.
+- Cách tạm thời: Cmd+Q rồi mở lại app.
+- Sửa: plan riêng trên nhánh `fix/device-reconnect` tạo từ `main`.
+
+`app.log` (và stderr của `uv run`) còn có hai loại thông báo không phải lỗi:
+- `getApplicationProperty: called with invalid property` của macOS;
+- `qt.qpa.keymapper … virtual key 53` của Qt.
+
+**Cổng 22/12** (§13.2), kiểm ngày 21/12:
+
+| # | Điều | Kết quả |
+|---|---|---|
+| 1 | `build.py` trên bản clone mới | Đạt. Clone mới ở `6ed75b4`: 8/8 bước trong 36 s; ký bằng chứng chỉ (114 file, 4 framework, app), `codesign --verify --deep --strict` được; smoke 11 mục, 0 lỗi, 5,7 s. Đường ký bằng chứng chỉ (mục 7) vậy là đã thử xong. |
+| 2 | (t) đạt bước 1–13 | **Không đạt**: phần nối lại của bước 9. Mọi bước khác đạt |
+| 3 | Độ trễ trong ±10 % | Đạt: −0,7 % và −0,7 % |
+| 4 | Test, `src/`, `uv run` | Đạt: 948 passed (907 cũ + 41 mới); `git diff main -- src/` rỗng; `uv run audio-translator` mở như cũ; `--cli --list-models` in như cũ |
+
+Chưa chọn demo bằng .app hay `uv run`; `demo_checklist` chưa sửa.
