@@ -22,6 +22,7 @@ from .capture import AudioCapture
 from .config import Settings
 from .denoise import NoiseSuppressor, from_settings as noise_suppressor_from_settings
 from .devices import DeviceInfo, resolve_device
+from .devices import refresh as pa_refresh
 from .health import GREEN, HealthTracker, Metrics, backlog_level, format_reasons, unclear_reason
 from .languages import ASR_MODEL_LANGUAGES, PairProfile, asr_model_supports, mt_code, pair_profile
 from .latency_log import DROPPED, PLAYED, LatencyLog
@@ -99,6 +100,7 @@ class Orchestrator:
         input_stream_factory: Callable[..., Any] | None = None,
         output_stream_factory: Callable[..., Any] | None = None,
         device_resolver: Callable[[str | None, str], DeviceInfo] = resolve_device,
+        device_refresher: Callable[[], None] | None = None,
         on_event: EventFn | None = None,
         clock: Callable[[], float] = time.monotonic,
         package_preparer: Callable[..., Any] | None = None,
@@ -148,6 +150,10 @@ class Orchestrator:
         self._in_factory = input_stream_factory
         self._out_factory = output_stream_factory
         self._resolve = device_resolver
+        # PortAudio restarted at each Start (devices.refresh): by default only with the real resolver, so an
+        # injected resolver (tests) never touches the machine's PortAudio.
+        self._refresh = device_refresher if device_refresher is not None else (
+            pa_refresh if device_resolver is resolve_device else None)
         self.on_event = on_event
         self.clock = clock
 
@@ -345,9 +351,12 @@ class Orchestrator:
             self._asr = None
             self._models.unpin(name)
 
-    def start(self, input_device: str | None = None, output_device: str | None = None) -> bool:
+    def start(self, input_device: str | None = None, output_device: str | None = None, *,
+              refresh_devices: bool = True) -> bool:
         """Begin a session asynchronously (model load + device open off-thread).
 
+        ``refresh_devices``: start PortAudio again first, so a headset paired again since the last session
+        opens (``devices.refresh``); a language-pair switch restarts on the same devices without it.
         Returns False if a session is already starting or running.
         """
         with self._lock:
@@ -360,7 +369,7 @@ class Orchestrator:
         threading.Thread(
             target=self._start_session,
             args=(input_device if input_device is not None else self.settings.input_device,
-                  output_device or self.settings.output_device),
+                  output_device or self.settings.output_device, refresh_devices),
             name="at-start",
             daemon=True,
         ).start()
@@ -398,7 +407,7 @@ class Orchestrator:
                          data={"pair_switched": f"{source}-{target}", "previous_pair": f"{old[0]}-{old[1]}",
                                "restart": running}))
         if running:
-            return self.start(*devices)
+            return self.start(*devices, refresh_devices=False)  # the devices that were running: no restart
         return True
 
     def shutdown(self) -> None:
@@ -534,7 +543,7 @@ class Orchestrator:
                                  f"Backup voice unavailable: {why}; a sentence whose speech fails is dropped",
                                  {"tts_fallback_unavailable": why, "voice": voice})
 
-    def _start_session(self, input_name: str | None, output_name: str) -> None:
+    def _start_session(self, input_name: str | None, output_name: str, refresh_devices: bool = True) -> None:
         s = self.settings
         try:
             # Everything the language pair decides, read once (ValueError for an unknown language).
@@ -546,6 +555,8 @@ class Orchestrator:
             if not self._synth.supports(s.target_lang):
                 raise RuntimeError(f"TTS voice does not support target language '{s.target_lang}'")
             self._emit(Event(INFO, f"Speech: {self._speech.describe()}", data={"speech": self._speech._asdict()}))
+            if refresh_devices:
+                self._refresh_portaudio()
             # Resolve devices first: a missing BlackHole must not wait for a model download.
             in_dev = self._resolve(input_name, "input")
             out_dev = self._resolve(output_name, "output")
@@ -996,6 +1007,23 @@ class Orchestrator:
         self._close_latency_log()
         self._emit(Event(ERROR, msg))
         self._set_state(STOPPED, "Stopped")
+
+    def _streams_open(self) -> bool:
+        return any(getattr(x, "is_open", False) for x in (self._capture, self._output))
+
+    def _refresh_portaudio(self) -> None:
+        """Restart PortAudio before the devices are looked up (raises DeviceError). Never with a stream
+        open: closing PortAudio under it can bring the process down, so that case only warns."""
+        if self._refresh is None:
+            return
+        if self._streams_open():
+            self._emit(Event(WARNING, "Audio devices not refreshed: a stream of the last session is still open",
+                             data={"devices_refreshed": False}))
+            return
+        t0 = time.monotonic()
+        self._refresh()
+        ms = (time.monotonic() - t0) * 1000.0
+        self._emit(Event(INFO, f"Audio devices refreshed ({ms:.0f} ms)", data={"devices_refreshed_ms": round(ms, 1)}))
 
     def _teardown_streams(self) -> None:
         cap, out = self._capture, self._output
