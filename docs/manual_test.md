@@ -1,6 +1,6 @@
 # Kịch bản thử thật: Việt ⇄ Anh, Việt → Pháp / Trung / Nhật / Hàn
 
-Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng, (m) ghi âm tên riêng cho bench, (n) Việt → Pháp, (o) Việt → Trung, (p) Việt → Nhật, (q) Việt → Hàn, (r) đổi qua lại giữa các cặp mới, (s) giao diện và bàn phím, (t) bản .app cài từ file .dmg. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
+Các lần thử với micro thật: (a) CLI không gọi, (b) qua Google Meet với điện thoại, (c) môi trường ồn, (d) đèn báo cho người nói, (e) giới hạn token (tùy chọn), (f) chế độ thu gọn trong cuộc gọi, (g) bảng thuật ngữ, (h) chữ đầu câu, (i) người nói tiếng Anh (cặp Anh → Việt), (j) đổi cặp ngôn ngữ giữa cuộc gọi, (k) đổi giọng đọc, (l) rút mạng giữa chừng, (m) ghi âm tên riêng cho bench, (n) Việt → Pháp, (o) Việt → Trung, (p) Việt → Nhật, (q) Việt → Hàn, (r) đổi qua lại giữa các cặp mới, (s) giao diện và bàn phím, (t) bản .app cài từ file .dmg, (u) tai nghe Bluetooth rớt rồi nối lại. Mỗi lần thử ghi một file độ trễ (`--latency-log`) và một bảng kết quả điền tay. Làm xong, gửi lại các file ở mục [Gửi lại](#gửi-lại).
 
 > ⚠️ **Luôn đeo tai nghe.** Nếu loa Mac phát ra tiếng (của Meet hay của bất kỳ ứng dụng nào), micro sẽ thu lại và app sẽ dịch chính tiếng đó. Đây là vòng lặp âm thanh đã gặp trước đây (README mục 8). Trong kịch bản (b), điện thoại nghe cũng phải để xa Mac hoặc đeo tai nghe.
 
@@ -648,6 +648,41 @@ rm -rf "/Applications/Audio Translator.app"
 15. Tài khoản mới chưa có `~/.cache`. App vẫn mở được. Chọn Việt → Anh, bấm Bắt đầu: hiện dòng đỏ báo `phowhisper-small` chưa convert và đang dùng tạm `small`; app tự tải `small` và Argos vi→en, rồi dịch được. Ghi thời gian tải. Kết quả phải khớp với mục 4 của "Đọc trước khi cài".
 16. Xóa tài khoản thử (Cài đặt hệ thống → Người dùng & Nhóm).
 
+
+## (u) Tai nghe Bluetooth rớt rồi nối lại
+
+Mục đích: mỗi lần bấm Bắt đầu, app đọc lại danh sách thiết bị của macOS (khởi động lại PortAudio). Tai nghe nối lại sau khi rớt vì thế mở được ngay, không phải Cmd+Q. Trước đây, ở (t) bước 9, việc này lỗi `PaErrorCode -9986`. Mở Cài đặt lúc đang dừng cũng đọc lại danh sách Micro và Đầu ra. Làm bằng `uv run` trước. Với .app: build lại, cài lại, rồi làm (t) bước 9–11.
+
+**Chuẩn bị:** tai nghe Bluetooth có micro (AirPods), BlackHole 2ch. Chạy trong app Terminal:
+
+```sh
+cd ~/GR2
+LOG=~/gr2_manual/latency_reconnect_$(date +%Y%m%d_%H%M).csv; echo "$LOG"
+uv run audio-translator --latency-log "$LOG"
+```
+
+1. Nối tai nghe. Trong Cài đặt: Micro là tai nghe, Đầu ra là BlackHole 2ch. Chọn kênh Việt → Anh, bấm **Bắt đầu**, nói một câu: có bản dịch. Nhật ký kỹ thuật có dòng `Audio devices refreshed (… ms)`.
+2. Ngắt tai nghe khi đang chạy (cất vào hộp, hoặc ngắt kết nối trong menu Bluetooth). Trong khoảng 2 giây hiện băng đỏ "Thiết bị '…' ngừng hoạt động", trạng thái về "Đã dừng".
+3. Nối lại, chờ 3 giây, bấm **Bắt đầu** (không đóng app): app chạy. Nói một câu: có bản dịch. Không có dòng `PaErrorCode`.
+4. Làm lại bước 2, nhưng bấm Bắt đầu ngay khi vừa nối lại (chưa tới 1 giây). Kết quả là một trong hai:
+   - app chạy;
+   - hoặc hiện băng đỏ, ví dụ "Chưa thấy thiết bị '…' – kết nối lại, chờ vài giây rồi bấm Bắt đầu" (ghi lại đúng chữ). Chờ vài giây rồi bấm lại: app chạy.
+
+   App không được treo hay sập.
+5. Bấm **Dừng**. Ngắt tai nghe, mở Cài đặt: ô Micro vẫn ghi tên tai nghe, có thêm "(không thấy)". Đóng Cài đặt. Nối lại, chờ 3 giây, mở lại Cài đặt: tên tai nghe không còn "(không thấy)".
+6. Bấm Cmd+Q. Ngắt tai nghe, rồi mở lại app (hai lệnh `LOG=…` và `uv run …` như trên, để có file log mới). Nối tai nghe, chờ 3 giây, mở Cài đặt: tai nghe có trong danh sách Micro, không phải mở lại app. Chọn nó, bấm Bắt đầu, nói một câu.
+7. Đổi qua lại ba kênh khi đang chạy (Việt → Anh, Anh → Việt, Việt → Pháp):
+   - nhanh như ở (r);
+   - mỗi lần đổi kênh, Nhật ký **không** có thêm dòng `Audio devices refreshed`.
+8. Bấm Bắt đầu rồi Dừng bốn lần liền nhau, rồi Cmd+Q: app không treo, và lệnh `pgrep -fl audio-translator` không in gì.
+9. Terminal không có chữ `Traceback`. Ghi lại các số ms của những dòng `Audio devices refreshed` (thời gian này cộng vào lúc Bắt đầu, không cộng vào độ trễ của câu).
+
+**.app:**
+- Build lại từ nhánh này bằng cùng chứng chỉ "Audio Translator Dev", nên không bị hỏi lại quyền micro.
+- Cài lại từ DMG như (t) bước 1.
+- Làm (t) bước 9–11. Ở bước 9, cắm lại rồi bấm Bắt đầu thì chạy, không phải Cmd+Q.
+- `app.log` không có Traceback.
+
 ---
 
 ## Bảng kết quả (chép thành `~/gr2_manual/ket_qua.md` và điền)
@@ -816,6 +851,20 @@ sha256 của DMG: <...>; chữ ký: <chứng chỉ "Audio Translator Dev" / ad-h
 | .app gộp hai lượt | | |
 | Chênh lệch .app so với `uv run` (đạt khi cả hai trong ±10 %) | | |
 
+## (u) Tai nghe nối lại
+| Bước | Kỳ vọng | Thực tế | Đúng? |
+|---|---|---|---|
+| 1. Bắt đầu | dòng `Audio devices refreshed (… ms)`; có bản dịch | | |
+| 2. Ngắt khi đang chạy | băng đỏ trong khoảng 2 s; "Đã dừng" | | |
+| 3. Nối lại, Bắt đầu | chạy, có bản dịch, không phải Cmd+Q | | |
+| 4. Bắt đầu ngay khi vừa nối | chạy; hoặc băng đỏ (chữ: <...>), bấm lại thì chạy; không treo | | |
+| 5. Cài đặt khi ngắt / khi nối lại | "(không thấy)"; nối lại thì hết | | |
+| 6. Mở app khi chưa nối | nối xong, mở Cài đặt là thấy tai nghe | | |
+| 7. Đổi kênh | nhanh như (r); không có dòng làm mới khi đổi kênh | | |
+| 8. Bắt đầu/Dừng bốn lần, Cmd+Q | không treo, không còn tiến trình | | |
+| 9. Thời gian làm mới | <...> ms | | |
+| .app: (t) bước 9–11 | cắm lại chạy tiếp; Cmd+Q đóng; không hỏi lại quyền micro | | |
+
 ## Nhận xét chung
 - Câu bị lặp hai lần (vòng lặp âm thanh)? <có/không>
 - Cảm nhận độ trễ khi gọi: <...>
@@ -835,7 +884,8 @@ sha256 của DMG: <...>; chữ ký: <chứng chỉ "Audio Translator Dev" / ad-h
 9. `~/gr2_manual/latency_voice_<ngày_giờ>.csv` (kịch bản (k)) và `latency_offline_<ngày_giờ>.csv` (kịch bản (l))
 10. `~/gr2_manual/latency_vi_fr_…`, `latency_vi_zh_…`, `latency_vi_ja_…`, `latency_vi_ko_<ngày_giờ>.csv` (kịch bản (n)–(q)) và `latency_six_<ngày_giờ>.csv` (kịch bản (r))
 11. Kịch bản (t): thư mục `~/Library/Logs/Audio Translator/` (gồm `app.log` và các file `latency_*.csv`), `~/gr2_manual/pkg_uv1_<ngày_giờ>.csv`, `~/gr2_manual/pkg_uv2_<ngày_giờ>.csv`, ảnh chụp hộp hỏi quyền micro (và hộp Gatekeeper nếu làm bước 14)
-12. `~/gr2_manual/ket_qua.md` (bảng đã điền)
+12. `~/gr2_manual/latency_reconnect_<ngày_giờ>.csv` (kịch bản (u), mỗi lần mở một file)
+13. `~/gr2_manual/ket_qua.md` (bảng đã điền)
 
 `ls -lt ~/gr2_manual/` liệt kê các file, mới nhất ở trên.
 
