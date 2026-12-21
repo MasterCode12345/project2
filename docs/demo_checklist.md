@@ -2,6 +2,8 @@
 
 Dùng cho buổi demo trước giảng viên: chuẩn bị, kịch bản khoảng 7 phút, và cách xử lý khi có sự cố. Mọi lệnh chạy trong thư mục repo (`~/GR2`) và dán thẳng được vào zsh, vì không có chú thích `#` trong khối lệnh. Cài đặt từ đầu: mục 4 của [README.md](../README.md).
 
+App mở được theo hai cách (mục A15): **bản .app** (`Audio Translator` trong Applications, mở bằng bấm đúp), hoặc **`uv run`** trong Terminal. Ngày 22/12 chọn cách chính: .app chỉ được dùng khi kịch bản (t) bước 1–13 trong [docs/manual_test.md](manual_test.md) đạt; nếu không thì dùng `uv run`. Cách còn lại để dự phòng tại chỗ (mục C8).
+
 Cách bố trí: Mac chạy app và Google Meet. Một **điện thoại** vào cùng cuộc họp, tắt micro, bật loa, để mọi người nghe được bản dịch như người ở đầu bên kia.
 
 App có 6 cặp ngôn ngữ. Kịch bản dùng 4 cặp in đậm:
@@ -65,7 +67,7 @@ Kịch bản làm đủ các việc trong slide định hướng:
    uv run python -c "from audio_translator.tts import EdgeTTS; [print('TTS OK:', v, round(len(a) / r, 1), 's') for v, t in (('en-US-AriaNeural', 'Hello, this is a test.'), ('zh-CN-XiaoxiaoNeural', '你好。')) for a, r in [EdgeTTS(v).synthesize(t)]]"
    ```
 8. Chuẩn bị mạng dự phòng: bật sẵn điểm phát Wi-Fi trên điện thoại, và đã thử kết nối Mac vào đó một lần.
-9. **Tập đủ kịch bản ít nhất một lần, bằng chính giọng mình và đúng tai nghe sẽ dùng.** Chú ý bước 7 (rút micro): bước này mới được kiểm bằng test tự động, chưa có lần thử thật nào được ghi lại. Bước 6 (mất mạng) đã có trong log app thật ngày 06/12 và 11/12.
+9. **Tập đủ kịch bản ít nhất một lần, bằng chính giọng mình, đúng tai nghe và đúng cách mở app (.app hay `uv run`) sẽ dùng.** Chú ý bước 7 (rút micro): bước này mới được kiểm bằng test tự động, chưa có lần thử thật nào được ghi lại. Bước 6 (mất mạng) đã có trong log app thật ngày 06/12 và 11/12.
 10. **Quay màn hình lượt tập** (QuickTime hoặc Cmd+Shift+5) và giữ file này làm phương án cuối cùng (mục C8).
 
 ### Ngay trước buổi demo
@@ -74,13 +76,17 @@ Kịch bản làm đủ các việc trong slide định hướng:
 12. **macOS:** Cài đặt hệ thống → Âm thanh → Đầu vào phải là micro thật, **không phải BlackHole**.
 13. **Đóng ứng dụng nặng**: Docker, Xcode, IDE lớn, trình duyệt nhiều tab; chỉ giữ Chrome với Meet. Cắm sạc và tắt Chế độ nguồn điện thấp: nhận dạng chạy trên CPU, máy hạ xung là chậm ngay.
 14. Bật **Không làm phiền** để thông báo không hiện lên giữa buổi.
-15. **Mở app sau khi đã cắm tai nghe** (app đọc danh sách thiết bị lúc mở), với tên log có ngày giờ để không ghi đè log cũ:
-    ```sh
-    mkdir -p ~/gr2_manual
-    LOG=~/gr2_manual/demo_$(date +%Y%m%d_%H%M).csv
-    echo "$LOG"
-    uv run audio-translator --latency-log "$LOG"
-    ```
+15. **Mở app sau khi đã cắm tai nghe** (app đọc danh sách thiết bị lúc mở). Chỉ mở một bản: .app hoặc `uv run`, không mở cả hai.
+    - **Cách A, bản .app** (cách chính nếu cổng 22/12 đạt): bấm đúp `Audio Translator` trong Applications (hoặc trên Dock).
+      - Đây phải là bản build cuối, làm trước 23/12, và đã được cấp quyền micro một lần trên máy này. Sau đó không build lại: với bản ký ad-hoc, build lại là bị hỏi lại quyền micro.
+      - Không cần đặt tên log: mỗi lần mở, app tự ghi `~/Library/Logs/Audio Translator/latency_<ngày_giờ>.csv`. Nhật ký của app nằm trong `app.log` cùng thư mục.
+    - **Cách B, `uv run`** (cách chính nếu cổng không đạt; dự phòng của cách A), với tên log có ngày giờ để không ghi đè log cũ:
+      ```sh
+      mkdir -p ~/gr2_manual
+      LOG=~/gr2_manual/demo_$(date +%Y%m%d_%H%M).csv
+      echo "$LOG"
+      uv run audio-translator --latency-log "$LOG"
+      ```
 16. Trong app → **Cài đặt**:
     - Micro: chọn **đúng tên micro của tai nghe**, không để "(Mặc định của hệ thống)". Bước 7 rút chính micro này, và app chỉ báo lỗi khi thiết bị *đang dùng* bị rút.
     - Đầu ra (micro ảo): **BlackHole 2ch**.
@@ -214,13 +220,23 @@ Giải thích: app không im lặng khi mất thiết bị, và cũng không t�
 
 ### Sau buổi demo
 
+Mở bằng `uv run` (cách B):
+
 ```sh
 uv run python eval/latency_report.py "$LOG"
 ```
 
-Báo cáo in độ trễ từng khâu; `e2e_ms` là từ lúc nói xong tới lúc có tiếng của bản dịch. Mỗi lần Bắt đầu hoặc đổi cặp là một phiên, cột `pair` của file CSV ghi cặp của phiên đó. Chạy trong cùng cửa sổ terminal để biến `$LOG` còn giá trị, hoặc gõ thẳng đường dẫn file.
+Chạy trong cùng cửa sổ terminal để biến `$LOG` còn giá trị, hoặc gõ thẳng đường dẫn file.
 
-File log trong `~/gr2_manual/` và file ghi âm của QuickTime chứa lời nói, nên **không đưa vào repo**.
+Mở bằng .app (cách A): file log mới nhất trong `~/Library/Logs/Audio Translator/`:
+
+```sh
+uv run python eval/latency_report.py "$(ls -t ~/Library/Logs/Audio\ Translator/latency_*.csv | head -1)"
+```
+
+Báo cáo in độ trễ từng khâu; `e2e_ms` là từ lúc nói xong tới lúc có tiếng của bản dịch. Mỗi lần Bắt đầu hoặc đổi cặp là một phiên, cột `pair` của file CSV ghi cặp của phiên đó.
+
+File log trong `~/gr2_manual/` và `~/Library/Logs/Audio Translator/`, cùng file ghi âm của QuickTime, chứa lời nói, nên **không đưa vào repo**.
 
 ## C. Xử lý khi có sự cố
 
@@ -246,7 +262,7 @@ Tìm nhanh theo dấu hiệu:
      - Đèn vàng "Không tạo được giọng đọc": cả giọng cloud và giọng của máy đều lỗi ở câu đó. Nói lại câu; nếu lặp lại thì bấm **Dừng** → Cài đặt → Giọng đọc → **Giọng máy tính (offline, nhanh)** → **Bắt đầu**.
    - **Không có cả dòng chữ của người nói:** app không nghe thấy gì.
      - Kiểm tra Micro trong Cài đặt là micro thật, không phải BlackHole.
-     - Kiểm tra macOS đã cấp quyền micro: **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micrô**, bật cho Terminal hoặc ứng dụng chạy lệnh. Bật xong thì tắt app rồi mở lại.
+     - Kiểm tra macOS đã cấp quyền micro: **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micrô**, bật cho **Audio Translator** (cách A) hoặc cho Terminal hay ứng dụng chạy lệnh (cách B). Bật xong thì tắt app rồi mở lại.
    - Đèn vàng "Câu vừa rồi nghe không rõ, hãy nói lại": nói lại câu đó, to và gần micro hơn.
 2. Nghe thấy tiếng nhưng bị cắt vụn hoặc mất câu: tắt lọc tạp âm trong Meet (⋮ → Cài đặt → Âm thanh).
 
@@ -315,9 +331,11 @@ App vẫn chạy được trong mọi trường hợp dưới đây. Đang demo 
 - **Một câu bị dịch hai lần, hoặc nghe tiếng vọng:** đeo tai nghe; trong Meet, Loa phải là tai nghe.
 - **Cửa sổ thu gọn không hiện trên Meet:** Meet đang ở chế độ toàn màn hình. Thoát toàn màn hình bằng Ctrl+Cmd+F.
 - **Băng đỏ khác:** bấm **Chi tiết** để mở Nhật ký kỹ thuật, chụp màn hình lại để xem sau. Bấm Dừng → Bắt đầu để thử lại.
+- **Bản .app hiện hộp "Audio Translator gặp lỗi và đã dừng", hoặc không mở được:** bấm **Đóng** (xem `app.log` sau buổi demo), rồi chuyển sang cách B ở mục C8.
 
 ### C8. Phương án cuối cùng
 
 Sau khoảng 1 phút mà chưa sửa được thì không sửa tiếp trước mặt mọi người:
 1. Meet hỏng, app còn chạy: demo ngoài Meet, nghe lại qua QuickTime như bước 6.
-2. App hỏng: mở video đã quay ở mục A10 và giải thích theo kịch bản trên.
+2. Bản .app hỏng (cách A): Cmd+Q, rồi mở bằng `uv run` (cách B ở mục A15), làm lại mục A16. Mất khoảng 30 giây. Lần đổi cặp đầu tiên sẽ phải nạp model (mục C6).
+3. Cả hai cách đều hỏng: mở video đã quay ở mục A10 và giải thích theo kịch bản trên.

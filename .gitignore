@@ -17,3 +17,7 @@ skills-lock.json
 *.aiff
 *.wav
 *.mp3
+
+# Bản đóng gói macOS (macos_app/build.py)
+build/
+dist/
