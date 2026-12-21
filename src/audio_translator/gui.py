@@ -13,6 +13,8 @@ from __future__ import annotations
 import argparse
 import sys
 import threading
+import time
+from typing import Callable
 
 from PySide6.QtCore import QObject, Qt, Signal, Slot
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -74,6 +76,12 @@ def _device_names(kind: str) -> list[str]:
         return []
 
 
+def _restart_portaudio() -> None:
+    from .devices import refresh
+
+    refresh()
+
+
 def _button(text: str, name: str | None = None, font_role: str = "button") -> QPushButton:
     b = QPushButton(text)
     if name:
@@ -90,8 +98,16 @@ class MainWindow(QMainWindow):
 
     def __init__(self, orchestrator=None, settings: Settings | None = None,
                  input_devices: list[str] | None = None,
-                 output_devices: list[str] | None = None) -> None:
+                 output_devices: list[str] | None = None,
+                 device_lister: Callable[[str], list[str]] | None = None,
+                 device_refresher: Callable[[], None] | None = None) -> None:
+        """``input_devices`` / ``output_devices``: fixed lists (tests), never read again. Otherwise the lists
+        come from ``device_lister`` (default: PortAudio) and are read again when the drawer opens while stopped
+        (``device_refresher`` restarts PortAudio first) and once a session runs."""
         super().__init__()
+        live = input_devices is None and output_devices is None
+        self._device_lister = device_lister or (_device_names if live else None)
+        self._device_refresher = device_refresher or (_restart_portaudio if live and device_lister is None else None)
         self.setWindowTitle(VI["window_title"])
         self.settings = settings or Settings()
         self.bridge = EventBridge()
@@ -145,18 +161,11 @@ class MainWindow(QMainWindow):
 
         # ---- settings (in the drawer)
         self.input_combo = QComboBox()
-        self.input_combo.addItem(DEFAULT_INPUT)
-        self.input_combo.addItems(input_devices if input_devices is not None else _device_names("input"))
         self.output_combo = QComboBox()
-        outs = output_devices if output_devices is not None else _device_names("output")
+        lister = self._device_lister or _device_names
+        outs = output_devices if output_devices is not None else lister("output")
+        self._fill_device_combos(input_devices if input_devices is not None else lister("input"), outs)
         blackhole = [n for n in outs if "blackhole" in n.lower()]
-        if not blackhole:
-            # Never default to real speakers: the user must choose explicitly.
-            self.output_combo.addItem(NO_OUTPUT, "")
-        for name in outs:
-            self.output_combo.addItem(name, name)
-        if blackhole:
-            self.output_combo.setCurrentIndex(outs.index(blackhole[0]))
         self.output_help = label(VI["output_help"], "label", "sub", wrap=True)
         self.model_combo = QComboBox()
         models = self._list_models()
@@ -377,6 +386,8 @@ class MainWindow(QMainWindow):
         self.settings_button.setChecked(on)
         self.settings_button.blockSignals(False)
         self.esc_shortcut.setEnabled(on)
+        if on:
+            self._reload_devices(restart_portaudio=True)
         focus = QApplication.focusWidget()
         if not on and focus is not None and self.drawer.isAncestorOf(focus):
             self.settings_button.setFocus(Qt.FocusReason.OtherFocusReason)
@@ -388,6 +399,69 @@ class MainWindow(QMainWindow):
     def _update_devices(self, *_args) -> None:
         self.device_mic.set_full_text(self.input_combo.currentText())
         self.device_out.set_full_text(self.output_combo.currentText())
+
+    def _fill_device_combos(self, inputs: list[str], outputs: list[str], keep_input: str | None = None,
+                            keep_output: str | None = None) -> None:
+        """(Re)build the Micro and Đầu ra lists. Each item's data is the device name (None: the system's
+        default input; "": no output chosen). ``keep_*``: the name chosen before; a chosen device that is not
+        in the list stays chosen, marked "(không thấy)" (Start then reports it)."""
+        ic, oc = self.input_combo, self.output_combo
+        for c in (ic, oc):
+            c.blockSignals(True)
+        try:
+            ic.clear()
+            ic.addItem(DEFAULT_INPUT)
+            for name in inputs:
+                ic.addItem(name, name)
+            if keep_input:
+                idx = ic.findData(keep_input)
+                if idx < 0:
+                    ic.addItem(VI["device_missing"].format(name=keep_input), keep_input)
+                    idx = ic.count() - 1
+                ic.setCurrentIndex(idx)
+            oc.clear()
+            blackhole = [n for n in outputs if "blackhole" in n.lower()]
+            if not blackhole:
+                # Never default to real speakers: the user must choose explicitly.
+                oc.addItem(NO_OUTPUT, "")
+            for name in outputs:
+                oc.addItem(name, name)
+            idx = oc.findData(keep_output) if keep_output else -1
+            if keep_output and idx < 0:
+                oc.addItem(VI["device_missing"].format(name=keep_output), keep_output)
+                idx = oc.count() - 1
+            if idx < 0 and blackhole:
+                idx = oc.findData(blackhole[0])
+            oc.setCurrentIndex(max(idx, 0))
+        finally:
+            for c in (ic, oc):
+                c.blockSignals(False)
+        if hasattr(self, "device_mic"):
+            self._update_devices()
+
+    def _reload_devices(self, restart_portaudio: bool) -> None:
+        """Read the device lists again, keeping the choices: when the drawer opens while stopped (PortAudio
+        restarted first, so a headset paired since appears) and once a session runs (the orchestrator
+        restarted it at Start). Fixed lists (tests) are never read again."""
+        if self._device_lister is None:
+            return
+        if restart_portaudio:
+            if self._state not in (STOPPED, IDLE) or self._device_refresher is None:
+                return
+            t0 = time.monotonic()
+            try:
+                self._device_refresher()
+            except Exception as exc:
+                self.log.appendPlainText(f"{WARNING}: {exc}")
+                return
+            self.log.appendPlainText(f"{INFO}: Audio device lists read again "
+                                     f"({(time.monotonic() - t0) * 1000.0:.0f} ms)")
+        try:
+            inputs, outputs = self._device_lister("input"), self._device_lister("output")
+        except Exception as exc:
+            self.log.appendPlainText(f"{WARNING}: Audio devices could not be listed: {exc}")
+            return
+        self._fill_device_combos(inputs, outputs, self.input_combo.currentData(), self.output_combo.currentData())
 
     # ------------------------------------------------------------- settings
     def _orch_settings(self):
@@ -528,14 +602,14 @@ class MainWindow(QMainWindow):
                 self.error_label.show_message(VI["choose_output"])
                 self.open_settings()
                 return
-            inp = self.input_combo.currentText()
+            inp = self.input_combo.currentData()  # None: the system's default input
             self.error_label.clear()
             self.warn_banner.clear()
             self._apply_settings()
             self.transcript.new_run()  # the figures count from here, across pair switches
             self._apply_state(STARTING)
             # start() is asynchronous: model loading happens off the UI thread.
-            if not self.orch.start(None if inp == DEFAULT_INPUT else inp, out):
+            if not self.orch.start(inp, out):
                 self._apply_state(self.orch.state)
         else:
             self.button.setEnabled(False)
@@ -619,6 +693,8 @@ class MainWindow(QMainWindow):
             self.log.appendPlainText(f"{ev.kind}: {ev.message}")
             if state:
                 self._apply_state(state)
+                if state == RUNNING:
+                    self._reload_devices(restart_portaudio=False)  # Start read PortAudio again
                 if self._switching and (state == RUNNING or (state == STOPPED and self._switch_restarted)):
                     self._end_switch()  # the new session runs, or its start failed (error banner)
             self.status_label.setText(status_text(state or self._state, ev.message))
