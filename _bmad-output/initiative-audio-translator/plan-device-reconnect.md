@@ -2,7 +2,7 @@
 title: 'Nối lại thiết bị âm thanh mà không phải mở lại app (làm mới PortAudio khi bấm Bắt đầu)'
 type: 'sửa lỗi'
 created: '2026-12-21'
-status: 'đã duyệt 2026-12-21 (Q1 = A, Q2 = A, Q3 = A, Q4 = A: làm ngay, xong trước 22/12 20:00)'
+status: 'xong 2026-12-21: (u) và (t) bước 9–11 đạt; chờ người dùng tạo PR và merge'
 baseline_revision: '06a6b45'
 branch: 'fix/device-reconnect'
 route: 'nhanh'
@@ -165,3 +165,79 @@ build lại sau khi nhánh này vào `feat/packaging`; xem Q4).
     ghi cách tạm thời (Cmd+Q, mở lại app, chọn micro, Bắt đầu).
 - **Cổng 22/12 (người dùng kết luận):** demo bằng .app, `uv run` dự phòng. Điều 2 chỉ hỏng vì lỗi trong `src/`, dùng
   chung với `uv run`; mọi phần riêng của .app đều đạt.
+
+## Kết quả (2026-12-21)
+
+### Đã làm
+
+| Commit | Nội dung |
+|---|---|
+| `70da02a` | plan này |
+| `6a527d0` | merge `origin/main` (đã có phần đóng gói, PR #26), không xung đột |
+| `f5000e0` | `devices.refresh`; orchestrator làm mới trước khi tìm thiết bị; `is_open` của `AudioCapture` và `VirtualOutput`; `tests/test_device_reconnect.py` (12 test) |
+| `ae7eefc` | Cài đặt đọc lại danh sách, "(không thấy)", băng đỏ "Chưa thấy thiết bị…"; `tests/test_gui_device_lists.py` (8 test) |
+| `1108b96` | kịch bản (u) trong `docs/manual_test.md` |
+| commit này | kết quả, `demo_checklist`, số test trong README |
+
+### Khác với đề xuất
+
+- **Không có khóa chung giữa phần đóng luồng và phần làm mới.** Không cần, vì hai việc này không thể chạy cùng lúc:
+  - `_stop_session` và `_abort_session` đóng hết luồng (`_teardown_streams`) rồi mới đặt STOPPED, trong
+    `self._lock`.
+  - Bắt đầu chỉ chạy được từ IDLE hay STOPPED. Giao diện cũng chỉ làm mới khi đang dừng.
+  - Thêm một lớp an toàn: orchestrator không làm mới nếu `is_open` của luồng cũ còn đúng. Khi đó nó ghi WARNING
+    "Audio devices not refreshed…" và vẫn tiếp tục.
+- **Tên file test khác plan:** test nằm trong `tests/test_device_reconnect.py` (devices, orchestrator) và
+  `tests/test_gui_device_lists.py` (giao diện), không thêm vào `test_devices.py`, `test_orchestrator.py` hay
+  `test_gui_redesign.py`.
+- **Vì sao tách hai file test:** để chung một file thì toàn bộ test bị segfault ở lần thu gom rác sau một test của
+  `test_frontends.py` (`~QBoxLayout`).
+  - Lỗi đổi theo số test chạy trước nó: bỏ một test không dùng Qt là hết.
+  - Lỗi vẫn còn khi các cửa sổ test dùng lại cách cũ (danh sách cố định).
+  - Vậy đây là lỗi của môi trường test Qt, không phải của code mới.
+  - Test giao diện được tách sang file chạy sau `test_frontends.py`, cạnh các test cửa sổ khác. Toàn bộ test chạy 3
+    lần liền đều đạt.
+- **Bước 4 của (u):** plan ghi "không được có lỗi PortAudio" khi bấm Bắt đầu lúc tai nghe vừa nối. (u) cho phép thêm
+  một băng đỏ rồi bấm lại. Trên thực tế không có lỗi PortAudio nào (xem bên dưới).
+- **README:** chỉ cập nhật số test. Mục thiết bị trong README không có câu nào nói app chỉ đọc danh sách lúc mở,
+  nên không phải sửa.
+
+### Test
+
+- Toàn bộ test: 968 passed (948 cũ và 20 mới), chạy 3 lần liền.
+- Lần cuối, bằng lệnh của README (`QT_QPA_PLATFORM=offscreen uv run --group eval pytest -q`): 968 passed, 71,9 s.
+- `--cli --list-models` in ra giống hệt trước khi sửa.
+- `uv run audio-translator`: mở như cũ.
+- Một lần `devices.refresh()` thật mất khoảng 4 ms khi không có thiết bị Bluetooth.
+
+### Thử tay (người dùng, máy thật, AirPods qua Bluetooth)
+
+- **(u) bằng `uv run`: đạt cả 9 bước** (log `latency_reconnect_20261221_2245`, `_2303`, `_2310`).
+  - Ngắt khi đang chạy: băng đỏ hiện ngay. Nối lại, bấm Bắt đầu một lần là chạy, không phải Cmd+Q.
+  - Bấm Bắt đầu trước khi tai nghe kịp nối: băng đỏ "Chưa thấy thiết bị '…'"; bấm lại sau vài giây thì chạy.
+  - Bấm ngay lúc tai nghe vừa nối: chạy ngay. Không có `PaErrorCode` lần nào.
+  - Cài đặt: tai nghe vừa ngắt hiện "(không thấy)", nối lại thì hết. Mở app khi chưa nối tai nghe: nối xong, mở
+    Cài đặt là thấy.
+  - Đổi kênh 4 lần khi đang chạy: nhanh như trước, không làm mới PortAudio (Q1).
+  - 6 vòng Bắt đầu/Dừng rồi Cmd+Q: không treo, không còn tiến trình. Không có Traceback.
+- **Thời gian làm mới khi bấm Bắt đầu:** thường 7–8 ms; lần Bắt đầu đầu tiên sau khi mở app 36–68 ms; một lần
+  688 ms, ngay sau Dừng, có thể vì AirPods đang chuyển chế độ Bluetooth. Thời gian này chỉ cộng vào lúc Bắt đầu,
+  không cộng vào độ trễ của câu.
+- **.app mới:**
+  - build 143 từ `1108b96`, ký "Audio Translator Dev", smoke 11 mục, 0 lỗi;
+  - DMG sha256 `bc07faff3002fa57ddd524ab8c57af82cac2f2e102be6e8efd45ab2901ed52f0`;
+  - bản sao lưu `6ed75b4`: `8c44865d…f61df`.
+- **Cài lại .app và làm lại (t) bước 9–11: đạt.**
+  - Cài lại: không có Gatekeeper, không bị hỏi lại quyền micro (cùng chứng chỉ).
+  - Bước 9: ngắt tai nghe thì có băng đỏ; nối lại, bấm Bắt đầu một lần là chạy (làm mới mất 7 ms). `app.log` chỉ có
+    một dòng `err='-50'` lúc ngắt, không có `!obj` hay `-9986`.
+  - Bước 10: Cmd+Q khi đang chạy, app đóng dưới 1 s.
+  - Bước 11: mở lại không bị hỏi quyền micro.
+- **Điểm nhỏ, để sau demo:** cột trái cắt chữ "AirPods của …", nên không thấy phần "(không thấy)". Tooltip vẫn có đủ
+  tên. Có thể đặt "(không thấy)" lên trước tên, hoặc đổi màu.
+
+### Kết luận
+
+- Đạt trước hạn 22/12 20:00.
+- `demo_checklist`: mở bằng .app, `uv run` dự phòng. Bước 7 của kịch bản giữ nguyên.
+- Người dùng tạo PR `fix/device-reconnect` → `main` và merge. Sau đó build .app lần cuối từ `main` và cài lại.
