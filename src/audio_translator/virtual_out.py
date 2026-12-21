@@ -37,6 +37,7 @@ class VirtualOutput:
         self.clock = clock
         self._factory = stream_factory or _default_output_factory
         self._stream = None
+        self._open = False  # a PortAudio stream exists and is not closed yet (devices.refresh waits)
         self._stopping = False
         self._failed = False
         self.underflows = 0
@@ -78,6 +79,7 @@ class VirtualOutput:
             callback=self._callback,
             finished_callback=self._finished,
         )
+        self._open = True
         self.last_callback = self.clock()
         self._stream.start()
 
@@ -85,13 +87,21 @@ class VirtualOutput:
     def active(self) -> bool:
         return bool(self._stream is not None and self._stream.active)
 
+    @property
+    def is_open(self) -> bool:
+        """True from the stream's creation until ``stop`` has closed it (also while it is closing)."""
+        return self._open
+
     def stop(self) -> None:
         self._stopping = True
         stream, self._stream = self._stream, None
         if stream is None:
             return
-        for op in (stream.stop, stream.close):
-            try:
-                op()
-            except Exception:
-                pass
+        try:
+            for op in (stream.stop, stream.close):
+                try:
+                    op()
+                except Exception:
+                    pass
+        finally:
+            self._open = False

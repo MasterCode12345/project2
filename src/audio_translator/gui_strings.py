@@ -73,6 +73,7 @@ VI = {
                        "nhưng trong nhiễu rất nặng có thể mất vài câu. Có hiệu lực từ lần Bắt đầu tiếp theo."),
     "default_input": "(Mặc định của hệ thống)",
     "no_output": "(chọn thiết bị đầu ra)",
+    "device_missing": "{name} (không thấy)",  # a chosen device that is not in the refreshed list
     "fixed_model": "(cố định)",
     # technical log
     "tech_log": "Nhật ký kỹ thuật",
@@ -170,6 +171,11 @@ MODEL_NOT_DOWNLOADED = "chưa tải (~{size})"
 ERROR_PATTERNS = [
     (r"cannot recognise", "Model '{name}' không nhận dạng được ngôn ngữ nguồn của cặp đang chọn – chọn model khác"),
     (r"Glossary file not found", "Không tìm thấy file thuật ngữ '{name}' – kiểm tra đường dẫn --glossary"),
+    (r"Cannot refresh the audio devices",
+     "Không đọc lại được danh sách thiết bị âm thanh – chờ vài giây rồi bấm Bắt đầu lại"),
+    # The list is read again at every Start: a headset that is not there yet (just paired) is not an error
+    # of the choice. BlackHole (an output) keeps the message below.
+    (r"Input device '[^']+' not found", "Chưa thấy thiết bị '{name}' – kết nối lại, chờ vài giây rồi bấm Bắt đầu"),
     (r"not found", "Không tìm thấy thiết bị '{name}' – kiểm tra đã cắm/cài và chọn lại trong Cài đặt"),
     (r"stopped (responding|unexpectedly)|removed",
      "Thiết bị '{name}' ngừng hoạt động – cắm lại rồi bấm Bắt đầu"),
